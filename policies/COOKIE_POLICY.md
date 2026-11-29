@@ -31,6 +31,7 @@ These are saved in your browser's `localStorage`. They never leave your device, 
 | `bh-locale` | Remembers English or Nepali | Until you clear it |
 | `bh-calendar-view` | Remembers how you like the events calendar shown | Until you clear it |
 | `pwa-install-dismissed` | Remembers that you closed the "install this app" prompt | Until you clear it |
+| `bh:promo:cyberutsav-lumbini-2027` | Remembers that you have seen the CyberUtsav Lumbini registration card, so it shows only once. A short-lived `…:probe` entry is written and removed straight away to check that storage works | Until you clear it. The card itself stops showing on 15 January 2027 |
 
 ### Analytics, only with your consent
 

@@ -94,6 +94,7 @@ export default function CookieNoticePage() {
               ["bh-locale", "Remembers English or Nepali", "Until you clear it"],
               ["bh-calendar-view", "Remembers how you like the events calendar shown", "Until you clear it"],
               ["pwa-install-dismissed", "Remembers that you closed the “install this app” prompt", "Until you clear it"],
+              ["bh:promo:cyberutsav-lumbini-2027", "Remembers that you have seen the CyberUtsav Lumbini registration card, so it shows only once", "Until you clear it (the card stops showing on 15 January 2027)"],
             ]}
           />
         </>
