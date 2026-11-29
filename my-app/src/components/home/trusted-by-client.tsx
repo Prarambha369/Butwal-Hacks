@@ -5,7 +5,7 @@ import { useLanguage } from "@/components/language-provider";
 import { t } from "@/lib/i18n";
 import type { Partner } from "@/lib/public-reads/partners";
 import { logoDisplayHeight, partnerLogoFor } from "@/lib/partner-logos";
-import { partnerProfileFor } from "@/lib/partner-profiles";
+import { partnerProfileFor, partnerWall } from "@/lib/partner-profiles";
 import { PartnerLogoImage } from "@/components/partners/partner-logo-image";
 
 const CLOUDINARY_CLOUD_NAME = typeof process !== "undefined" ? (process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ?? "") : "";
@@ -66,8 +66,12 @@ export function cloudinaryPartnerLogo({
   );
 }
 
-export default function TrustedByClient({ partners }: { partners: Partner[] }) {
+export default function TrustedByClient({ partners: rows }: { partners: Partner[] }) {
+  // One logo per partner, even if the table holds a partner twice.
+  const partners = partnerWall(rows, { includeUnlisted: false }).flatMap((e) => (e.row ? [e.row] : []));
   const { locale } = useLanguage();
+  // The list runs twice back to back so the marquee loops seamlessly; the
+  // second copy is hidden from assistive tech below.
   const marqueeItems = [...partners, ...partners];
 
   return (
@@ -88,6 +92,9 @@ export default function TrustedByClient({ partners }: { partners: Partner[] }) {
             style={{ animation: `bh-trustedby-marquee ${Math.max(26, Math.round(partners.length * 3.7))}s linear infinite` }}
           >
             {marqueeItems.map((partner, idx) => {
+              // The loop copy: visual only, out of the a11y tree and tab order.
+              const loopCopy = idx >= partners.length;
+              const copyProps = loopCopy ? { "aria-hidden": true, tabIndex: -1 } : {};
               const profile = partnerProfileFor(partner);
               const local = profile?.logo ?? partnerLogoFor(partner.href);
               const inner = local ? (
@@ -148,6 +155,7 @@ export default function TrustedByClient({ partners }: { partners: Partner[] }) {
               return profile ? (
                 <Link
                   key={`${partner.id}-${idx}`}
+                  {...copyProps}
                   href={`/partners/${profile.slug}`}
                   prefetch={false}
                   className={cls}
@@ -157,6 +165,7 @@ export default function TrustedByClient({ partners }: { partners: Partner[] }) {
               ) : partner.href ? (
                 <Link
                   key={`${partner.id}-${idx}`}
+                  {...copyProps}
                   href={partner.href}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -165,7 +174,8 @@ export default function TrustedByClient({ partners }: { partners: Partner[] }) {
                   {inner}
                 </Link>
               ) : (
-                <div key={`${partner.id}-${idx}`} className={cls}>
+                <div key={`${partner.id}-${idx}`}
+                  {...copyProps} className={cls}>
                   {inner}
                 </div>
               );

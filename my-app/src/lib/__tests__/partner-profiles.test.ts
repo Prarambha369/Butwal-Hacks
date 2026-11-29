@@ -8,6 +8,7 @@ import {
   partnerProfileFor,
   partnerProfileForHref,
   partnersForEvent,
+  partnerWall,
 } from "@/lib/partner-profiles";
 import { events } from "@/lib/content";
 
@@ -136,5 +137,52 @@ describe("partner logo files", () => {
       expect(svg, file).not.toMatch(/<script|<image|<foreignObject|\son[a-z]+=|(?:xlink:)?href=["'](?:https?:|data:)/i);
       expect(svg, file).toMatch(/viewBox=/);
     }
+  });
+});
+
+describe("partnerWall", () => {
+  const row = (id: string, name: string, href: string | null = null) => ({ id, name, href });
+
+  it("lists each partner once: table order first, duplicates dropped, then unlisted profiles", () => {
+    const rows = [
+      row("1", "GitHub Education", "https://education.github.com/"),
+      row("2", "Major League Hacking", "https://mlh.io/"),
+      row("3", "GitHub Education"), // same partner by name
+      row("4", "major league hacking", null), // same partner, different case
+      row("5", "Unknown Co"),
+      row("6", "Unknown Co"),
+    ];
+    const wall = partnerWall(rows);
+    const keys = wall.map((e) => e.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(keys.slice(0, 3)).toEqual(["github-education", "major-league-hacking", "5"]);
+    expect(wall).toHaveLength(3 + PARTNER_PROFILES.length - 2);
+    expect(wall.filter((e) => e.profile?.slug === "github-education")).toHaveLength(1);
+  });
+
+  it("can leave out profiles the table does not list (homepage strip)", () => {
+    expect(partnerWall([row("1", "Notion")], { includeUnlisted: false }).map((e) => e.key)).toEqual(["notion"]);
+  });
+});
+
+describe("Notion and GDG Kathmandu logos", () => {
+  it("uses Notion's official Mono White lockup in dark mode, with no plate", () => {
+    const logo = getPartnerProfile("notion")!.logo!;
+    expect(logo.dark).toBe("/partners/notion-white.svg");
+    expect(logo.plate).toBeFalsy();
+  });
+
+  it("uses a GDG Kathmandu chapter lockup with light and dark variants", () => {
+    const logo = getPartnerProfile("gdg-kathmandu")!.logo!;
+    expect(logo.light).toBe("/partners/gdg-black.svg");
+    expect(logo.dark).toBe("/partners/gdg-white.svg");
+    const light = readFileSync(join(process.cwd(), "public", logo.light), "utf8");
+    const dark = readFileSync(join(process.cwd(), "public", logo.dark!), "utf8");
+    // Same official bracket colours in both; only the text fill differs.
+    for (const c of ["#4285f3", "#e94335", "#34a853", "#f8aa00"]) {
+      expect(light.toLowerCase()).toContain(c);
+      expect(dark.toLowerCase()).toContain(c);
+    }
+    expect(light).toMatch(/viewBox="0 0 2486 300"/);
   });
 });

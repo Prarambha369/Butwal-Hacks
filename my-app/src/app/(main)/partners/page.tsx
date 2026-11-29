@@ -6,12 +6,12 @@ import { ComingSoon } from "@/components/ui/coming-soon"
 import { getActivePartners } from "@/lib/public-reads/partners"
 import { fallbackPartnerLogoSrc, logoDisplayHeight, partnerLogoFor } from "@/lib/partner-logos"
 import { PartnerLogoImage } from "@/components/partners/partner-logo-image"
-import { SPONSOR_TIERS, partnerProfileFor, partnersForEvent } from "@/lib/partner-profiles"
+import { partnerWall } from "@/lib/partner-profiles"
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Partners — Butwal Hacks",
   description:
-    "The organisations that support Butwal Hacks and sponsored HackDay Butwal, with a page on what each one did for students in Lumbini Province.",
+    "The organisations that support Butwal Hacks, each with a page on what they did for students in Lumbini Province and which events they backed.",
   path: "/partners",
   keywords: ["Butwal Hacks partners", "sponsors Nepal hackathon", "support youth tech Nepal"],
 })
@@ -19,20 +19,16 @@ export const metadata: Metadata = buildPageMetadata({
 export const revalidate = 300;
 
 /**
- * The organisations that already support Butwal Hacks (the same maintainer-
- * managed list as the homepage strip), then the partner programme, which is
+ * Every organisation that supports Butwal Hacks, once each (the same list as
+ * the homepage strip, deduplicated by partnerWall), then the partner programme, which is
  * not open yet: no tier or price is published. Keeps the `#donors` anchor
  * that older links rely on.
  */
 export default async function PartnersPage() {
-  // Rows whose profile is HackDay-only (no partner site in the table, added by
-  // migration 152 for the homepage strip) are listed in the HackDay section
-  // below instead, so they are not shown twice.
-  const partners = (await getActivePartners()).filter((p) => {
-    const profile = partnerProfileFor(p)
-    return !profile || Boolean(profile.host)
-  })
-  const hackday = partnersForEvent("hackday-butwal")
+  // One card per partner: table rows in the maintainers' order, duplicates
+  // dropped, then any profile the table does not have yet. Events are not
+  // listed here; each partner's own page credits its events and links to them.
+  const partners = partnerWall(await getActivePartners())
   return (
     <main className="min-h-dvh bg-background">
       <section className="mx-auto max-w-6xl px-4 py-14 sm:py-16">
@@ -43,22 +39,22 @@ export default async function PartnersPage() {
               Supported by
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              Organisations that back Butwal Hacks events with funding, venues, prizes, or people.
+              Organisations that back Butwal Hacks with funding, venues, prizes, platforms, or people. Open a partner to
+              see what they did and for which events.
             </p>
             <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {partners.map((partner) => {
-                const logo = partnerLogoFor(partner.href)
-                const profile = partnerProfileFor(partner)
+              {partners.map(({ key, name, profile, row }) => {
+                const logo = profile?.logo ?? partnerLogoFor(profile?.url ?? row?.href)
                 const collaborator = profile?.relationship === "collaborator"
-                const fallbackSrc = logo ? null : fallbackPartnerLogoSrc(partner)
+                const fallbackSrc = logo || !row ? null : fallbackPartnerLogoSrc(row)
                 const body = (
                   <>
-                    <span className="flex h-10 items-center justify-center">
+                    <span className="flex h-12 items-center justify-center">
                       {logo ? (
-                        <PartnerLogoImage logo={logo} alt={`${partner.name} logo`} height={logoDisplayHeight(logo, 40)} />
+                        <PartnerLogoImage logo={logo} alt={`${name} logo`} height={logoDisplayHeight(logo, 48)} />
                       ) : fallbackSrc ? (
                         // eslint-disable-next-line @next/next/no-img-element -- maintainer-set logo on an arbitrary host; static export has no optimiser
-                        <img src={fallbackSrc} alt={`${partner.name} logo`} height={40} width={40} loading="lazy" decoding="async" className="h-10 w-auto object-contain" />
+                        <img src={fallbackSrc} alt={`${name} logo`} height={48} width={48} loading="lazy" decoding="async" className="h-12 w-auto object-contain" />
                       ) : null}
                     </span>
                     {/* With a logo, its alt already names the partner. */}
@@ -66,7 +62,7 @@ export default async function PartnersPage() {
                       aria-hidden={logo || fallbackSrc ? true : undefined}
                       className="text-center text-sm font-semibold text-secondary transition-colors group-hover:text-primary"
                     >
-                      {partner.name}
+                      {name}
                     </span>
                     {collaborator && (
                       <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
@@ -78,21 +74,21 @@ export default async function PartnersPage() {
                 const cls =
                   "group flex h-full flex-col items-center justify-center gap-3 rounded-lg border border-border bg-surface p-5 transition-colors hover:bg-surface-hover"
                 return (
-                  <li key={partner.id}>
+                  <li key={key}>
                     {profile ? (
                       <Link
                         href={`/partners/${profile.slug}`}
                         aria-label={
                           collaborator
-                            ? `Learn how ${partner.name} and Butwal Hacks work together`
-                            : `Learn how ${partner.name} supports Butwal Hacks`
+                            ? `Learn how ${name} and Butwal Hacks work together`
+                            : `Learn how ${name} supports Butwal Hacks`
                         }
                         className={cls}
                       >
                         {body}
                       </Link>
-                    ) : partner.href ? (
-                      <a href={partner.href} target="_blank" rel="noopener noreferrer" className={cls}>
+                    ) : row?.href ? (
+                      <a href={row.href} target="_blank" rel="noopener noreferrer" className={cls}>
                         {body}
                       </a>
                     ) : (
@@ -102,58 +98,6 @@ export default async function PartnersPage() {
                 )
               })}
             </ul>
-          </section>
-        )}
-
-        {hackday.length > 0 && (
-          <section aria-labelledby="hackday-sponsors" className="mt-14">
-            <h2 id="hackday-sponsors" className="text-xl font-bold tracking-tight text-primary sm:text-2xl">
-              HackDay Butwal sponsors and partners
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              The organisations credited for{" "}
-              <Link href="/events/hackday-butwal" className="font-semibold text-primary-red hover:underline">
-                HackDay Butwal
-              </Link>
-              , our free one-day hackathon on January 17, 2026.
-            </p>
-            {SPONSOR_TIERS.map((tier) => {
-              const inTier = hackday.filter((s) => s.tier === tier.id)
-              if (inTier.length === 0) return null
-              return (
-                <div key={tier.id} className="mt-6">
-                  <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
-                    {tier.label}
-                  </h3>
-                  <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                    {inTier.map(({ profile, role }) => {
-                      const logo = profile.logo ?? partnerLogoFor(profile.url)
-                      return (
-                        <li key={profile.slug}>
-                          <Link
-                            href={`/partners/${profile.slug}`}
-                            aria-label={`Learn how ${profile.name} supported Butwal Hacks`}
-                            className="group flex h-full flex-col items-center justify-center gap-2 rounded-lg border border-border bg-surface p-4 text-center transition-colors hover:bg-surface-hover"
-                          >
-                            {logo && (
-                              <span className="flex h-12 items-center justify-center">
-                                <PartnerLogoImage logo={logo} alt="" height={logoDisplayHeight(logo, 48)} />
-                              </span>
-                            )}
-                            <span className="text-sm font-semibold text-secondary transition-colors group-hover:text-primary">
-                              {profile.name}
-                            </span>
-                            {role && !tier.label.startsWith(role) && (
-                              <span className="text-xs text-muted-foreground">{role}</span>
-                            )}
-                          </Link>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </div>
-              )
-            })}
           </section>
         )}
 
