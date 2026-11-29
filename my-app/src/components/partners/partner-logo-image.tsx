@@ -23,7 +23,8 @@ export function PartnerLogoImage({
     height,
     loading: "lazy" as const,
     decoding: "async" as const,
-    style: { height, width: "auto" },
+    // Wide lockups shrink to fit a narrow card instead of overflowing it.
+    style: { height, width: "auto", maxWidth: "100%", objectFit: "contain" as const },
   };
   const img = logo.dark ? (
     <>
@@ -38,7 +39,7 @@ export function PartnerLogoImage({
   );
   return (
     <span
-      className={`inline-flex shrink-0 items-center${logo.plate ? " bh-partner-logo-plate" : ""}`}
+      className={`inline-flex max-w-full shrink-0 items-center${logo.plate ? " bh-partner-logo-plate" : ""}`}
     >
       {img}
     </span>

@@ -43,19 +43,31 @@ const LOGOS: Record<string, PartnerLogo> = {
   },
   "jukeboxprint.com": { light: "/partners/jukebox.svg", width: 144, height: 36, wordmark: true },
   "lumbini.nepalpolice.gov.np": {
-    light: "/partners/lumbini-province-police.png",
+    light: "/partners/lumbini-province-police.webp",
     width: 105,
     height: 99,
     plate: true,
   },
   "tilottamamun.gov.np": {
-    light: "/partners/tilottama-municipality.png",
+    light: "/partners/tilottama-municipality.webp",
     width: 101,
     height: 100,
     plate: true,
   },
-  "lumbinilions.com.np": { light: "/partners/lumbini-lions.png", width: 128, height: 128 },
+  "lumbinilions.com.np": { light: "/partners/lumbini-lions.webp", width: 128, height: 128, plate: true },
 };
+
+/**
+ * Display height for a logo in a slot whose square logos are `base` px tall,
+ * so logos look the same size side by side: a wide wordmark at full height
+ * would dwarf a square mark, so wider shapes get proportionally less height.
+ */
+export function logoDisplayHeight(logo: PartnerLogo, base: number): number {
+  // Height falls with the square root of the aspect ratio, so logo area stays
+  // roughly constant: square marks get `base`, a 10:1 lockup about 40% of it.
+  const ratio = logo.width / logo.height;
+  return Math.round(base * Math.min(1, Math.sqrt(1.6 / ratio)));
+}
 
 /** mlh.io and mlh.com are the same organisation. */
 const ALIASES: Record<string, string> = { "mlh.io": "mlh.com" };

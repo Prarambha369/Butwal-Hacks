@@ -1,56 +1,64 @@
 # Partner logos
 
-Official logos for the homepage "Supported by" strip and `/partners`. The
-`partners` table decides who is listed; `src/lib/partner-logos.ts` maps each
-row (by its link's hostname) to the files here. Files are the brands' own,
-unedited: no redraws, no recolouring beyond picking the brand's own variant.
+Official logos for the homepage "Supported by" strip, `/partners` and each
+`/partners/<slug>` page. The `partners` table decides who is listed;
+`src/lib/partner-logos.ts` (by link hostname) and `src/lib/partner-profiles.ts`
+(by profile) map each partner to the files here.
 
-| File | Partner | Source | Theme handling |
-|------|---------|--------|----------------|
-| `hack-club.svg` | Hack Foundation (Hack Club) | https://assets.hackclub.com/icon-rounded.svg (Hack Club's asset CDN; the.hackfoundation.org uses the same assets) | Full-colour tile, same file in both themes |
-| `github-invertocat-black.svg`, `github-invertocat-white.svg` | GitHub Education | https://brand.github.com/GitHub_Logos.zip (`SVG/GitHub_Invertocat_Black.svg`, `SVG/GitHub_Invertocat_White.svg`), linked from https://github.com/logos | Black on light, white on dark |
-| `mlh-color.svg`, `mlh-white.svg` | Major League Hacking | https://static.mlh.io/brand-assets/logo/official/mlh-logo-color.svg and `.../mlh-logo-white.svg`, linked from https://www.mlh.com/brand-guidelines | Colour on light, white on dark |
-| `jukebox.svg` | Jukebox | https://storage.jukeboxprint.com/s/images/jukebox-logo.svg (the logo in the jukeboxprint.com header) | Single magenta wordmark, legible on both |
-| `lumbini-province-police.png` | Lumbini Province Police | https://lumbini.nepalpolice.gov.np/media/logo/logo_1.png (no SVG published) | Light plate behind it in dark mode |
-| `tilottama-municipality.png` | Tilottama Municipality | `https://www.tilottamamun.gov.np/sites/tilottamamun.gov.np/files/styles/image_for_egov/public/Tilottama-logo909.png`, retrieved via the Wayback Machine snapshot of 2026-10-16 (`web.archive.org/web/20261016234300/https://www.tilottamamun.gov.np/`) because the site refused connections; no SVG published | Light plate behind it in dark mode |
-| `lumbini-lions.png` | Lumbini Lions | https://www.lumbinilions.com.np/storage/c4ca4238a0b923820dcc509a6f75849b/logo/2026-09/lumbinilions-logo-1789543627.png (no SVG published; downscaled from 240 px to 128 px) | Same file in both themes |
+Rules:
 
-Dark mode is the `.dark` class on `<html>`; the variant switch and the plate
-are the `.bh-partner-logo-*` rules in `src/app/globals.css`.
+- Files are the brands' own: no redraws, no invented logos, no recolouring
+  beyond the brand's own light/dark variants.
+- Vector first. SVGs are passed through SVGO 3.3.2 (`multipass`,
+  `preset-default` keeping `viewBox`, `removeScriptElement`, `removeXlink`,
+  `removeAttrs` for `on*` handlers, `removeDimensions`). None contains a
+  script, event handler, external reference or embedded raster; a unit test
+  (`partner-profiles.test.ts`) enforces that.
+- Where a partner publishes no SVG, the best available raster is kept as WebP
+  at 2x its display size or more, on a theme-safe tile (`plate`).
 
-Adding a partner: drop the official file here, add a row to the table above,
-and add an entry keyed by the partner's hostname in `src/lib/partner-logos.ts`.
-Partners without an entry fall back to the Cloudinary or `logo_url` logo set
-in the maintainer dashboard.
+Theme handling: dark mode is the `.dark` class on `<html>` (set before paint
+by the theme init script, which follows `prefers-color-scheme` unless the
+visitor picked a theme). `PartnerLogoImage` renders both variants with fixed
+width/height attributes and `.bh-partner-logo-light` / `-dark` in
+`src/app/globals.css` show one per theme, so there is no layout shift. `plate`
+puts a light rounded tile behind the logo in dark mode.
+`logoDisplayHeight()` gives wide wordmarks less height than square marks so
+logos look the same size side by side.
 
-## HackDay Butwal sponsor logos
+## Vector logos
 
-Copied from the HackDay Butwal site (repo `Prarambha369/hackday`, `public/sponsors/`, as used on
-https://hackday.butwalhacks.com), resized to 256 px square WebP (`magick -resize 256x256 -quality 82`).
-`google-gemini.svg` is the HackDay copy of Google's Gemini wordmark, unchanged except for a dropped
-CSS class; its text uses `currentColor`, so it sits on a light plate in dark mode. These are mapped
-to partners in `src/lib/partner-profiles.ts`, not in `partner-logos.ts`.
+| File | Partner | Source | Light / dark |
+|------|---------|--------|--------------|
+| `hack-club.svg` | Hack Foundation (Hack Club) | https://assets.hackclub.com/icon-rounded.svg (Hack Club's asset CDN; the.hackfoundation.org uses the same assets) | Full-colour tile, same file in both |
+| `github-invertocat-black.svg`, `github-invertocat-white.svg` | GitHub Education | https://brand.github.com/GitHub_Logos.zip (`SVG/GitHub_Invertocat_Black.svg`, `SVG/GitHub_Invertocat_White.svg`), linked from https://github.com/logos | Black / white |
+| `mlh-color.svg`, `mlh-white.svg` | Major League Hacking | https://static.mlh.io/brand-assets/logo/official/mlh-logo-color.svg and `.../mlh-logo-white.svg`, linked from https://www.mlh.com/brand-guidelines | Colour / white |
+| `jukebox.svg` | Jukebox | https://storage.jukeboxprint.com/s/images/jukebox-logo.svg (the jukeboxprint.com header logo) | Single magenta wordmark, legible on both |
+| `google-gemini.svg`, `google-gemini-dark.svg` | Google Gemini | Google's Gemini wordmark as used on the HackDay site (`Prarambha369/hackday` `public/sponsors/google-gemini.svg`); the original's text is `currentColor`, i.e. Google draws it in the surrounding text colour. Light file fixes that colour to `#1f1f1f`, dark file to `#fff`; the spark keeps its gradient | Dark text / white text |
+| `elevenlabs-black.svg`, `elevenlabs-white.svg` | ElevenLabs | Brand page https://elevenlabs.io/brand: `elevenlabs-logo-black.svg` and `elevenlabs-logo-white.svg` (`11labs-nonprd-15f22c1d.s3.eu-west-3.amazonaws.com/0b9cd3e1-…/`) | Black / white |
+| `notion.svg` | Notion | https://www.notion.com/front-static/shared/logos/new-lockup.svg (the notion.com header lockup) | Black lockup; light plate in dark mode (no official white lockup found) |
+| `gdg-white.svg`, `gdg-black.svg` | Google Developer Groups Kathmandu | GDG lockup `gdg-logo-dark_dLx9sfU.svg` from the chapter page https://gdg.community.dev/gdg-kathmandu/ (Google's GDG platform). The original is the dark-background version (white text); the light file sets that text to black, matching the official `GDG-Lockup-1Line-Black` on the same page (which is only published as a traced bitmap) | Black text / white text; generic GDG lockup, the chapter name is shown as text |
 
-| File | Partner |
-|------|---------|
-| `google-gemini.svg` | Google Gemini |
-| `ican-education.webp` | iCAN Education Services |
-| `al-qayyoom-biryani.webp` | Al Qayyoom Biryani |
-| `al-habibi.webp` | Al-Habibi |
-| `singapore-beverages.webp` | Singapore Beverages Nepal |
-| `lumbini-world-school.webp` | Lumbini World School |
-| `notion.webp` | Notion |
-| `xyz.webp` | gen.xyz |
-| `friends-cinemas.webp` | Friends Cinemas |
-| `nayan-eye-care.webp` | Nayan Eye Care Center |
-| `bhoj-deals.webp` | Bhoj Deals |
-| `36-riverside.webp` | 36 Riverside |
-| `gdg-kathmandu.webp` | Google Developer Groups Kathmandu |
-| `csit-rupandehi.webp` | CSIT Association of Nepal, Rupandehi |
-| `csit-bmc.webp` | CSIT Association of BMC |
+## Rasters: needs an official SVG from the partner
 
-## Prize partner logo
+| File | Partner | Source | Notes |
+|------|---------|--------|-------|
+| `lumbini-province-police.webp` | Lumbini Province Police | https://lumbini.nepalpolice.gov.np/media/logo/logo_1.png | Government emblem already approved on the site; lossless WebP, light plate in dark mode |
+| `tilottama-municipality.webp` | Tilottama Municipality | `https://www.tilottamamun.gov.np/sites/tilottamamun.gov.np/files/styles/image_for_egov/public/Tilottama-logo909.png` via the Wayback Machine snapshot of 2026-10-16 | Government emblem already approved on the site; lossless WebP, plate |
+| `lumbini-lions.webp` | Lumbini Lions | https://www.lumbinilions.com.np/storage/c4ca4238a0b923820dcc509a6f75849b/logo/2026-09/lumbinilions-logo-1789543627.png (128 px) | Lossless WebP, plate |
+| `ican-education.webp` | iCAN Education Services | HackDay site, `public/sponsors/` (256 px WebP) | plate |
+| `al-qayyoom-biryani.webp` | Al Qayyoom Biryani | as above | plate |
+| `al-habibi.webp` | Al-Habibi | as above | plate |
+| `singapore-beverages.webp` | Singapore Beverages Nepal | as above | plate |
+| `lumbini-world-school.webp` | Lumbini World School | as above | plate |
+| `xyz.webp` | gen.xyz | as above (the ".xyz" sticker). gen.xyz refuses automated requests; the registry's site https://xyz.xyz publishes only a white "XYZ" wordmark (`/assets/images/xyz-xyz-logo.svg`), not the .xyz mark | plate |
+| `friends-cinemas.webp` | Friends Cinemas | as above | plate |
+| `nayan-eye-care.webp` | Nayan Eye Care Center | as above | plate |
+| `bhoj-deals.webp` | Bhoj Deals | as above | plate |
+| `36-riverside.webp` | 36 Riverside | as above | plate |
+| `csit-rupandehi.webp` | CSIT Association of Nepal, Rupandehi | as above | plate |
+| `csit-bmc.webp` | CSIT Association of BMC | as above | plate |
 
-| File | Partner | Source |
-|------|---------|--------|
-| `elevenlabs.webp` | ElevenLabs | https://elevenlabs.io/icon.svg (the official site icon), rendered to 256 px lossless WebP |
+Adding a partner: drop the official file here, add a row above, and map it in
+`partner-logos.ts` (Supported by partners, by hostname) or
+`partner-profiles.ts` (everyone with a profile page).

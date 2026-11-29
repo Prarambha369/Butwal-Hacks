@@ -123,7 +123,7 @@ const HACKDAY_IMPACT =
 
 /** Square raster logo copied from the HackDay site, resized to 256 px WebP. */
 function hackdayLogo(file: string): PartnerLogo {
-  return { light: `/partners/${file}.webp`, width: 256, height: 256 };
+  return { light: `/partners/${file}.webp`, width: 256, height: 256, plate: true };
 }
 
 /**
@@ -136,7 +136,8 @@ function hackdaySponsor(p: {
   name: string;
   role: string;
   tier: SponsorTier;
-  logo: string;
+  /** HackDay raster file name, or an official vector logo. */
+  logo: string | PartnerLogo;
   detail?: string;
   about?: string;
   url?: string;
@@ -147,7 +148,7 @@ function hackdaySponsor(p: {
     slug: p.slug,
     name: p.name,
     url: p.url,
-    logo: hackdayLogo(p.logo),
+    logo: typeof p.logo === "string" ? hackdayLogo(p.logo) : p.logo,
     relationship: "supporter",
     summary: `${p.role} of HackDay Butwal, the free one-day hackathon Butwal Hacks ran in January 2026.`,
     about: p.about,
@@ -362,7 +363,7 @@ export const PARTNER_PROFILES: readonly PartnerProfile[] = [
     slug: "google-gemini",
     name: "Google Gemini",
     url: "https://gemini.google.com/",
-    logo: { light: "/partners/google-gemini.svg", width: 288, height: 65, wordmark: true, plate: true },
+    logo: { light: "/partners/google-gemini.svg", dark: "/partners/google-gemini-dark.svg", width: 288, height: 65, wordmark: true },
     relationship: "supporter",
     summary:
       "Main Event Partner of HackDay Butwal: teams built with the Gemini API and competed for a Best Use of Gemini API prize.",
@@ -388,7 +389,7 @@ export const PARTNER_PROFILES: readonly PartnerProfile[] = [
     slug: "elevenlabs",
     name: "ElevenLabs",
     url: "https://elevenlabs.io/",
-    logo: { light: "/partners/elevenlabs.webp", width: 256, height: 256 },
+    logo: { light: "/partners/elevenlabs-black.svg", dark: "/partners/elevenlabs-white.svg", width: 694, height: 90, wordmark: true },
     relationship: "supporter",
     summary:
       "Prize partner of HackDay Butwal: every participating team got ElevenLabs access, and the winners got longer plans.",
@@ -466,7 +467,8 @@ export const PARTNER_PROFILES: readonly PartnerProfile[] = [
     name: "Notion",
     role: "Work Space Partner",
     tier: "partner",
-    logo: "notion",
+    // Official lockup from notion.com; black only, so it sits on a light plate in dark mode.
+    logo: { light: "/partners/notion.svg", width: 892, height: 254, wordmark: true, plate: true },
     url: "https://www.notion.com/",
     about: "Notion is a connected workspace for notes, documents and projects.",
     // TODO(owner): what Notion provided (e.g. Notion plans for teams).
@@ -528,7 +530,8 @@ export const PARTNER_PROFILES: readonly PartnerProfile[] = [
     name: "Google Developer Groups Kathmandu",
     role: "Outreach Partner",
     tier: "community",
-    logo: "gdg-kathmandu",
+    // Official GDG lockup (gdg.community.dev); white-text original for dark, black text for light.
+    logo: { light: "/partners/gdg-black.svg", dark: "/partners/gdg-white.svg", width: 3003, height: 300, wordmark: true },
     about: "Google Developer Groups Kathmandu is the Kathmandu chapter of Google Developer Groups, a community of developers who meet to learn and build together.",
     detail: "Google Developer Groups Kathmandu supported HackDay Butwal as its Outreach Partner.",
     types: ["outreach"],

@@ -4,7 +4,7 @@ import Breadcrumbs from "@/components/breadcrumbs"
 import { buildPageMetadata } from "@/lib/seo"
 import { ComingSoon } from "@/components/ui/coming-soon"
 import { getActivePartners } from "@/lib/public-reads/partners"
-import { fallbackPartnerLogoSrc, partnerLogoFor } from "@/lib/partner-logos"
+import { fallbackPartnerLogoSrc, logoDisplayHeight, partnerLogoFor } from "@/lib/partner-logos"
 import { PartnerLogoImage } from "@/components/partners/partner-logo-image"
 import { SPONSOR_TIERS, partnerProfileFor, partnersForEvent } from "@/lib/partner-profiles"
 
@@ -55,7 +55,7 @@ export default async function PartnersPage() {
                   <>
                     <span className="flex h-10 items-center justify-center">
                       {logo ? (
-                        <PartnerLogoImage logo={logo} alt={`${partner.name} logo`} height={logo.wordmark && logo.width / logo.height > 3 ? 28 : 40} />
+                        <PartnerLogoImage logo={logo} alt={`${partner.name} logo`} height={logoDisplayHeight(logo, 40)} />
                       ) : fallbackSrc ? (
                         // eslint-disable-next-line @next/next/no-img-element -- maintainer-set logo on an arbitrary host; static export has no optimiser
                         <img src={fallbackSrc} alt={`${partner.name} logo`} height={40} width={40} loading="lazy" decoding="async" className="h-10 w-auto object-contain" />
@@ -137,7 +137,7 @@ export default async function PartnersPage() {
                           >
                             {logo && (
                               <span className="flex h-12 items-center justify-center">
-                                <PartnerLogoImage logo={logo} alt="" height={logo.wordmark && logo.width / logo.height > 3 ? 24 : 48} />
+                                <PartnerLogoImage logo={logo} alt="" height={logoDisplayHeight(logo, 48)} />
                               </span>
                             )}
                             <span className="text-sm font-semibold text-secondary transition-colors group-hover:text-primary">

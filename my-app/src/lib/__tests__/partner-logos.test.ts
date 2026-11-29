@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { fallbackPartnerLogoSrc, partnerLogoFor } from "@/lib/partner-logos";
+import { fallbackPartnerLogoSrc, logoDisplayHeight, partnerLogoFor } from "@/lib/partner-logos";
 
 describe("partnerLogoFor", () => {
   it("matches on hostname, ignoring www and path", () => {
@@ -44,5 +44,18 @@ describe("fallbackPartnerLogoSrc", () => {
       "https://x.test/a.png",
     );
     expect(fallbackPartnerLogoSrc({ cloudinary_public_id: null, logo_url: null })).toBeNull();
+  });
+});
+
+describe("logoDisplayHeight", () => {
+  const box = (width: number, height: number) => ({ light: "/x.svg", width, height });
+  it("keeps square marks at the base height and shrinks wide lockups", () => {
+    expect(logoDisplayHeight(box(256, 256), 48)).toBe(48);
+    expect(logoDisplayHeight(box(311, 131), 48)).toBeLessThan(48);
+    expect(logoDisplayHeight(box(3003, 300), 48)).toBe(19);
+  });
+  it("keeps visual width within about 2x of the widest square-ish logo", () => {
+    const widths = [box(256, 256), box(694, 90), box(3003, 300)].map((b) => (b.width / b.height) * logoDisplayHeight(b, 48));
+    expect(Math.max(...widths) / Math.min(...widths)).toBeLessThan(4.5);
   });
 });

@@ -100,13 +100,41 @@ describe("migration 152 (HackDay sponsors on the strip)", () => {
     for (const r of rows) expect(Number(r[4])).toBeGreaterThanOrEqual(1000);
   });
 
+  // Migration 153 later moves some rows to official SVGs.
+  const sql153 = readFileSync(join(process.cwd(), "..", "supabase/migrations/153_partners_vector_logos.sql"), "utf8");
+  const moved = new Map([...sql153.matchAll(/SET logo_url = '([^']+)'\s+WHERE logo_url = '([^']+)'/g)].map((m) => [m[2], m[1]]));
+
   it("maps every row to a profile page and a committed logo", () => {
-    for (const [, name, logo, href] of rows) {
+    expect(moved.size).toBe(3);
+    for (const [, name, original, href] of rows) {
+      const logo = moved.get(original) ?? original;
       const profile = partnerProfileFor({ name, href: href === "NULL" ? null : href.slice(1, -1) });
       expect(profile, name).not.toBeNull();
       expect(profile!.host, name).toBeUndefined();
       expect(existsSync(join(process.cwd(), "public", logo)), logo).toBe(true);
       expect(profile!.logo?.light, name).toBe(logo);
+    }
+  });
+});
+
+describe("partner logo files", () => {
+  const svgs = PARTNER_PROFILES.flatMap((p) => {
+    const logo = p.logo ?? partnerLogoFor(p.url);
+    return [logo?.light, logo?.dark].filter((f): f is string => Boolean(f?.endsWith(".svg")));
+  });
+
+  it("uses official vectors for the partners that publish them", () => {
+    for (const slug of ["google-gemini", "elevenlabs", "notion", "gdg-kathmandu", "major-league-hacking", "github-education", "hack-foundation", "jukebox"]) {
+      const p = getPartnerProfile(slug)!;
+      expect((p.logo ?? partnerLogoFor(p.url))!.light, slug).toMatch(/\.svg$/);
+    }
+  });
+
+  it("serves sanitised SVGs: no scripts, handlers, external refs or embedded rasters", () => {
+    for (const file of new Set(svgs)) {
+      const svg = readFileSync(join(process.cwd(), "public", file), "utf8");
+      expect(svg, file).not.toMatch(/<script|<image|<foreignObject|\son[a-z]+=|(?:xlink:)?href=["'](?:https?:|data:)/i);
+      expect(svg, file).toMatch(/viewBox=/);
     }
   });
 });
