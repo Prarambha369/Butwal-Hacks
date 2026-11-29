@@ -100,7 +100,7 @@ export function EnhancedContactForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6" aria-busy={sending}>
       {/* Honeypot: hidden from people and assistive tech; bots fill it in. */}
-      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+      <div aria-hidden="true" className="sr-only">
         <label htmlFor="website">Website</label>
         <input
           id="website"
