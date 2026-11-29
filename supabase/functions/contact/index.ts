@@ -6,7 +6,9 @@ import { type ContactEnv, handleContact } from "./handler.ts";
 const ENV_KEYS: (keyof ContactEnv)[] = [
   "RESEND_API_KEY",
   "SLACK_WEBHOOK_URL",
+  "SLACK_EMAIL_CHANNEL",
   "CONTACT_TO",
+  "CONTACT_EMAIL",
   "CONTACT_FROM",
   "CONTACT_ALLOWED_ORIGINS",
   "CONTACT_IP_SALT",

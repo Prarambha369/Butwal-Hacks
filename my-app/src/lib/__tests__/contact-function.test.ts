@@ -222,6 +222,66 @@ describe("handleContact", () => {
     expect(sent.from).toBe("X <x@mail.butwalhacks.com>");
   });
 
+  it("falls back to CONTACT_EMAIL when CONTACT_TO is unset", async () => {
+    const f = mockFetch();
+    await handleContact(req(valid), { env: { ...baseEnv, CONTACT_EMAIL: "old@butwalhacks.com" }, fetch: f });
+    expect(JSON.parse(String(callsTo(f, "api.resend.com")[0][1]?.body)).to).toEqual(["old@butwalhacks.com"]);
+  });
+
+  it("sends a separate plain-text copy to SLACK_EMAIL_CHANNEL", async () => {
+    const f = mockFetch();
+    const res = await handleContact(req({ ...valid, subject: "Ping @channel please" }), {
+      env: { ...baseEnv, SLACK_WEBHOOK_URL: undefined, SLACK_EMAIL_CHANNEL: "abc@team.slack.com" },
+      fetch: f,
+    });
+    expect(res.status).toBe(200);
+    const sends = callsTo(f, "api.resend.com").map(([, init]) => JSON.parse(String(init?.body)));
+    expect(sends).toHaveLength(2);
+    expect(sends[0].to).toEqual(["contact@butwalhacks.com"]);
+    const slackCopy = sends[1];
+    expect(slackCopy.to).toEqual(["abc@team.slack.com"]);
+    expect(slackCopy.html).toBeUndefined();
+    expect(slackCopy.text).toContain("sita@example.com");
+    expect(slackCopy.text).toContain("@\u200Bchannel");
+    expect(callsTo(f, "hooks.slack.com")).toHaveLength(0);
+  });
+
+  it("still succeeds when the Slack channel email fails", async () => {
+    let n = 0;
+    const f = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/rpc/")) return new Response("true");
+      if (url.includes("api.resend.com")) {
+        n += 1;
+        const body = JSON.parse(String(init?.body));
+        if (body.to[0] === "abc@team.slack.com") throw new Error("bounce");
+        return new Response('{"id":"x"}');
+      }
+      return new Response("ok");
+    });
+    const res = await handleContact(req(valid), {
+      env: { ...baseEnv, SLACK_EMAIL_CHANNEL: "abc@team.slack.com" },
+      fetch: f as unknown as typeof fetch,
+    });
+    expect(res.status).toBe(200);
+    expect(n).toBe(2);
+  });
+
+  it("fails when the team email fails even if the Slack channel email works", async () => {
+    const f = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/rpc/")) return new Response("true");
+      const body = JSON.parse(String(init?.body ?? "{}"));
+      if (url.includes("api.resend.com") && body.to?.[0] === "contact@butwalhacks.com") return new Response("{}", { status: 500 });
+      return new Response("{}");
+    });
+    const res = await handleContact(req(valid), {
+      env: { ...baseEnv, SLACK_EMAIL_CHANNEL: "abc@team.slack.com" },
+      fetch: f as unknown as typeof fetch,
+    });
+    expect(res.status).toBe(502);
+  });
+
   it("still succeeds when Slack fails", async () => {
     const f = mockFetch({ slack: new Error("network down") });
     const res = await handleContact(req(valid), { env: baseEnv, fetch: f });

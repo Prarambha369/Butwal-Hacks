@@ -15,9 +15,9 @@ there. This function is that route's logic on Supabase's free Edge Functions.
 | Validation | name 2–100, email ≤254, subject 3–150, message 10–5000 characters; body ≤16 KB; control and bidi characters stripped |
 | Honeypot | a hidden `website` field; if filled, the function answers `200` and sends nothing |
 | Rate limit | 5 messages per 10 minutes per salted SHA-256 of the caller IP (`contact_rate_limit_hit`, migration `154`). Fails open |
-| Email | Resend, to `CONTACT_TO`, from `CONTACT_FROM`, `reply_to` = the visitor. Plain text plus escaped HTML |
-| Slack | incoming webhook; name, email, subject, first 300 characters, timestamp. `&`, `<`, `>` escaped and `@channel/@here/@everyone` defused |
-| Result | `200` when the email was accepted (Slack is best effort); `502` when Resend failed; `503` when `RESEND_API_KEY` is unset |
+| Email | Resend, to `CONTACT_TO` (or `CONTACT_EMAIL`), from `CONTACT_FROM`, `reply_to` = the visitor. Plain text plus escaped HTML |
+| Slack | as in the old Vercel setup, a separate plain-text Resend email to the channel's "email to channel" address (`SLACK_EMAIL_CHANNEL`). Optionally also an incoming webhook (`SLACK_WEBHOOK_URL`). Both carry name, email, subject, first 300 characters and a timestamp, with `@channel/@here/@everyone` defused (and `&`, `<`, `>` escaped for the webhook) |
+| Result | `200` when the email was accepted (both Slack paths are best effort); `502` when Resend failed; `503` when `RESEND_API_KEY` is unset |
 
 Nothing is stored except the rate-limit hash, which is pruned after a day.
 Logs carry status codes and the topic only, never names, addresses or text.
@@ -30,16 +30,17 @@ Set on the Supabase project (Dashboard → Edge Functions → Secrets, or the CL
 | Name | Required | Value |
 |------|----------|-------|
 | `RESEND_API_KEY` | yes | Resend API key with sending access to `mail.butwalhacks.com` |
-| `SLACK_WEBHOOK_URL` | no | Slack incoming-webhook URL for the channel that should be notified |
-| `CONTACT_TO` | no | Recipient(s), comma-separated. Default `contact@butwalhacks.com` |
+| `SLACK_EMAIL_CHANNEL` | no | Slack "email to channel" address (old setup). Gets a plain-text copy via Resend |
+| `SLACK_WEBHOOK_URL` | no | Slack incoming-webhook URL, as an alternative or addition |
+| `CONTACT_TO` | no | Recipient(s), comma-separated. Falls back to `CONTACT_EMAIL` (the old Vercel name), then `contact@butwalhacks.com` |
 | `CONTACT_FROM` | no | Sender. Default `Butwal Hacks Contact <contact@mail.butwalhacks.com>` (verified in Resend) |
 | `CONTACT_IP_SALT` | no | Random string for the IP hash. Falls back to the service-role key |
 | `CONTACT_ALLOWED_ORIGINS` | no | Extra comma-separated origins, e.g. `http://localhost:3000` for testing |
 
 ```bash
-supabase link --project-ref <project-ref>
+supabase link --project-ref ieagwnhsgjtbqlwptgei
 supabase secrets set RESEND_API_KEY=<resend key> \
-  SLACK_WEBHOOK_URL=<slack webhook url> \
+  SLACK_EMAIL_CHANNEL=<slack email-to-channel address> \
   CONTACT_TO=contact@butwalhacks.com \
   CONTACT_IP_SALT="$(openssl rand -hex 32)"
 # No manual `supabase db push`: the Deploy workflow applies migration 154 on merge to main.

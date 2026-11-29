@@ -108,7 +108,12 @@ export function escapeSlack(s: string): string {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/@(channel|here|everyone)/gi, "@​$1");
+    .replace(/@(channel|here|everyone)/gi, "@\u200B$1");
+}
+
+/** Defuses @channel/@here/@everyone without HTML-style escaping (for plain-text email). */
+export function defuseMentions(s: string): string {
+  return s.replace(/@(channel|here|everyone)/gi, "@\u200B$1");
 }
 
 const TOPIC_LABELS: Record<Topic, string> = {
@@ -151,6 +156,31 @@ export function buildEmail(
   };
 }
 
+/**
+ * Plain-text copy for a Slack "email to channel" address. Slack renders the
+ * email itself, so no mrkdwn is involved; the body is the same summary the
+ * webhook gets. Mentions are defused in case Slack ever parses them.
+ */
+export function buildSlackEmail(m: ContactMessage, opts: { from: string; to: string; receivedAt: string }) {
+  const preview = m.message.length > 300 ? `${m.message.slice(0, 300)}…` : m.message;
+  return {
+    from: opts.from,
+    to: [opts.to],
+    reply_to: m.email,
+    subject: `[Contact · ${TOPIC_LABELS[m.topic]}] ${m.subject}`,
+    text: defuseMentions(
+      [
+        `New contact message (${TOPIC_LABELS[m.topic]})`,
+        `From: ${m.name} (${m.email})`,
+        `Subject: ${m.subject}`,
+        `Received: ${opts.receivedAt}`,
+        "",
+        preview,
+      ].join("\n"),
+    ),
+  };
+}
+
 export function buildSlackPayload(m: ContactMessage, receivedAt: string) {
   const preview = m.message.length > 300 ? `${m.message.slice(0, 300)}…` : m.message;
   const text =
@@ -166,7 +196,11 @@ export function buildSlackPayload(m: ContactMessage, receivedAt: string) {
 export interface ContactEnv {
   RESEND_API_KEY?: string;
   SLACK_WEBHOOK_URL?: string;
+  /** Slack "email to channel" address; gets a plain-text copy via Resend. */
+  SLACK_EMAIL_CHANNEL?: string;
   CONTACT_TO?: string;
+  /** Name the old Vercel setup used; read when CONTACT_TO is unset. */
+  CONTACT_EMAIL?: string;
   CONTACT_FROM?: string;
   /** Extra comma-separated origins, e.g. http://localhost:3000 for local testing. */
   CONTACT_ALLOWED_ORIGINS?: string;
@@ -321,15 +355,31 @@ export async function handleContact(req: Request, deps: Deps): Promise<Response>
   }
 
   const receivedAt = (deps.now?.() ?? new Date()).toISOString();
-  const to = (env.CONTACT_TO || DEFAULT_CONTACT_TO).split(",").map((s) => s.trim()).filter(Boolean);
-  const email = buildEmail(result.data, { from: env.CONTACT_FROM || DEFAULT_CONTACT_FROM, to, receivedAt });
+  const to = (env.CONTACT_TO || env.CONTACT_EMAIL || DEFAULT_CONTACT_TO)
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const from = env.CONTACT_FROM || DEFAULT_CONTACT_FROM;
+  const email = buildEmail(result.data, { from, to, receivedAt });
+  const resendHeaders = { "Content-Type": "application/json", Authorization: `Bearer ${env.RESEND_API_KEY}` };
 
   const emailSend = deps.fetch("https://api.resend.com/emails", {
     method: "POST",
     signal: AbortSignal.timeout(8_000),
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.RESEND_API_KEY}` },
+    headers: resendHeaders,
     body: JSON.stringify(email),
   });
+  // The old production setup: a separate plain-text copy to the Slack
+  // channel's "email to channel" address. Separate send, so a Slack bounce
+  // never affects the team's copy.
+  const slackEmailSend = env.SLACK_EMAIL_CHANNEL
+    ? deps.fetch("https://api.resend.com/emails", {
+        method: "POST",
+        signal: AbortSignal.timeout(8_000),
+        headers: resendHeaders,
+        body: JSON.stringify(buildSlackEmail(result.data, { from, to: env.SLACK_EMAIL_CHANNEL.trim(), receivedAt })),
+      })
+    : Promise.resolve(null);
   const slackSend = env.SLACK_WEBHOOK_URL
     ? deps.fetch(env.SLACK_WEBHOOK_URL, {
         method: "POST",
@@ -340,7 +390,7 @@ export async function handleContact(req: Request, deps: Deps): Promise<Response>
     : Promise.resolve(null);
 
   // Independent: a Slack outage never blocks the email, and vice versa.
-  const [emailRes, slackRes] = await Promise.allSettled([emailSend, slackSend]);
+  const [emailRes, slackEmailRes, slackRes] = await Promise.allSettled([emailSend, slackEmailSend, slackSend]);
 
   const emailOk = emailRes.status === "fulfilled" && emailRes.value.ok;
   if (!emailOk) {
@@ -348,12 +398,14 @@ export async function handleContact(req: Request, deps: Deps): Promise<Response>
       status: emailRes.status === "fulfilled" ? emailRes.value.status : "network",
     });
   }
-  if (env.SLACK_WEBHOOK_URL) {
-    const slackOk = slackRes.status === "fulfilled" && slackRes.value?.ok === true;
-    if (!slackOk) {
-      deps.log?.("warn", "slack notification failed", {
-        status: slackRes.status === "fulfilled" ? slackRes.value?.status : "network",
-      });
+  const sideChannels: [string | undefined, typeof slackRes, string][] = [
+    [env.SLACK_EMAIL_CHANNEL, slackEmailRes, "slack channel email failed"],
+    [env.SLACK_WEBHOOK_URL, slackRes, "slack webhook failed"],
+  ];
+  for (const [configured, res, msg] of sideChannels) {
+    if (!configured) continue;
+    if (!(res.status === "fulfilled" && res.value?.ok === true)) {
+      deps.log?.("warn", msg, { status: res.status === "fulfilled" ? res.value?.status : "network" });
     }
   }
 
