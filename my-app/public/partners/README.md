@@ -22,3 +22,29 @@ Adding a partner: drop the official file here, add a row to the table above,
 and add an entry keyed by the partner's hostname in `src/lib/partner-logos.ts`.
 Partners without an entry fall back to the Cloudinary or `logo_url` logo set
 in the maintainer dashboard.
+
+## HackDay Butwal sponsor logos
+
+Copied from the HackDay Butwal site (repo `Prarambha369/hackday`, `public/sponsors/`, as used on
+https://hackday.butwalhacks.com), resized to 256 px square WebP (`magick -resize 256x256 -quality 82`).
+`google-gemini.svg` is the HackDay copy of Google's Gemini wordmark, unchanged except for a dropped
+CSS class; its text uses `currentColor`, so it sits on a light plate in dark mode. These are mapped
+to partners in `src/lib/partner-profiles.ts`, not in `partner-logos.ts`.
+
+| File | Partner |
+|------|---------|
+| `google-gemini.svg` | Google Gemini |
+| `ican-education.webp` | iCAN Education Services |
+| `al-qayyoom-biryani.webp` | Al Qayyoom Biryani |
+| `al-habibi.webp` | Al-Habibi |
+| `singapore-beverages.webp` | Singapore Beverages Nepal |
+| `lumbini-world-school.webp` | Lumbini World School |
+| `notion.webp` | Notion |
+| `xyz.webp` | gen.xyz |
+| `friends-cinemas.webp` | Friends Cinemas |
+| `nayan-eye-care.webp` | Nayan Eye Care Center |
+| `bhoj-deals.webp` | Bhoj Deals |
+| `36-riverside.webp` | 36 Riverside |
+| `gdg-kathmandu.webp` | Google Developer Groups Kathmandu |
+| `csit-rupandehi.webp` | CSIT Association of Nepal, Rupandehi |
+| `csit-bmc.webp` | CSIT Association of BMC |

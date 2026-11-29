@@ -225,4 +225,32 @@ export function breadcrumbListJsonLd(crumbs: BreadcrumbCrumb[]) {
   };
 }
 
+/**
+ * WebPage about one partner, with the partner as an Organization node
+ * (name, url, logo) so search engines can tie our page to their entity. Only
+ * fields we actually hold are emitted: no url until the owner confirms one.
+ */
+export function partnerPageJsonLd(
+  p: { slug: string; name: string; url?: string; metaDescription: string },
+  logoPath?: string,
+) {
+  const pageUrl = `${SITE_URL}/partners/${p.slug}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": pageUrl,
+    url: pageUrl,
+    name: `${p.name} and Butwal Hacks`,
+    description: p.metaDescription,
+    publisher: { "@id": ORG_ID },
+    about: {
+      "@type": "Organization",
+      "@id": `${pageUrl}#organization`,
+      name: p.name,
+      ...(p.url ? { url: p.url, sameAs: [p.url] } : {}),
+      ...(logoPath ? { logo: `${SITE_URL}${logoPath}` } : {}),
+    },
+  };
+}
+
 export { organization as organizationJsonLd, ORG_ID as ORGANIZATION_ID };

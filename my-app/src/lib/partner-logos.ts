@@ -60,7 +60,8 @@ const LOGOS: Record<string, PartnerLogo> = {
 /** mlh.io and mlh.com are the same organisation. */
 const ALIASES: Record<string, string> = { "mlh.io": "mlh.com" };
 
-export function partnerLogoFor(href: string | null | undefined): PartnerLogo | null {
+/** Normalised hostname of a partner link (no www, aliases resolved), or null. */
+export function partnerHost(href: string | null | undefined): string | null {
   if (!href) return null;
   let host: string;
   try {
@@ -68,7 +69,12 @@ export function partnerLogoFor(href: string | null | undefined): PartnerLogo | n
   } catch {
     return null;
   }
-  return LOGOS[ALIASES[host] ?? host] ?? null;
+  return ALIASES[host] ?? host;
+}
+
+export function partnerLogoFor(href: string | null | undefined): PartnerLogo | null {
+  const host = partnerHost(href);
+  return host ? (LOGOS[host] ?? null) : null;
 }
 
 /**
