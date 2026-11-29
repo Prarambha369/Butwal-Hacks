@@ -125,7 +125,7 @@ If you have a complaint, please contact us first at **contact@butwalhacks.com**.
 ## General
 
 - **Electronic notices.** We may send you notices by email or by posting them on the website. These count as written notice.
-- **Accessibility.** We aim to meet WCAG 2.1 level AA. If something on the site is hard to use, tell us at contact@butwalhacks.com.
+- **Accessibility.** We aim to meet WCAG 2.1 level AA [To be confirmed]. If something on the site is hard to use, tell us at contact@butwalhacks.com.
 - **Whole agreement.** These Terms, with the policies they mention, are the whole agreement between you and us about the Services.
 - **Severability.** If a court finds part of these Terms unenforceable, the rest still applies.
 - **No waiver.** If we do not enforce a term straight away, we can still enforce it later.

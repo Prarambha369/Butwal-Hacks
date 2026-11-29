@@ -10,7 +10,7 @@
 
 ## Summary
 
-- **The public website (www.butwalhacks.com) collects very little.** It is a static site. There are no accounts, sign-ins or forms that send us data on it right now.
+- **The public website (www.butwalhacks.com) collects very little.** It is a static site. While the app is paused there is no sign-in, and nothing you type into the website is stored.
 - **Analytics only run if you say yes.** We use PostHog for analytics. It loads only after you press "Accept" on the cookie banner.
 - **Accounts and event registration are paused.** The Butwal Hacks app (app.butwalhacks.com) is under maintenance until 26 December 2026. This policy explains what it collects when it returns, so nothing changes without notice.
 - **We never sell your data**, never use it for advertising, and never build advertising profiles.
@@ -50,9 +50,10 @@ Mapping each commitment here onto Nepali law is an open item for a Nepal-qualifi
 | Technical data | IP address, browser and device type, the page you asked for, the time of the request | Your browser sends it to our hosting provider, Cloudflare, with every request |
 | Analytics data, **only if you accept** | Pages viewed, time on page, referring site, approximate location from your IP address, device and browser details, page performance | PostHog, after you press "Accept" on the cookie banner |
 | Preferences | Your theme, language and cookie choice | Stored in your own browser. It is not sent to us (see the [Cookie Notice](COOKIE_POLICY.md)) |
+| What you type into website features that use our app | A search, a question to the assistant, a feedback message | Search, the assistant, the feedback button, live statistics and the sign-in check call app.butwalhacks.com from your browser. While the app is paused these requests fail and nothing is stored, though our app host (Vercel) receives the request and your IP address |
 | Messages you send us | Your name, email address, and what you write | When you email us or message us on social media |
 
-The website has no sign-in and no form that sends personal data to us while the app is under maintenance.
+While the app is under maintenance, the website has no sign-in and stores nothing you type into it.
 
 ### When accounts and event registration return
 
@@ -67,6 +68,7 @@ When app.butwalhacks.com returns, it collects the following:
 | Reports | A conduct or cheating report you file. You can file it anonymously | To handle the concern |
 | Event safety data, **only for in-person events** | An emergency contact and support needs, given by you or your guardian | To keep you safe at the event. Destroyed within 30 days of the event ending |
 | Technical and security data | IP address, request logs, error reports | Security, abuse prevention and fixing faults |
+| Analytics linked to your account, **only if you accepted analytics** | Your account identifier, name and email address, attached to your PostHog analytics so we can see which features members use | Improving the app |
 
 ### Information we do not want
 
@@ -103,21 +105,23 @@ We do not use automated decision-making that has legal or similarly significant 
 | **Cloudflare** (Cloudflare Pages) | Hosts the website. Processes every request, including your IP address, for delivery and security | Global network |
 | **PostHog**, only if you accept analytics | Analytics data | [To be confirmed: United States or EU region] |
 | **Cloudinary** and other image hosts | Some images on the site load from Cloudinary or another image host, which receives your IP address and browser details when your browser fetches the image | United States / global |
+| **Vercel** | Hosts app.butwalhacks.com. Website features such as search, the assistant, feedback and live statistics call it from your browser, so it receives the request and your IP address. While the app is paused, these requests fail | United States / global |
 
 ### Additional providers when the app returns
 
 | Provider | What they process | Where |
 |---|---|---|
-| **Vercel** | Hosts the app. Request logs and IP addresses | United States / global |
 | **Auth0** | Sign-in and your identity profile | United States / EU |
 | **Supabase** | Our database: profiles, events, teams, registrations, consent records | United States |
 | **Cloudinary** | Images and video you upload | United States / EU |
 | **Resend** | Your email address and the emails we send you | United States |
 | **Groq** | Questions you type into the AI assistant, plus excerpts of our own public content. Not your account data | United States |
+| **Google (Gemini)**, if enabled | The text of an assistant question, to find the most relevant pages on our site | United States |
 | **Sentry** | Error reports and sampled session replays, with all text masked | United States |
 | **Upstash** | IP addresses, held briefly to rate-limit requests | United States |
 | **Google**, only if you connect it | Calendar access tokens and the events we add to your calendar | United States |
 | **Open Collective** | Sponsorship and bounty payout records | United States |
+| **Slack** and **Discord** | Notifications to our team about activity, such as a newly published event or post, which can include a member's name | United States |
 
 ### Other people we share with
 
@@ -160,7 +164,7 @@ You can ask us to:
 - **transfer** a copy to you or to another organisation in a machine-readable format
 - **withdraw consent** at any time. This does not affect anything we did before you withdrew it
 
-**How to ask.** Email **tech@butwalhacks.com**. Tell us what you want and give us enough detail to find your data. We may ask you to confirm your identity. A parent or guardian can make a request for a child. We aim to reply within 30 days. [DATA_SUBJECT_RIGHTS.md](DATA_SUBJECT_RIGHTS.md) describes the process in full.
+**How to ask.** Email **tech@butwalhacks.com**. Tell us what you want and give us enough detail to find your data. We may ask you to confirm your identity. A parent or guardian can make a request for a child. We aim to reply within 30 days [To be confirmed]. [DATA_SUBJECT_RIGHTS.md](DATA_SUBJECT_RIGHTS.md) describes the process in full.
 
 **Other choices**
 

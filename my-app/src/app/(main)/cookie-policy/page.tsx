@@ -150,6 +150,7 @@ export default function CookieNoticePage() {
               ["__session, __txn_*", "Auth0", "Keeps you signed in, and protects the sign-in redirect. Strictly necessary"],
               ["bh:role-selected, bh:wizard-dismissed, bh:profile-guide-dismissed, bh-onboarding-tour-done", "Butwal Hacks", "Remember your progress through dashboard set-up"],
               ["bh-signed-up-<account id>", "Butwal Hacks", "Stops a first sign-in being counted twice in analytics. Only with analytics consent"],
+              ["PostHog (as above)", "PostHog", "If you accepted analytics and sign in, your analytics are linked to your account identifier, name and email address"],
               ["Error monitoring", "Sentry", "Error reports and sampled session replays, with all text masked"],
               ["Calendar connection", "Google", "Only if you connect Google Calendar"],
             ]}

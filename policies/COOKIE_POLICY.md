@@ -58,6 +58,7 @@ The app (app.butwalhacks.com) is under maintenance until 26 December 2026. When 
 | Auth0 login cookies | Auth0 | Run the sign-in page on Auth0's login domain | Session or persistent |
 | `bh:role-selected`, `bh:wizard-dismissed`, `bh:profile-guide-dismissed`, `bh-onboarding-tour-done` | Butwal Hacks (`localStorage`) | Remember your progress through dashboard set-up, so you are not asked again | Until you clear them |
 | `bh-signed-up-<account id>` | Butwal Hacks (`localStorage`) | Stops a first sign-in from being counted twice in analytics. Set only if you accepted analytics | Until you clear it |
+| PostHog (as above) | PostHog | If you accepted analytics and sign in, your analytics are linked to your account identifier, name and email address | Up to 1 year |
 | Error monitoring | Sentry | Error reports and sampled session replays, with all text masked, so we can fix faults | As set by Sentry |
 | Calendar connection | Google | Only if you choose to connect Google Calendar | As set by Google |
 

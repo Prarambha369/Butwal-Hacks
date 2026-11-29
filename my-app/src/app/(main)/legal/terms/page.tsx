@@ -213,7 +213,7 @@ export default function TermsOfUsePage() {
       title: "13. General",
       content: (
         <p>
-          We may send notices by email or on the website. We aim to meet WCAG 2.1 AA; tell us if
+          We may send notices by email or on the website. We aim to meet WCAG 2.1 AA <strong>[To be confirmed]</strong>; tell us if
           something is hard to use. If part of these Terms is unenforceable, the rest still applies.
           We may transfer these Terms to a registered Butwal Hacks legal entity.
         </p>
