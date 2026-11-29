@@ -33,8 +33,8 @@ export default function StepsStrip() {
     <section className="border-b border-border bg-background py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-4">
         <div className="text-center max-w-xl mx-auto mb-10 space-y-3">
-          <div aria-hidden="true" className="flex justify-center">
-            <Ballu emotion="explain" size={72} alt="Mr. Ballu, the Butwal Hacks mascot, explaining the steps" />
+          <div className="flex justify-center">
+            <Ballu emotion="explain" size={72} alt={t("mascot.alt.explaining", locale)} />
           </div>
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.3em] text-primary-red">
             {t("home.steps.badge", locale)}

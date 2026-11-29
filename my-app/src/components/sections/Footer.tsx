@@ -118,7 +118,7 @@ export default function Footer() {
         {/* Brand Mark — mascot sits above the wordmark so the two marks are
             never fighting for the same optical baseline. */}
         <div className="flex flex-col items-center gap-2 border-t border-border py-12 text-center">
-          <Ballu emotion="flag" size={96} className="mb-1" alt="Mr. Ballu, the Butwal Hacks mascot, waving the bh flag" />
+          <Ballu emotion="flag" size={96} className="mb-1" alt={t("mascot.alt.flag", locale)} />
           <span className="font-black text-4xl md:text-6xl tracking-tighter text-primary">
             Butwal<span className="text-primary-red">Hacks</span>
           </span>

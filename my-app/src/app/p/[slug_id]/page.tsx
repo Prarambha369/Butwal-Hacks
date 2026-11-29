@@ -76,7 +76,7 @@ export default async function ProfilePage({ params }: Props) {
   return (
     <main className="min-h-dvh bg-background pt-24 pb-12 px-6 md:px-20">
       {/* No /p index page: the trail is Home > profile. */}
-      <BreadcrumbJsonLd crumbs={[{ name: profile.full_name ?? profile.bh_id, path: `/p/${profile.bh_id}` }]} />
+      <BreadcrumbJsonLd crumbs={[{ name: profile.full_name?.trim() || profile.bh_id, path: `/p/${profile.bh_id}` }]} />
       <ProfileClient
         profile={profile}
         projects={projects}

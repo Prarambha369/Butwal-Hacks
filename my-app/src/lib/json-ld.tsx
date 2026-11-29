@@ -17,7 +17,9 @@ function escapeJsonLd(raw: string): string {
   // Replace </ with <\/ (backslash-escaped slash is valid JSON but safe in HTML)
   // Also escape HTML comments <!-- which could also break parsing
   return raw
-    .replace(/<\/script>/gi, '<\\/script>')
+    // Every `</`, not just `</script>`: no closing tag of any kind can end
+    // the script element early.
+    .replace(/<\//g, '<\\/')
     .replace(/<!--/g, '<\\!--')
     .replace(/-->/g, '--\\>');
 }
