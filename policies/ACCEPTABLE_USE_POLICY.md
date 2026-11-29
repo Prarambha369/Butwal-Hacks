@@ -10,7 +10,7 @@
 
 The rules for using the Platform at all — the site, our APIs, the public badge, and the workspaces. This is a technical document: it says what breaks the service or harms people, rather than what is in good taste.
 
-It is part of the [Terms of Service](TERMS_OF_SERVICE.md). Breaking it is a breach of those terms.
+It is part of the [Terms of Use](TERMS_OF_SERVICE.md). Breaking it is a breach of those terms.
 
 ## The short version
 

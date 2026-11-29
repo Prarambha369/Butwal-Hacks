@@ -111,7 +111,6 @@ const routes = [
   { name: "/teams/[team_id]", path: "@/app/(main)/teams/[team_id]/page" },
 
   // Legal & Static Pages
-  { name: "/legal/privacy", path: "@/app/(main)/legal/privacy/page" },
   { name: "/legal/terms", path: "@/app/(main)/legal/terms/page" },
 
   // Docs Pages

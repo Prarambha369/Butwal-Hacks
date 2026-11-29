@@ -7,46 +7,64 @@ import { Ballu } from '@/components/mascot/ballu';
 import { useLanguage } from '@/components/language-provider';
 import { t } from '@/lib/i18n';
 
+// Five groups, each link listed once. App paths (portal, transparency) are
+// left out while the app is under maintenance: on www they only show the
+// maintenance page. Legal names match the page titles and the sitemap.
 const sitemapGroups = [
   {
-    labelKey: 'footer.events_projects',
+    id: 'events',
+    labelKey: 'footer.events',
     links: [
       { nameKey: 'footer.all_events', href: '/events' },
+      { nameKey: 'footer.initiatives', href: '/events#initiatives' },
       { nameKey: 'footer.event_gallery', href: '/gallery' },
       { nameKey: 'footer.featured_projects', href: '/projects' },
-      { nameKey: 'footer.initiatives', href: '/events#initiatives' },
     ],
   },
   {
+    id: 'community',
     labelKey: 'footer.community',
     links: [
-      { nameKey: 'footer.community_hub', href: '/explore' },
       { nameKey: 'footer.explore_members', href: '/explore' },
       { nameKey: 'footer.chapters', href: '/chapters' },
+      { nameKey: 'footer.mentors', href: '/mentors' },
+      { nameKey: 'footer.partners', href: '/partners' },
+      { nameKey: 'footer.donors', href: '/partners#donors' },
       { nameKey: 'footer.opportunities', href: '/support#opportunities' },
-      { nameKey: 'footer.sponsor_portal', href: '/portal/sponsors' },
     ],
   },
   {
-    labelKey: 'footer.learn_resources',
+    id: 'resources',
+    labelKey: 'footer.resources',
     links: [
       { nameKey: 'footer.blog_insights', href: '/blog' },
       { nameKey: 'footer.resources_page', href: '/learn#resources' },
       { nameKey: 'footer.documentation', href: '/learn#guides' },
-      { nameKey: 'footer.donors', href: '/partners#donors' },
-      { nameKey: 'footer.partners', href: '/partners' },
-      { nameKey: 'footer.annual_report', href: '/transparency?view=report' },
+      { nameKey: 'footer.guides', href: '/guides' },
+      { nameKey: 'footer.sitemap', href: '/sitemap' },
     ],
   },
   {
+    id: 'about',
     labelKey: 'footer.about_section',
     links: [
       { nameKey: 'footer.about_us', href: '/about' },
       { nameKey: 'footer.philosophy', href: '/about#philosophy' },
-      { nameKey: 'footer.sponsor_prospectus', href: '/support' },
-      { nameKey: 'footer.transparency', href: '/transparency' },
       { nameKey: 'footer.governance', href: '/governance' },
+      { nameKey: 'footer.sponsor_prospectus', href: '/support' },
       { nameKey: 'footer.contact_us', href: '/contact' },
+    ],
+  },
+  {
+    id: 'legal',
+    labelKey: 'footer.legal',
+    links: [
+      { nameKey: 'footer.privacy_policy', href: '/policies/privacy' },
+      { nameKey: 'footer.terms_of_use', href: '/legal/terms' },
+      { nameKey: 'footer.cookie_notice', href: '/cookie-policy' },
+      { nameKey: 'footer.code_of_conduct', href: '/policies/code-of-conduct' },
+      { nameKey: 'footer.hackathon_rules', href: '/policies/hackathon-rules' },
+      { nameKey: 'footer.all_policies', href: '/policies' },
     ],
   },
 ];
@@ -92,13 +110,19 @@ export default function Footer() {
         </div>
 
         {/* Sitemap Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-10 mb-16">
+        <nav
+          aria-label={t('footer.nav_label', locale)}
+          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-10 mb-16"
+        >
           {sitemapGroups.map((group) => (
-            <div key={group.labelKey} className="space-y-5">
-              <h2 className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+            <div key={group.id} className="space-y-5">
+              <h2
+                id={`footer-${group.id}`}
+                className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground"
+              >
                 {t(group.labelKey, locale)}
               </h2>
-              <ul className="space-y-1">
+              <ul className="space-y-1" aria-labelledby={`footer-${group.id}`}>
                 {group.links.map((link) => (
                   <li key={link.nameKey}>
                     <Link
@@ -113,7 +137,7 @@ export default function Footer() {
               </ul>
             </div>
           ))}
-        </div>
+        </nav>
 
         {/* Brand Mark — mascot sits above the wordmark so the two marks are
             never fighting for the same optical baseline. */}
@@ -128,7 +152,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="pt-8 border-t border-border flex flex-col md:flex-row items-center justify-center gap-6">
           <div className="flex flex-col items-center md:items-start gap-3">
             <p className="text-xs font-mono text-muted-foreground text-center md:text-left">
               {t('footer.copyright', locale).replace('{year}', String(currentYear))}
@@ -137,23 +161,6 @@ export default function Footer() {
               <ThemeToggle />
               <LanguageToggle />
             </div>
-          </div>
-          <div className="flex flex-wrap items-center justify-center md:justify-start gap-1 sm:gap-2 text-[11px] sm:text-xs font-bold text-muted-foreground uppercase tracking-widest">
-            <Link prefetch={false} href="/legal/privacy" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 hover:text-primary-red transition-colors">
-              {t('footer.privacy', locale)}
-            </Link>
-            <Link prefetch={false} href="/legal/terms" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 hover:text-primary-red transition-colors">
-              {t('footer.terms', locale)}
-            </Link>
-            <Link prefetch={false} href="/cookie-policy" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 hover:text-primary-red transition-colors">
-              {t('footer.cookies', locale)}
-            </Link>
-            <Link prefetch={false} href="/policies" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 hover:text-primary-red transition-colors">
-              {t('footer.policies', locale)}
-            </Link>
-            <Link prefetch={false} href="/sitemap" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 hover:text-primary-red transition-colors">
-              {t('footer.sitemap', locale)}
-            </Link>
           </div>
         </div>
       </div>

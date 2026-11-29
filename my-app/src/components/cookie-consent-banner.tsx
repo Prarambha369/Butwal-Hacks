@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils";
 import { X, Shield } from "lucide-react";
 import { Ballu } from "@/components/mascot/ballu";
 
-const CONSENT_KEY = "bh:cookie-consent";
+export const COOKIE_CONSENT_KEY = "bh:cookie-consent";
+const CONSENT_KEY = COOKIE_CONSENT_KEY;
 const CONSENT_GRANTED = "granted";
 const CONSENT_DENIED = "denied";
 
@@ -102,7 +103,7 @@ export default function CookieConsentBanner() {
                   className="inline-flex items-center gap-1 ml-1 text-primary-red hover:underline font-medium"
                 >
                   <Shield className="w-3 h-3" aria-hidden="true" />
-                  Cookie policy
+                  Cookie notice
                 </Link>
               </p>
               <p className="hidden sm:block text-xs text-muted-foreground leading-relaxed max-w-lg">
@@ -113,7 +114,7 @@ export default function CookieConsentBanner() {
                   className="inline-flex items-center gap-1 ml-1 text-primary-red hover:underline font-medium"
                 >
                   <Shield className="w-3 h-3" aria-hidden="true" />
-                  Cookie policy
+                  Cookie notice
                 </Link>
               </p>
 

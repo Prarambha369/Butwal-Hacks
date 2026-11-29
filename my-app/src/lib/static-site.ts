@@ -14,6 +14,7 @@
 import { buildStaticCsp, CSP_REPORT_GROUP, CSP_REPORT_PATH } from "./csp";
 import { TRANSPORT_HEADERS } from "./security-headers";
 import { SITE_REDIRECTS } from "./site-redirects";
+import { POLICIES, unpublishedPolicyRedirect } from "./policy-registry";
 import { isAppMaintenance, MAINTENANCE_PATH } from "./app-maintenance";
 
 export { isAppMaintenance } from "./app-maintenance";
@@ -111,6 +112,14 @@ export function staticRedirectsFile(
   }
   for (const parent of APP_DETAIL_PARENTS) {
     lines.push(maintenance ? `${parent}/:id ${MAINTENANCE_PATH} 200` : `${parent}/:id ${appOrigin}${parent}/:id 302`);
+  }
+  // Policies still under legal review: a real HTTP redirect instead of the
+  // exported page's meta refresh. 302, not 308: they are published in place
+  // later, and a cached permanent redirect would hide them.
+  lines.push("# Unpublished policies (lib/policy-registry.ts) redirect until published.");
+  for (const policy of POLICIES) {
+    if (policy.published) continue;
+    lines.push(`/policies/${policy.slug} ${unpublishedPolicyRedirect(policy)} 302`);
   }
   return `${lines.join("\n")}\n`;
 }

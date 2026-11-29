@@ -24,9 +24,10 @@ export default function LegalDocumentLayout({
   title, summary, lastUpdated, effectiveDate, activePolicy, sections, policyLinks,
 }: LegalDocumentLayoutProps) {
   const links: PolicyNavLink[] = policyLinks ?? [
-    { id: "privacy", label: "Privacy Policy", href: "/legal/privacy" },
-    { id: "terms", label: "Terms of Service", href: "/legal/terms" },
-    { id: "cookie", label: "Cookie Policy", href: "/cookie-policy" },
+    { id: "privacy", label: "Privacy Policy", href: "/policies/privacy" },
+    { id: "terms", label: "Terms of Use", href: "/legal/terms" },
+    { id: "cookie", label: "Cookie Notice", href: "/cookie-policy" },
+    { id: "index", label: "All policies", href: "/policies" },
   ];
 
   return (
@@ -69,7 +70,7 @@ export default function LegalDocumentLayout({
       </aside>
       )}
 
-      <nav className="flex gap-2 mb-8 pb-4 border-b border-border overflow-x-auto">
+      <nav aria-label="Policies" className="flex gap-2 mb-8 pb-4 border-b border-border overflow-x-auto">
         {links.map((link) => (
           <Link
             key={link.id}

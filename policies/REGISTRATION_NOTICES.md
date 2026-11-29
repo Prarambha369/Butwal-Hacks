@@ -8,7 +8,7 @@ require at registration. The wording is ours, and the documents being
 accepted are the ones in this directory — currently drafts pending legal
 review, tracked in [COMPLIANCE_GAPS.md](COMPLIANCE_GAPS.md).
 
-**Policy version: 2026-11-18**
+**Policy version: 2026-11-30**
 
 ## Required — Code of Conduct
 
@@ -38,7 +38,7 @@ Recorded as `event_registrations.privacy_accepted_at`.
 
 Recorded as `event_registrations.marketing_opt_in`. This is optional, it is
 off by default, and it can be withdrawn at any time by emailing
-**privacy@butwalhacks.com**.
+**tech@butwalhacks.com**.
 
 ## Required — Project submission
 

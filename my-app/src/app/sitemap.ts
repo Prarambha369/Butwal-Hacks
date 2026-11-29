@@ -46,7 +46,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/join`, lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
 
     // ─── Tier 4: Reference & Legal (priority 0.5-0.6) ─────
-    { url: `${siteUrl}/legal/privacy`, lastModified: today, changeFrequency: 'yearly', priority: 0.5 },
+    // The Privacy Policy is /policies/privacy (published, emitted below);
+    // /legal/privacy only redirects there. Terms of Use and the Cookie Notice
+    // are served by their summary pages; /policies/terms and /policies/cookies
+    // only redirect to them, so they are not listed either.
     { url: `${siteUrl}/legal/terms`, lastModified: today, changeFrequency: 'yearly', priority: 0.5 },
     { url: `${siteUrl}/cookie-policy`, lastModified: today, changeFrequency: 'yearly', priority: 0.5 },
     { url: `${siteUrl}/policies`, lastModified: today, changeFrequency: 'monthly', priority: 0.6 },

@@ -8,8 +8,10 @@
  *
  * The documents in `policies/` are the governing set: drafts pending legal
  * review, tracked as such in `policies/COMPLIANCE_GAPS.md`. The pages at
- * `/legal/privacy`, `/legal/terms`, and `/cookie-policy` are public-facing
- * summaries of three of them, and they are not the canonical text.
+ * `/legal/terms` and `/cookie-policy` are public-facing summaries of the
+ * Terms of Use and the Cookie Notice, and they are not the canonical text.
+ * The Privacy Policy has no summary: `/legal/privacy` 301s to
+ * `/policies/privacy`, so there is one privacy document, not two.
  *
  * Only documents marked `published` are shown on the site. The others are
  * under review with our legal advisor; see `PolicyMeta.published`.
@@ -25,10 +27,10 @@
  * changes, so that a registration always says which wording the person
  * agreed to.
  */
-export const POLICY_VERSION = "2026-11-18";
+export const POLICY_VERSION = "2026-11-30";
 
 /** Human-readable form of the version above, shown on the policy pages. */
-export const POLICY_LAST_UPDATED = "November 18, 2026";
+export const POLICY_LAST_UPDATED = "November 30, 2026";
 
 /**
  * Format a policy's own version for display.
@@ -99,9 +101,9 @@ export const POLICIES: PolicyMeta[] = [
   },
   {
     slug: "terms",
-    title: "Terms of Service",
+    title: "Terms of Use",
     summary:
-      "The contract of use: what you may do here, who owns what, and how it ends.",
+      "The rules for using our website and services: what you may do, who owns what, and how it ends.",
     file: "policies/TERMS_OF_SERVICE.md",
     published: false,
     redirectTo: "/legal/terms",
@@ -116,8 +118,8 @@ export const POLICIES: PolicyMeta[] = [
   },
   {
     slug: "cookies",
-    title: "Cookie Policy",
-    summary: "Which cookies and local storage we set, and how to refuse them.",
+    title: "Cookie Notice",
+    summary: "Which cookies and browser storage we use, and how to change your choice.",
     file: "policies/COOKIE_POLICY.md",
     published: false,
     redirectTo: "/cookie-policy",

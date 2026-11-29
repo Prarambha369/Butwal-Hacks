@@ -75,7 +75,7 @@ describe("prepareSource", () => {
 
   it("points terms and cookie links at their summary pages", () => {
     expect(prepareSource("[COOKIE_POLICY.md](COOKIE_POLICY.md)", from)).toBe(
-      "[Cookie Policy](/cookie-policy)",
+      "[Cookie Notice](/cookie-policy)",
     );
   });
 

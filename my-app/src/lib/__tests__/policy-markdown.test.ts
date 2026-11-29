@@ -107,6 +107,21 @@ describe("parsePolicyMarkdown", () => {
     expect(parsed.blocks).toEqual([{ kind: "quote", text: "Summary." }]);
   });
 
+  it("extracts an effective date apart from the version, inside or outside a quote", () => {
+    const quoted = parsePolicyMarkdown(
+      "> Summary.\n>\n> Policy version: 2026-11-30\n>\n> Effective date: [To be confirmed] (on legal sign-off)\n",
+    );
+    expect(quoted.version).toBe("2026-11-30");
+    expect(quoted.effective).toBe("[To be confirmed] (on legal sign-off)");
+    expect(quoted.blocks).toEqual([{ kind: "quote", text: "Summary." }]);
+
+    const bare = parsePolicyMarkdown("**Effective date:** 1 January 2027\n\nBody.\n");
+    expect(bare.effective).toBe("1 January 2027");
+    expect(bare.blocks).toEqual([{ kind: "paragraph", text: "Body." }]);
+
+    expect(parsePolicyMarkdown("Body.\n").effective).toBeNull();
+  });
+
   it("parses a horizontal rule", () => {
     const parsed = parsePolicyMarkdown("---\n");
     expect(parsed.blocks[0]).toEqual({ kind: "rule" });

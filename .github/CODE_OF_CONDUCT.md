@@ -112,7 +112,7 @@ For answers to common questions, see the [Contributor Covenant FAQ](https://www.
 - [policies/DISCIPLINARY_ACTION.md](../policies/DISCIPLINARY_ACTION.md) — sanctions and appeals
 - [policies/CHEATING_RESPONSE.md](../policies/CHEATING_RESPONSE.md) — suspected cheating
 - [policies/COMMUNITY_VALUES.md](../policies/COMMUNITY_VALUES.md) — what we hold ourselves to
-- [Terms of service](https://butwalhacks.com/legal/terms) and [privacy policy](https://butwalhacks.com/legal/privacy) — the published legal set
+- [Terms of Use](https://www.butwalhacks.com/legal/terms) and [Privacy Policy](https://www.butwalhacks.com/policies/privacy) — the published legal set
 - [Governance](https://butwalhacks.com/governance) — where event rules and enforcement structures are being written; nothing is ratified yet
 - [SECURITY.md](SECURITY.md) — reporting a vulnerability
 - [CONTRIBUTING.md](CONTRIBUTING.md) — how to contribute

@@ -1,106 +1,205 @@
 export const dynamic = "force-static";
 
 import type { Metadata } from "next"
+import Link from "next/link"
 import { buildPageMetadata } from "@/lib/seo"
 import LegalDocumentLayout from "@/components/legal-document-layout"
+import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld"
+import CookieChoiceReset from "@/components/cookie-choice-reset"
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Cookie Policy",
-  description: "How Butwal Hacks uses cookies. Short version: as few as possible.",
+  title: "Cookie Notice",
+  description:
+    "The cookies and browser storage Butwal Hacks uses: no cookies unless you accept analytics, and none for advertising.",
   path: "/cookie-policy",
 })
 
-export default function CookiePolicyPage() {
+const linkClass = "text-primary-red underline hover:no-underline"
+const tableClass = "w-full text-left text-xs border border-border"
+const cellClass = "border border-border px-3 py-2 align-top"
+
+function StorageTable({ head, rows }: { head: string[]; rows: string[][] }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className={tableClass}>
+        <thead>
+          <tr>
+            {head.map((h) => (
+              <th key={h} scope="col" className={`${cellClass} font-semibold text-primary`}>{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row[0]}>
+              {row.map((cell, i) => (
+                <td key={i} className={cellClass}>
+                  {i === 0 ? <code>{cell}</code> : cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/**
+ * Public summary of `policies/COOKIE_POLICY.md` (the Cookie Notice). The
+ * markdown governs; when one changes, change the other in the same PR. Every
+ * key listed here is one the code actually reads or writes: grep for it
+ * before adding or removing a row.
+ */
+export default function CookieNoticePage() {
   const sections = [
     {
-      id: "what-are-cookies",
-      title: "1. What Are Cookies",
+      id: "summary",
+      title: "1. Summary",
       content: (
         <p>
-          Cookies are small files saved on your device that help websites remember settings and improve performance.
+          We use as few cookies as possible, and none for advertising. The public website sets{" "}
+          <strong>no cookies at all unless you accept analytics</strong>. Everything else is a
+          preference saved in your own browser.
         </p>
       ),
     },
     {
-      id: "how-we-use-cookies",
-      title: "2. How We Use Cookies",
-      content: (
-        <>
-          <p>We use a limited set of cookies to run core functions and understand general website usage.</p>
-          <ul className="list-disc space-y-1 pl-5">
-            <li><strong>Essential:</strong> required for basic website operation, including signing in and keeping you signed in.</li>
-            <li><strong>Analytics:</strong> helps us improve content and navigation. Some of this analytics, including PostHog, only loads after you accept the cookie notice.</li>
-            <li><strong>Preference:</strong> remembers selections such as theme and language.</li>
-          </ul>
-        </>
-      ),
-    },
-    {
-      id: "browser-storage",
-      title: "3. Browser Storage We Use",
-      content: (
-        <>
-          <p>
-            Some settings are kept in your browser&rsquo;s local storage rather than in cookies. This is
-            the same mechanism, and it never leaves your device unless the value is sent to us with a
-            request you make.
-          </p>
-          <ul className="list-disc space-y-1 pl-5">
-            <li>Your cookie choice, so the notice appears only once.</li>
-            <li>Your theme and language preference.</li>
-            <li>Progress through the dashboard onboarding steps, so you are not asked the same questions again.</li>
-          </ul>
-          <p className="mt-2">Clearing your browser storage removes these values and the notice will appear again.</p>
-        </>
-      ),
-    },
-    {
-      id: "third-party-cookies",
-      title: "4. Third-Party Cookies",
-      content: (
-        <>
-          <p>
-            Some tools we use may set their own cookies. Those cookies are controlled by their respective
-            providers and policies.
-          </p>
-          <ul className="list-disc space-y-1 pl-5">
-            <li>
-              <strong>PostHog</strong> &mdash; product analytics. It is only loaded once you accept the
-              cookie notice. If you sign in, your account identifier, email address, and name are sent
-              so activity can be attributed to your account rather than to an advertising identifier.
-            </li>
-            <li>
-              <strong>Vercel Analytics</strong> &mdash; aggregated traffic measurement for this site. It is
-              loaded with the page rather than after you accept the notice.
-            </li>
-            <li>
-              <strong>Sentry</strong> &mdash; error reporting and performance monitoring. Session replay
-              is sampled rather than recorded for every visit, all text in a replay is masked, and it is
-              not gated by the cookie notice. To opt out of replays, email{" "}
-              <a href="mailto:privacy@butwalhacks.com" className="text-primary underline">privacy@butwalhacks.com</a>.
-            </li>
-          </ul>
-          <p className="mt-2">
-            We do not use advertising cookies, and we do not share data with advertising networks.
-          </p>
-        </>
-      ),
-    },
-    {
-      id: "managing-cookies",
-      title: "5. Managing Cookies",
+      id: "what-are-cookies",
+      title: "2. What cookies and browser storage are",
       content: (
         <p>
-          You can control cookie settings in your browser. Disabling certain cookies may affect how parts of the website function.
+          Cookies are small files a website saves on your device so it can remember something
+          between visits. Browser storage (<code>localStorage</code>) works in a similar way, but
+          the value stays in your browser and is not sent to a server with every request. A
+          first-party cookie is set by the site you are on; a third-party cookie by another
+          company&rsquo;s service on that site.
+        </p>
+      ),
+    },
+    {
+      id: "necessary",
+      title: "3. Preference storage (no consent needed)",
+      content: (
+        <>
+          <p>
+            These stay in your browser, never leave your device, and do not identify you. They only
+            do what you asked for.
+          </p>
+          <StorageTable
+            head={["Key", "What it does", "How long"]}
+            rows={[
+              ["bh:cookie-consent", "Remembers whether you accepted or denied analytics", "Until you clear it or change your choice"],
+              ["bh-theme", "Remembers light or dark mode", "Until you clear it"],
+              ["bh-locale", "Remembers English or Nepali", "Until you clear it"],
+              ["bh-calendar-view", "Remembers how you like the events calendar shown", "Until you clear it"],
+              ["pwa-install-dismissed", "Remembers that you closed the “install this app” prompt", "Until you clear it"],
+            ]}
+          />
+        </>
+      ),
+    },
+    {
+      id: "analytics",
+      title: "4. Analytics (only with your consent)",
+      content: (
+        <>
+          <StorageTable
+            head={["Name", "Provider", "What it does", "How long"]}
+            rows={[
+              [
+                "ph_<project key>_posthog and other ph_* storage",
+                "PostHog",
+                "A random identifier and session details, so we can count visits and see which pages people use",
+                "Up to 1 year",
+              ],
+            ]}
+          />
+          <p>
+            PostHog loads only after you press <strong>Accept</strong> on the cookie banner. If you
+            press <strong>Deny</strong> or close the banner, it does not load and no analytics
+            cookie is set. We use the data in aggregate to improve the site, never for advertising.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "not-used",
+      title: "5. What we do not use",
+      content: (
+        <ul className="list-disc space-y-1 pl-5">
+          <li>No advertising, retargeting or cross-site tracking cookies</li>
+          <li>No social media tracking pixels</li>
+          <li>No session-replay recording on the public website</li>
+          <li>No selling or sharing of cookie data with advertisers</li>
+        </ul>
+      ),
+    },
+    {
+      id: "accounts",
+      title: "6. When accounts return",
+      content: (
+        <>
+          <p>
+            The app (app.butwalhacks.com) is under maintenance until 26 December 2026. When it
+            returns it also uses:
+          </p>
+          <StorageTable
+            head={["Name", "Provider", "What it does"]}
+            rows={[
+              ["__session, __txn_*", "Auth0", "Keeps you signed in, and protects the sign-in redirect. Strictly necessary"],
+              ["bh:role-selected, bh:wizard-dismissed, bh:profile-guide-dismissed, bh-onboarding-tour-done", "Butwal Hacks", "Remember your progress through dashboard set-up"],
+              ["bh-signed-up-<account id>", "Butwal Hacks", "Stops a first sign-in being counted twice in analytics. Only with analytics consent"],
+              ["Error monitoring", "Sentry", "Error reports and sampled session replays, with all text masked"],
+              ["Calendar connection", "Google", "Only if you connect Google Calendar"],
+            ]}
+          />
+          <p>We will update this notice before the app returns if anything here changes.</p>
+        </>
+      ),
+    },
+    {
+      id: "choices",
+      title: "7. Your choices",
+      content: (
+        <>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>
+              <strong>Change your analytics choice</strong> with the button below. It clears your
+              choice and PostHog&rsquo;s storage, and the banner asks again.
+            </li>
+            <li>
+              <strong>Block or delete cookies</strong> in your browser settings. The site still
+              works; it just forgets your preferences.
+            </li>
+            <li><strong>Use a content blocker</strong> or tracking protection to stop analytics.</li>
+            <li>
+              <strong>Do Not Track:</strong> browsers handle it inconsistently, so we do not respond
+              to it. We ask for your consent instead.
+            </li>
+          </ul>
+          <CookieChoiceReset />
+        </>
+      ),
+    },
+    {
+      id: "changes",
+      title: "8. Changes",
+      content: (
+        <p>
+          If we add a cookie or change how we use one, we will update this notice and its date
+          first. Every version is kept in our public repository history.
         </p>
       ),
     },
     {
       id: "contact",
-      title: "6. Contact",
+      title: "9. Questions",
       content: (
         <p>
-          Questions about cookies can be sent to <a href="mailto:hello@butwalhacks.com" className="text-primary hover:underline">hello@butwalhacks.com</a>.
+          Email <a href="mailto:tech@butwalhacks.com" className={linkClass}>tech@butwalhacks.com</a>.
+          Our <Link href="/policies/privacy" className={linkClass}>Privacy Policy</Link> explains
+          how we handle personal data in general.
         </p>
       ),
     },
@@ -108,16 +207,15 @@ export default function CookiePolicyPage() {
 
   return (
     <div className="min-h-dvh bg-background">
-      
+      <BreadcrumbJsonLd crumbs={[{ name: "Cookie Notice", path: "/cookie-policy" }]} />
       <LegalDocumentLayout
-        title="Cookie Policy"
-        summary="This page explains what cookies are, why we use them, and how you can manage them."
-        lastUpdated="November 18, 2026"
-        effectiveDate="October 14, 2026"
+        title="Cookie Notice"
+        summary="The cookies and browser storage we use, why, and how to change your choice."
+        lastUpdated="November 30, 2026"
+        effectiveDate="To be confirmed (on legal sign-off)"
         activePolicy="cookie"
         sections={sections}
       />
-      
     </div>
   )
 }

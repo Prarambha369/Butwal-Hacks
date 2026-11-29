@@ -125,6 +125,15 @@ const translations: Record<string, { en: string; ne: string }> = {
   'footer.cookies': { en: 'Cookies', ne: 'कुकीज' },
   'footer.policies': { en: 'Policies', ne: 'नीतिहरू' },
   'footer.legal': { en: 'Legal', ne: 'कानुनी' },
+  'footer.events': { en: 'Events', ne: 'कार्यक्रमहरू' },
+  'footer.nav_label': { en: 'Footer', ne: 'फुटर' },
+  'footer.privacy_policy': { en: 'Privacy Policy', ne: 'गोपनीयता नीति' },
+  'footer.terms_of_use': { en: 'Terms of Use', ne: 'प्रयोगका सर्तहरू' },
+  'footer.cookie_notice': { en: 'Cookie Notice', ne: 'कुकी सूचना' },
+  'footer.hackathon_rules': { en: 'Hackathon Rules', ne: 'ह्याकाथन नियमहरू' },
+  'footer.all_policies': { en: 'All Policies', ne: 'सबै नीतिहरू' },
+  'footer.mentors': { en: 'Mentors', ne: 'मेन्टरहरू' },
+  'footer.guides': { en: 'Guides', ne: 'गाइडहरू' },
   'footer.sitemap': { en: 'Sitemap', ne: 'साइटम्याप' },
 
   /* ── Error pages ── */
@@ -296,7 +305,7 @@ const translations: Record<string, { en: string; ne: string }> = {
   'action.active_initiative': { en: 'Active Initiative', ne: 'सक्रिय पहल' },
   'action.register_now': { en: 'Register Now', ne: 'अहिले दर्ता गर्नुहोस्' },
   'action.add_to_calendar': { en: 'Add to Calendar', ne: 'पात्रोमा थप्नुहोस्' },
-  'action.cookie_policy': { en: 'Cookie Policy', ne: 'कुकी नीति' },
+  'action.cookie_policy': { en: 'Cookie Notice', ne: 'कुकी सूचना' },
   'action.sitemap': { en: 'Sitemap', ne: 'साइटम्याप' },
 
   /* ── Search / Command Palette ── */

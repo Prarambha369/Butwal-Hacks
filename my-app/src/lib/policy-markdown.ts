@@ -28,6 +28,12 @@ export interface ParsedPolicy {
   title: string | null;
   /** The `Policy version:` line, if the document declares one. */
   version: string | null;
+  /**
+   * The `Effective date:` line, if the document declares one. Kept apart from
+   * the version so a draft can show when it was last edited without claiming
+   * to be in force.
+   */
+  effective: string | null;
   blocks: PolicyBlock[];
 }
 
@@ -86,6 +92,7 @@ export function parsePolicyMarkdown(
   const blocks: PolicyBlock[] = [];
   let title: string | null = null;
   let version: string | null = null;
+  let effective: string | null = null;
 
   let index = 0;
 
@@ -98,6 +105,15 @@ export function parsePolicyMarkdown(
       value.trim().replace(/^[>*#\s]+/, "").replace(/[*_`]+$/, "").trim(),
     );
     return match ? match[1].trim() : null;
+  };
+
+  // Same idea for the `Effective date:` line.
+  const effectiveOf = (value: string): string | null => {
+    if (!extractVersion) return null;
+    const match = /^Effective date:\s*(.+)$/i.exec(
+      value.trim().replace(/^[>*#\s]+/, "").replace(/^Effective date:\*+/i, "Effective date:").replace(/[*_`]+$/, "").trim(),
+    );
+    return match ? match[1].replace(/^[*_\s]+/, "").trim() : null;
   };
 
   const flushParagraph = (buffer: string[]) => {
@@ -125,6 +141,14 @@ export function parsePolicyMarkdown(
     if (lineVersion !== null) {
       flushParagraph(paragraph);
       version = lineVersion;
+      index += 1;
+      continue;
+    }
+
+    const lineEffective = effectiveOf(line);
+    if (lineEffective !== null) {
+      flushParagraph(paragraph);
+      effective = lineEffective;
       index += 1;
       continue;
     }
@@ -165,8 +189,11 @@ export function parsePolicyMarkdown(
       while (index < lines.length && isQuoteLine(lines[index])) {
         // A version declared inside the quote is still metadata, not text.
         const quotedVersion = versionOf(lines[index]);
+        const quotedEffective = effectiveOf(lines[index]);
         if (quotedVersion !== null) {
           version = quotedVersion;
+        } else if (quotedEffective !== null) {
+          effective = quotedEffective;
         } else {
           quoteLines.push(lines[index].trim().replace(/^>\s?/, ""));
         }
@@ -233,7 +260,7 @@ export function parsePolicyMarkdown(
 
   flushParagraph(paragraph);
 
-  return { title, version, blocks };
+  return { title, version, effective, blocks };
 }
 
 /**
