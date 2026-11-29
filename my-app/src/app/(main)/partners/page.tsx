@@ -45,13 +45,17 @@ export default async function PartnersPage() {
                   <>
                     <span className="flex h-10 items-center justify-center">
                       {logo ? (
-                        <PartnerLogoImage logo={logo} alt="" height={logo.wordmark && logo.width / logo.height > 3 ? 28 : 40} />
+                        <PartnerLogoImage logo={logo} alt={`${partner.name} logo`} height={logo.wordmark && logo.width / logo.height > 3 ? 28 : 40} />
                       ) : fallbackSrc ? (
                         // eslint-disable-next-line @next/next/no-img-element -- maintainer-set logo on an arbitrary host; static export has no optimiser
-                        <img src={fallbackSrc} alt="" height={40} width={40} loading="lazy" decoding="async" className="h-10 w-auto object-contain" />
+                        <img src={fallbackSrc} alt={`${partner.name} logo`} height={40} width={40} loading="lazy" decoding="async" className="h-10 w-auto object-contain" />
                       ) : null}
                     </span>
-                    <span className="text-center text-sm font-semibold text-secondary transition-colors group-hover:text-primary">
+                    {/* With a logo, its alt already names the partner. */}
+                    <span
+                      aria-hidden={logo || fallbackSrc ? true : undefined}
+                      className="text-center text-sm font-semibold text-secondary transition-colors group-hover:text-primary"
+                    >
                       {partner.name}
                     </span>
                   </>

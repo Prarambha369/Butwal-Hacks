@@ -273,7 +273,7 @@ describe("GalleryGrid video tile", () => {
     const { container } = render(
       <GalleryGrid photos={[video]} canDownload={false} totals={TOTALS} hasMore={false} />,
     );
-    const poster = container.querySelector('a[href^="/gallery/"] img[alt=""]');
+    const poster = container.querySelector('a[href^="/gallery/"] img[alt="Video still: Demo clip"]');
     expect(poster).not.toBeNull();
     fireEvent.error(poster!);
     expect(await screen.findByRole("button", { name: "Retry loading Demo clip" })).toBeInTheDocument();

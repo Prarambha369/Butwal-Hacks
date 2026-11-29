@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { bannerLoader, isCloudinaryImage } from "@/lib/event-banner";
 import { EVENT_TIME_ZONE } from "@/lib/event-status";
+import { bannerDisplaySrc } from "@/lib/event-share-banners";
 import { cn } from "@/lib/utils";
 
 interface EventBannerProps {
@@ -58,7 +59,7 @@ export function EventBanner({
             <Skeleton className="absolute inset-0 rounded-none motion-reduce:animate-none" />
           )}
           <Image
-            src={url}
+            src={bannerDisplaySrc(url)}
             alt={`${title} banner`}
             fill
             sizes={sizes}

@@ -34,7 +34,7 @@ export default function StepsStrip() {
       <div className="mx-auto max-w-6xl px-4">
         <div className="text-center max-w-xl mx-auto mb-10 space-y-3">
           <div aria-hidden="true" className="flex justify-center">
-            <Ballu emotion="explain" size={72} />
+            <Ballu emotion="explain" size={72} alt="Mr. Ballu, the Butwal Hacks mascot, explaining the steps" />
           </div>
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.3em] text-primary-red">
             {t("home.steps.badge", locale)}

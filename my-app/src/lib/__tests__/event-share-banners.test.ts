@@ -45,3 +45,21 @@ describe("event share banners", () => {
     expect(absoluteBannerUrl("https://x.test/a.png")).toBe("https://x.test/a.png");
   });
 });
+
+describe("bannerDisplaySrc", () => {
+  it("serves the WebP sibling of a share banner and leaves other URLs alone", async () => {
+    const { bannerDisplaySrc } = await import("@/lib/event-share-banners");
+    expect(bannerDisplaySrc("/events/hackday-butwal.png")).toBe("/events/hackday-butwal.webp");
+    const uploaded = "https://res.cloudinary.com/x/image/upload/v1/banner.png";
+    expect(bannerDisplaySrc(uploaded)).toBe(uploaded);
+  });
+
+  it("has a WebP file on disk for every share banner", async () => {
+    const { existsSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const { EVENT_SHARE_BANNERS } = await import("@/lib/event-share-banners");
+    for (const png of Object.values(EVENT_SHARE_BANNERS)) {
+      expect(existsSync(join(process.cwd(), "public", png.replace(/\.png$/, ".webp")))).toBe(true);
+    }
+  });
+});

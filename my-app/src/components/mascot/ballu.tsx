@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
  *
  * Mr. Ballu is a sloth bear, the shaggy black bear rare in the forests around
  * Butwal, rendered in brand red with the "bh" chest badge. He ships as
- * transparent 384×384 PNGs in `/public/mascot/`. Every pose is available
+ * transparent 384×384 WebP files in `/public/mascot/`. Every pose is available
  * through the `emotion` prop so a surface can express state (thinking, error,
  * success) instead of always showing the same face.
  *
@@ -50,30 +50,30 @@ export type BalluEmotion =
 
 /** Source map — one entry per file in `/public/mascot/`. */
 export const BALLU_POSES: Record<BalluEmotion, string> = {
-  "calm-neutral": "/mascot/calm-neutral-v2.png",
-  "happy-excited": "/mascot/happy-excited-v2.png",
-  "thinking-puzzled": "/mascot/thinking-puzzled-v2.png",
-  "confused-frustrated": "/mascot/confused-frustrated-v2.png",
-  "celebrating-proud": "/mascot/celebrating-proud-v2.png",
-  welcome: "/mascot/welcome-v2.png",
-  explain: "/mascot/explain-v2.png",
-  "think-loading": "/mascot/think-loading-v2.png",
-  "error-calm": "/mascot/error-calm-v2.png",
-  success: "/mascot/success-v2.png",
-  flag: "/mascot/flag-v3.png",
-  "ai-logo": "/mascot/ai-logo.png",
-  waving: "/mascot/waving.png",
-  pointing: "/mascot/pointing-right.png",
-  festive: "/mascot/festive-diya.png",
-  reading: "/mascot/reading-policy.png",
-  question: "/mascot/question.png",
-  tablet: "/mascot/tablet.png",
-  cookies: "/mascot/cookies.png",
-  "arms-up": "/mascot/arms-up.png",
-  "celebrating-arms-up": "/mascot/celebrating-arms-up.png",
-  sitting: "/mascot/sitting-calm.png",
-  standing: "/mascot/standing.png",
-  "confused-x": "/mascot/confused-x.png",
+  "calm-neutral": "/mascot/calm-neutral-v2.webp",
+  "happy-excited": "/mascot/happy-excited-v2.webp",
+  "thinking-puzzled": "/mascot/thinking-puzzled-v2.webp",
+  "confused-frustrated": "/mascot/confused-frustrated-v2.webp",
+  "celebrating-proud": "/mascot/celebrating-proud-v2.webp",
+  welcome: "/mascot/welcome-v2.webp",
+  explain: "/mascot/explain-v2.webp",
+  "think-loading": "/mascot/think-loading-v2.webp",
+  "error-calm": "/mascot/error-calm-v2.webp",
+  success: "/mascot/success-v2.webp",
+  flag: "/mascot/flag-v3.webp",
+  "ai-logo": "/mascot/ai-logo.webp",
+  waving: "/mascot/waving.webp",
+  pointing: "/mascot/pointing-right.webp",
+  festive: "/mascot/festive-diya.webp",
+  reading: "/mascot/reading-policy.webp",
+  question: "/mascot/question.webp",
+  tablet: "/mascot/tablet.webp",
+  cookies: "/mascot/cookies.webp",
+  "arms-up": "/mascot/arms-up.webp",
+  "celebrating-arms-up": "/mascot/celebrating-arms-up.webp",
+  sitting: "/mascot/sitting-calm.webp",
+  standing: "/mascot/standing.webp",
+  "confused-x": "/mascot/confused-x.webp",
 };
 
 export interface BalluProps {

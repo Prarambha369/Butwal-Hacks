@@ -111,6 +111,7 @@ export default function Hero() {
           <Ballu
             emotion="arms-up"
             size={128}
+            alt="Mr. Ballu, the Butwal Hacks sloth bear mascot, cheering with both arms up"
             priority
             float
             className="absolute bottom-[4%] right-[3%]"
