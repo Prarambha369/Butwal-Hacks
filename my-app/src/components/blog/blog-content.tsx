@@ -3,8 +3,8 @@
 import { useState, useMemo, memo } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { CalendarDays, Clock3, Search, X, ArrowRight, Mail } from "lucide-react"
-import { blogPosts, type BlogPost } from "@/lib/content"
+import { CalendarDays, Search, X, ArrowRight } from "lucide-react"
+import { type BlogPost } from "@/lib/content"
 import { validateSearchInput, sanitizeString } from "@/lib/validation"
 import { Skeleton } from "@/components/ui/skeleton"
 import { RoseSpinner } from "@/components/ui/rose-loader"
@@ -18,10 +18,8 @@ const tags = ["#react", "#opensource", "#hackathon", "#backend", "#nepaltech"]
 // Animated blog post card with entrance animation
 const BlogPostCard = memo(function BlogPostCard({
   post,
-  showSponsored,
 }: {
   post: BlogPost
-  showSponsored: boolean
   index?: number
 }) {
   return (
@@ -32,7 +30,7 @@ const BlogPostCard = memo(function BlogPostCard({
           <div className="relative mb-5 aspect-video w-full overflow-hidden rounded-xl border border-border/30">
             <Image
               src={post.cover_image}
-              alt={post.title}
+              alt=""
               fill
               className="object-cover transition-transform duration-500 group-hover:scale-105"
               sizes="(max-width: 768px) 100vw, 700px"
@@ -46,10 +44,6 @@ const BlogPostCard = memo(function BlogPostCard({
           <span className="inline-flex items-center gap-1.5">
             <CalendarDays className="h-4 w-4" />
             {post.publishedAt}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Clock3 className="h-4 w-4" />
-            5 min read
           </span>
         </div>
 
@@ -76,25 +70,12 @@ const BlogPostCard = memo(function BlogPostCard({
         </Link>
       </article>
 
-      {/* Sponsored card */}
-      {showSponsored && (
-        <aside className="my-8 bh-card p-6">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Sponsored</p>
-          <h3 className="mt-2 text-xl sm:text-2xl font-bold text-primary">
-            Support Community Infrastructure
-          </h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Sponsored placements are clearly labeled and separated from editorial content. This
-            supports nonprofit operations without dark patterns.
-          </p>
-        </aside>
-      )}
     </div>
   )
 })
 
 export function BlogContent({ posts: initialPosts }: { posts?: BlogPost[] } = {}) {
-  const posts = initialPosts ?? blogPosts;
+  const posts = initialPosts ?? [];
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedCategory, setSelectedCategory] = useState("All Posts")
   const [isLoading, setIsLoading] = useState(false)
@@ -145,7 +126,7 @@ export function BlogContent({ posts: initialPosts }: { posts?: BlogPost[] } = {}
   const animationKey = `${searchQuery}-${selectedCategory}`
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 xl:grid-cols-[240px_1fr_280px]">
+    <div className="mx-auto grid max-w-7xl gap-8 xl:grid-cols-[240px_1fr]">
       {/* Left Sidebar */}
       <aside className="bh-card p-6 xl:sticky xl:top-24 xl:h-fit">
         <div>
@@ -293,52 +274,12 @@ export function BlogContent({ posts: initialPosts }: { posts?: BlogPost[] } = {}
                 key={post.slug}
                 post={post}
                 index={index}
-                showSponsored={index === 1}
               />
             ))
           )}
         </div>
       </div>
 
-      {/* Right Sidebar — Newsletter */}
-      <aside className="space-y-4 xl:sticky xl:top-24 xl:h-fit">
-        <div className="bh-card p-6">
-          <div className="inline-flex p-2 rounded-lg bg-surface-hover text-muted-foreground mb-3">
-            <Mail className="w-4 h-4" />
-          </div>
-          <h2 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Newsletter</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Get technical updates and community news in your inbox.</p>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              const email = (e.currentTarget.elements.namedItem("email") as HTMLInputElement).value
-              if (email) {
-                toast.success("Subscribed!", {
-                  description: "Check your email to confirm subscription.",
-                })
-                ;(e.currentTarget.elements.namedItem("email") as HTMLInputElement).value = ""
-              }
-            }}
-            className="mt-5 space-y-3"
-          >
-            <input
-              name="email"
-              type="email"
-              placeholder="your@email.com"
-              aria-label="Email address"
-              required
-              className="bh-input"
-            />
-            <button
-              type="submit"
-              className="w-full bh-btn-primary text-sm"
-            >
-              Subscribe
-            </button>
-          </form>
-          <p className="mt-3 text-[11px] text-muted-foreground text-center">We respect your privacy.</p>
-        </div>
-      </aside>
     </div>
   )
 }

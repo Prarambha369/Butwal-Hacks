@@ -41,4 +41,9 @@ export const SITE_REDIRECTS: SiteRedirect[] = [
   // /resources + /docs index folded into /learn (docs subpages stay).
   { source: "/resources", destination: "/learn#resources", permanent: true },
   { source: "/docs", destination: "/learn#guides", permanent: true },
+  // Placeholder blog posts removed (stock covers, template copy). Each slug
+  // is listed on its own rather than a /blog/:slug wildcard so real posts are
+  // never caught. These reserve the slugs: never publish a post under them.
+  { source: "/blog/why-butwal-needs-community-tech", destination: "/blog", permanent: true },
+  { source: "/blog/building-open-mentorship-culture", destination: "/blog", permanent: true },
 ];

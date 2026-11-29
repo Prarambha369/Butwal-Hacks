@@ -9,6 +9,7 @@ import { blogPostingJsonLd } from '@/lib/schema';
 import { SITE_URL } from '@/lib/constants';
 import { notFound } from 'next/navigation';
 import RelatedLinks from '@/components/home/related-links';
+import { IS_STATIC_EXPORT, STATIC_PLACEHOLDER } from '@/lib/static-params';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -31,9 +32,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export async function generateStaticParams() {
   const posts = await getPublishedPosts();
-  return posts.map((post) => ({
-    slug: post.slug,
-  }));
+  // Static export refuses a dynamic route with zero params; with no posts it
+  // renders one placeholder slug, which this page turns into its 404.
+  const slugs = posts.length > 0 || !IS_STATIC_EXPORT ? posts.map((post) => post.slug) : [STATIC_PLACEHOLDER];
+  return slugs.map((slug) => ({ slug }));
 }
 
 export default async function BlogPost({ params }: { params: Promise<{ slug: string }> }) {
@@ -73,31 +75,37 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
       <div className="max-w-3xl mx-auto">
         {/* Blog Header */}
         <div className="space-y-6 mb-12">
-          <span className="inline-flex items-center rounded-full border border-border bg-surface px-3 py-1 text-[10px] font-medium text-muted-foreground">
-            Engineering Log
-          </span>
           <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-primary leading-[1.05]">
             {post.title}
           </h1>
-          <div className="flex items-center gap-4 text-muted-foreground font-mono text-sm">
-            <span>{post.publishedAt}</span>
-            <span>•</span>
-            <span>5 min read</span>
-            <span>•</span>
-            <span className="text-primary-red">By {post.authorName ?? 'Butwal Hacks Team'}</span>
+          <div className="flex flex-wrap items-center gap-4 text-muted-foreground font-mono text-sm">
+            <time dateTime={post.publishedAt}>{post.publishedAt}</time>
+            <span aria-hidden="true">•</span>
+            {/* Byline only for a real person (author_name); otherwise the organisation. */}
+            <span className="text-primary-red">By {post.authorName ?? 'Butwal Hacks'}</span>
           </div>
         </div>
 
-        {/* Featured Image */}
-        <div className="relative aspect-video w-full overflow-hidden rounded-xl mb-12 border border-border/30 bg-surface">
-          <Image 
-            src={post.cover_image || "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=1200"} 
-            alt={post.title} 
-            fill
-            className="object-cover transition-transform duration-500 hover:scale-[1.02]"
-            sizes="(max-width: 768px) 100vw, 800px"
-            priority
-          />
+        {post.cover_image && (
+          <div className="relative aspect-video w-full overflow-hidden rounded-xl mb-12 border border-border/30 bg-surface">
+            <Image
+              src={post.cover_image}
+              alt=""
+              fill
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, 800px"
+              priority
+            />
+          </div>
+        )}
+
+        {/* Article Content */}
+        <div className="space-y-8 text-lg leading-relaxed text-text-body">
+          <p>{post.excerpt}</p>
+
+          {post.body.map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
+          ))}
         </div>
 
         {/* Related links: other posts + events matched by tags */}
@@ -119,41 +127,6 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             })),
           ]}
         />
-
-        {/* Article Content */}
-        <div className="space-y-8 text-lg leading-relaxed text-text-body">
-          <p>{post.excerpt}</p>
-
-          {post.body.map((paragraph, i) => (
-            <p key={i}>{paragraph}</p>
-          ))}
-
-          <h2 className="text-2xl font-bold text-primary leading-[1.2]">Build where the problem lives</h2>
-          <p>
-            Butwal is where rural and urban Nepal meet. The problems here are real — 
-            and the people who live with them should be the ones building the solutions. 
-            We run hackathons in the communities they serve, not in a Kathmandu co-working space.
-          </p>
-          
-          <div className="p-6 rounded-xl border border-primary-red/30 bg-primary-red/5 my-8">
-            <p className="italic text-primary font-medium">
-              &quot;Builders who understand the problem because they live it — that&apos;s who we need.&quot;
-            </p>
-          </div>
-
-          <h2 className="text-2xl font-bold text-primary leading-[1.2]">What we provide</h2>
-          <p>
-            Internet, mentorship, a venue, and food — everything a student needs to show up and build for 48 hours. 
-            No registration fees, no experience required, no fine print.
-          </p>
-
-          <div className="bg-surface p-6 rounded-xl border border-border font-mono text-sm leading-loose overflow-x-auto">
-            <span className="text-status-blue">function</span> buildProject(student, weekend) {'{'} <br />
-            &nbsp;&nbsp;<span className="text-muted-foreground">{"// Internet, mentorship, food — that's it"}</span> <br />
-            &nbsp;&nbsp;<span className="text-status-blue">return</span> student.ship(weekend); <br />
-            {'}'}
-          </div>
-        </div>
       </div>
     </div>
   );

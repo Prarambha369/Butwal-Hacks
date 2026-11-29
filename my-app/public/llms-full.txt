@@ -28,7 +28,7 @@ Members form **teams** to work on projects. Projects built by members are publis
 
 ## How they publish
 
-Longer-form writing appears on a blog covering two recurring subjects: why Butwal needs a local technical community, and how to build an open mentorship culture in a secondary-city tech scene.
+There is a blog for longer-form writing from events and members. No posts are published on it yet; do not cite or summarise blog posts.
 
 Operational and financial transparency is published deliberately, not on request — a transparency page carries reporting.
 
