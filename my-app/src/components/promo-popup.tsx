@@ -8,6 +8,7 @@ import {
   PROMO_CONTEXT_LINE,
   PROMO_DELAY_MS,
   PROMO_EVENT_PATH,
+  PROMO_EXPIRES_AT,
   PROMO_GUIDE_VIDEO_URL,
   PROMO_REGISTER_URL,
   PROMO_STORAGE_KEY,
@@ -16,11 +17,17 @@ import {
 } from "@/lib/promo-popup";
 
 const COOKIE_CONSENT_KEY = "bh:cookie-consent";
+/** setTimeout overflows past ~24.8 days; skip the expiry timer beyond that. */
+const MAX_TIMEOUT_MS = 2_147_483_647;
 
 function readStorage(): Storage | null {
   try {
     const s = window.localStorage;
-    s.getItem(PROMO_STORAGE_KEY); // throws in some private modes
+    // Probe a write too: storage can be readable but full or read-only, and
+    // a card whose dismissal can't be saved would come back on every page.
+    const probe = `${PROMO_STORAGE_KEY}:probe`;
+    s.setItem(probe, "1");
+    s.removeItem(probe);
     return s;
   } catch {
     return null;
@@ -84,6 +91,28 @@ export default function PromoPopup() {
     if (hadFocus) document.getElementById("app-content")?.focus();
   }, []);
 
+  // Hide an open card the moment the promo expires, and close it on Esc even
+  // when focus is still on the page (the card doesn't take focus), unless
+  // another dialog owns the keypress.
+  useEffect(() => {
+    if (!visible) return;
+    const remaining = PROMO_EXPIRES_AT.getTime() - Date.now();
+    const expiry =
+      remaining <= MAX_TIMEOUT_MS ? setTimeout(() => setVisible(false), Math.max(0, remaining)) : undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const active = document.activeElement;
+      const inOtherDialog = active?.closest('[role="dialog"], [aria-modal="true"]');
+      if (inOtherDialog && !cardRef.current?.contains(active)) return;
+      close("dismissed");
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      clearTimeout(expiry);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [visible, close]);
+
   if (!visible) return null;
 
   return (
@@ -92,9 +121,6 @@ export default function PromoPopup() {
       role="dialog"
       aria-labelledby="bh-promo-title"
       aria-describedby="bh-promo-desc"
-      onKeyDown={(e) => {
-        if (e.key === "Escape") close("dismissed");
-      }}
       className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[60] md:inset-x-auto md:bottom-6 md:left-6 md:w-[22rem] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-300"
     >
       <div className="relative rounded-xl border border-border bg-surface p-4 shadow-xl">
