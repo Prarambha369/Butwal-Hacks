@@ -145,7 +145,7 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico",
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
-  // No site-wide canonical: a child that does not set its own would inherit
+  // No site-wide canonical. A child that does not set its own would inherit
   // this one and point every page at the home page. Pages set a
   // self-referencing canonical through buildPageMetadata (lib/seo.ts).
   ...(GOOGLE_SITE_VERIFICATION
