@@ -252,6 +252,35 @@ export async function checkRateLimit(ip: string, deps: Deps): Promise<boolean> {
   }
 }
 
+/**
+ * Reads the body as UTF-8, counting bytes (not UTF-16 units) and stopping as
+ * soon as it passes `maxBytes`, so an oversized body is never fully buffered.
+ * Returns null when the limit is exceeded.
+ */
+export async function readLimited(req: Request, maxBytes: number): Promise<string | null> {
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(total);
+  let offset = 0;
+  for (const c of chunks) {
+    all.set(c, offset);
+    offset += c.byteLength;
+  }
+  return new TextDecoder().decode(all);
+}
+
 export async function handleContact(req: Request, deps: Deps): Promise<Response> {
   const { env } = deps;
   const origin = req.headers.get("origin");
@@ -265,8 +294,8 @@ export async function handleContact(req: Request, deps: Deps): Promise<Response>
 
   const declared = Number(req.headers.get("content-length") ?? "0");
   if (declared > LIMITS.bodyBytes) return json(413, { error: "Message is too long." }, cors);
-  const raw = await req.text();
-  if (raw.length > LIMITS.bodyBytes) return json(413, { error: "Message is too long." }, cors);
+  const raw = await readLimited(req, LIMITS.bodyBytes);
+  if (raw === null) return json(413, { error: "Message is too long." }, cors);
 
   let body: unknown;
   try {

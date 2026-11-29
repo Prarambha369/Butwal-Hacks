@@ -112,6 +112,8 @@ export function EnhancedContactForm() {
           onChange={(e) => setWebsite(e.target.value)}
         />
       </div>
+      {/* Locked while sending, so nothing typed now can be lost when the form clears on success. */}
+      <fieldset disabled={sending} className="m-0 min-w-0 space-y-6 border-0 p-0">
       <div>
         <label htmlFor="topic" className="mb-1 block text-sm font-medium text-foreground">
           I&apos;m contacting about
@@ -204,6 +206,7 @@ export function EnhancedContactForm() {
           placeholder={active.hint}
         />
       </div>
+      </fieldset>
       <p role="status" aria-live="polite" className={status.state === "error" ? "text-sm font-medium text-status-red" : "sr-only"}>
         {status.state === "error" ? status.message : sending ? "Sending your message…" : ""}
       </p>

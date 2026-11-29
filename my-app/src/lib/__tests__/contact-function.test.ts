@@ -268,6 +268,16 @@ describe("handleContact", () => {
     expect(res.status).toBe(413);
   });
 
+  it("counts the body limit in bytes, not characters", async () => {
+    // 6,000 Devanagari characters are ~18 KB of UTF-8, over the 16 KB limit.
+    const r = new Request("https://x/functions/v1/contact", {
+      method: "POST",
+      headers: { origin: ORIGIN },
+      body: JSON.stringify({ ...valid, extra: "क".repeat(6000) }),
+    });
+    expect((await handleContact(r, { env: baseEnv, fetch: mockFetch() })).status).toBe(413);
+  });
+
   it("silently drops honeypot submissions", async () => {
     const f = mockFetch();
     const res = await handleContact(req({ ...valid, website: "spam" }), { env: baseEnv, fetch: f });

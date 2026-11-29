@@ -18,6 +18,8 @@ function fill() {
 const fetchMock = vi.fn();
 
 beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_CONTACT_ENDPOINT", "");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://placeholder.supabase.co");
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
 });
@@ -25,6 +27,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe("EnhancedContactForm", () => {
@@ -50,6 +53,24 @@ describe("EnhancedContactForm", () => {
       message: "Could we talk about the event?",
       website: "",
     });
+  });
+
+  it("uses NEXT_PUBLIC_CONTACT_ENDPOINT when set", () => {
+    vi.stubEnv("NEXT_PUBLIC_CONTACT_ENDPOINT", "http://127.0.0.1:54321/functions/v1/contact");
+    expect(contactEndpoint()).toBe("http://127.0.0.1:54321/functions/v1/contact");
+  });
+
+  it("locks the fields while sending", async () => {
+    let resolve: (r: Response) => void = () => {};
+    fetchMock.mockReturnValue(new Promise<Response>((r) => { resolve = r; }));
+    render(<EnhancedContactForm />);
+    fill();
+    fireEvent.click(screen.getByRole("button", { name: "Send Message" }));
+    await screen.findByRole("button", { name: "Sending…" });
+    expect(screen.getByLabelText("Message").closest("fieldset")?.disabled).toBe(true);
+    resolve(new Response('{"error":"nope"}', { status: 500 }));
+    await screen.findByText("nope");
+    expect(screen.getByLabelText("Message").closest("fieldset")?.disabled).toBe(false);
   });
 
   it("shows the server error and keeps the typed text on failure", async () => {

@@ -61,4 +61,8 @@ supabase functions serve contact --no-verify-jwt --env-file /tmp/contact.env
 # NEXT_PUBLIC_CONTACT_ENDPOINT=http://127.0.0.1:54321/functions/v1/contact
 ```
 
+`next dev` adds `http://127.0.0.1:54321` and `http://localhost:54321` to the
+CSP `connect-src` (development only, `src/lib/csp.ts`), so the browser can
+reach the local function. Production and static builds are unchanged.
+
 Unit tests: `my-app/src/lib/__tests__/contact-function.test.ts`.
