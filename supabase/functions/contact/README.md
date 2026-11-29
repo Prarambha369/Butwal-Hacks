@@ -14,7 +14,7 @@ there. This function is that route's logic on Supabase's free Edge Functions.
 | CORS | `https://www.butwalhacks.com` only, plus any origins in `CONTACT_ALLOWED_ORIGINS`. Other origins get `403` |
 | Validation | name 2–100, email ≤254, subject 3–150, message 10–5000 characters; body ≤16 KB; control and bidi characters stripped |
 | Honeypot | a hidden `website` field; if filled, the function answers `200` and sends nothing |
-| Rate limit | 5 messages per 10 minutes per salted SHA-256 of the caller IP (`contact_rate_limit_hit`, migration `153`). Fails open |
+| Rate limit | 5 messages per 10 minutes per salted SHA-256 of the caller IP (`contact_rate_limit_hit`, migration `154`). Fails open |
 | Email | Resend, to `CONTACT_TO`, from `CONTACT_FROM`, `reply_to` = the visitor. Plain text plus escaped HTML |
 | Slack | incoming webhook; name, email, subject, first 300 characters, timestamp. `&`, `<`, `>` escaped and `@channel/@here/@everyone` defused |
 | Result | `200` when the email was accepted (Slack is best effort); `502` when Resend failed; `503` when `RESEND_API_KEY` is unset |
@@ -42,7 +42,7 @@ supabase secrets set RESEND_API_KEY=<resend key> \
   SLACK_WEBHOOK_URL=<slack webhook url> \
   CONTACT_TO=contact@butwalhacks.com \
   CONTACT_IP_SALT="$(openssl rand -hex 32)"
-# No manual `supabase db push`: the Deploy workflow applies migration 153 on merge to main.
+# No manual `supabase db push`: the Deploy workflow applies migration 154 on merge to main.
 supabase functions deploy contact --no-verify-jwt
 ```
 

@@ -222,7 +222,7 @@ async function sha256Hex(s: string): Promise<string> {
 
 /**
  * Counts one submission against the caller's hashed IP through the
- * contact_rate_limit_hit RPC (migration 153). Only the salted hash is stored,
+ * contact_rate_limit_hit RPC (migration 154). Only the salted hash is stored,
  * never the IP. Fails open, like the app's Redis limiter, so a database hiccup
  * never silently drops a real message.
  */

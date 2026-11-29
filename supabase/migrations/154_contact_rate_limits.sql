@@ -1,4 +1,4 @@
--- 153: rate limit for the public contact form.
+-- 154: rate limit for the public contact form.
 --
 -- The contact form on the static site posts to the `contact` Edge Function
 -- (supabase/functions/contact). Without a server of our own there is no Redis
