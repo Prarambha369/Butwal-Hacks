@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useLanguage } from "@/components/language-provider";
 import { t } from "@/lib/i18n";
 import type { Partner } from "@/lib/public-reads/partners";
-import { partnerLogoFor } from "@/lib/partner-logos";
+import { logoDisplayHeight, partnerLogoFor } from "@/lib/partner-logos";
 import { partnerProfileFor } from "@/lib/partner-profiles";
 import { PartnerLogoImage } from "@/components/partners/partner-logo-image";
 
@@ -95,7 +95,7 @@ export default function TrustedByClient({ partners }: { partners: Partner[] }) {
                   <PartnerLogoImage
                     logo={local}
                     alt={partner.name}
-                    height={local.wordmark && local.width / local.height > 3 ? 24 : 32}
+                    height={logoDisplayHeight(local, 32)}
                   />
                   {!local.wordmark && (
                     <span aria-hidden="true" className="text-sm font-semibold text-secondary transition-colors group-hover:text-primary">

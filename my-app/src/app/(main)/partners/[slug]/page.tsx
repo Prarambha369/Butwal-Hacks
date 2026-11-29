@@ -7,7 +7,7 @@ import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld"
 import SafeJsonLd from "@/lib/json-ld"
 import { PartnerLogoImage } from "@/components/partners/partner-logo-image"
 import { buildPageMetadata } from "@/lib/seo"
-import { partnerLogoFor } from "@/lib/partner-logos"
+import { logoDisplayHeight, partnerLogoFor } from "@/lib/partner-logos"
 import { partnerPageJsonLd } from "@/lib/schema"
 import {
   CONTRIBUTION_LABELS,
@@ -72,7 +72,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
         <header className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center">
           {logo && (
             <span className="flex h-20 w-28 shrink-0 items-center justify-center rounded-lg border border-border bg-surface p-3">
-              <PartnerLogoImage logo={logo} alt={`${p.name} logo`} height={logo.wordmark && logo.width / logo.height > 3 ? 28 : 48} />
+              <PartnerLogoImage logo={logo} alt={`${p.name} logo`} height={logoDisplayHeight(logo, 48)} />
             </span>
           )}
           <div>
