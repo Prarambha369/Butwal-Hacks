@@ -152,9 +152,9 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 border-t border-border flex flex-col md:flex-row items-center justify-center gap-6">
-          <div className="flex flex-col items-center md:items-start gap-3">
-            <p className="text-xs font-mono text-muted-foreground text-center md:text-left">
+        <div className="pt-8 border-t border-border flex flex-col items-center gap-6">
+          <div className="flex flex-col items-center gap-3">
+            <p className="text-xs font-mono text-muted-foreground text-center">
               {t('footer.copyright', locale).replace('{year}', String(currentYear))}
             </p>
             <div className="flex items-center gap-3">

@@ -251,6 +251,13 @@ export const POLICY_NAV: PolicyNavLink[] = [
     label: p.title,
     href: `/policies/${p.slug}`,
   })),
+  // The Terms of Use and Cookie Notice are read on their summary pages while
+  // the canonical text is under review, so the nav links those instead.
+  ...POLICIES.filter((p) => !p.published && p.redirectTo).map((p) => ({
+    id: p.slug,
+    label: p.title,
+    href: p.redirectTo as string,
+  })),
 ];
 
 /**
