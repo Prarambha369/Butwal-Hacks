@@ -23,17 +23,19 @@ export interface BlogRow {
   published_at: string;
   /** Bumped by the set_updated_at() trigger (migration 137). */
   updated_at: string | null;
+  /** Display name of the member who wrote the post (migration 137); null for maintainer posts. */
+  author_name: string | null;
 }
 
 export const COLUMNS =
-  'id, slug, title, excerpt, body, tags, cover_image, is_published, published_at, updated_at';
+  'id, slug, title, excerpt, body, tags, cover_image, is_published, published_at, updated_at, author_name';
 
 /**
  * A static seed post, plus the DB-only refresh date that the detail page feeds
  * to blogPostingJsonLd as dateModified. Static posts carry no updatedAt, so
  * their markup keeps the datePublished-only fallback.
  */
-export type BlogPostWithMeta = StaticPost & { updatedAt?: string };
+export type BlogPostWithMeta = StaticPost & { updatedAt?: string; authorName?: string };
 
 function toPost(r: BlogRow): BlogPostWithMeta {
   return {
@@ -45,6 +47,7 @@ function toPost(r: BlogRow): BlogPostWithMeta {
     body: r.body,
     cover_image: r.cover_image ?? undefined,
     updatedAt: r.updated_at ?? undefined,
+    authorName: r.author_name?.trim() || undefined,
   };
 }
 

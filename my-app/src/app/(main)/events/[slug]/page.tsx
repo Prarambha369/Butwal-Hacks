@@ -24,6 +24,7 @@ import {
 import { isOnlineLocation } from "@/lib/event-status";
 import { t } from "@/lib/i18n"
 import type { Locale } from "@/lib/i18n"
+import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld";
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -130,6 +131,12 @@ export default async function EventDetailPage({ params }: Props) {
 
   return (
     <>
+      <BreadcrumbJsonLd
+        crumbs={[
+          { name: "Events", path: "/events" },
+          { name: eventData.title, path: `/events/${eventData.slug}` },
+        ]}
+      />
       <SafeJsonLd
         data={eventJsonLd({
           title: eventData.title,

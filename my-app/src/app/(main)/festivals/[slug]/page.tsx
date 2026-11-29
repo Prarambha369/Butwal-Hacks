@@ -12,6 +12,7 @@ import {
 import { BS_MONTH_NAMES, BS_MONTH_NAMES_NE } from "@/lib/nepali-date";
 import { buildPageMetadata } from "@/lib/seo";
 import SafeJsonLd from "@/lib/json-ld";
+import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld";
 
 export async function generateStaticParams() {
   return ALL_FESTIVALS.map((f) => ({ slug: f.slug }));
@@ -70,6 +71,12 @@ export default async function FestivalPage({
     <div className="min-h-dvh bg-background px-6 pb-24 pt-32 md:px-20">
       <div className="mx-auto max-w-3xl">
         <SafeJsonLd data={festivalEventJsonLd(f)} />
+        <BreadcrumbJsonLd
+          crumbs={[
+            { name: "Festivals", path: "/festivals" },
+            { name: f.nameEn, path: `/festivals/${f.slug}` },
+          ]}
+        />
         <Link
           href="/festivals"
           className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary-red"

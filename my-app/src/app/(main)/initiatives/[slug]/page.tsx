@@ -8,6 +8,7 @@ import { getInitiativeBySlug, initiatives, events, blogPosts, getRelatedByTags, 
 import { buildPageMetadata } from "@/lib/seo"
 import RelatedLinks from "@/components/home/related-links"
 import AuthAwareCta from "@/components/auth-aware-cta"
+import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld";
 
 type InitiativeDetailPageProps = {
   params: Promise<{ slug: string }>
@@ -49,6 +50,8 @@ export default async function InitiativeDetailPage({ params }: InitiativeDetailP
 
   return (
     <main className="min-h-dvh bg-background">
+      {/* /initiatives itself 308s to /events, so it is not a crumb. */}
+      <BreadcrumbJsonLd crumbs={[{ name: initiative.name, path: `/initiatives/${initiative.slug}` }]} />
       
       <section className="mx-auto max-w-4xl px-4 py-14 sm:py-16">
         <Breadcrumbs

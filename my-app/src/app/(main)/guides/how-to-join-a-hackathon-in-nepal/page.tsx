@@ -7,6 +7,7 @@ import { buildPageMetadata } from "@/lib/seo";
 import SafeJsonLd from "@/lib/json-ld";
 import { faqPageJsonLd } from "@/lib/schema";
 import { SITE_URL } from "@/lib/constants";
+import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "First Hackathon in Nepal — the Complete Beginner's Guide",
@@ -44,6 +45,12 @@ export default function HowToJoinHackathonGuide() {
   return (
     <main className="min-h-dvh bg-background">
       <SafeJsonLd data={faqPageJsonLd(faqs, guideUrl)} />
+      <BreadcrumbJsonLd
+        crumbs={[
+          { name: "Guides", path: "/guides" },
+          { name: "How to Join a Hackathon in Nepal", path: "/guides/how-to-join-a-hackathon-in-nepal" },
+        ]}
+      />
       <section className="mx-auto max-w-4xl px-4 py-14 sm:py-16">
         <Breadcrumbs
           items={[

@@ -3,6 +3,7 @@ import { buildPageMetadata } from "@/lib/seo"
 
 
 import LegalDocumentLayout from "@/components/legal-document-layout"
+import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld";
 
 export const dynamic = "force-static";
 
@@ -91,6 +92,8 @@ export default function TermsOfServicePage() {
 
   return (
     <div className="min-h-dvh bg-background">
+      {/* There is no /legal index page, so the trail is Home > Terms of Service. */}
+      <BreadcrumbJsonLd crumbs={[{ name: "Terms of Service", path: "/legal/terms" }]} />
       
       <LegalDocumentLayout
         title="Terms of Service"
