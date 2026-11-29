@@ -48,3 +48,9 @@ to partners in `src/lib/partner-profiles.ts`, not in `partner-logos.ts`.
 | `gdg-kathmandu.webp` | Google Developer Groups Kathmandu |
 | `csit-rupandehi.webp` | CSIT Association of Nepal, Rupandehi |
 | `csit-bmc.webp` | CSIT Association of BMC |
+
+## Prize partner logo
+
+| File | Partner | Source |
+|------|---------|--------|
+| `elevenlabs.webp` | ElevenLabs | https://elevenlabs.io/icon.svg (the official site icon), rendered to 256 px lossless WebP |

@@ -5,6 +5,7 @@ import { useLanguage } from "@/components/language-provider";
 import { t } from "@/lib/i18n";
 import type { Partner } from "@/lib/public-reads/partners";
 import { partnerLogoFor } from "@/lib/partner-logos";
+import { partnerProfileFor } from "@/lib/partner-profiles";
 import { PartnerLogoImage } from "@/components/partners/partner-logo-image";
 
 const CLOUDINARY_CLOUD_NAME = typeof process !== "undefined" ? (process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ?? "") : "";
@@ -83,10 +84,12 @@ export default function TrustedByClient({ partners }: { partners: Partner[] }) {
         <div className="relative overflow-hidden">
           <div
             className="flex w-max items-center gap-x-10 md:gap-x-14"
-            style={{ animation: "bh-trustedby-marquee 26s linear infinite" }}
+            // Same scroll speed however many partners there are (26s was tuned for 7).
+            style={{ animation: `bh-trustedby-marquee ${Math.max(26, Math.round(partners.length * 3.7))}s linear infinite` }}
           >
             {marqueeItems.map((partner, idx) => {
-              const local = partnerLogoFor(partner.href);
+              const profile = partnerProfileFor(partner);
+              const local = profile?.logo ?? partnerLogoFor(partner.href);
               const inner = local ? (
                 <>
                   <PartnerLogoImage
@@ -97,6 +100,11 @@ export default function TrustedByClient({ partners }: { partners: Partner[] }) {
                   {!local.wordmark && (
                     <span aria-hidden="true" className="text-sm font-semibold text-secondary transition-colors group-hover:text-primary">
                       {partner.name}
+                    </span>
+                  )}
+                  {profile?.relationship === "collaborator" && (
+                    <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      Collaborator
                     </span>
                   )}
                 </>
@@ -136,7 +144,17 @@ export default function TrustedByClient({ partners }: { partners: Partner[] }) {
               // Official logos render at full strength (dimming them would alter
               // the brand marks); the text-only fallback keeps the muted look.
               const cls = `group flex items-center gap-2.5 transition-all duration-300 hover:opacity-100 ${local ? "" : "opacity-65"}`;
-              return partner.href ? (
+              // Our page about the partner when there is one, else their site.
+              return profile ? (
+                <Link
+                  key={`${partner.id}-${idx}`}
+                  href={`/partners/${profile.slug}`}
+                  prefetch={false}
+                  className={cls}
+                >
+                  {inner}
+                </Link>
+              ) : partner.href ? (
                 <Link
                   key={`${partner.id}-${idx}`}
                   href={partner.href}

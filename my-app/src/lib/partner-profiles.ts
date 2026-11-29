@@ -57,7 +57,7 @@ export const CONTRIBUTION_LABELS: Record<ContributionType, string> = {
 export type PartnerRelationship = "supporter" | "collaborator";
 
 /** HackDay Butwal sponsor tiers, largest first, as on hackday.butwalhacks.com. */
-export type SponsorTier = "main" | "title" | "gold" | "silver" | "bronze" | "partner" | "community";
+export type SponsorTier = "main" | "title" | "gold" | "silver" | "bronze" | "partner" | "community" | "prize";
 
 export const SPONSOR_TIERS: readonly { id: SponsorTier; label: string }[] = [
   { id: "main", label: "Main Event Partners" },
@@ -67,6 +67,9 @@ export const SPONSOR_TIERS: readonly { id: SponsorTier; label: string }[] = [
   { id: "bronze", label: "Bronze Sponsor" },
   { id: "partner", label: "Partners" },
   { id: "community", label: "Community Partners" },
+  // Not a tier on the HackDay site: organisations that only supplied prizes
+  // (prizes.ts) and are not in its sponsor list.
+  { id: "prize", label: "Prize Partners" },
 ];
 
 export interface PartnerContribution {
@@ -381,6 +384,32 @@ export const PARTNER_PROFILES: readonly PartnerProfile[] = [
     // TODO(owner): anything else Gemini provided (API credits, funding)?
     todo: ["Google Gemini: anything provided beyond the Hack Days programme and the Best Use of Gemini API swag (e.g. API credits, funding)."],
   },
+  {
+    slug: "elevenlabs",
+    name: "ElevenLabs",
+    url: "https://elevenlabs.io/",
+    logo: { light: "/partners/elevenlabs.webp", width: 256, height: 256 },
+    relationship: "supporter",
+    summary:
+      "Prize partner of HackDay Butwal: every participating team got ElevenLabs access, and the winners got longer plans.",
+    about: "ElevenLabs is an AI audio company whose platform turns text into lifelike speech and powers voice agents.",
+    contributions: [
+      {
+        ...HACKDAY,
+        role: "Prize Partner",
+        tier: "prize",
+        detail:
+          "ElevenLabs supplied prizes for HackDay Butwal. Every participating team received 3 months of the ElevenLabs Creator tier. The 1st-prize team (Swasthya Sathi) also got 3 months of ElevenLabs Pro for every team member, and the Best Project Built with ElevenLabs prize, 6 months of the Scale tier for each team member, went to civic sewa.",
+      },
+    ],
+    whyItMatters: `${HACKDAY_IMPACT} ElevenLabs' prizes meant every team left with time on a professional voice AI platform to keep building after the event.`,
+    types: ["prizes", "platform"],
+    years: [2026],
+    metaDescription:
+      "ElevenLabs was a prize partner of HackDay Butwal: every team got ElevenLabs Creator access, and winners got Pro and Scale plans.",
+    // TODO(owner): anything beyond the prizes listed on the HackDay site?
+    todo: ["ElevenLabs: confirm whether anything beyond the HackDay prize plans was provided (e.g. a workshop or API credits)."],
+  },
   hackdaySponsor({
     slug: "ican-education-services",
     name: "iCAN Education Services",
@@ -538,6 +567,15 @@ export function partnerProfileForHref(href: string | null | undefined): PartnerP
   const host = partnerHost(href);
   if (!host) return null;
   return PARTNER_PROFILES.find((p) => p.host === host) ?? null;
+}
+
+/**
+ * Profile for a `partners` row: by link hostname first, then by name, so rows
+ * without a website (most HackDay sponsors, migration 152) still match.
+ */
+export function partnerProfileFor(row: { name: string; href: string | null }): PartnerProfile | null {
+  const name = row.name.trim().toLowerCase();
+  return partnerProfileForHref(row.href) ?? PARTNER_PROFILES.find((p) => p.name.toLowerCase() === name) ?? null;
 }
 
 export interface EventSponsor {
