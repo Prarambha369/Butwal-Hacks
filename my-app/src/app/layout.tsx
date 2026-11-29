@@ -38,6 +38,10 @@ import AppMaintenanceBanner from "@/components/app-maintenance-banner";
 
 const baseUrl = SITE_URL;
 
+// Google Search Console HTML-tag verification. Set in the build env (the static
+// site is built in CI); the meta tag is rendered only when a value is present.
+const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() || undefined;
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -141,9 +145,12 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico",
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
-  alternates: {
-    canonical: baseUrl,
-  },
+  // No site-wide canonical. A child that does not set its own would inherit
+  // this one and point every page at the home page. Pages set a
+  // self-referencing canonical through buildPageMetadata (lib/seo.ts).
+  ...(GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: GOOGLE_SITE_VERIFICATION } }
+    : {}),
   openGraph: {
     title: "Butwal Hacks — Build, Ship, and Earn Verified Credentials in Nepal",
     description:

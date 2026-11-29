@@ -4,6 +4,7 @@ import { buildPageMetadata } from '@/lib/seo';
 import { blogPosts, events, getRelatedByTags } from '@/lib/content';
 import { getPublishedPost, getPublishedPosts } from '@/lib/public-reads/blog';
 import SafeJsonLd from '@/lib/json-ld';
+import BreadcrumbJsonLd from '@/components/seo/breadcrumb-json-ld';
 import { blogPostingJsonLd } from '@/lib/schema';
 import { SITE_URL } from '@/lib/constants';
 import { notFound } from 'next/navigation';
@@ -45,6 +46,12 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
 
   return (
     <div className="min-h-dvh pt-32 pb-24 px-6 md:px-20 bg-background">
+      <BreadcrumbJsonLd
+        crumbs={[
+          { name: 'Blog', path: '/blog' },
+          { name: post.title, path: `/blog/${slug}` },
+        ]}
+      />
       <SafeJsonLd
         data={blogPostingJsonLd({
           title: post.title,
@@ -60,6 +67,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
               : undefined,
           image: post.cover_image,
           keywords: post.tags,
+          authorName: post.authorName,
         })}
       />
       <div className="max-w-3xl mx-auto">
@@ -76,7 +84,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             <span>•</span>
             <span>5 min read</span>
             <span>•</span>
-            <span className="text-primary-red">By Butwal Hacks Team</span>
+            <span className="text-primary-red">By {post.authorName ?? 'Butwal Hacks Team'}</span>
           </div>
         </div>
 

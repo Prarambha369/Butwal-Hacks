@@ -209,7 +209,7 @@ export function GallerySkeletonTiles({ count }: { count: number }) {
 
 // ─── Video Thumbnail ───────────────────────────────────────────────
 
-function VideoThumbnail({ url, onFail }: { url: string; onFail: () => void }) {
+function VideoThumbnail({ url, alt, onFail }: { url: string; alt: string; onFail: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
 
@@ -249,7 +249,7 @@ function VideoThumbnail({ url, onFail }: { url: string; onFail: () => void }) {
             if (img?.complete && img.naturalWidth === 0) onFail();
           }}
           src={poster}
-          alt=""
+          alt={alt}
           loading="lazy"
           onError={onFail}
           className="absolute inset-0 h-full w-full object-cover"
@@ -832,7 +832,7 @@ function GalleryCard({
         className="relative block aspect-[4/3] w-full overflow-hidden rounded-xl bg-muted ring-1 ring-border transition-shadow duration-300 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-red focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
       >
         {isVideo ? (
-          <VideoThumbnail key={attempt} url={photo.url} onFail={markFailed} />
+          <VideoThumbnail key={attempt} url={photo.url} alt={`Video still: ${title}`} onFail={markFailed} />
         ) : (
           <PhotoThumbnail key={attempt} photo={photo} onFail={markFailed} />
         )}

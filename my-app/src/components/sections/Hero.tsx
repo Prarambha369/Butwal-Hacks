@@ -105,12 +105,16 @@ export default function Hero() {
           >
             {t("home.hero.sticker3", locale)}
           </span>
-          {/* Mr. Ballu — desktop-only floating sticker, bottom-right.
-              Positioned inside the same `hidden lg:block` absolute layer so
-              mobile renders nothing and the fixed-px wrapper keeps CLS at zero. */}
+        </div>
+        {/* Mr. Ballu — desktop-only floating sticker, bottom-right. Its own
+            `hidden lg:block` layer (not the aria-hidden sticker layer above) so
+            the alt text reaches assistive tech; mobile renders nothing and the
+            fixed-px wrapper keeps CLS at zero. */}
+        <div className="pointer-events-none absolute inset-0 hidden lg:block">
           <Ballu
             emotion="arms-up"
             size={128}
+            alt={t("mascot.alt.cheering", locale)}
             priority
             float
             className="absolute bottom-[4%] right-[3%]"

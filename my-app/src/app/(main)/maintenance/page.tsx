@@ -16,6 +16,10 @@ export const metadata: Metadata = {
   title: "Under maintenance — Butwal Hacks",
   description: "Sign-in, dashboards and event registration are under maintenance and back soon.",
   robots: { index: false, follow: true },
+  // Served in place of every app path, so no single URL is canonical. Without
+  // this it inherited the home page canonical, a conflicting signal next to
+  // noindex.
+  alternates: { canonical: null },
 };
 
 export default function MaintenancePage() {

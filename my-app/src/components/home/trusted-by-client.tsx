@@ -27,9 +27,11 @@ const LOGO_UPLOAD_W = 320;
  */
 export function cloudinaryPartnerLogo({
   publicId,
+  alt,
   className,
 }: {
   publicId: string;
+  alt: string;
   className?: string;
 }) {
   const base = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/f_auto,q_auto,dpr_auto:off,c_limit,w_${LOGO_UPLOAD_W}`;
@@ -42,7 +44,7 @@ export function cloudinaryPartnerLogo({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={darkUrl}
-        alt=""
+        alt={alt}
         width={LOGO_UPLOAD_W}
         height={32}
         className="max-h-8 w-auto object-contain"
@@ -105,6 +107,7 @@ export default function TrustedByClient({ partners }: { partners: Partner[] }) {
                       {partner.cloudinary_public_id ? (
                         cloudinaryPartnerLogo({
                           publicId: partner.cloudinary_public_id,
+                          alt: `${partner.name} logo`,
                         })
                       ) : partner.logo_url ? (
                         /* Plain img: legacy partner logos live on arbitrary hosts
@@ -112,7 +115,7 @@ export default function TrustedByClient({ partners }: { partners: Partner[] }) {
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={partner.logo_url}
-                          alt=""
+                          alt={`${partner.name} logo`}
                           width={32}
                           height={32}
                           className="max-h-8 w-auto object-contain"
@@ -121,7 +124,11 @@ export default function TrustedByClient({ partners }: { partners: Partner[] }) {
                       ) : null}
                     </span>
                   )}
-                  <span className="text-sm font-semibold text-secondary transition-colors group-hover:text-primary">
+                  {/* With a logo, its alt already names the partner. */}
+                  <span
+                    aria-hidden={partner.cloudinary_public_id || partner.logo_url ? true : undefined}
+                    className="text-sm font-semibold text-secondary transition-colors group-hover:text-primary"
+                  >
                     {partner.name}
                   </span>
                 </>

@@ -4,6 +4,7 @@ import { createServiceClient } from '@/utils/supabase'
 import { blogPosts, initiatives, events } from '@/lib/content'
 import { ALL_FESTIVALS } from '@/lib/festivals'
 import { PUBLISHED_POLICIES } from '@/lib/policy-registry'
+import { isAppPath } from '@/lib/static-site'
 
 // Explicit so the static marketing export (scripts/build-static.mjs) can emit
 // it; on Vercel metadata routes were already static by default.
@@ -28,18 +29,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/blog`, lastModified: today, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${siteUrl}/chapters`, lastModified: today, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${siteUrl}/gallery`, lastModified: today, changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${siteUrl}/calendar`, lastModified: today, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${siteUrl}/sitemap`, lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
 
     // ─── Tier 2.5: Community features (priority 0.75) ─────
     { url: `${siteUrl}/mentors`, lastModified: today, changeFrequency: 'weekly', priority: 0.75 },
-    { url: `${siteUrl}/teams`, lastModified: today, changeFrequency: 'weekly', priority: 0.75 },
 
     // ─── Tier 3: Supporting pages (priority 0.7) ──────────
     { url: `${siteUrl}/about`, lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${siteUrl}/support`, lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${siteUrl}/partners`, lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${siteUrl}/transparency`, lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${siteUrl}/governance`, lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${siteUrl}/learn`, lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${siteUrl}/guides`, lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
@@ -191,85 +189,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       entries.push(entry)
     }
 
-    // Projects from DB
-    const { data: dbProjects } = await supabase
-      .from('projects')
-      .select('id, created_at')
-      .order('created_at', { ascending: false })
-      .limit(200)
-
-    for (const project of dbProjects ?? []) {
-      entries.push({
-        url: `${siteUrl}/projects/${project.id}`,
-        lastModified: project.created_at ? new Date(project.created_at) : today,
-        changeFrequency: 'weekly',
-        priority: 0.7,
-      })
-    }
-
-    // Public profiles from DB
-    const { data: profiles } = await supabase
-      .from('profiles')
-      .select('bh_id, created_at')
-      .eq('is_claimed', true)
-      .eq('is_suspended', false)
-      .eq('is_listed', true)
-      .not('bh_id', 'is', null)
-      .limit(500)
-
-    for (const profile of profiles ?? []) {
-      entries.push({
-        url: `${siteUrl}/p/${profile.bh_id}`,
-        lastModified: profile.created_at ? new Date(profile.created_at) : today,
-        changeFrequency: 'monthly',
-        priority: 0.5,
-      })
-    }
-
-    // Sponsor profiles from DB (public sponsor pages). Paginated with a
-    // bounded loop: a bare .limit(500) silently dropped every profile past
-    // the cap, so their /sponsor/{id} URLs never reached the sitemap. The
-    // loop stops on a short page, and the page cap bounds the total work so
-    // the sitemap can't hang.
-    const SPONSOR_PAGE_SIZE = 500;
-    const MAX_SPONSOR_PAGES = 10;
-
-    for (let page = 0; page < MAX_SPONSOR_PAGES; page++) {
-      const { data: sponsorProfiles } = await supabase
-        .from('sponsor_profiles')
-        .select('id, company_name, created_at, updated_at')
-        .order('id', { ascending: true })
-        .range(page * SPONSOR_PAGE_SIZE, (page + 1) * SPONSOR_PAGE_SIZE - 1)
-
-      for (const sp of sponsorProfiles ?? []) {
-        entries.push({
-          url: `${siteUrl}/sponsor/${sp.id}`,
-          lastModified: sp.updated_at ? new Date(sp.updated_at) : (sp.created_at ? new Date(sp.created_at) : today),
-          changeFrequency: 'monthly',
-          priority: 0.6,
-        })
-      }
-
-      if (!sponsorProfiles || sponsorProfiles.length < SPONSOR_PAGE_SIZE) break
-    }
-
-    // Teams from DB
-    const { data: teams } = await supabase
-      .from('teams')
-      .select('id, created_at')
-      .limit(200)
-
-    for (const team of teams ?? []) {
-      entries.push({
-        url: `${siteUrl}/teams/${team.id}`,
-        lastModified: team.created_at ? new Date(team.created_at) : today,
-        changeFrequency: 'monthly',
-        priority: 0.5,
-      })
-    }
+    // Projects, profiles (/p), sponsor pages and teams are app paths
+    // (lib/static-site.ts APP_PREFIXES): on www they serve the maintenance
+    // page (noindex) or redirect to the app origin, so they are not listed.
   } catch {
     // Silently fall back — static routes + content routes are enough
   }
 
-  return entries
+  // The sitemap is served by the static marketing site. App paths are never
+  // content on this host: while the app is paused they render the noindex
+  // "Under maintenance" page, and afterwards they 302 to app.butwalhacks.com.
+  // Listing them made Search Console report "submitted URL marked noindex".
+  return entries.filter((entry) => !isAppPath(new URL(entry.url).pathname))
 }

@@ -3,6 +3,7 @@ import { buildPageMetadata } from "@/lib/seo"
 
 
 import LegalDocumentLayout from "@/components/legal-document-layout"
+import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld";
 
 export const dynamic = "force-static";
 
@@ -454,6 +455,8 @@ export default function PrivacyPolicyPage() {
 
   return (
     <div className="min-h-dvh bg-background">
+      {/* There is no /legal index page, so the trail is Home > Privacy Policy. */}
+      <BreadcrumbJsonLd crumbs={[{ name: "Privacy Policy", path: "/legal/privacy" }]} />
 
       <LegalDocumentLayout
         title="Privacy Policy"

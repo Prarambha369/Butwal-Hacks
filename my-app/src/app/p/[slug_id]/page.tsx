@@ -4,6 +4,7 @@ import { buildPageMetadata } from "@/lib/seo";
 import { Metadata } from "next";
 import ProfileClient from "@/components/hacker-id/profile-client";
 import { getUserProjects } from "@/lib/actions/projects";
+import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld";
 
 // ISR: cache profile for 60s, revalidate on next request if stale.
 // Gives static speed for recruiters browsing profiles while keeping
@@ -74,6 +75,8 @@ export default async function ProfilePage({ params }: Props) {
 
   return (
     <main className="min-h-dvh bg-background pt-24 pb-12 px-6 md:px-20">
+      {/* No /p index page: the trail is Home > profile. */}
+      <BreadcrumbJsonLd crumbs={[{ name: profile.full_name?.trim() || profile.bh_id, path: `/p/${profile.bh_id}` }]} />
       <ProfileClient
         profile={profile}
         projects={projects}

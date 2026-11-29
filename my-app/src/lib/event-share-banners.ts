@@ -32,6 +32,15 @@ export function isShareBanner(url: string | null | undefined): boolean {
   return typeof url === "string" && Object.values(EVENT_SHARE_BANNERS).includes(url);
 }
 
+/**
+ * The file to render on the page for a banner. Share banners stay PNG for
+ * og:image (the widest crawler support) and ship a pre-converted WebP sibling
+ * for on-page display, roughly a tenth of the size. Any other URL is unchanged.
+ */
+export function bannerDisplaySrc(url: string): string {
+  return isShareBanner(url) ? url.replace(/\.png$/, ".webp") : url;
+}
+
 /** The banner to show: an uploaded banner first, else the event's share banner. */
 export function resolveEventBanner(
   slug: string | null | undefined,

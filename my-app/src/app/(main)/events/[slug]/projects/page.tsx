@@ -5,6 +5,7 @@ import { events as staticEvents, getEventBySlug } from "@/lib/content";
 import { buildPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import ExpoProjectGrid, { type ExpoProject } from "./expo-grid";
+import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -89,6 +90,13 @@ export default async function EventExpoPage({ params }: Props) {
 
   return (
     <main className="min-h-dvh bg-background">
+      <BreadcrumbJsonLd
+        crumbs={[
+          { name: "Events", path: "/events" },
+          { name: eventTitle, path: `/events/${slug}` },
+          { name: "Projects", path: `/events/${slug}/projects` },
+        ]}
+      />
       <section className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
         {/* Back link */}
         <Link

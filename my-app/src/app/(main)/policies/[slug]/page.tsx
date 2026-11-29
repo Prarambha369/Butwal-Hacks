@@ -13,6 +13,7 @@ import {
   unpublishedPolicyRedirect,
   type PolicySlug,
 } from "@/lib/policy-registry";
+import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld";
 
 export const dynamicParams = false;
 
@@ -74,6 +75,12 @@ export default async function PolicyPage({
 
   return (
     <>
+      <BreadcrumbJsonLd
+        crumbs={[
+          { name: "Policies", path: "/policies" },
+          { name: policy.title, path: `/policies/${policy.slug}` },
+        ]}
+      />
       <PolicyStatusNotice />
       <LegalDocumentLayout
         title={policy.title}

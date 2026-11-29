@@ -8,8 +8,9 @@
  * place and feeds both the visible accordion and the schema.
  *
  * Nothing is invented to satisfy a validator. Where a recommended field has no
- * real value (a blog post has no author field), the organisation is credited
- * as author, which is factually the publisher, rather than inventing a person.
+ * real value (a blog post with no recorded author), the organisation is
+ * credited as author, which is factually the publisher, rather than inventing
+ * a person.
  */
 
 import { SITE_URL } from "@/lib/constants";
@@ -165,13 +166,16 @@ export interface BlogPostingInput {
   dateModified?: string;
   image?: string | null;
   keywords?: string[];
+  /** blog_posts.author_name (migration 137), when a member wrote the post. */
+  authorName?: string | null;
 }
 
 /**
  * BlogPosting for a single post.
  *
- * No author is invented: the posts have no author column, so the organisation
- * that published them is credited, which is what actually happened.
+ * A member-written post credits its author as a Person. Maintainer and seed
+ * posts have no author_name, so the organisation that published them is
+ * credited, which is what actually happened; no person is invented.
  */
 export function blogPostingJsonLd(p: BlogPostingInput) {
   return {
@@ -188,8 +192,36 @@ export function blogPostingJsonLd(p: BlogPostingInput) {
     keywords: p.keywords?.length ? p.keywords : undefined,
     inLanguage: ["ne", "en"],
     isAccessibleForFree: true,
-    author: { "@id": ORG_ID },
+    author: p.authorName?.trim()
+      ? { "@type": "Person", name: p.authorName.trim() }
+      : { "@id": ORG_ID },
     publisher: { "@id": ORG_ID },
+  };
+}
+
+export interface BreadcrumbCrumb {
+  name: string;
+  /** Site-relative path, e.g. "/festivals". */
+  path: string;
+}
+
+/**
+ * BreadcrumbList for a nested page. Home is prepended, so pass the trail from
+ * the first section down to the current page. Only list crumbs whose URL is a
+ * real, indexable page: a section without an index page (e.g. /legal) is
+ * skipped rather than linked to a 404.
+ */
+export function breadcrumbListJsonLd(crumbs: BreadcrumbCrumb[]) {
+  const trail: BreadcrumbCrumb[] = [{ name: "Home", path: "/" }, ...crumbs];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: trail.map((c, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: c.name,
+      item: c.path === "/" ? SITE_URL : `${SITE_URL}${c.path}`,
+    })),
   };
 }
 

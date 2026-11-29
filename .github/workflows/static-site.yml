@@ -85,6 +85,8 @@ jobs:
           NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET: ${{ secrets.STATIC_CLOUDINARY_UPLOAD_PRESET || secrets.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET }}
           NEXT_PUBLIC_POSTHOG_HOST: ${{ vars.NEXT_PUBLIC_POSTHOG_HOST }}
           NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: ${{ vars.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN }}
+          # Search Console HTML-tag verification token; the meta tag is omitted when unset.
+          NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }}
         run: |
           if [ "$TARGET" = "production" ]; then
             node scripts/build-static.mjs --site-url https://www.butwalhacks.com
