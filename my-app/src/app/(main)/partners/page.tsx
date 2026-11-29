@@ -6,11 +6,12 @@ import { ComingSoon } from "@/components/ui/coming-soon"
 import { getActivePartners } from "@/lib/public-reads/partners"
 import { fallbackPartnerLogoSrc, partnerLogoFor } from "@/lib/partner-logos"
 import { PartnerLogoImage } from "@/components/partners/partner-logo-image"
+import { SPONSOR_TIERS, partnerProfileForHref, partnersForEvent } from "@/lib/partner-profiles"
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Partners — Butwal Hacks",
   description:
-    "The Butwal Hacks partner programme is still being built. Sponsorship tiers, recognition, and the partner wall will publish here once the terms are final.",
+    "The organisations that support Butwal Hacks and sponsored HackDay Butwal, with a page on what each one did for students in Lumbini Province.",
   path: "/partners",
   keywords: ["Butwal Hacks partners", "sponsors Nepal hackathon", "support youth tech Nepal"],
 })
@@ -25,6 +26,7 @@ export const revalidate = 300;
  */
 export default async function PartnersPage() {
   const partners = await getActivePartners()
+  const hackday = partnersForEvent("hackday-butwal")
   return (
     <main className="min-h-dvh bg-background">
       <section className="mx-auto max-w-6xl px-4 py-14 sm:py-16">
@@ -40,6 +42,8 @@ export default async function PartnersPage() {
             <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {partners.map((partner) => {
                 const logo = partnerLogoFor(partner.href)
+                const profile = partnerProfileForHref(partner.href)
+                const collaborator = profile?.relationship === "collaborator"
                 const fallbackSrc = logo ? null : fallbackPartnerLogoSrc(partner)
                 const body = (
                   <>
@@ -58,13 +62,30 @@ export default async function PartnersPage() {
                     >
                       {partner.name}
                     </span>
+                    {collaborator && (
+                      <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                        Collaborator
+                      </span>
+                    )}
                   </>
                 )
                 const cls =
                   "group flex h-full flex-col items-center justify-center gap-3 rounded-lg border border-border bg-surface p-5 transition-colors hover:bg-surface-hover"
                 return (
                   <li key={partner.id}>
-                    {partner.href ? (
+                    {profile ? (
+                      <Link
+                        href={`/partners/${profile.slug}`}
+                        aria-label={
+                          collaborator
+                            ? `Learn how ${partner.name} and Butwal Hacks work together`
+                            : `Learn how ${partner.name} supports Butwal Hacks`
+                        }
+                        className={cls}
+                      >
+                        {body}
+                      </Link>
+                    ) : partner.href ? (
                       <a href={partner.href} target="_blank" rel="noopener noreferrer" className={cls}>
                         {body}
                       </a>
@@ -75,6 +96,58 @@ export default async function PartnersPage() {
                 )
               })}
             </ul>
+          </section>
+        )}
+
+        {hackday.length > 0 && (
+          <section aria-labelledby="hackday-sponsors" className="mt-14">
+            <h2 id="hackday-sponsors" className="text-xl font-bold tracking-tight text-primary sm:text-2xl">
+              HackDay Butwal sponsors and partners
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+              The organisations credited for{" "}
+              <Link href="/events/hackday-butwal" className="font-semibold text-primary-red hover:underline">
+                HackDay Butwal
+              </Link>
+              , our free one-day hackathon on January 17, 2026.
+            </p>
+            {SPONSOR_TIERS.map((tier) => {
+              const inTier = hackday.filter((s) => s.tier === tier.id)
+              if (inTier.length === 0) return null
+              return (
+                <div key={tier.id} className="mt-6">
+                  <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
+                    {tier.label}
+                  </h3>
+                  <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                    {inTier.map(({ profile, role }) => {
+                      const logo = profile.logo ?? partnerLogoFor(profile.url)
+                      return (
+                        <li key={profile.slug}>
+                          <Link
+                            href={`/partners/${profile.slug}`}
+                            aria-label={`Learn how ${profile.name} supported Butwal Hacks`}
+                            className="group flex h-full flex-col items-center justify-center gap-2 rounded-lg border border-border bg-surface p-4 text-center transition-colors hover:bg-surface-hover"
+                          >
+                            {logo && (
+                              <span className="flex h-12 items-center justify-center">
+                                <PartnerLogoImage logo={logo} alt="" height={logo.wordmark && logo.width / logo.height > 3 ? 24 : 48} />
+                              </span>
+                            )}
+                            <span className="text-sm font-semibold text-secondary transition-colors group-hover:text-primary">
+                              {profile.name}
+                            </span>
+                            {role && !tier.label.startsWith(role) && (
+                              <span className="text-xs text-muted-foreground">{role}</span>
+                            )}
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              )
+            })}
           </section>
         )}
 

@@ -25,6 +25,8 @@ import { isOnlineLocation } from "@/lib/event-status";
 import { t } from "@/lib/i18n"
 import type { Locale } from "@/lib/i18n"
 import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld";
+import Link from "next/link";
+import { partnersForEvent } from "@/lib/partner-profiles";
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -129,6 +131,8 @@ export default async function EventDetailPage({ params }: Props) {
 
   const eventUrl = `${SITE_URL}/events/${eventData.slug}`;
 
+  const sponsors = partnersForEvent(slug)
+
   return (
     <>
       <BreadcrumbJsonLd
@@ -163,6 +167,28 @@ export default async function EventDetailPage({ params }: Props) {
 
       {/* Related links: initiatives + blog posts tagged to this event */}
       <div className="mx-auto max-w-6xl px-4 pb-16">
+        {sponsors.length > 0 && (
+          <section aria-labelledby="event-partners" className="mt-16 border-t border-border pt-12">
+            <h2 id="event-partners" className="text-2xl font-bold tracking-tight text-primary">
+              Sponsors and partners
+            </h2>
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {sponsors.map(({ profile, role }) => (
+                <li key={profile.slug}>
+                  <Link
+                    href={`/partners/${profile.slug}`}
+                    prefetch={false}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-sm font-semibold text-primary transition-colors hover:bg-surface-hover"
+                  >
+                    {profile.name}
+                    {role && <span className="text-xs font-normal text-muted-foreground">{role}</span>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <RelatedLinks
           title={t('action.related_initiatives', locale)}
           links={getRelatedByTags(

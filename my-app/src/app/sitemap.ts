@@ -5,6 +5,7 @@ import { blogPosts, initiatives, events } from '@/lib/content'
 import { ALL_FESTIVALS, isFestivalIndexable } from '@/lib/festivals'
 import { PUBLISHED_POLICIES } from '@/lib/policy-registry'
 import { isAppPath } from '@/lib/static-site'
+import { PARTNER_PROFILES } from '@/lib/partner-profiles'
 
 // Explicit so the static marketing export (scripts/build-static.mjs) can emit
 // it; on Vercel metadata routes were already static by default.
@@ -60,6 +61,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: today,
       changeFrequency: 'yearly',
       priority: 0.5,
+    })
+  }
+
+  // ─── Static: Partner pages (lib/partner-profiles.ts) ─────
+  for (const partner of PARTNER_PROFILES) {
+    entries.push({
+      url: `${siteUrl}/partners/${partner.slug}`,
+      lastModified: today,
+      changeFrequency: 'monthly',
+      priority: 0.6,
     })
   }
 
