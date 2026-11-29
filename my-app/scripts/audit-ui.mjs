@@ -82,7 +82,6 @@ const OPTIONAL_PUBLIC_ROUTES = [
   '/events/daydream-butwal',
   '/chapters/bhawani-secondary-school',
   '/festivals/dashain-2082',
-  '/blog/why-butwal-needs-community-tech',
 ];
 
 const AUTH_ROUTES = [

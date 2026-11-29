@@ -7,28 +7,29 @@ import { scoreText, searchStatic, suggestNearMisses } from "@/lib/search-index";
  *
  * The corpus is static content in `content.ts`, so these run against the real
  * data rather than fixtures — that is the point of the test. If a post is
- * renamed, the "blog body text is searchable" case below is what should fail,
+ * renamed, the "long-form body text is searchable" case below is what should fail,
  * because that is the behaviour the feature actually promises.
  */
 
 describe("searchStatic", () => {
   it("finds content by title", () => {
-    const [first] = blogPosts;
-    const hits = searchStatic(first.title.slice(0, 6));
+    const [first] = initiatives;
+    const hits = searchStatic(first.name.slice(0, 6));
     expect(hits.some((h) => h.id === first.slug)).toBe(true);
   });
 
-  it("searches blog body text, not just titles", () => {
-    // Take a distinctive phrase from a post's body that is absent from its
-    // title, and confirm the post is reachable by it.
-    const post = blogPosts.find(
-      (p) => p.body.join(" ").length > 80 && !p.title.includes(p.body[0].slice(0, 12)),
-    );
-    expect(post).toBeDefined();
+  it("searches long-form body text, not just titles", () => {
+    // The static blog list is empty (placeholder posts were removed), so the
+    // body-text guarantee is pinned on initiative details instead.
+    const initiative = initiatives.find((i) => i.details.join(" ").length > 80);
+    expect(initiative).toBeDefined();
 
-    const phrase = post!.body.join(" ").split(/\s+/).filter((w) => w.length > 5)[2];
+    const phrase = initiative!.details
+      .join(" ")
+      .split(/\s+/)
+      .filter((w) => w.length > 5 && !initiative!.name.includes(w))[2];
     const hits = searchStatic(phrase);
-    expect(hits.some((h) => h.id === post!.slug)).toBe(true);
+    expect(hits.some((h) => h.id === initiative!.slug)).toBe(true);
   });
 
   it("indexes initiatives", () => {

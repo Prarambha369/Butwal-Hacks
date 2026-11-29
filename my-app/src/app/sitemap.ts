@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 import { SITE_URL } from '@/lib/constants'
 import { createServiceClient } from '@/utils/supabase'
 import { blogPosts, initiatives, events } from '@/lib/content'
-import { ALL_FESTIVALS } from '@/lib/festivals'
+import { ALL_FESTIVALS, isFestivalIndexable } from '@/lib/festivals'
 import { PUBLISHED_POLICIES } from '@/lib/policy-registry'
 import { isAppPath } from '@/lib/static-site'
 
@@ -26,7 +26,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // folded into /explore, /events and /partners by the consolidation
     // redirects in next.config.ts; listing them asked crawlers to fetch URLs
     // that only ever 308. Their destinations are listed below.
-    { url: `${siteUrl}/blog`, lastModified: today, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${siteUrl}/chapters`, lastModified: today, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${siteUrl}/gallery`, lastModified: today, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${siteUrl}/sitemap`, lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
@@ -95,8 +94,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // chapter detail pages are noindex legacy links, so listing them would ask
   // crawlers to index content the site no longer presents as current.
 
-  // ─── Static: Festival index + permanent festival pages ────
-  // Samiti-seeded, dates never change once published.
+  // ─── Static: Festival index + indexable festival pages ────
+  // Only pages that pass the minimum-content rule (isFestivalIndexable in
+  // lib/festivals.ts). The rest are noindex and must not be submitted.
   entries.push({
     url: `${siteUrl}/festivals`,
     lastModified: today,
@@ -104,6 +104,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   })
   for (const festival of ALL_FESTIVALS) {
+    if (!isFestivalIndexable(festival)) continue
     entries.push({
       url: `${siteUrl}/festivals/${festival.slug}`,
       changeFrequency: 'yearly',
@@ -194,6 +195,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // page (noindex) or redirect to the app origin, so they are not listed.
   } catch {
     // Silently fall back — static routes + content routes are enough
+  }
+
+  // /blog is listed only while it has posts. Empty, it renders a noindex
+  // empty state (app/(main)/blog/page.tsx), and a sitemap must not submit a
+  // noindex URL. Same source as the page: published DB rows, else content.ts.
+  if (seenBlogUrls.size > 0) {
+    entries.push({ url: `${siteUrl}/blog`, lastModified: today, changeFrequency: 'weekly', priority: 0.8 })
   }
 
   // The sitemap is served by the static marketing site. App paths are never

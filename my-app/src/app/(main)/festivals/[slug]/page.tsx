@@ -8,6 +8,7 @@ import {
   getFestivalsByGroupAll,
   TRADITION_META,
   festivalEventJsonLd,
+  isFestivalIndexable,
 } from "@/lib/festivals";
 import { BS_MONTH_NAMES, BS_MONTH_NAMES_NE } from "@/lib/nepali-date";
 import { buildPageMetadata } from "@/lib/seo";
@@ -36,6 +37,9 @@ export async function generateMetadata({
     title: `${f.nameEn} ${f.bs[0]} (${f.nameNe})`,
     description: f.contextEn || `${f.nameEn} falls on ${BS_MONTH_NAMES[f.bs[1] - 1]} ${f.bs[2]}, ${f.bs[0]} BS.`,
     path: `/festivals/${f.slug}`,
+    // Thin or older-year duplicate pages stay reachable for visitors but out
+    // of the index; the rule lives in lib/festivals.ts (isFestivalIndexable).
+    robots: isFestivalIndexable(f) ? undefined : { index: false, follow: true },
   });
 }
 
@@ -70,7 +74,7 @@ export default async function FestivalPage({
   return (
     <div className="min-h-dvh bg-background px-6 pb-24 pt-32 md:px-20">
       <div className="mx-auto max-w-3xl">
-        <SafeJsonLd data={festivalEventJsonLd(f)} />
+        {isFestivalIndexable(f) && <SafeJsonLd data={festivalEventJsonLd(f)} />}
         <BreadcrumbJsonLd
           crumbs={[
             { name: "Festivals", path: "/festivals" },

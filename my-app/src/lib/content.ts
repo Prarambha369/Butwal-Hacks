@@ -101,34 +101,15 @@ export const events: EventItem[] = [
   },
 ]
 
-export const blogPosts: BlogPost[] = [
-  {
-    slug: "why-butwal-needs-community-tech",
-    title: "Why Community-Led Tech Learning Matters in Butwal",
-    tags: ["community", "education", "mentorship", "butwal", "learning"],
-    publishedAt: "2026-02-10",
-    cover_image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1200",
-    excerpt:
-      "A practical framework for volunteer-driven mentorship in Nepal's tech communities.",
-    body: [
-      "Butwal Hacks is a community where students build real projects and learn from each other. No gatekeeping, no fees — just people who show up to build.",
-      "As a nonprofit, we keep our roadmap public and our finances transparent. Every rupee is tracked on Open Collective.",
-    ],
-  },
-  {
-    slug: "building-open-mentorship-culture",
-    title: "Building an Open Mentorship Culture",
-    tags: ["mentorship", "community", "culture", "opensource", "volunteer"],
-    publishedAt: "2026-02-18",
-    cover_image: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=1200",
-    excerpt:
-      "What we've learned from setting up volunteer-driven mentorship in Butwal and beyond.",
-    body: [
-      "Mentorship works best when the community shares ownership. Butwal Hacks helps mentors and learners work together consistently.",
-      "Next up: better documentation, more consistent events, and community systems that work for everyone.",
-    ],
-  },
-]
+/**
+ * Static fallback posts, used only when the blog_posts table cannot be read.
+ * Intentionally empty: the two seed posts that lived here
+ * ("why-butwal-needs-community-tech", "building-open-mentorship-culture")
+ * were placeholders with stock covers and template body text, and were
+ * removed (their URLs 308 to /blog, see lib/site-redirects.ts). Add a post
+ * here only if it is real and written by a real person.
+ */
+export const blogPosts: BlogPost[] = []
 
 export function getEventBySlug(slug: string): EventItem | undefined {
   return events.find((event) => event.slug === slug)

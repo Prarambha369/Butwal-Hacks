@@ -122,6 +122,10 @@ describe("sitemap contains no redirect sources", () => {
     // /events/list was retired as a near-duplicate of /events and leaked
     // DRAFT events publicly. It permanently reserves the value `list`.
     { source: "/events/list", reserves: "list", in: "/events" },
+    // Placeholder blog posts removed in the content cleanup; their URLs 308
+    // to /blog and the slugs are retired.
+    { source: "/blog/why-butwal-needs-community-tech", reserves: "why-butwal-needs-community-tech", in: "/blog" },
+    { source: "/blog/building-open-mentorship-culture", reserves: "building-open-mentorship-culture", in: "/blog" },
   ] as const;
 
   /**

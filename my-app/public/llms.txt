@@ -25,7 +25,7 @@ This file follows the llms.txt convention: a map of this site written for langua
 - [Events](/events): hackathons and workshops that have run, and upcoming dates.
 - [Initiatives](/events#initiatives): the three standing program formats — hackathon, mini-hackathon, and game jam.
 - [Chapters](/chapters): student-run chapters hosted at secondary schools and campuses.
-- [Festivals](/festivals): event calendar keyed to Nepali and Hindu festivals.
+- [Festivals](/festivals): Nepali festival and public-holiday dates by BS year, with the current year checked against the official patro.
 
 ## Community
 
@@ -38,7 +38,7 @@ This file follows the llms.txt convention: a map of this site written for langua
 
 ## Writing
 
-- [Blog](/blog): longer-form posts about the local tech ecosystem and running these programs.
+- [Blog](/blog): longer-form posts from events and members. No posts are published yet.
 
 ## Reference
 

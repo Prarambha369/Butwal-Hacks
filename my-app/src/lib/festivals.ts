@@ -33,18 +33,63 @@ function adToIso([y, m, d]: [number, number, number]): string {
 }
 
 /**
- * schema.org/Event for one festival page.
+ * Minimum-content rule for festival pages (Google: scaled content abuse,
+ * helpful content). Every festival keeps its page, but only pages that add
+ * something beyond a date and a reusable one-liner are indexable.
  *
- * 191 of the 222 sitemap URLs are festival pages, and none of them emitted any
- * Event markup at all, so Google could not surface them in the Events surface
- * even though every one is a real dated public observance. Google's event
- * requirements are name, startDate, location and — for free events — an offers
- * block with price 0; all are present here.
+ * A page is indexable when BOTH hold:
  *
- * `performer` is deliberately absent. A festival or public holiday has no
- * performer, and `organizer` is the semantically correct property. Search
- * Console reports `performer` as missing on event markup that does not exist,
- * so adding it here would be inventing a performer to satisfy a metric.
+ * 1. It carries sourced detail: a tithi, a muhurat or a public-holiday flag
+ *    taken from the Samiti patro / Gazette notice, or a description of at
+ *    least MIN_UNIQUE_CONTEXT_CHARS that no other entry reuses (year numbers
+ *    ignored). The feed imports (2081/2082) carry none of these and repeat the
+ *    same line every year, so they fail here by data, not by year.
+ * 2. It is the newest qualifying entry of its observance (`group`). Older
+ *    years of the same festival are near-duplicates of the current page.
+ *
+ * Everything else is `noindex, follow` and out of the sitemap. A new year's
+ * file that ships sourced fields takes over automatically; one that ships
+ * only one-liners stays out of the index. Do not pad descriptions to pass.
+ */
+export const MIN_UNIQUE_CONTEXT_CHARS = 80;
+
+const normaliseContext = (s: string) => s.replace(/[0-9\u0966-\u096F]+/g, "#").trim().toLowerCase();
+
+function hasSourcedDetail(f: FestivalEntry, contextUses: Map<string, number>): boolean {
+  if (f.tithi || f.muhurat || f.publicHoliday) return true;
+  return (
+    f.contextEn.trim().length >= MIN_UNIQUE_CONTEXT_CHARS &&
+    contextUses.get(normaliseContext(f.contextEn)) === 1
+  );
+}
+
+/** Slugs of the indexable festival pages, derived from the dataset. */
+export function indexableFestivalSlugs(festivals: FestivalEntry[] = ALL_FESTIVALS): Set<string> {
+  const contextUses = new Map<string, number>();
+  for (const f of festivals) {
+    const k = normaliseContext(f.contextEn);
+    contextUses.set(k, (contextUses.get(k) ?? 0) + 1);
+  }
+  const qualifying = festivals.filter((f) => hasSourcedDetail(f, contextUses));
+  const newestYear = new Map<string, number>();
+  for (const f of qualifying) newestYear.set(f.group, Math.max(newestYear.get(f.group) ?? 0, f.bs[0]));
+  return new Set(qualifying.filter((f) => newestYear.get(f.group) === f.bs[0]).map((f) => f.slug));
+}
+
+const INDEXABLE = indexableFestivalSlugs();
+
+export function isFestivalIndexable(f: FestivalEntry): boolean {
+  return INDEXABLE.has(f.slug);
+}
+
+/**
+ * schema.org/Event for one indexable festival page.
+ *
+ * Only facts the dataset holds. Earlier versions named Butwal Hacks as the
+ * organizer, placed every festival at "<name>, Butwal" and attached a
+ * price-0 Offer, and used the site logo as the event image; none of that is true of a nationwide public observance, so
+ * it was removed. Location is the country the patro covers. No performer,
+ * organizer or offers are invented to satisfy Search Console warnings.
  */
 export function festivalEventJsonLd(f: FestivalEntry) {
   const iso = adToIso(f.ad);
@@ -60,31 +105,14 @@ export function festivalEventJsonLd(f: FestivalEntry) {
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     url,
-    image: [`${siteUrl}/icon-512.png`],
     inLanguage: ["ne", "en"],
-    isAccessibleForFree: true,
     location: {
       "@type": "Place",
-      name: `${f.nameEn}, Butwal`,
+      name: "Nepal",
       address: {
         "@type": "PostalAddress",
-        addressLocality: "Butwal",
-        addressRegion: "Lumbini",
         addressCountry: "NP",
       },
-    },
-    organizer: {
-      "@type": "Organization",
-      name: "Butwal Hacks",
-      url: siteUrl,
-    },
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "NPR",
-      availability: "https://schema.org/InStock",
-      url,
-      validFrom: iso,
     },
   };
 }
