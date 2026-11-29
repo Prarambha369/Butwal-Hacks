@@ -467,8 +467,9 @@ export const PARTNER_PROFILES: readonly PartnerProfile[] = [
     name: "Notion",
     role: "Work Space Partner",
     tier: "partner",
-    // Official lockup from notion.com; black only, so it sits on a light plate in dark mode.
-    logo: { light: "/partners/notion.svg", width: 892, height: 254, wordmark: true, plate: true },
+    // Notion's own logo kit (notion-logos-2024.zip): main lockup on light, its
+    // official Mono White lockup on dark. Never an inverted copy (their rules forbid it).
+    logo: { light: "/partners/notion.svg", dark: "/partners/notion-white.svg", width: 1216, height: 350, wordmark: true },
     url: "https://www.notion.com/",
     about: "Notion is a connected workspace for notes, documents and projects.",
     // TODO(owner): what Notion provided (e.g. Notion plans for teams).
@@ -530,8 +531,10 @@ export const PARTNER_PROFILES: readonly PartnerProfile[] = [
     name: "Google Developer Groups Kathmandu",
     role: "Outreach Partner",
     tier: "community",
-    // Official GDG lockup (gdg.community.dev); white-text original for dark, black text for light.
-    logo: { light: "/partners/gdg-black.svg", dark: "/partners/gdg-white.svg", width: 3003, height: 300, wordmark: true },
+    // Chapter lockup: the official GDG bracket mark (from Google's GDG lockup on
+    // gdg.community.dev, unchanged) plus "GDG Kathmandu" outlined in DM Sans,
+    // the site font, at the official lockup's cap height, baseline and spacing.
+    logo: { light: "/partners/gdg-black.svg", dark: "/partners/gdg-white.svg", width: 2486, height: 300, wordmark: true },
     about: "Google Developer Groups Kathmandu is the Kathmandu chapter of Google Developer Groups, a community of developers who meet to learn and build together.",
     detail: "Google Developer Groups Kathmandu supported HackDay Butwal as its Outreach Partner.",
     types: ["outreach"],
@@ -596,4 +599,43 @@ export function partnersForEvent(eventSlug: string): EventSponsor[] {
       .slice(0, 1)
       .map((c) => ({ profile, role: c.role, tier: c.tier })),
   ).sort((a, b) => order(a.tier) - order(b.tier));
+}
+
+export interface WallEntry<R> {
+  /** Stable key: the profile slug, else the row id. */
+  key: string;
+  name: string;
+  /** Our page about the partner, when there is one. */
+  profile: PartnerProfile | null;
+  /** The `partners` table row, when the partner has one. */
+  row: R | null;
+}
+
+/**
+ * One entry per partner for /partners and the homepage strip. Table rows come
+ * first, in the maintainers' order; a second row for the same partner (same
+ * profile, or same name) is dropped. Profiles with no row are appended, so
+ * every profile page stays reachable even when the table is behind.
+ */
+export function partnerWall<R extends { id: string; name: string; href: string | null }>(
+  rows: readonly R[],
+  { includeUnlisted = true }: { includeUnlisted?: boolean } = {},
+): WallEntry<R>[] {
+  const seen = new Set<string>();
+  const out: WallEntry<R>[] = [];
+  for (const row of rows) {
+    const profile = partnerProfileFor(row);
+    const key = profile?.slug ?? `name:${row.name.trim().toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ key: profile?.slug ?? row.id, name: profile?.name ?? row.name, profile, row });
+  }
+  if (includeUnlisted) {
+    for (const profile of PARTNER_PROFILES) {
+      if (seen.has(profile.slug)) continue;
+      seen.add(profile.slug);
+      out.push({ key: profile.slug, name: profile.name, profile, row: null });
+    }
+  }
+  return out;
 }
