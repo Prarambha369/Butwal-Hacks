@@ -35,6 +35,7 @@ import MobileBottomNav from "@/components/mobile-bottom-nav";
 import SwipeNavigator from "@/components/swipe-navigator";
 import CookieConsentBanner from "@/components/cookie-consent-banner";
 import AppMaintenanceBanner from "@/components/app-maintenance-banner";
+import PromoPopup from "@/components/promo-popup";
 
 const baseUrl = SITE_URL;
 
@@ -232,6 +233,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PWAInstallPrompt />
         <NetworkStatus />
         <CookieConsentBanner />
+        <PromoPopup />
         <Toaster
           position="bottom-right"
           toastOptions={{
