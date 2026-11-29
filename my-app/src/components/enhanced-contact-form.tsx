@@ -13,40 +13,112 @@ const TOPICS = [
   { value: "chapter", label: "Starting a chapter", hint: "Your school or campus, city, and who is with you." },
 ] as const;
 
+/**
+ * Where the form posts: the `contact` Supabase Edge Function
+ * (supabase/functions/contact). The marketing site is a static export, so
+ * there is no Next.js route to call. NEXT_PUBLIC_CONTACT_ENDPOINT overrides it
+ * for `supabase functions serve` during local testing.
+ */
+export function contactEndpoint(): string {
+  const override = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT;
+  if (override) return override;
+  const base = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "");
+  return `${base}/functions/v1/contact`;
+}
+
+type Status =
+  | { state: "idle" }
+  | { state: "sending" }
+  | { state: "sent" }
+  | { state: "error"; message: string };
+
+const FALLBACK_ERROR = "We couldn't send your message. Please try again, or email contact@butwalhacks.com.";
+
 export function EnhancedContactForm() {
   const searchParams = useSearchParams();
   const initial = TOPICS.some((t) => t.value === searchParams.get("topic"))
     ? (searchParams.get("topic") as (typeof TOPICS)[number]["value"])
     : "general";
   const [topic, setTopic] = useState<string>(initial);
-  const [submitted, setSubmitted] = useState(false)
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
+  const [status, setStatus] = useState<Status>({ state: "idle" });
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault()
-    setSubmitted(true)
-    setTimeout(() => setSubmitted(false), 3000)
-  }
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (status.state === "sending") return;
+    setStatus({ state: "sending" });
+    try {
+      const res = await fetch(contactEndpoint(), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic, name, email, subject, message, website }),
+      });
+      const body: unknown = await res.json().catch(() => null);
+      if (!res.ok) {
+        const serverMessage =
+          typeof body === "object" && body !== null && "error" in body && typeof body.error === "string"
+            ? body.error
+            : FALLBACK_ERROR;
+        // Keep everything the person typed so they can retry.
+        setStatus({ state: "error", message: serverMessage });
+        return;
+      }
+      setName("");
+      setEmail("");
+      setSubject("");
+      setMessage("");
+      setStatus({ state: "sent" });
+    } catch {
+      setStatus({ state: "error", message: FALLBACK_ERROR });
+    }
+  };
 
   const active = TOPICS.find((t) => t.value === topic) ?? TOPICS[0];
+  const sending = status.state === "sending";
 
-  if (submitted) {
+  if (status.state === "sent") {
     return (
-      <div className="rounded-xl border border-status-green/20 bg-status-green/5 p-8 text-center">
+      <div role="status" aria-live="polite" className="rounded-xl border border-status-green/20 bg-status-green/5 p-8 text-center">
         <p className="text-lg font-medium text-status-green">
-          Thanks for reaching out{topic !== "general" ? ` about ${active.label.toLowerCase()}` : ""}! We&apos;ll get back to you soon.
+          Thanks for reaching out{topic !== "general" ? ` about ${active.label.toLowerCase()}` : ""}! Your message is on its way and we&apos;ll get back to you soon.
         </p>
+        <button
+          type="button"
+          onClick={() => setStatus({ state: "idle" })}
+          className="mt-4 text-sm font-semibold text-primary underline underline-offset-4 hover:text-primary-red"
+        >
+          Send another message
+        </button>
       </div>
     )
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-6" aria-busy={sending}>
+      {/* Honeypot: hidden from people and assistive tech; bots fill it in. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor="website">Website</label>
+        <input
+          id="website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+        />
+      </div>
       <div>
         <label htmlFor="topic" className="mb-1 block text-sm font-medium text-foreground">
           I&apos;m contacting about
         </label>
         <select
           id="topic"
+          name="topic"
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
           className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-foreground focus:outline-none focus:ring-2 focus:ring-primary-red"
@@ -68,6 +140,12 @@ export function EnhancedContactForm() {
           </label>
           <input
             id="name"
+            name="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            minLength={2}
+            maxLength={100}
+            autoComplete="name"
             type="text"
             required
             className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary-red"
@@ -80,6 +158,11 @@ export function EnhancedContactForm() {
           </label>
           <input
             id="email"
+            name="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            maxLength={254}
+            autoComplete="email"
             type="email"
             required
             className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary-red"
@@ -93,6 +176,11 @@ export function EnhancedContactForm() {
         </label>
         <input
           id="subject"
+          name="subject"
+          value={subject}
+          onChange={(e) => setSubject(e.target.value)}
+          minLength={3}
+          maxLength={150}
           type="text"
           required
           className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary-red"
@@ -105,17 +193,26 @@ export function EnhancedContactForm() {
         </label>
         <textarea
           id="message"
+          name="message"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          minLength={10}
+          maxLength={5000}
           required
           rows={5}
           className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary-red"
           placeholder={active.hint}
         />
       </div>
+      <p role="status" aria-live="polite" className={status.state === "error" ? "text-sm font-medium text-status-red" : "sr-only"}>
+        {status.state === "error" ? status.message : sending ? "Sending your message…" : ""}
+      </p>
       <button
         type="submit"
-        className="rounded-full bg-deep-red px-8 py-3 font-semibold text-white transition-colors hover:bg-dark-red"
+        disabled={sending}
+        className="rounded-full bg-deep-red px-8 py-3 font-semibold text-white transition-colors hover:bg-dark-red disabled:cursor-not-allowed disabled:opacity-60"
       >
-        Send Message
+        {sending ? "Sending…" : "Send Message"}
       </button>
     </form>
   )

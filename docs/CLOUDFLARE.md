@@ -35,6 +35,8 @@ The few things a marketing page does in the browser go to the app with `fetch(ap
 
 **No server actions on marketing pages.** A static export fails if any `"use server"` module is in a marketing page's import graph. Public reads live in [`lib/public-reads/`](../my-app/src/lib/public-reads/) (plain server modules guarded by `server-only`, each keeping its public filter: published, active or approved). Writes from a marketing page go through an API route.
 
+**The contact form is the exception.** `/contact` posts straight to the `contact` Supabase Edge Function (`$NEXT_PUBLIC_SUPABASE_URL/functions/v1/contact`), which emails the team through Resend and notifies Slack, so it keeps working while the app is paused. Its secrets are Supabase function secrets, not site env. See [`supabase/functions/contact/README.md`](../supabase/functions/contact/README.md).
+
 ## App maintenance mode
 
 `app.butwalhacks.com` is paused on Vercel until **26 December 2026**. While `APP_MAINTENANCE` in [`my-app/src/lib/app-maintenance.ts`](../my-app/src/lib/app-maintenance.ts) is set:
@@ -105,6 +107,7 @@ The `STATIC_*` Supabase secrets are separate on purpose: `NEXT_PUBLIC_SUPABASE_U
 | Cloudflare Pages builds | None used: the build runs in GitHub Actions and is uploaded directly (Free allows 500 builds a month, which direct uploads do not count against) |
 | Cloudflare Pages files | About 6,200 files per deployment, under the 20,000-file Free limit; each file well under 25 MiB |
 | GitHub Actions | About 5 minutes per run, only on pushes to `main` and manual runs; free on a public repository |
+| Supabase Edge Functions (contact form) | One invocation per contact message, well inside the Free plan's 500,000 invocations a month. Resend Free allows 3,000 emails a month and 100 a day; Slack incoming webhooks are free |
 | Vercel Hobby | Every marketing page view, ISR render, image optimisation and proxy run for butwalhacks.com leaves Vercel. What remains is the app host, plus small cached API reads from marketing pages (`/api/site-content` is ISR; `/api/metrics` is cached for a day) |
 
 ## Preview
