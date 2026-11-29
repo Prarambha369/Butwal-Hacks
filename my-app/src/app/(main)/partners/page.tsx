@@ -6,7 +6,7 @@ import { ComingSoon } from "@/components/ui/coming-soon"
 import { getActivePartners } from "@/lib/public-reads/partners"
 import { fallbackPartnerLogoSrc, partnerLogoFor } from "@/lib/partner-logos"
 import { PartnerLogoImage } from "@/components/partners/partner-logo-image"
-import { SPONSOR_TIERS, partnerProfileForHref, partnersForEvent } from "@/lib/partner-profiles"
+import { SPONSOR_TIERS, partnerProfileFor, partnersForEvent } from "@/lib/partner-profiles"
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Partners — Butwal Hacks",
@@ -25,7 +25,13 @@ export const revalidate = 300;
  * that older links rely on.
  */
 export default async function PartnersPage() {
-  const partners = await getActivePartners()
+  // Rows whose profile is HackDay-only (no partner site in the table, added by
+  // migration 152 for the homepage strip) are listed in the HackDay section
+  // below instead, so they are not shown twice.
+  const partners = (await getActivePartners()).filter((p) => {
+    const profile = partnerProfileFor(p)
+    return !profile || Boolean(profile.host)
+  })
   const hackday = partnersForEvent("hackday-butwal")
   return (
     <main className="min-h-dvh bg-background">
@@ -42,7 +48,7 @@ export default async function PartnersPage() {
             <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {partners.map((partner) => {
                 const logo = partnerLogoFor(partner.href)
-                const profile = partnerProfileForHref(partner.href)
+                const profile = partnerProfileFor(partner)
                 const collaborator = profile?.relationship === "collaborator"
                 const fallbackSrc = logo ? null : fallbackPartnerLogoSrc(partner)
                 const body = (

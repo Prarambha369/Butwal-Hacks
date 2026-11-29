@@ -1,10 +1,11 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { partnerLogoFor } from "@/lib/partner-logos";
 import {
   PARTNER_PROFILES,
   getPartnerProfile,
+  partnerProfileFor,
   partnerProfileForHref,
   partnersForEvent,
 } from "@/lib/partner-profiles";
@@ -69,13 +70,43 @@ describe("partnerProfileForHref", () => {
 describe("partnersForEvent", () => {
   it("lists every HackDay sponsor in tier order", () => {
     const hackday = partnersForEvent("hackday-butwal");
-    expect(hackday).toHaveLength(19);
+    expect(hackday).toHaveLength(20);
     expect(hackday[0].tier).toBe("main");
-    expect(hackday.at(-1)?.tier).toBe("community");
+    expect(hackday.at(-1)?.profile.slug).toBe("elevenlabs");
+    expect(hackday.at(-1)?.tier).toBe("prize");
     expect(hackday.map((s) => s.profile.slug)).toContain("google-gemini");
   });
 
   it("credits Hack Foundation for Daydream Butwal", () => {
     expect(partnersForEvent("daydream-butwal").map((s) => s.profile.slug)).toEqual(["hack-foundation"]);
+  });
+});
+
+describe("partnerProfileFor", () => {
+  it("falls back to the name for rows without a website", () => {
+    expect(partnerProfileFor({ name: "Al-Habibi", href: null })?.slug).toBe("al-habibi");
+    expect(partnerProfileFor({ name: " elevenlabs ", href: null })?.slug).toBe("elevenlabs");
+    expect(partnerProfileFor({ name: "Unknown Co", href: null })).toBeNull();
+  });
+});
+
+describe("migration 152 (HackDay sponsors on the strip)", () => {
+  const sql = readFileSync(join(process.cwd(), "..", "supabase/migrations/152_partners_hackday_sponsors.sql"), "utf8");
+  const rows = [...sql.matchAll(/\('([^']+)',\s*'([^']+)',\s*(NULL|'[^']+'),\s*(\d+)\)/g)];
+
+  it("inserts the 15 HackDay sponsors plus ElevenLabs, idempotently, after the existing partners", () => {
+    expect(rows).toHaveLength(16);
+    expect(sql).toMatch(/WHERE NOT EXISTS/);
+    for (const r of rows) expect(Number(r[4])).toBeGreaterThanOrEqual(1000);
+  });
+
+  it("maps every row to a profile page and a committed logo", () => {
+    for (const [, name, logo, href] of rows) {
+      const profile = partnerProfileFor({ name, href: href === "NULL" ? null : href.slice(1, -1) });
+      expect(profile, name).not.toBeNull();
+      expect(profile!.host, name).toBeUndefined();
+      expect(existsSync(join(process.cwd(), "public", logo)), logo).toBe(true);
+      expect(profile!.logo?.light, name).toBe(logo);
+    }
   });
 });
