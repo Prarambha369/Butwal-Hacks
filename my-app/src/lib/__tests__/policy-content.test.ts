@@ -75,7 +75,7 @@ describe("prepareSource", () => {
 
   it("points terms and cookie links at their summary pages", () => {
     expect(prepareSource("[COOKIE_POLICY.md](COOKIE_POLICY.md)", from)).toBe(
-      "[Cookie Policy](/cookie-policy)",
+      "[Cookie Notice](/cookie-policy)",
     );
   });
 
@@ -111,10 +111,12 @@ describe("published policy set", () => {
     }
   });
 
-  it("navigates only to the index and published policies", () => {
+  it("navigates to the index, the published policies and the terms and cookie summaries", () => {
     expect(POLICY_NAV.map((l) => l.href)).toEqual([
       "/policies",
       ...PUBLISHED_POLICIES.map((p) => `/policies/${p.slug}`),
+      "/legal/terms",
+      "/cookie-policy",
     ]);
   });
 });

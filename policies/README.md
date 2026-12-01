@@ -66,7 +66,7 @@ The Code of Conduct lives at `.github/CODE_OF_CONDUCT.md`, outside this director
 
 **Someone suspects a project was not built during the event.** Follow [CHEATING_RESPONSE.md](CHEATING_RESPONSE.md). Handle it discreetly — no public accusations, no pile-ons.
 
-**A maintainer wants to add a feature that collects new data.** Read [COMPLIANCE_GAPS.md](COMPLIANCE_GAPS.md) first, then update [PRIVACY_POLICY.md](PRIVACY_POLICY.md) — the canonical text — and its public summary at `/legal/privacy` (`my-app/src/app/(main)/legal/privacy/page.tsx`) in the same PR, so the two do not disagree.
+**A maintainer wants to add a feature that collects new data.** Read [COMPLIANCE_GAPS.md](COMPLIANCE_GAPS.md) first, then update [PRIVACY_POLICY.md](PRIVACY_POLICY.md) — the canonical text, served at `/policies/privacy` — and, if it touches cookies or storage, the [Cookie Notice](COOKIE_POLICY.md) and its summary at `/cookie-policy`, in the same PR.
 
 **Someone asks why we cannot sign a subprocessor agreement or hire.** Because we have no legal person yet. See [LEGAL_ENTITY.md](LEGAL_ENTITY.md).
 

@@ -4,11 +4,11 @@
 >
 > **Engineering draft — pending legal review.** Not yet in force. It takes effect when the core team has had it reviewed and published; the date will be added at that point.
 >
-> Policy version: 2026-11-18
+> Policy version: 2026-11-30
 
 ## What this is
 
-The rules for taking part in a Butwal Hacks hackathon or event. These are separate from the [Terms of Service](TERMS_OF_SERVICE.md) because agreeing to use a website is not the same as agreeing to be judged in a competition.
+The rules for taking part in a Butwal Hacks hackathon or event. These are separate from the [Terms of Use](TERMS_OF_SERVICE.md) because agreeing to use a website is not the same as agreeing to be judged in a competition.
 
 **Where an event's own announcement conflicts with this document, the event announcement governs that event only.** We will say so clearly at the time.
 
@@ -85,7 +85,7 @@ Judges' decisions are final on matters relating to the competition. If the event
 
 ## Publicity
 
-By submitting, you agree your submission may be published to announce winners and promote Butwal Hacks. You keep all rights in your work; see the intellectual property section of the [Terms of Service](TERMS_OF_SERVICE.md). You may withdraw promotional use by emailing **legal@butwalhacks.com**.
+By submitting, you agree your submission may be published to announce winners and promote Butwal Hacks. You keep all rights in your work; see the intellectual property section of the [Terms of Use](TERMS_OF_SERVICE.md). You may withdraw promotional use by emailing **contact@butwalhacks.com**.
 
 ## Rules may be changed
 

@@ -46,4 +46,10 @@ export const SITE_REDIRECTS: SiteRedirect[] = [
   // never caught. These reserve the slugs: never publish a post under them.
   { source: "/blog/why-butwal-needs-community-tech", destination: "/blog", permanent: true },
   { source: "/blog/building-open-mentorship-culture", destination: "/blog", permanent: true },
+  // /legal/privacy was a second, hand-written privacy policy that had drifted
+  // from the canonical one. One privacy document now: policies/PRIVACY_POLICY.md
+  // at /policies/privacy, which is also what registration consent links to.
+  { source: "/legal/privacy", destination: "/policies/privacy", permanent: true },
+  // There is no /legal index; the policy index is the home of every legal page.
+  { source: "/legal", destination: "/policies", permanent: true },
 ];

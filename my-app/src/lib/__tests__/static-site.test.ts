@@ -60,6 +60,18 @@ describe("staticRedirectsFile", () => {
     expect(rules).toContain(`/projects/:id ${APP}/projects/:id 302`);
   });
 
+  it("redirects the removed privacy duplicate permanently to the canonical policy", () => {
+    expect(rules).toContain("/legal/privacy /policies/privacy 308");
+    expect(rules).toContain("/legal /policies 308");
+  });
+
+  it("redirects unpublished policies with a real, temporary HTTP redirect", () => {
+    expect(rules).toContain("/policies/terms /legal/terms 302");
+    expect(rules).toContain("/policies/cookies /cookie-policy 302");
+    expect(rules).toContain("/policies/compliance-gaps /policies 302");
+    expect(rules.some((r) => r.startsWith("/policies/privacy "))).toBe(false);
+  });
+
   it("covers every app prefix and stays inside the Workers redirect limits", () => {
     for (const p of APP_PREFIXES) expect(rules.some((r) => r.startsWith(`${p} `))).toBe(true);
     const dynamic = rules.filter((r) => r.includes("*") || r.includes(":"));

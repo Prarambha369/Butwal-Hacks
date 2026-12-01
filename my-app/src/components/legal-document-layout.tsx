@@ -24,9 +24,10 @@ export default function LegalDocumentLayout({
   title, summary, lastUpdated, effectiveDate, activePolicy, sections, policyLinks,
 }: LegalDocumentLayoutProps) {
   const links: PolicyNavLink[] = policyLinks ?? [
-    { id: "privacy", label: "Privacy Policy", href: "/legal/privacy" },
-    { id: "terms", label: "Terms of Service", href: "/legal/terms" },
-    { id: "cookie", label: "Cookie Policy", href: "/cookie-policy" },
+    { id: "privacy", label: "Privacy Policy", href: "/policies/privacy" },
+    { id: "terms", label: "Terms of Use", href: "/legal/terms" },
+    { id: "cookie", label: "Cookie Notice", href: "/cookie-policy" },
+    { id: "index", label: "All policies", href: "/policies" },
   ];
 
   return (
@@ -57,10 +58,10 @@ export default function LegalDocumentLayout({
         className="mb-8 rounded-lg border border-primary-red/30 bg-primary-red/5 p-4 text-sm text-secondary"
         aria-label="Policy status"
       >
-        <p className="font-semibold text-primary">Draft &mdash; under legal review</p>
+        <p className="font-semibold text-primary">About this page</p>
         <p className="mt-2">
-          This page is being reviewed with our legal advisor and may change before it is final.
-          See our{" "}
+          A plain-language summary, looked after by the Butwal Hacks legal team with legal support
+          from Nagendra Basyal. The date above shows the current version. See our{" "}
           <Link href="/policies" className="text-primary-red underline hover:no-underline">
             policies
           </Link>{" "}
@@ -69,7 +70,7 @@ export default function LegalDocumentLayout({
       </aside>
       )}
 
-      <nav className="flex gap-2 mb-8 pb-4 border-b border-border overflow-x-auto">
+      <nav aria-label="Policies" className="flex gap-2 mb-8 pb-4 border-b border-border overflow-x-auto">
         {links.map((link) => (
           <Link
             key={link.id}

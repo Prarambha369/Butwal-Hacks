@@ -86,7 +86,7 @@ export default async function PolicyPage({
         title={policy.title}
         summary={policy.summary}
         lastUpdated={formatPolicyDate(parsed.version)}
-        effectiveDate={formatPolicyDate(parsed.version)}
+        effectiveDate={parsed.effective ?? formatPolicyDate(parsed.version)}
         activePolicy={policy.slug}
         sections={buildPolicySections(parsed.blocks)}
         policyLinks={POLICY_NAV}

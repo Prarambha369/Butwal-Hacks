@@ -54,12 +54,12 @@ describe("CookieConsentBanner link text", () => {
     expect(screen.getByText("This site uses cookies")).toBeTruthy();
   });
 
-  it("names the cookie policy instead of saying 'Learn more'", () => {
+  it("names the cookie notice instead of saying 'Learn more'", () => {
     const links = Array.from(banner.querySelectorAll('a[href="/cookie-policy"]'));
     expect(links.length, "both responsive variants link the policy").toBe(2);
 
     for (const link of links) {
-      expect(normalize(link.textContent ?? "")).toBe("cookie policy");
+      expect(normalize(link.textContent ?? "")).toBe("cookie notice");
     }
   });
 

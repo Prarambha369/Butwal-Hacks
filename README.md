@@ -53,7 +53,7 @@ This repository serves several different audiences. Jump to the one that matches
 | Looking for **product context** | [PRODUCT.md](PRODUCT.md) | Mission, the nine route zones, roles, roadmap |
 | A **designer or frontend dev** | [DESIGN.md](DESIGN.md) | The `--bh-*` tokens and `bh-*` utility classes |
 | **Reporting a vulnerability** | [.github/SECURITY.md](.github/SECURITY.md) | Private disclosure, never a public issue |
-| **Looking for the legal terms** | `/legal/terms` and `/legal/privacy` | Terms of service, privacy, safeguarding, event rules |
+| **Looking for the legal terms** | `/policies/privacy`, `/legal/terms`, `/cookie-policy` and `/policies` | Privacy Policy, Terms of Use, Cookie Notice, event rules |
 | A **sponsor or partner** | [PRODUCT.md](PRODUCT.md#product-identity) | How sponsorship and bounties work via Open Collective |
 
 New to the codebase? Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) once. It explains the decisions that are expensive to reverse.
@@ -203,7 +203,7 @@ The common failures (Auth0 redirect loop, Supabase env drift, migration pooler, 
 | [MAINTAINERS.md](MAINTAINERS.md) | Deploy, CI, rollback, environment variables |
 | [.github/SECURITY.md](.github/SECURITY.md) | Vulnerability reporting |
 | [.github/CODE_OF_CONDUCT.md](.github/CODE_OF_CONDUCT.md) | Community standards |
-| [`/legal/terms` and `/legal/privacy`](https://butwalhacks.com) | Terms of service and privacy, served by the app |
+| [`/policies/privacy` and `/legal/terms`](https://www.butwalhacks.com/policies) | Privacy Policy and Terms of Use |
 | [docs/SECRET_ROTATION_RUNBOOK.md](docs/SECRET_ROTATION_RUNBOOK.md) | Rotating an exposed credential, end to end |
 | [docs/reports/2026-10-seo-aeo-geo-audit.md](docs/reports/2026-10-seo-aeo-geo-audit.md) | Historical: search and AI-answer visibility audit |
 | [my-app/.env.example](my-app/.env.example) | Every environment variable, annotated |

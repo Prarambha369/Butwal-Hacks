@@ -48,15 +48,15 @@ export default function PoliciesPage() {
           ))}
           <li>
             <Link href="/legal/terms" className="font-semibold text-primary underline hover:no-underline">
-              Terms of Service
+              Terms of Use
             </Link>
-            <p className="mt-1">The terms for using the Butwal Hacks website.</p>
+            <p className="mt-1">The rules for using our website and services: what you may do, who owns what, and how it ends.</p>
           </li>
           <li>
             <Link href="/cookie-policy" className="font-semibold text-primary underline hover:no-underline">
-              Cookie Policy
+              Cookie Notice
             </Link>
-            <p className="mt-1">Which cookies and local storage we set, and how to refuse them.</p>
+            <p className="mt-1">Which cookies and browser storage we use, and how to change your choice.</p>
           </li>
         </ul>
       ),
@@ -68,8 +68,8 @@ export default function PoliciesPage() {
         <p>
           Our other policies are being reviewed with our legal advisor and are not yet published.
           We will add them here once that review is complete. Questions in the meantime can go to{" "}
-          <a href="mailto:legal@butwalhacks.com" className="text-primary underline hover:no-underline">
-            legal@butwalhacks.com
+          <a href="mailto:contact@butwalhacks.com" className="text-primary underline hover:no-underline">
+            contact@butwalhacks.com
           </a>
           .
         </p>

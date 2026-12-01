@@ -150,7 +150,7 @@ export default async function TransparencyPage({
                     terms
                   </Link>{" "}
                   and{" "}
-                  <Link href="/legal/privacy" className="font-semibold text-primary-red hover:underline">
+                  <Link href="/policies/privacy" className="font-semibold text-primary-red hover:underline">
                     privacy policy
                   </Link>
                   .

@@ -176,7 +176,7 @@ Rate limit tiers: `public_form` 5/60s, `sensitive` 3/60s, `user_action` 5/60s, `
 
 - `policies/` holds the canonical policy documents as markdown. The site renders those same files at `/policies/<slug>`, so the repository and the website cannot drift apart. Edit the markdown, not the rendered page.
 - Only policies marked `published: true` in `src/lib/policy-registry.ts` appear on the site: the five participants accept or read (code of conduct, hackathon rules, privacy, registration notices, cheating response). The rest are under review with the legal advisor; their URLs redirect to `/policies` (terms and cookies to their summary pages), and links to them inside published documents render as plain text. Publishing one is a one-line change in the registry, after legal sign-off.
-- Privacy, terms, and cookies also have public-facing summary pages — `/legal/privacy`, `/legal/terms`, and `/cookie-policy` — which name the real subprocessors and data categories in plain language. They are summaries, not the canonical text: `policies/PRIVACY_POLICY.md`, `TERMS_OF_SERVICE.md`, and `COOKIE_POLICY.md` govern. When you change one, update the other in the same PR so they do not disagree.
+- Terms and cookies also have public-facing summary pages — `/legal/terms` (Terms of Use) and `/cookie-policy` (Cookie Notice) — in plain language. They are summaries, not the canonical text: `policies/TERMS_OF_SERVICE.md` and `COOKIE_POLICY.md` govern. When you change one, update the other in the same PR so they do not disagree. The Privacy Policy has no summary page: `/policies/privacy` renders `policies/PRIVACY_POLICY.md` directly, and `/legal/privacy` permanently redirects there.
 - The consent text is in `policies/REGISTRATION_NOTICES.md`, and the version recorded against a registration is `POLICY_VERSION` in `src/lib/policy-registry.ts`. Change one, change the other.
 - Consent is refused by default. The registration route rejects a request without the three required acceptances, and no row is written. The marketing opt-in is optional and off unless it was checked.
 - Registration consent is immutable once written (enforced by a trigger in migration `144`). Do not add a code path that updates it.
@@ -221,7 +221,7 @@ refactor: extract rate limiter into lib/
 - [ ] New inputs validated with Zod before any database access
 - [ ] Every `createServiceClient()` call has an authorization check above it
 - [ ] New env vars added to `my-app/.env.example` (names, formats and purpose — never values) in the same PR
-- [ ] Any new personal data collection updated in the canonical privacy policy, [policies/PRIVACY_POLICY.md](policies/PRIVACY_POLICY.md), and in its public summary at `my-app/src/app/(main)/legal/privacy/page.tsx` (served at `/legal/privacy`), in the same PR, including whether the data leaves Nepal
+- [ ] Any new personal data collection updated in the canonical privacy policy, [policies/PRIVACY_POLICY.md](policies/PRIVACY_POLICY.md) (served at `/policies/privacy`), in the same PR, including whether the data leaves Nepal
 - [ ] Any new consent captured or consent wording changed: bump `POLICY_VERSION` in `src/lib/policy-registry.ts` and update [policies/REGISTRATION_NOTICES.md](policies/REGISTRATION_NOTICES.md) in the same PR
 - [ ] New migrations are numbered sequentially and additive
 - [ ] New UI uses design tokens, not literals — see [DESIGN.md](DESIGN.md)

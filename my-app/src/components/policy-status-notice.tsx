@@ -1,9 +1,9 @@
 /**
  * The status notice that sits above every policy page.
  *
- * The documents in `policies/` are drafts and have not been through legal
- * review. The site must not present them as settled law: a page that renders
- * a draft without saying so is worse than no page.
+ * Says who prepared the published policies and that each page carries its own
+ * version date. Documents still under review are not published at all (see
+ * `policy-registry.ts`), so this notice no longer calls the pages drafts.
  */
 export default function PolicyStatusNotice() {
   return (
@@ -11,10 +11,12 @@ export default function PolicyStatusNotice() {
       className="mb-8 rounded-lg border border-primary-red/30 bg-primary-red/5 p-4 text-sm text-secondary"
       aria-label="Policy status"
     >
-      <p className="font-semibold text-primary">Draft &mdash; under legal review</p>
+      <p className="font-semibold text-primary">About these policies</p>
       <p className="mt-2">
-        These policies are being reviewed with our legal advisor and may change before they are
-        final.
+        Looked after by the Butwal Hacks legal team, with legal support from Nagendra Basyal. They
+        are based on open templates. We update them when our practices change, and the date on
+        each page shows the current version. Some of our other policies are still being reviewed
+        and are not yet published.
       </p>
     </aside>
   );
