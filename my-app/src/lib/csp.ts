@@ -61,6 +61,15 @@ const SCRIPT_HOSTS = [
   "https://va.vercel-scripts.com",
 ];
 
+/**
+ * `next dev` only: the local Supabase stack (`supabase functions serve`), so
+ * the contact form can be tested against a local Edge Function. Never in a
+ * production or static build.
+ */
+function devLocalSupabase(): string {
+  return process.env.NODE_ENV === "development" ? " http://127.0.0.1:54321 http://localhost:54321" : "";
+}
+
 const SHARED_DIRECTIVES = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data: https://images.unsplash.com https://res.cloudinary.com https://api.dicebear.com https://api.qrserver.com https://lh3.googleusercontent.com https://avatars.githubusercontent.com https://media.licdn.com https://cdn.auth0.com https://s.gravatar.com",
@@ -73,7 +82,7 @@ const SHARED_DIRECTIVES = [
   "base-uri 'self'",
   "form-action 'self'",
   "upgrade-insecure-requests",
-  "connect-src 'self' https://vitals.vercel-insights.com https://auth.butwalhacks.com https://app.butwalhacks.com https://*.posthog.com https://api.cloudinary.com https://*.supabase.co wss://*.supabase.co https://*.ingest.us.sentry.io",
+  "connect-src 'self' https://vitals.vercel-insights.com https://auth.butwalhacks.com https://app.butwalhacks.com https://*.posthog.com https://api.cloudinary.com https://*.supabase.co wss://*.supabase.co https://*.ingest.us.sentry.io" + devLocalSupabase(),
   `report-uri ${CSP_REPORT_PATH}`,
   `report-to ${CSP_REPORT_GROUP}`,
 ];
