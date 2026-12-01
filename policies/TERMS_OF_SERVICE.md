@@ -2,11 +2,9 @@
 
 > The rules for using the Butwal Hacks website and services.
 >
-> **Draft, pending legal review.** It takes formal effect when the core team signs it off after legal review.
+> Policy version: 2026-12-01
 >
-> Policy version: 2026-11-30
->
-> Effective date: [To be confirmed] (on legal sign-off)
+> Effective date: 1 December 2026
 
 ## About these Terms
 
@@ -16,16 +14,18 @@ Some events and features have their own rules, such as the [Hackathon Rules](HAC
 
 ## Who we are
 
-The Services are run by **Butwal Hacks**, a student-run, volunteer youth technology community based in Butwal, Lumbini Province, Nepal ("we", "us", "our").
+The Services are run by **Butwal Hacks**, a student-run, non-profit youth technology community based in Butwal, Nepal ("we", "us", "our"). We are not yet a registered legal entity, so "Butwal Hacks" means the volunteers who run the Services.
 
-We are registering as a nonprofit under Nepali law. **Registered legal name, registration number and registered address: [To be confirmed].** Until registration is complete, "Butwal Hacks" means the volunteers who run the Services.
+Our office is at Shankarnagar-2, Tilottama, Rupandehi, Lumbini Province, Nepal. Events take place at partner venues announced on each event's page.
 
 ## Age and young people
 
 You can browse the public website at any age. To create an account or take part in an event:
 
-- you must be **13 or older** [To be confirmed: minimum age for each event], and
-- if you are **under 18**, a parent or legal guardian must agree to these Terms for you. By using an account you confirm that you are 18 or older, or that your guardian has agreed.
+- you must be **13 or older**, and
+- if you are **under 18**, you need a parent's or guardian's approval. **Ages 13 to 15** need a signed parent or guardian consent form. **Ages 16 and 17** need approval from a parent or guardian by phone call or message; no form is needed. **18 and over** need no guardian consent.
+
+You, and if you are under 18 your parent or guardian, are responsible for confirming that you meet each event's eligibility rules. We rely on the information you give us. By using an account you confirm that you are 18 or older, or that your guardian has approved.
 
 Guardians are responsible for a minor's use of the Services. See the [Participant and Guardian Terms](PARTICIPANT_AND_GUARDIAN_TERMS.md) and the [Safeguarding Policy](SAFEGUARDING_POLICY.md).
 
@@ -98,13 +98,17 @@ Nothing in these Terms removes rights you have by law that cannot be removed, in
 As far as the law allows:
 
 - Butwal Hacks and its volunteers, organisers and maintainers are **not liable for indirect or consequential loss**, or for loss of data, profit, goodwill or opportunity, arising from your use of the Services or any event we run, and
-- our total liability for all claims relating to the Services is limited to **NPR 20,000** [To be confirmed with our lawyer].
+- our total liability for all claims relating to the Services is limited to **NPR 20,000**.
 
 We do not limit liability for fraud, or for death or personal injury caused by our negligence, or any other liability that cannot lawfully be limited.
 
 ## Your responsibility for misuse
 
 If you break these Terms or the law and that causes a claim against Butwal Hacks, you agree to cover our reasonable costs. This does not apply where the claim results from our own fault. If you are under 18, this applies only as far as the law allows.
+
+## Organisers and volunteers
+
+If you organise or volunteer at a Butwal Hacks event, you may be asked to sign a non-disclosure agreement (NDA). Breaking a signed NDA may lead to the penalty set out in that NDA.
 
 ## Suspension and termination
 
@@ -118,14 +122,14 @@ We may update these Terms. We will change the date at the top and keep every ver
 
 ## Governing law and disputes
 
-These Terms are governed by the **laws of Nepal** [To be confirmed with our lawyer].
+These Terms are governed by the **laws of Nepal**.
 
-If you have a complaint, please contact us first at **contact@butwalhacks.com**. We will acknowledge it within five working days and try to sort it out with you. If we cannot, the dispute will be decided by the competent courts of Nepal [To be confirmed: venue], unless we both agree to arbitration under Nepal's Arbitration Act, 2055 (1999). Where a law gives you the right to bring a claim somewhere else, that right still applies.
+If you have a complaint, please contact us first at **contact@butwalhacks.com**. We will acknowledge it within five working days and try to sort it out with you. If we cannot, the dispute will be decided by the courts of Rupandehi district, Nepal, unless we both agree to arbitration under Nepal's Arbitration Act, 2055 (1999). Where a law gives you the right to bring a claim somewhere else, that right still applies.
 
 ## General
 
 - **Electronic notices.** We may send you notices by email or by posting them on the website. These count as written notice.
-- **Accessibility.** We aim to meet WCAG 2.1 level AA [To be confirmed]. If something on the site is hard to use, tell us at contact@butwalhacks.com.
+- **Accessibility.** We aim to meet WCAG 2.1 level AA. If something on the site is hard to use, tell us at contact@butwalhacks.com.
 - **Whole agreement.** These Terms, with the policies they mention, are the whole agreement between you and us about the Services.
 - **Severability.** If a court finds part of these Terms unenforceable, the rest still applies.
 - **No waiver.** If we do not enforce a term straight away, we can still enforce it later.
@@ -139,7 +143,7 @@ If you have a complaint, please contact us first at **contact@butwalhacks.com**.
 | Privacy, data requests and security vulnerabilities | tech@butwalhacks.com |
 | Code of Conduct reports | conduct@butwalhacks.com |
 | Phone | +977 976-8841245 |
-| Post | [To be confirmed] |
+| Office | Shankarnagar-2, Tilottama, Rupandehi, Lumbini Province, Nepal |
 
 ## See also
 

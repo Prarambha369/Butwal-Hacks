@@ -2,11 +2,9 @@
 
 > The cookies and browser storage Butwal Hacks uses, why, and how to control them.
 >
-> **Draft, pending legal review.** This notice describes what the website does today. It takes formal effect when the core team signs it off after legal review.
+> Policy version: 2026-12-01
 >
-> Policy version: 2026-11-30
->
-> Effective date: [To be confirmed] (on legal sign-off)
+> Effective date: 1 December 2026
 
 ## Summary
 
@@ -40,6 +38,10 @@ These are saved in your browser's `localStorage`. They never leave your device, 
 | `ph_<project key>_posthog` (a cookie and a `localStorage` entry), plus other `ph_*` storage that PostHog manages | **PostHog** (first-party cookie, data sent to PostHog) | A random identifier and session details, so we can count visits and see which pages people use | Up to 1 year |
 
 PostHog loads only after you press **Accept** on the cookie banner. If you press **Deny** or close the banner, PostHog does not load and no analytics cookie is set. We use the data in aggregate to improve the site, and it is never used for advertising.
+
+### The contact form
+
+The contact form on /contact sets no cookies and saves nothing in your browser. Sending it posts your message to our contact service, which emails it to us. See the [Privacy Policy](PRIVACY_POLICY.md) for what happens to it.
 
 ### What we do not use
 

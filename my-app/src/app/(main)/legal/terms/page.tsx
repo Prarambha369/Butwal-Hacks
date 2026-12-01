@@ -19,7 +19,6 @@ const linkClass = "text-primary-red underline hover:no-underline"
 /**
  * Public summary of `policies/TERMS_OF_SERVICE.md` (the Terms of Use). The
  * markdown governs; when one changes, change the other in the same PR.
- * Anything not confirmed from the codebase is marked "[To be confirmed]".
  */
 export default function TermsOfUsePage() {
   const sections = [
@@ -38,9 +37,10 @@ export default function TermsOfUsePage() {
             also apply when you take part in that event.
           </p>
           <p>
-            Butwal Hacks is a student-run, volunteer youth technology community in Butwal, Lumbini
-            Province, Nepal. We are registering as a nonprofit under Nepali law. Our registered
-            name, registration number and address are <strong>[To be confirmed]</strong>.
+            Butwal Hacks is a student-run, non-profit youth technology community based in Butwal,
+            Nepal. We are not yet a registered legal entity. Our office is at Shankarnagar-2,
+            Tilottama, Rupandehi, Lumbini Province, Nepal, and events take place at partner venues
+            announced on each event&rsquo;s page.
           </p>
         </>
       ),
@@ -51,13 +51,13 @@ export default function TermsOfUsePage() {
       content: (
         <ul className="list-disc space-y-1 pl-5">
           <li>Anyone can browse the public website.</li>
+          <li>To create an account or take part in an event you must be 13 or older.</li>
+          <li>Ages 13 to 15 need a signed parent or guardian consent form.</li>
+          <li>Ages 16 and 17 need approval from a parent or guardian by phone call or message; no form is needed.</li>
+          <li>18 and over need no guardian consent.</li>
           <li>
-            To create an account or take part in an event you must be 13 or older{" "}
-            <strong>[To be confirmed: minimum age for each event]</strong>.
-          </li>
-          <li>
-            If you are under 18, a parent or guardian must agree to these Terms for you, and is
-            responsible for your use of our services.
+            You, and if you are under 18 your parent or guardian, are responsible for confirming
+            that you meet each event&rsquo;s eligibility rules. We rely on the information you give us.
           </li>
         </ul>
       ),
@@ -161,8 +161,7 @@ export default function TermsOfUsePage() {
         <>
           <p>
             As far as the law allows, our services are provided &ldquo;as is&rdquo;. We are not
-            liable for indirect loss, and our total liability is limited to NPR 20,000{" "}
-            <strong>[To be confirmed with our lawyer]</strong>. If you break these Terms and that
+            liable for indirect loss, and our total liability is limited to NPR 20,000. If you break these Terms and that
             causes a claim against us, you agree to cover our reasonable costs.
           </p>
           <p>
@@ -180,7 +179,8 @@ export default function TermsOfUsePage() {
         <p>
           You can stop using our services at any time. We may suspend or end your access if you
           break these Terms or the Code of Conduct, usually after telling you why and letting you
-          respond, unless we need to act at once to prevent harm.
+          respond, unless we need to act at once to prevent harm. Organisers and volunteers who
+          break a signed non-disclosure agreement may face the penalty set out in that agreement.
         </p>
       ),
     },
@@ -200,11 +200,9 @@ export default function TermsOfUsePage() {
       title: "12. Governing law and disputes",
       content: (
         <p>
-          These Terms are governed by the laws of Nepal{" "}
-          <strong>[To be confirmed with our lawyer]</strong>. Please raise any complaint with us
+          These Terms are governed by the laws of Nepal. Please raise any complaint with us
           first at contact@butwalhacks.com; we will acknowledge it within five working days. If we
-          cannot resolve it, the competent courts of Nepal decide{" "}
-          <strong>[To be confirmed: venue]</strong>.
+          cannot resolve it, the courts of Rupandehi district, Nepal, decide.
         </p>
       ),
     },
@@ -213,7 +211,7 @@ export default function TermsOfUsePage() {
       title: "13. General",
       content: (
         <p>
-          We may send notices by email or on the website. We aim to meet WCAG 2.1 AA <strong>[To be confirmed]</strong>; tell us if
+          We may send notices by email or on the website. We aim to meet WCAG 2.1 AA; tell us if
           something is hard to use. If part of these Terms is unenforceable, the rest still applies.
           We may transfer these Terms to a registered Butwal Hacks legal entity.
         </p>
@@ -227,7 +225,7 @@ export default function TermsOfUsePage() {
           <li>General questions, legal notices and complaints: <a href="mailto:contact@butwalhacks.com" className={linkClass}>contact@butwalhacks.com</a></li>
           <li>Privacy, data requests and security: <a href="mailto:tech@butwalhacks.com" className={linkClass}>tech@butwalhacks.com</a></li>
           <li>Phone: <a href="tel:+9779768841245" className={linkClass}>+977 976-8841245</a></li>
-          <li>Post: <strong>[To be confirmed]</strong></li>
+          <li>Office: Shankarnagar-2, Tilottama, Rupandehi, Lumbini Province, Nepal</li>
         </ul>
       ),
     },
@@ -241,8 +239,8 @@ export default function TermsOfUsePage() {
       <LegalDocumentLayout
         title="Terms of Use"
         summary="The rules for using the Butwal Hacks website and services, in plain language."
-        lastUpdated="November 30, 2026"
-        effectiveDate="To be confirmed (on legal sign-off)"
+        lastUpdated="December 1, 2026"
+        effectiveDate="December 1, 2026"
         activePolicy="terms"
         sections={sections}
       />

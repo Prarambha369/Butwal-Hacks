@@ -125,8 +125,20 @@ export default function CookieNoticePage() {
       ),
     },
     {
+      id: "contact-form",
+      title: "5. The contact form",
+      content: (
+        <p>
+          The contact form sets no cookies and saves nothing in your browser. Sending it posts your
+          message to our contact service, which emails it to us. Our{" "}
+          <Link href="/policies/privacy" className={linkClass}>Privacy Policy</Link> explains what
+          happens to it.
+        </p>
+      ),
+    },
+    {
       id: "not-used",
-      title: "5. What we do not use",
+      title: "6. What we do not use",
       content: (
         <ul className="list-disc space-y-1 pl-5">
           <li>No advertising, retargeting or cross-site tracking cookies</li>
@@ -138,7 +150,7 @@ export default function CookieNoticePage() {
     },
     {
       id: "accounts",
-      title: "6. When accounts return",
+      title: "7. When accounts return",
       content: (
         <>
           <p>
@@ -162,7 +174,7 @@ export default function CookieNoticePage() {
     },
     {
       id: "choices",
-      title: "7. Your choices",
+      title: "8. Your choices",
       content: (
         <>
           <ul className="list-disc space-y-1 pl-5">
@@ -186,7 +198,7 @@ export default function CookieNoticePage() {
     },
     {
       id: "changes",
-      title: "8. Changes",
+      title: "9. Changes",
       content: (
         <p>
           If we add a cookie or change how we use one, we will update this notice and its date
@@ -196,7 +208,7 @@ export default function CookieNoticePage() {
     },
     {
       id: "contact",
-      title: "9. Questions",
+      title: "10. Questions",
       content: (
         <p>
           Email <a href="mailto:tech@butwalhacks.com" className={linkClass}>tech@butwalhacks.com</a>.
@@ -213,8 +225,8 @@ export default function CookieNoticePage() {
       <LegalDocumentLayout
         title="Cookie Notice"
         summary="The cookies and browser storage we use, why, and how to change your choice."
-        lastUpdated="November 30, 2026"
-        effectiveDate="To be confirmed (on legal sign-off)"
+        lastUpdated="December 1, 2026"
+        effectiveDate="December 1, 2026"
         activePolicy="cookie"
         sections={sections}
       />

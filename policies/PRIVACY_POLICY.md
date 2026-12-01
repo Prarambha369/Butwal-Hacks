@@ -2,15 +2,13 @@
 
 > What Butwal Hacks collects, why, who sees it, and what you can ask us to do about it.
 >
-> **Draft, pending legal review.** This policy describes how we handle personal data today. It takes formal effect when the core team signs it off after legal review.
+> Policy version: 2026-12-01
 >
-> Policy version: 2026-11-30
->
-> Effective date: [To be confirmed] (on legal sign-off)
+> Effective date: 1 December 2026
 
 ## Summary
 
-- **The public website (www.butwalhacks.com) collects very little.** It is a static site. While the app is paused there is no sign-in, and nothing you type into the website is stored.
+- **The public website (www.butwalhacks.com) collects very little.** It is a static site with no sign-in while the app is paused. If you use the contact form, your message is emailed to us.
 - **Analytics only run if you say yes.** We use PostHog for analytics. It loads only after you press "Accept" on the cookie banner.
 - **Accounts and event registration are paused.** The Butwal Hacks app (app.butwalhacks.com) is under maintenance until 26 December 2026. This policy explains what it collects when it returns, so nothing changes without notice.
 - **We never sell your data**, never use it for advertising, and never build advertising profiles.
@@ -19,17 +17,17 @@
 
 ## Who we are
 
-Butwal Hacks is a student-run, volunteer youth technology community based in Butwal, Lumbini Province, Nepal. We are the **data controller** for the personal data described here: we decide why and how it is used.
+Butwal Hacks is a student-run, non-profit youth technology community based in Butwal, Nepal. We are not yet a registered legal entity. We are the **data controller** for the personal data described here: we decide why and how it is used.
 
 | | |
 |---|---|
 | Organisation | Butwal Hacks |
-| Registered legal name and registration number | [To be confirmed] — we are registering as a nonprofit under Nepali law. See [LEGAL_ENTITY.md](LEGAL_ENTITY.md). |
-| Registered address | [To be confirmed] |
+| Legal status | Not yet a registered legal entity |
+| Office | Shankarnagar-2, Tilottama, Rupandehi, Lumbini Province, Nepal. Events take place at partner venues announced on each event's page |
 | Privacy and data requests | tech@butwalhacks.com |
 | General enquiries | contact@butwalhacks.com |
 | Phone | +977 976-8841245 |
-| Data protection officer | [To be confirmed] — not yet appointed. Until then, the core team handles privacy requests at tech@butwalhacks.com. |
+| Who handles privacy | The Butwal Hacks legal team, with legal support from Nagendra Basyal (nagendrabasyal.com.np). We have no separate data protection officer. Send privacy and rights requests to tech@butwalhacks.com |
 
 This policy covers www.butwalhacks.com, app.butwalhacks.com when it is running, and the events and programmes we run. It does not cover other websites we link to (see [Other sites and services](#other-sites-and-services)).
 
@@ -51,9 +49,11 @@ Mapping each commitment here onto Nepali law is an open item for a Nepal-qualifi
 | Analytics data, **only if you accept** | Pages viewed, time on page, referring site, approximate location from your IP address, device and browser details, page performance | PostHog, after you press "Accept" on the cookie banner |
 | Preferences | Your theme, language and cookie choice | Stored in your own browser. It is not sent to us (see the [Cookie Notice](COOKIE_POLICY.md)) |
 | What you type into website features that use our app | A search, a question to the assistant, a feedback message | Search, the assistant, the feedback button, live statistics and the sign-in check call app.butwalhacks.com from your browser. While the app is paused these requests fail and nothing is stored, though our app host (Vercel) receives the request and your IP address |
+| Contact form messages | Your name, email address, topic, subject and message | When you send the form on /contact. It is emailed to contact@butwalhacks.com and a copy is posted to our team's Slack. The message itself is not stored in our database |
+| A scrambled version of your IP address, from the contact form | A salted SHA-256 hash of your IP address (never the address itself) and a hit count | Used only to limit how many messages one address can send. Deleted once it is more than a day old |
 | Messages you send us | Your name, email address, and what you write | When you email us or message us on social media |
 
-While the app is under maintenance, the website has no sign-in and stores nothing you type into it.
+While the app is under maintenance, the website has no sign-in. Apart from the contact form, it stores nothing you type into it.
 
 ### When accounts and event registration return
 
@@ -103,7 +103,10 @@ We do not use automated decision-making that has legal or similarly significant 
 | Provider | What they process | Where |
 |---|---|---|
 | **Cloudflare** (Cloudflare Pages) | Hosts the website. Processes every request, including your IP address, for delivery and security | Global network |
-| **PostHog**, only if you accept analytics | Analytics data | [To be confirmed: United States or EU region] |
+| **PostHog**, only if you accept analytics | Analytics data | European Union (eu.posthog.com) |
+| **Supabase** | Runs the contact form (an Edge Function) and holds the hashed-IP rate-limit counter | United States |
+| **Resend** | Delivers contact form messages to us by email, sent from mail.butwalhacks.com | United States |
+| **Slack** | Receives a copy of each contact form message so the team sees it quickly | United States |
 | **Cloudinary** and other image hosts | Some images on the site load from Cloudinary or another image host, which receives your IP address and browser details when your browser fetches the image | United States / global |
 | **Vercel** | Hosts app.butwalhacks.com. Website features such as search, the assistant, feedback and live statistics call it from your browser, so it receives the request and your IP address. While the app is paused, these requests fail | United States / global |
 
@@ -141,17 +144,24 @@ Some of these countries do not have data-protection laws that Nepal or the EU re
 
 | Information | How long |
 |---|---|
-| Analytics data | [To be confirmed: the retention period set in our PostHog project] |
-| Hosting request logs | As set by Cloudflare (and Vercel when the app returns). [To be confirmed] |
-| Emails you send us | [To be confirmed] — as long as we need them to deal with your message |
+| Analytics data | 12 months |
+| Hosting request logs | Cloudflare's default retention |
+| Emails you send us | 24 months |
+| Contact form messages | 24 months |
+| Hashed IP address from the contact form | Deleted once more than a day old (removed the next time anyone uses the form) |
+| Event registrations | 24 months after the event |
+
+**When the app returns**, we intend to keep:
+
+| Information | How long |
+|---|---|
 | Account and profile data | Until you delete your account |
-| Event registrations | For the event plus 12 months |
 | Consent records | As long as the registration exists. They are never edited after they are written |
 | Conduct reports and their outcomes | 24 months after the matter closes |
 | In-person event safety data | Deleted within 30 days of the event |
 | Security and rate-limit logs | 90 days |
 
-These periods are our intention. Nothing yet deletes app data automatically, so until we build that, we delete data when you ask. When we no longer need information, we delete or anonymise it.
+Nothing yet deletes app data automatically, so until we build that, we delete data when you ask. When we no longer need information, we delete or anonymise it.
 
 ## Your rights and choices
 
@@ -164,7 +174,7 @@ You can ask us to:
 - **transfer** a copy to you or to another organisation in a machine-readable format
 - **withdraw consent** at any time. This does not affect anything we did before you withdrew it
 
-**How to ask.** Email **tech@butwalhacks.com**. Tell us what you want and give us enough detail to find your data. We may ask you to confirm your identity. A parent or guardian can make a request for a child. We aim to reply within 30 days [To be confirmed]. [DATA_SUBJECT_RIGHTS.md](DATA_SUBJECT_RIGHTS.md) describes the process in full.
+**How to ask.** Email **tech@butwalhacks.com**. Tell us what you want and give us enough detail to find your data. We may ask you to confirm your identity. A parent or guardian can make a request for a child. We will reply within 30 days. [DATA_SUBJECT_RIGHTS.md](DATA_SUBJECT_RIGHTS.md) describes the process in full.
 
 **Other choices**
 
@@ -179,8 +189,12 @@ You can ask us to:
 
 Many Butwal Hacks members are school and college students, and some are under 18.
 
-- **The public website** collects no personal data from visitors apart from the technical data every website receives, and analytics only with consent. We ask anyone under 18 to involve a parent or guardian before accepting analytics.
-- **Our events** are open to people aged 13 and over. A participant aged 13 to 17 needs a parent's or guardian's consent to take part and to have an account. [To be confirmed: minimum age and guardian-consent process for each event.]
+- **The public website** collects no personal data from visitors apart from the technical data every website receives, analytics only with consent, and what you send through the contact form. We ask anyone under 18 to involve a parent or guardian before accepting analytics or using the contact form.
+- **Participants must be 13 or older.** Anyone under 18 needs a parent's or guardian's approval to take part and to have an account.
+- **Ages 13 to 15:** a signed parent or guardian consent form.
+- **Ages 16 and 17:** approval from a parent or guardian by phone call or message. No form is needed.
+- **18 and over:** no guardian consent is needed.
+- **Eligibility.** Participants, and for minors their parents or guardians, are responsible for confirming that they meet each event's eligibility rules. We rely on the information they give us.
 - **We do not knowingly collect personal data from children under 13.** If you think a child under 13, or a minor without guardian consent, has given us personal data, email tech@butwalhacks.com and we will delete it.
 - A guardian can withdraw consent for a minor at any time. We will then stop the processing and delete the data within 15 days.
 - We never use a minor's data for advertising, and we never ask a child for more data than an activity needs.
@@ -206,7 +220,7 @@ We will update this policy when our practices change, for example when the app r
 - **Privacy and data requests:** tech@butwalhacks.com
 - **General questions:** contact@butwalhacks.com
 - **Phone:** +977 976-8841245
-- **Post:** [To be confirmed]
+- **Office:** Shankarnagar-2, Tilottama, Rupandehi, Lumbini Province, Nepal
 
 ## See also
 

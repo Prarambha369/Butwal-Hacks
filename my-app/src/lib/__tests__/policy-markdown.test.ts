@@ -109,10 +109,10 @@ describe("parsePolicyMarkdown", () => {
 
   it("extracts an effective date apart from the version, inside or outside a quote", () => {
     const quoted = parsePolicyMarkdown(
-      "> Summary.\n>\n> Policy version: 2026-11-30\n>\n> Effective date: [To be confirmed] (on legal sign-off)\n",
+      "> Summary.\n>\n> Policy version: 2026-12-01\n>\n> Effective date: 1 December 2026\n",
     );
-    expect(quoted.version).toBe("2026-11-30");
-    expect(quoted.effective).toBe("[To be confirmed] (on legal sign-off)");
+    expect(quoted.version).toBe("2026-12-01");
+    expect(quoted.effective).toBe("1 December 2026");
     expect(quoted.blocks).toEqual([{ kind: "quote", text: "Summary." }]);
 
     const bare = parsePolicyMarkdown("**Effective date:** 1 January 2027\n\nBody.\n");
