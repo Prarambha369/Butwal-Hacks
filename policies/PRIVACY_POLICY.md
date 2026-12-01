@@ -27,7 +27,7 @@ Butwal Hacks is a student-run, non-profit youth technology community based in Bu
 | Privacy and data requests | tech@butwalhacks.com |
 | General enquiries | contact@butwalhacks.com |
 | Phone | +977 976-8841245 |
-| Who handles privacy | The Butwal Hacks legal team, with legal support from Nagendra Basyal (nagendrabasyal.com.np). We have no separate data protection officer. Send privacy and rights requests to tech@butwalhacks.com |
+| Who handles privacy | The Butwal Hacks legal team, with legal support from [Nagendra Basyal](https://nagendrabasyal.com.np). We have no separate data protection officer. Send privacy and rights requests to tech@butwalhacks.com |
 
 This policy covers www.butwalhacks.com, app.butwalhacks.com when it is running, and the events and programmes we run. It does not cover other websites we link to (see [Other sites and services](#other-sites-and-services)).
 

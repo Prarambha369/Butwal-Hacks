@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import LegalSupportLink from "@/components/legal-support-link";
 
 import type { PolicyNavLink } from "@/lib/policy-registry";
 
@@ -61,7 +62,7 @@ export default function LegalDocumentLayout({
         <p className="font-semibold text-primary">About this page</p>
         <p className="mt-2">
           A plain-language summary, looked after by the Butwal Hacks legal team with legal support
-          from Nagendra Basyal. The date above shows the current version. See our{" "}
+          from <LegalSupportLink />. The date above shows the current version. See our{" "}
           <Link href="/policies" className="text-primary-red underline hover:no-underline">
             policies
           </Link>{" "}
