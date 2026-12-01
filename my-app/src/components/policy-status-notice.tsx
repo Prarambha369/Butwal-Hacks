@@ -13,9 +13,10 @@ export default function PolicyStatusNotice() {
     >
       <p className="font-semibold text-primary">About these policies</p>
       <p className="mt-2">
-        Prepared by the Butwal Hacks legal team, with legal support from Nagendra Basyal. We update
-        them when our practices change, and the date on each page shows the current version. Some
-        of our other policies are still being reviewed and are not yet published.
+        Looked after by the Butwal Hacks legal team, with legal support from Nagendra Basyal. They
+        are based on open templates. We update them when our practices change, and the date on
+        each page shows the current version. Some of our other policies are still being reviewed
+        and are not yet published.
       </p>
     </aside>
   );

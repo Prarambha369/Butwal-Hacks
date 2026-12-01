@@ -4,7 +4,7 @@ import posthog from "posthog-js"
 import { useEffect, Suspense, useState } from "react"
 import { useAuthUser } from "@/components/auth-user-provider"
 import { usePathname, useSearchParams } from "next/navigation"
-import { hasCookieConsent } from "@/components/cookie-consent-banner"
+import { COOKIE_CONSENT_KEY, hasCookieConsent } from "@/components/cookie-consent-banner"
 
 /**
  * PostHogProvider — enhanced client-side PostHog integration.
@@ -56,6 +56,23 @@ function PostHogTracker() {
     return () => window.removeEventListener("bh:consent-granted", handler)
   }, [])
 
+  // Consent changed in another tab ("Change cookie choice" on /cookie-policy,
+  // or the banner). Withdrawal must stop capture in every open tab, not only
+  // the one that reloads; a grant elsewhere starts it here too.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== COOKIE_CONSENT_KEY && e.key !== null) return
+      if (e.newValue === "granted") {
+        setConsentGranted(true)
+        return
+      }
+      setConsentGranted(false)
+      if (posthog.__loaded) posthog.opt_out_capturing()
+    }
+    window.addEventListener("storage", onStorage)
+    return () => window.removeEventListener("storage", onStorage)
+  }, [])
+
   // Initialize PostHog once consent is granted
   useEffect(() => {
     if (!consentGranted) return
@@ -79,10 +96,19 @@ function PostHogTracker() {
         defaults: "2026-05-30",
         loaded: (ph) => {
           setPhReady(true)
-          if (process.env.NODE_ENV === "development") ph.opt_out_capturing()
+          if (process.env.NODE_ENV === "development") {
+            ph.opt_out_capturing()
+          } else if (ph.has_opted_out_capturing()) {
+            // We only init after consent, so a stored opt-out is left over
+            // from an earlier withdrawal; this consent supersedes it.
+            ph.opt_in_capturing()
+          }
         },
       })
     } else {
+      if (process.env.NODE_ENV !== "development" && posthog.has_opted_out_capturing()) {
+        posthog.opt_in_capturing()
+      }
       setPhReady(true)
     }
   }, [consentGranted])

@@ -60,8 +60,8 @@ export default function LegalDocumentLayout({
       >
         <p className="font-semibold text-primary">About this page</p>
         <p className="mt-2">
-          A plain-language summary, prepared by the Butwal Hacks legal team with legal support from
-          Nagendra Basyal. The date above shows the current version. See our{" "}
+          A plain-language summary, looked after by the Butwal Hacks legal team with legal support
+          from Nagendra Basyal. The date above shows the current version. See our{" "}
           <Link href="/policies" className="text-primary-red underline hover:no-underline">
             policies
           </Link>{" "}
