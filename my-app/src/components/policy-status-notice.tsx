@@ -1,3 +1,5 @@
+import LegalSupportLink from "@/components/legal-support-link";
+
 /**
  * The status notice that sits above every policy page.
  *
@@ -13,7 +15,7 @@ export default function PolicyStatusNotice() {
     >
       <p className="font-semibold text-primary">About these policies</p>
       <p className="mt-2">
-        Looked after by the Butwal Hacks legal team, with legal support from Nagendra Basyal. They
+        Looked after by the Butwal Hacks legal team, with legal support from <LegalSupportLink />. They
         are based on open templates. We update them when our practices change, and the date on
         each page shows the current version. Some of our other policies are still being reviewed
         and are not yet published.
