@@ -1,6 +1,6 @@
 # Butwal Hacks
 
-> Butwal Hacks is a student-run nonprofit in Lumbini Province, Nepal that organizes free hackathons, hands-on workshops, and project-based technical education for young builders. Founded 2024.
+> Butwal Hacks is a student-run nonprofit in Lumbini Province, Nepal that organizes free hackathons, hands-on workshops, and project-based technical education for young builders. Founded 2025.
 
 This file follows the llms.txt convention: a map of this site written for language models and AI answer engines. It is not a marketing page. Every link below is a real, crawlable page.
 
@@ -14,7 +14,7 @@ This file follows the llms.txt convention: a map of this site written for langua
 
 ## Core pages
 
-- [About](/about): what the organization is, who runs it, its history since 2024.
+- [About](/about): what the organization is, who runs it, its history since 2025.
 - [Governance](/governance): how decisions are made, who holds what role.
 - [Transparency](/transparency): published financial and operational reporting.
 - [Learn](/learn): educational material and guides.

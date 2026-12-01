@@ -41,9 +41,9 @@ export const ORG_DOCS: readonly OrgDoc[] = [
     id: "founders",
     keywords: ["founder", "founded", "co-founder", "who started", "who runs", "history of", "timeline", "daydream", "hackday", "gemini", "mlh", "police", "first event", "past event"],
     content: [
-      "Founders: Prarambha Bashyal started the idea in March 2025; Hardik Chapagain and Rabin Chudali joined as co-founders.",
+      "Founders: Prarambha Bashyal founded Butwal Hacks in March 2025; Rabin Chudali and Hardik Chapagain later joined as co-founders.",
       "In October 2025 the team moved from planning into full in-field operations.",
-      "First event: Daydream Butwal, the flagship hackathon, held in Butwal.",
+      "First event: Daydream Butwal, the flagship hackathon, held October 10–12, 2025 at Arambha Resort, Butwal.",
       "Second event: HackDay Gemini, January 2026, in partnership with MLH (Major League Hacking), in Butwal.",
       "The Lumbini Province Police approached Butwal Hacks to help host a hackathon; Butwal Hacks team members served as organisers of Nepal's first government-led hackathon.",
     ].join("\n"),
