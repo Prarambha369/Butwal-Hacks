@@ -4,7 +4,12 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, waitFor, cleanup } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 
-import { AuthUserProvider, PROFILE_RETRY_DELAYS_MS, useAuthUser } from "../auth-user-provider";
+import {
+  AuthUserProvider,
+  PROFILE_RETRY_DELAYS_MS,
+  PROFILE_TIMEOUT_MS,
+  useAuthUser,
+} from "../auth-user-provider";
 
 function Probe() {
   const { user, isLoading } = useAuthUser();
@@ -58,7 +63,7 @@ describe("AuthUserProvider", () => {
     expect(await screen.findByText("signed-out")).toBeInTheDocument();
   });
 
-  it("retries a failed probe a fixed number of times, staying in loading", async () => {
+  it("falls back to signed out on a failed probe, then upgrades when a retry finds the session", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const fetchMock = vi
       .fn()
@@ -71,11 +76,12 @@ describe("AuthUserProvider", () => {
         <Probe />
       </AuthUserProvider>,
     );
-    // A blip must not show a signed-in visitor the signed-out UI.
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(screen.getByText("loading")).toBeInTheDocument();
+    // Nothing waits on the app: the first failure settles as signed out...
+    expect(await screen.findByText("signed-out")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(PROFILE_RETRY_DELAYS_MS[0]);
     await vi.advanceTimersByTimeAsync(PROFILE_RETRY_DELAYS_MS[1]);
+    // ...and a later retry that finds the session still swaps it in.
     expect(await screen.findByText("user:auth0|2")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(3);
     vi.useRealTimers();
@@ -95,6 +101,32 @@ describe("AuthUserProvider", () => {
     expect(fetchMock).toHaveBeenCalledTimes(PROFILE_RETRY_DELAYS_MS.length + 1);
     await vi.advanceTimersByTimeAsync(120_000);
     expect(fetchMock).toHaveBeenCalledTimes(PROFILE_RETRY_DELAYS_MS.length + 1);
+    vi.useRealTimers();
+  });
+
+  it("times out a hanging probe and settles as signed out", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    // A paused or unreachable app origin: the request never answers until
+    // it is aborted.
+    const fetchMock = vi.fn(
+      (_url: string, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () =>
+            reject(new DOMException("aborted", "AbortError")),
+          );
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    render(
+      <AuthUserProvider>
+        <Probe />
+      </AuthUserProvider>,
+    );
+    expect(screen.getByText("loading")).toBeInTheDocument();
+    await vi.advanceTimersByTimeAsync(PROFILE_TIMEOUT_MS);
+    expect(await screen.findByText("signed-out")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
     vi.useRealTimers();
   });
 });

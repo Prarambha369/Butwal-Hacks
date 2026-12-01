@@ -10,7 +10,6 @@ import { useLanguage } from '@/components/language-provider';
 import { t } from '@/lib/i18n';
 import type { Locale } from '@/lib/i18n';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { Skeleton } from '@/components/ui/skeleton';
 
 import { APP_URL } from "@/lib/constants";
 
@@ -145,7 +144,9 @@ function UserMenu({ name, email, picture, locale }: { name?: string; email?: str
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { user, isLoading } = useAuthUser();
+  // Signed-out until the probe says otherwise; `isLoading` is never a
+  // reason to hide the buttons (see the auth slot below).
+  const { user } = useAuthUser();
   const isSignedIn = !!user;
   const { locale } = useLanguage();
 
@@ -212,56 +213,50 @@ export default function Navbar() {
             </button>
             <ThemeToggle />
             <LanguageToggle />
-              {isLoading ? (
-                /* Reserve the exact box of the signed-out pair. Fixed-width
-                   skeletons measured 192px against the resolved 206px, so the
-                   nav grew 14px and shifted itself and its neighbours — the
-                   largest remaining layout shift after the Hero CTA fix. Real
-                   markup with `invisible` text reserves height *and* width,
-                   and matches what the server renders (always signed-out). */
-                <>
-                  <a
-                    href={`${APP_URL}/auth/login?returnTo=/dashboard`}
-                    className="bh-btn-ghost text-sm"
-                    aria-hidden="true"
-                    tabIndex={-1}
-                  >
-                    <LogIn className="h-4 w-4 opacity-0" />
-                    <span className="invisible">{t('nav.sign_in', locale)}</span>
-                  </a>
-                  <a
-                    href={`${APP_URL}/auth/login?screen_hint=signup&returnTo=/dashboard/onboarding`}
-                    className="bh-btn-primary text-sm !px-5"
-                    aria-hidden="true"
-                    tabIndex={-1}
-                  >
-                    <span className="invisible">{t('nav.sign_up', locale)}</span>
-                  </a>
-                </>
-              ) : isSignedIn ? (
-              <UserMenu
-                name={user?.name}
-                email={user?.email}
-                picture={user?.picture}
-                locale={locale}
-              />
-            ) : (
-              <>
+            {/* Auth slot. The signed-out pair is real, clickable markup from
+                the first byte of static HTML: the session probe goes to the
+                app origin, which can be slow or down (it is paused on Vercel
+                while APP_MAINTENANCE is set), and the buttons used to stay
+                invisible until it settled, ~10 s on a throttled load.
+                Both states share one grid cell, so the signed-out pair keeps
+                reserving its width after the swap to the avatar and nothing
+                around it moves. */}
+            <div className="grid items-center justify-items-end">
+              <div
+                className={cn(
+                  "col-start-1 row-start-1 flex items-center gap-2",
+                  isSignedIn && "invisible"
+                )}
+                aria-hidden={isSignedIn || undefined}
+                data-testid="nav-signed-out"
+              >
                 <a
                   href={`${APP_URL}/auth/login?returnTo=/dashboard`}
                   className="bh-btn-ghost text-sm"
+                  tabIndex={isSignedIn ? -1 : undefined}
                 >
                   <LogIn className="h-4 w-4" />
                   {t('nav.sign_in', locale)}
                 </a>
                 <a
-                href={`${APP_URL}/auth/login?screen_hint=signup&returnTo=/dashboard/onboarding`}
-                className="bh-btn-primary text-sm !px-5"
+                  href={`${APP_URL}/auth/login?screen_hint=signup&returnTo=/dashboard/onboarding`}
+                  className="bh-btn-primary text-sm !px-5"
+                  tabIndex={isSignedIn ? -1 : undefined}
                 >
                   {t('nav.sign_up', locale)}
                 </a>
-              </>
-            )}
+              </div>
+              {isSignedIn && (
+                <div className="col-start-1 row-start-1 flex items-center">
+                  <UserMenu
+                    name={user?.name}
+                    email={user?.email}
+                    picture={user?.picture}
+                    locale={locale}
+                  />
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Mobile: Search + Theme + Menu */}
@@ -316,12 +311,7 @@ export default function Navbar() {
             <Search className="h-5 w-5" />
             {t('common.search', locale)}
           </button>
-          {isLoading ? (
-            /* Skeleton placeholder for mobile nav */
-            <div className="mt-4 flex flex-col gap-2" aria-hidden="true">
-              <Skeleton className="h-10 w-full rounded-lg" />
-            </div>
-          ) : isSignedIn ? (
+          {isSignedIn ? (
             <>
               <div className="flex items-center gap-3 px-4 py-3">
                 {user?.picture ? (
