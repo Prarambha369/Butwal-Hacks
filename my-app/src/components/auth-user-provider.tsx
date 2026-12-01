@@ -14,18 +14,32 @@ const PROFILE_ROUTE = process.env.NEXT_PUBLIC_PROFILE_ROUTE || "/auth/profile";
 /** Retries after a failed probe (not a signed-out answer), then give up. */
 export const PROFILE_RETRY_DELAYS_MS = [2000, 4000];
 
+/**
+ * How long one probe may take before it counts as failed. The probe goes to
+ * the app origin, which can hang (a paused deployment, a cold start, a bad
+ * network); without a cap a browser can sit on it for tens of seconds.
+ */
+export const PROFILE_TIMEOUT_MS = 3000;
+
 type Probe = { kind: "user"; user: User } | { kind: "signed-out" } | { kind: "failed" };
 
 async function probeProfile(): Promise<Probe> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), PROFILE_TIMEOUT_MS);
   try {
-    const res = await fetch(appUrl(PROFILE_ROUTE), { credentials: APP_CREDENTIALS });
+    const res = await fetch(appUrl(PROFILE_ROUTE), {
+      credentials: APP_CREDENTIALS,
+      signal: controller.signal,
+    });
     // 401 (and 204 on newer SDKs) is the route's answer for "no session".
     if (res.status === 401 || res.status === 204) return { kind: "signed-out" };
     if (!res.ok) return { kind: "failed" };
     return { kind: "user", user: (await res.json()) as User };
   } catch {
-    // Network error or a body that is not JSON: we do not know yet.
+    // Network error, timeout, or a body that is not JSON: we do not know yet.
     return { kind: "failed" };
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
@@ -42,10 +56,11 @@ async function probeProfile(): Promise<Probe> {
  * so an idle tab kept spending it.
  *
  * Only a 401/204 means signed out, and it is never asked again. A failed probe
- * (5xx, network, bad JSON) is retried a fixed number of times with a delay
- * (PROFILE_RETRY_DELAYS_MS), so a blip does not show a signed-in visitor the
- * signed-out UI; after the last one the page settles as signed out rather
- * than loading forever. Signing in or out reloads the page.
+ * (5xx, network, bad JSON, or slower than PROFILE_TIMEOUT_MS) settles the page
+ * as signed out straight away, so nothing waits on a slow or unreachable app,
+ * and is then retried in the background a fixed number of times
+ * (PROFILE_RETRY_DELAYS_MS); a retry that finds a session swaps the signed-in
+ * UI in. Signing in or out reloads the page.
  */
 export function AuthUserProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthUser>({ user: undefined, isLoading: true });
@@ -57,9 +72,9 @@ export function AuthUserProvider({ children }: { children: ReactNode }) {
       const probe = await probeProfile();
       if (cancelled) return;
       if (probe.kind === "user") return setState({ user: probe.user, isLoading: false });
-      if (probe.kind === "signed-out" || n >= PROFILE_RETRY_DELAYS_MS.length) {
-        return setState({ user: null, isLoading: false });
-      }
+      // Signed out, or we cannot tell yet: fall back to signed out now.
+      setState((prev) => (prev.isLoading ? { user: null, isLoading: false } : prev));
+      if (probe.kind === "signed-out" || n >= PROFILE_RETRY_DELAYS_MS.length) return;
       timer = setTimeout(() => void attempt(n + 1), PROFILE_RETRY_DELAYS_MS[n]);
     };
     void attempt(0);
