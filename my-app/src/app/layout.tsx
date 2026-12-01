@@ -60,15 +60,16 @@ const jsonLd = {
       },
       "image": `${baseUrl}/icon-512.png`,
       "description": "A student-run nonprofit organizing free hackathons, hands-on workshops, and project-based learning for young builders in Nepal.",
-      "foundingDate": "2024",
+      "foundingDate": "2025",
       "foundingLocation": {
         "@type": "Place",
         "name": "Butwal, Nepal",
       },
-      "founder": {
-        "@type": "Organization",
-        "name": "Butwal Hacks Community",
-      },
+      "founder": [
+        { "@type": "Person", "name": "Prarambha Bashyal", "jobTitle": "Founder" },
+        { "@type": "Person", "name": "Rabin Chudali", "jobTitle": "Co-founder" },
+        { "@type": "Person", "name": "Hardik Chapagain", "jobTitle": "Co-founder" },
+      ],
       "areaServed": [
         { "@type": "AdministrativeArea", "name": "Lumbini Province" },
         { "@type": "Country", "name": "Nepal" },

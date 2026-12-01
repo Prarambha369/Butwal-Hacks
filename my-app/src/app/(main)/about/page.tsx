@@ -50,7 +50,7 @@ const beliefs = [
 ];
 
 export default function AboutPage() {
-  const lastUpdated = "2026-10-29";
+  const lastUpdated = "2026-12-01";
 
   return (
     <main className="min-h-dvh bg-background">
@@ -68,6 +68,11 @@ export default function AboutPage() {
         <h2 className="mt-10 text-2xl sm:text-3xl font-bold font-heading text-primary">Mission</h2>
         <p className="mt-3 text-muted-foreground leading-relaxed">
           Give every young technologist in Nepal a way to prove what they can build: a verified identity, a portfolio they own, and a community that shows up.
+        </p>
+        <h2 className="mt-8 text-2xl sm:text-3xl font-bold font-heading text-primary">Our story</h2>
+        <p className="mt-3 text-muted-foreground leading-relaxed">
+          Prarambha Bashyal founded Butwal Hacks in Butwal in 2025. Rabin Chudali and Hardik Chapagain later joined as co-founders.
+          Our first event, Daydream Butwal, ran on October 10–12, 2025 at Arambha Resort, Butwal.
         </p>
         <h2 className="mt-8 text-2xl sm:text-3xl font-bold font-heading text-primary">How we work</h2>
         <ul className="mt-4 space-y-3 text-muted-foreground leading-relaxed">

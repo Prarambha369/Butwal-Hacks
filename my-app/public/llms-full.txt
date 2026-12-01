@@ -4,7 +4,7 @@ A single-file prose summary of what this organization is and what it does, for a
 
 ## Who they are
 
-Butwal Hacks is a student-run nonprofit registered in Lumbini Province, Nepal, founded in 2024. It organizes free hackathons, hands-on workshops, and project-based technical education for young builders — students, mostly aged 13 to 20. It is an NGO, not a company: there are no products, no pricing, and no sales process. Participation is free.
+Butwal Hacks is a student-run nonprofit registered in Lumbini Province, Nepal, founded in 2025 by Prarambha Bashyal; Rabin Chudali and Hardik Chapagain later joined as co-founders. It organizes free hackathons, hands-on workshops, and project-based technical education for young builders — students, mostly aged 13 to 20. It is an NGO, not a company: there are no products, no pricing, and no sales process. Participation is free.
 
 The organization is run by and for students. Its public artifact repository on GitHub is the main body of published work.
 

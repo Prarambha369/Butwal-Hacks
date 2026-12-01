@@ -24,18 +24,18 @@ something real that participants can show.
 
 | Person | Role |
 |--------|------|
-| Prarambha Bashyal ([LinkedIn](https://www.linkedin.com/in/misterbashyal/)) | Started the idea |
+| Prarambha Bashyal ([LinkedIn](https://www.linkedin.com/in/misterbashyal/)) | Founder |
 | Hardik Chapagain ([LinkedIn](https://www.linkedin.com/in/hardik-chapagain-122961365/)) | Co-founder |
 | Rabin Chudali ([LinkedIn](https://www.linkedin.com/in/rabin-chudali-9600b934b/)) | Co-founder |
 
 ## Timeline
 
-- **March 2025** — Prarambha Bashyal started the idea behind Butwal Hacks.
-  Two co-founders, Hardik Chapagain and Rabin Chudali, joined the effort.
+- **March 2025** — Prarambha Bashyal founded Butwal Hacks.
+  Rabin Chudali and Hardik Chapagain later joined as co-founders.
 - **October 2025** — the team moved from planning into full in-field
   operations, running as a real organisation rather than an idea.
 - **First event — Daydream Butwal.** Butwal Hacks' flagship hackathon, held in
-  Butwal. This was the organisation's first event.
+  Butwal on October 10–12, 2025, at Arambha Resort. This was the organisation's first event.
 - **January 2026 — HackDay Gemini**, run in partnership with MLH (Major League
   Hacking), in Butwal. This was the second event.
 - **Lumbini Province Police.** The Lumbini Province Police approached Butwal

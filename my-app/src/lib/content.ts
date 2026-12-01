@@ -97,7 +97,7 @@ export const events: EventItem[] = [
     status: "completed",
     dateLabel: "October 10-12, 2025",
     summary:
-      "A game jam for high schoolers in partnership with Hack Club. No experience required — workshops on Slack and IRL took first-time hackers from Sprig to demo day.",
+      "A game jam for high schoolers in partnership with Hack Club. No experience required — workshops on Slack and IRL took first-time hackers from Sprig to demo day. Held at Arambha Resort, Butwal.",
   },
 ]
 
@@ -224,7 +224,7 @@ interface CommunityStat {
 
 export const communityStats: CommunityStat[] = [
   { value: "—", label: "Community Members", description: "Active builders, mentors, and organizers across Lumbini Province" },
-  { value: "—", label: "Events Hosted", description: "Hackathons, game jams, workshops, and meetups since 2024" },
+  { value: "—", label: "Events Hosted", description: "Hackathons, game jams, workshops, and meetups since 2025" },
   { value: "—", label: "Projects Shipped", description: "Open-source and hackathon projects built by the community" },
   { value: "—", label: "Districts Reached", description: "Youth participants from across Lumbini and neighboring provinces" },
 ]
