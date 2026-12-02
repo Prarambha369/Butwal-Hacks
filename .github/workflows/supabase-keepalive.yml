@@ -1,0 +1,38 @@
+name: Supabase keep-alive
+
+# Keeps the Supabase Free project from being auto-paused for inactivity while
+# the Vercel app is paused. One read-only PostgREST GET a day with the
+# publishable key against `events`, which anon can already read
+# (policy events_select_public). Never writes; never uses the service-role key.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    name: Read one row
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: GET /rest/v1/events
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY secret is missing"
+            exit 1
+          fi
+          status=$(curl -sS --retry 3 --retry-all-errors --max-time 20 \
+            -o /dev/null -w "%{http_code}" \
+            "$SUPABASE_URL/rest/v1/events?select=id&limit=1" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY")
+          echo "HTTP $status"
+          case "$status" in
+            2??) ;;
+            *) echo "::error::Supabase keep-alive returned HTTP $status"; exit 1 ;;
+          esac
