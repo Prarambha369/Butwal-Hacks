@@ -125,7 +125,7 @@ Landing, blog, chapters, about, community, contact, cookie policy, events, explo
 
 | Route | Purpose |
 |-------|---------|
-| `/api/keep-alive` | Public ping driven by the keep-alive workflow |
+| `/api/keep-alive` | Supabase keep-alive ping; no longer called by any workflow (see `supabase-keepalive.yml`) |
 | `/api/health` | Health check |
 | `/api/metrics` | Public platform metrics, rate limited |
 | `/api/contact` | Contact form |
