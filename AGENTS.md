@@ -114,6 +114,7 @@ Butwal-Hacks/
 | `src/lib/app-maintenance.ts` | `APP_MAINTENANCE` flag: app paths show "Under maintenance" on the static site until 26 Dec 2026 |
 | `src/lib/public-reads/` | Public reads for marketing pages (plain server modules, `server-only`) |
 | `scripts/build-static.mjs` | Builds the static export for Cloudflare (`npm run static:build`) |
+| `scripts/indexnow.mjs` | IndexNow key and per-deploy ping of changed pages; full submit via the IndexNow workflow |
 | `src/app/globals.css` | All 35 `--bh-*` design tokens and the `bh-*` utilities |
 
 ### Hosting

@@ -94,6 +94,14 @@ jobs:
             node scripts/build-static.mjs --noindex --site-url https://preview.butwal-hacks-site.pages.dev
           fi
 
+      # IndexNow: the live manifest is "before"; the export's is "after".
+      # Production only: previews are noindexed and on another host.
+      - name: Snapshot live IndexNow manifest
+        if: steps.check.outputs.ready == 'true' && env.TARGET == 'production'
+        run: |
+          curl -fsS --max-time 20 "https://www.butwalhacks.com/indexnow-manifest.json?t=$(date +%s)" \
+            -o "$RUNNER_TEMP/indexnow-prev.json" || echo '{}' > "$RUNNER_TEMP/indexnow-prev.json"
+
       - name: Deploy to Cloudflare Pages
         if: steps.check.outputs.ready == 'true'
         working-directory: my-app
@@ -108,3 +116,16 @@ jobs:
             --branch "$BRANCH" \
             --commit-hash "$GITHUB_SHA" \
             --commit-message "${GITHUB_SHA::7} (${{ github.event_name }})"
+
+      # Waits until the new deploy is live (the served manifest reports this
+      # run's build id, as written by scripts/build-static.mjs), then reports only the new, changed or removed pages.
+      # continue-on-error: a failed ping must not mark the deploy failed.
+      - name: Notify IndexNow of changed pages
+        if: steps.check.outputs.ready == 'true' && env.TARGET == 'production'
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          node my-app/scripts/indexnow.mjs changed \
+            --prev "$RUNNER_TEMP/indexnow-prev.json" \
+            --next .static-build/out/indexnow-manifest.json \
+            --wait-for "$GITHUB_SHA.$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT"

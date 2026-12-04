@@ -12,47 +12,50 @@ import { PARTNER_PROFILES } from '@/lib/partner-profiles'
 export const dynamic = 'force-static'
 
 const siteUrl = SITE_URL
-const today = new Date()
+// lastModified is set only where a real content date exists (blog posts).
+// Static pages used to carry the build time, which told crawlers every page
+// changed on every deploy; omitting it is more honest than a fake date.
+// IndexNow (scripts/indexnow.mjs) reports real per-page changes instead.
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [
     // ─── Tier 1: Core entry points (priority 1.0) ──────────
-    { url: siteUrl, lastModified: today, changeFrequency: 'daily', priority: 1.0 },
-    { url: `${siteUrl}/explore`, lastModified: today, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${siteUrl}/events`, lastModified: today, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${siteUrl}/projects`, lastModified: today, changeFrequency: 'daily', priority: 0.9 },
+    { url: siteUrl, changeFrequency: 'daily', priority: 1.0 },
+    { url: `${siteUrl}/explore`, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${siteUrl}/events`, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${siteUrl}/projects`, changeFrequency: 'daily', priority: 0.9 },
 
     // ─── Tier 2: Important content (priority 0.8) ──────────
     // Only canonical URLs go here. /community, /initiatives and /donors were
     // folded into /explore, /events and /partners by the consolidation
     // redirects in next.config.ts; listing them asked crawlers to fetch URLs
     // that only ever 308. Their destinations are listed below.
-    { url: `${siteUrl}/chapters`, lastModified: today, changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${siteUrl}/gallery`, lastModified: today, changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${siteUrl}/sitemap`, lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${siteUrl}/chapters`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${siteUrl}/gallery`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${siteUrl}/sitemap`, changeFrequency: 'monthly', priority: 0.8 },
 
     // ─── Tier 2.5: Community features (priority 0.75) ─────
-    { url: `${siteUrl}/mentors`, lastModified: today, changeFrequency: 'weekly', priority: 0.75 },
+    { url: `${siteUrl}/mentors`, changeFrequency: 'weekly', priority: 0.75 },
 
     // ─── Tier 3: Supporting pages (priority 0.7) ──────────
-    { url: `${siteUrl}/about`, lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${siteUrl}/support`, lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${siteUrl}/partners`, lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${siteUrl}/governance`, lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${siteUrl}/learn`, lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${siteUrl}/guides`, lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${siteUrl}/guides/how-to-join-a-hackathon-in-nepal`, lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${siteUrl}/contact`, lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${siteUrl}/join`, lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${siteUrl}/about`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${siteUrl}/support`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${siteUrl}/partners`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${siteUrl}/governance`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${siteUrl}/learn`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${siteUrl}/guides`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${siteUrl}/guides/how-to-join-a-hackathon-in-nepal`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${siteUrl}/contact`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${siteUrl}/join`, changeFrequency: 'monthly', priority: 0.7 },
 
     // ─── Tier 4: Reference & Legal (priority 0.5-0.6) ─────
     // The Privacy Policy is /policies/privacy (published, emitted below);
     // /legal/privacy only redirects there. Terms of Use and the Cookie Notice
     // are served by their summary pages; /policies/terms and /policies/cookies
     // only redirect to them, so they are not listed either.
-    { url: `${siteUrl}/legal/terms`, lastModified: today, changeFrequency: 'yearly', priority: 0.5 },
-    { url: `${siteUrl}/cookie-policy`, lastModified: today, changeFrequency: 'yearly', priority: 0.5 },
-    { url: `${siteUrl}/policies`, lastModified: today, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${siteUrl}/legal/terms`, changeFrequency: 'yearly', priority: 0.5 },
+    { url: `${siteUrl}/cookie-policy`, changeFrequency: 'yearly', priority: 0.5 },
+    { url: `${siteUrl}/policies`, changeFrequency: 'monthly', priority: 0.6 },
   ]
 
   // ─── Dynamic: Policies ───────────────────────────────────────────────
@@ -61,7 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const policy of PUBLISHED_POLICIES) {
     entries.push({
       url: `${siteUrl}/policies/${policy.slug}`,
-      lastModified: today,
+     
       changeFrequency: 'yearly',
       priority: 0.5,
     })
@@ -71,7 +74,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const partner of PARTNER_PROFILES) {
     entries.push({
       url: `${siteUrl}/partners/${partner.slug}`,
-      lastModified: today,
+     
       changeFrequency: 'monthly',
       priority: 0.6,
     })
@@ -81,7 +84,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const initiative of initiatives) {
     entries.push({
       url: `${siteUrl}/initiatives/${initiative.slug}`,
-      lastModified: today,
+     
       changeFrequency: 'weekly',
       priority: 0.8,
     })
@@ -113,7 +116,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // lib/festivals.ts). The rest are noindex and must not be submitted.
   entries.push({
     url: `${siteUrl}/festivals`,
-    lastModified: today,
+   
     changeFrequency: 'monthly',
     priority: 0.7,
   })
@@ -138,7 +141,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     seenEventUrls.add(url)
     entries.push({
       url,
-      lastModified: today,
+     
       changeFrequency: event.status === 'completed' ? 'monthly' : 'weekly',
       priority: 0.8,
     })
@@ -169,7 +172,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       seenEventUrls.add(url)
       entries.push({
         url,
-        lastModified: event.created_at ? new Date(event.created_at) : today,
         changeFrequency: 'weekly',
         priority: 0.8,
       })
@@ -189,12 +191,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const entry: MetadataRoute.Sitemap[number] = {
         url,
         // An edit after publish bumps updated_at (trigger, migration 137), so
-        // crawlers learn the real last change; otherwise publish date, as today.
+        // crawlers learn the real last change; otherwise the publish date.
         lastModified: post.updated_at
           ? new Date(post.updated_at)
           : post.published_at
             ? new Date(post.published_at)
-            : today,
+            : undefined,
         changeFrequency: 'monthly',
         priority: 0.7,
       }
@@ -215,7 +217,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // empty state (app/(main)/blog/page.tsx), and a sitemap must not submit a
   // noindex URL. Same source as the page: published DB rows, else content.ts.
   if (seenBlogUrls.size > 0) {
-    entries.push({ url: `${siteUrl}/blog`, lastModified: today, changeFrequency: 'weekly', priority: 0.8 })
+    entries.push({ url: `${siteUrl}/blog`, changeFrequency: 'weekly', priority: 0.8 })
   }
 
   // The sitemap is served by the static marketing site. App paths are never
