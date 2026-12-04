@@ -14,10 +14,10 @@ export const dynamic = "force-dynamic"
  * - An Auth0 session is always accepted.
  * - If KEEP_ALIVE_SECRET (alias CRON_SECRET) is configured, unauthenticated
  *   callers must present it as `Authorization: Bearer <secret>` — this lets
- *   the scheduled Keep Alive workflow ping without a user session while
+ *   a scheduled caller ping without a user session while
  *   keeping database enumeration behind a shared secret.
- * - If no secret is configured, anonymous pings are allowed so the scheduled
- *   workflow (which sends no credentials) still warms the database instead
+ * - If no secret is configured, anonymous pings are allowed so a scheduled
+ *   caller that sends no credentials still warms the database instead
  *   of failing with 401. The response only exposes an aggregate row count,
  *   matching the sensitivity of the public /api/health endpoint.
  */

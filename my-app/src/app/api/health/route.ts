@@ -11,8 +11,8 @@ import type { HealthCheck } from "@/lib/health-checks";
  *
  * - Public (no token, or a wrong one): `{"status":"ok"}` with 200, straight
  *   from the function. No dependency is contacted — no Supabase, Upstash,
- *   Auth0, Cloudinary or Groq call — so uptime monitors, the Vercel cron and
- *   the keep-alive workflow cost one invocation and nothing on any free-plan
+ *   Auth0, Cloudinary or Groq call — so uptime monitors and the Vercel cron
+ *   cost one invocation and nothing on any free-plan
  *   quota. It also no longer discloses the commit SHA, the dependency list or
  *   their latencies. A 200 proves the app is up and serving.
  *

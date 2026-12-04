@@ -29,7 +29,7 @@ function buildMockDb() {
   };
 }
 
-/** Builds a keep-alive request with no credentials (the GitHub workflow ping). */
+/** Builds a keep-alive request with no credentials (an anonymous scheduled ping). */
 function plainRequest(): NextRequest {
   return new Request("http://localhost:3000/api/keep-alive") as unknown as NextRequest;
 }
