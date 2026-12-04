@@ -21,6 +21,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { build as esbuild } from "esbuild";
+import { buildId, buildManifest, INDEXNOW_KEY, MANIFEST_FILE } from "./indexnow.mjs";
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -131,6 +132,15 @@ fs.writeFileSync(path.join(outDir, "_redirects"), site.staticRedirectsFile(appOr
 if (site.isAppMaintenance() && !fs.existsSync(path.join(outDir, "maintenance.html"))) {
   fail("app maintenance is on but the export has no maintenance.html");
 }
+
+// ── 4b. IndexNow ────────────────────────────────────────────────────────
+// The key file must ship at the root, and the manifest lets the deploy job
+// tell which pages changed (scripts/indexnow.mjs).
+if (!fs.existsSync(path.join(outDir, `${INDEXNOW_KEY}.txt`))) fail(`the export has no ${INDEXNOW_KEY}.txt (IndexNow key file)`);
+const manifest = buildManifest(outDir, buildId());
+// A warning, not a failure: IndexNow is a hint, not worth blocking a deploy over.
+if (manifest.missing.length) console.warn(`⚠ sitemap URLs with no exported page (left out of IndexNow): ${manifest.missing.join(", ")}`);
+fs.writeFileSync(path.join(outDir, MANIFEST_FILE), JSON.stringify({ build: manifest.build, pages: manifest.pages }));
 
 // ── 5. Free-plan checks ─────────────────────────────────────────────────
 let files = 0;

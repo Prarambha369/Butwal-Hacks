@@ -1,0 +1,34 @@
+name: IndexNow full submit
+
+# Submits every URL in the live sitemap (https://www.butwalhacks.com/sitemap.xml)
+# to IndexNow (Bing, Yandex and others). Run it once after setup, or after a
+# change that touches every page. Day to day, the Static site workflow reports
+# only the pages each deploy changed. IndexNow is free; a run takes under a
+# minute of Actions time.
+#
+#   gh workflow run indexnow.yml --repo Prarambha369/Butwal-Hacks
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: List the URLs without submitting them
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    name: Submit sitemap
+    if: github.repository == 'Prarambha369/Butwal-Hacks'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: 22
+      - name: Submit
+        run: node my-app/scripts/indexnow.mjs full ${{ inputs.dry_run && '--dry-run' || '' }}

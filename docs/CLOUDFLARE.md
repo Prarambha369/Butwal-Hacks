@@ -8,6 +8,7 @@
 - [App maintenance mode](#app-maintenance-mode)
 - [How the static build works](#how-the-static-build-works)
 - [Keeping data pages fresh](#keeping-data-pages-fresh)
+- [IndexNow](#indexnow)
 - [Free-plan impact](#free-plan-impact)
 - [Preview](#preview)
 - [Domains and DNS](#domains-and-dns)
@@ -99,6 +100,15 @@ What it needs (set in the repository):
 
 The `STATIC_*` Supabase secrets are separate on purpose: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` point CI and the tests at a non-production database, and a build against that database fails (missing tables and columns). Without the token, the account ID or any `STATIC_SUPABASE_*` secret, the workflow skips itself. A failed build never deploys, so the last good deployment keeps serving.
 
+## IndexNow
+
+[IndexNow](https://www.indexnow.org/) tells Bing (which also feeds ChatGPT search), Yandex and the other participating engines which pages changed, so they recrawl them instead of waiting. Cloudflare Crawler Hints would do this automatically, but it needs a Cloudflare zone and DNS is at Porkbun, so it is done in the repository.
+
+- **Key file:** `my-app/public/44b92bb8b54d4249bb9540374581aee8.txt`, served at <https://www.butwalhacks.com/44b92bb8b54d4249bb9540374581aee8.txt>. The key is public by design (engines fetch it to verify the site); it is not a secret. The key itself lives in `my-app/scripts/indexnow.mjs`, and a test checks the two agree and that no `_redirects` rule catches the file. To rotate it, rename the file and change the constant in the same commit.
+- **Per deploy:** `scripts/build-static.mjs` writes `indexnow-manifest.json` into the export: every sitemap URL with a hash of the page's visible text (title, description, body text; not scripts or markup, so new chunk hashes alone are not a change). The production deploy job saves the live manifest before deploying, waits until the new deploy is serving (the live manifest reports the run's build id), then submits only the URLs that were added, changed or removed. A failed ping does not fail the deploy. The first deploy after setup has no previous manifest and submits nothing.
+- **Whole sitemap:** Actions → IndexNow full submit → Run workflow, or `gh workflow run indexnow.yml --repo Prarambha369/Butwal-Hacks`. Use it once after setup, or after a change that touches every page. There is a dry-run input.
+- **`<lastmod>`:** the sitemap gives `lastModified` only where a real content date exists (blog posts: `updated_at`, else the publish date). Other pages used to carry the build time, which claimed every page changed on every deploy; they now carry none, and IndexNow reports real changes instead.
+
 ## Free-plan impact
 
 | Item | Cost |
@@ -106,7 +116,8 @@ The `STATIC_*` Supabase secrets are separate on purpose: `NEXT_PUBLIC_SUPABASE_U
 | Cloudflare Pages requests and bandwidth | Free and unlimited for static files |
 | Cloudflare Pages builds | None used: the build runs in GitHub Actions and is uploaded directly (Free allows 500 builds a month, which direct uploads do not count against) |
 | Cloudflare Pages files | About 6,200 files per deployment, under the 20,000-file Free limit; each file well under 25 MiB |
-| GitHub Actions | About 5 minutes per run, only on pushes to `main` and manual runs; free on a public repository |
+| GitHub Actions | About 5 minutes per run, only on pushes to `main` and manual runs, plus up to a minute waiting for the deploy before the IndexNow ping; free on a public repository |
+| IndexNow | Free; no account or API key beyond the public key file |
 | Supabase Edge Functions (contact form) | One invocation per contact message, well inside the Free plan's 500,000 invocations a month. Resend Free allows 3,000 emails a month and 100 a day; Slack incoming webhooks are free |
 | Vercel Hobby | Every marketing page view, ISR render, image optimisation and proxy run for butwalhacks.com leaves Vercel. What remains is the app host, plus small cached API reads from marketing pages (`/api/site-content` is ISR; `/api/metrics` is cached for a day) |
 
