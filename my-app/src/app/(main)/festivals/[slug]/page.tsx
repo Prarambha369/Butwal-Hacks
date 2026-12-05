@@ -219,7 +219,7 @@ export default async function FestivalPage({
               <>
                 <dt className="font-semibold text-primary">Part of</dt>
                 <dd className="text-text-secondary">
-                  A {groupSize}-day observance this year (listed below)
+                  One of {groupSize} listed days of this festival in {by} BS (see below)
                 </dd>
               </>
             )}
