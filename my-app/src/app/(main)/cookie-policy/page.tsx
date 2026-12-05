@@ -8,7 +8,7 @@ import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld"
 import CookieChoiceReset from "@/components/cookie-choice-reset"
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Cookie Notice",
+  title: "Cookie Notice: Cookies and Browser Storage",
   description:
     "The cookies and browser storage Butwal Hacks uses: no cookies unless you accept analytics, and none for advertising.",
   path: "/cookie-policy",

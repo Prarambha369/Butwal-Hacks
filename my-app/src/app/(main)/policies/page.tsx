@@ -13,7 +13,7 @@ import {
 export const dynamic = "force-static";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Policies",
+  title: "Policies, Rules and Participant Notices",
   description:
     "The Butwal Hacks policies participants agree to: the code of conduct, the hackathon rules, the privacy policy, and how a suspected cheating report is handled.",
   path: "/policies",

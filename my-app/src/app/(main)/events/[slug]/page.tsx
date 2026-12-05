@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const supabase = createServiceClient()
   const { data: event } = await supabase
     .from("events")
-    .select("title, description, location, banner_url")
+    .select("title, description, location, banner_url, start_date")
     .eq("slug", slug)
     .eq("is_published", true)
     .single()
@@ -65,8 +65,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? { url: absoluteBannerUrl(shareBanner), width: SHARE_BANNER_WIDTH, height: SHARE_BANNER_HEIGHT }
       : null)
 
+  // A bare event name ("HackDay Butwal") is too short for a results listing;
+  // the month and year it starts (Nepal time) make the title specific.
+  const when = event.start_date
+    ? new Date(event.start_date).toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric",
+        timeZone: "Asia/Kathmandu",
+      })
+    : null
+
   return buildPageMetadata({
-    title: event.title,
+    title: when ? `${event.title} (${when})` : `${event.title}: Event Details`,
     description: event.description?.slice(0, 160) || fallbackDescription,
     path: `/events/${slug}`,
     ...(card

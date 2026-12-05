@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = getPartnerProfile(slug)
   if (!p) return {}
   return buildPageMetadata({
-    title: `${pageTitle(p)} — Butwal Hacks`,
+    title: pageTitle(p),
     description: p.metaDescription,
     path: `/partners/${p.slug}`,
     keywords: [p.name, `${p.name} Butwal Hacks`, `${p.name} Nepal`],

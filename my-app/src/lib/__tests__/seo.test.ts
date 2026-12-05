@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildPageMetadata, SITE_OG_IMAGE } from "../seo";
+import { buildPageMetadata, fullPageTitle, SITE_OG_IMAGE, TITLE_SUFFIX } from "../seo";
 import { SITE_URL } from "@/lib/constants";
 
 type OpenGraphShape = {
@@ -67,5 +67,20 @@ describe("buildPageMetadata", () => {
       robots: { index: false, follow: true },
     });
     expect(meta.robots).toEqual({ index: false, follow: true });
+  });
+});
+
+describe("buildPageMetadata titles", () => {
+  it("leaves a plain title for the layout template and brands the share cards", () => {
+    const meta = buildPageMetadata({ ...base, title: "Hackathon Photo Gallery" });
+    expect(meta.title).toBe("Hackathon Photo Gallery");
+    expect((meta.openGraph as { title?: string }).title).toBe(`Hackathon Photo Gallery${TITLE_SUFFIX}`);
+    expect((meta.twitter as { title?: string }).title).toBe(`Hackathon Photo Gallery${TITLE_SUFFIX}`);
+  });
+
+  it("emits a title that already names the brand as absolute, so it is not branded twice", () => {
+    const meta = buildPageMetadata({ ...base, title: "How GitHub Education supported Butwal Hacks" });
+    expect(meta.title).toEqual({ absolute: "How GitHub Education supported Butwal Hacks" });
+    expect(fullPageTitle("How GitHub Education supported Butwal Hacks")).toBe("How GitHub Education supported Butwal Hacks");
   });
 });

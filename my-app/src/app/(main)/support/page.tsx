@@ -10,7 +10,7 @@ import OpportunitySections, { type OpportunityWithSponsor } from "@/components/s
 import SponsorsSection from "@/components/sponsor/sponsors-section"
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Sponsor Prospectus",    description:
+  title: "Sponsor Prospectus for Student Hackathons",    description:
     "Reach student builders in Lumbini. Sponsor Butwal Hacks with community, silver, gold, or platinum tiers — resume database access, workshop rights, and full financial transparency. Get in touch.",
   path: "/support",
 })

@@ -7,7 +7,7 @@ import { ComingSoon } from "@/components/ui/coming-soon"
 export const dynamic = "force-static";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Transparency & Governance",
+  title: "Transparency and Governance Model",
   description:
     "How Butwal Hacks is structured, who decides, and which policies are in force. The governance model is being documented and will be published here.",
   path: "/governance",

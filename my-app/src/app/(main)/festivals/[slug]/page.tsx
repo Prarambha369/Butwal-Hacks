@@ -9,6 +9,16 @@ import {
   TRADITION_META,
   festivalEventJsonLd,
   isFestivalIndexable,
+  festivalPageTitle,
+  festivalMetaDescription,
+  festivalNeighbours,
+  festivalWeekday,
+  festivalAdLong,
+  festivalBsLong,
+  daysBetween,
+  sameTraditionFestivals,
+  sameMonthFestivals,
+  type FestivalEntry,
 } from "@/lib/festivals";
 import { BS_MONTH_NAMES, BS_MONTH_NAMES_NE } from "@/lib/nepali-date";
 import { buildPageMetadata } from "@/lib/seo";
@@ -34,8 +44,8 @@ export async function generateMetadata({
     });
   }
   return buildPageMetadata({
-    title: `${f.nameEn} ${f.bs[0]} (${f.nameNe})`,
-    description: f.contextEn || `${f.nameEn} falls on ${BS_MONTH_NAMES[f.bs[1] - 1]} ${f.bs[2]}, ${f.bs[0]} BS.`,
+    title: festivalPageTitle(f),
+    description: festivalMetaDescription(f),
     path: `/festivals/${f.slug}`,
     // Thin or older-year duplicate pages stay reachable for visitors but out
     // of the index; the rule lives in lib/festivals.ts (isFestivalIndexable).
@@ -50,6 +60,39 @@ function adLong(y: number, m: number, d: number): string {
     year: "numeric",
     timeZone: "UTC",
   });
+}
+
+/** Where a year's dates come from (see the header of each lib/festivals-*.ts). */
+function sourceNote(year: number): string {
+  return year === 2083
+    ? "The 2083 BS dates follow the official patro of the Nepal Panchanga Nirnayak Samiti, as published in the Nepal Gazette holiday notice for 2083 (Ministry of Home Affairs, Falgun 18, 2082), and were cross-checked against Hamro Patro, Nepali Patro and Rat32 before going live."
+    : `The ${year} BS dates are imported from the Hamro Patro feed and cover the major observances only.`;
+}
+
+function FestivalLinkList({ items, label }: { items: FestivalEntry[]; label: string }) {
+  if (items.length === 0) return null;
+  return (
+    <ul className="mt-4 grid gap-2 sm:grid-cols-2" aria-label={label}>
+      {items.map((s) => (
+        <li key={s.slug}>
+          <Link
+            href={`/festivals/${s.slug}`}
+            className="bh-card-interactive flex items-center justify-between gap-4 p-3"
+          >
+            <span className="font-semibold text-primary">{s.nameEn}</span>
+            <span className="shrink-0 font-mono text-xs text-muted-foreground">
+              {BS_MONTH_NAMES[s.bs[1] - 1]} {s.bs[2]}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function dayCount(n: number): string {
+  if (n === 0) return "the same day";
+  return `${Math.abs(n)} day${Math.abs(n) === 1 ? "" : "s"} ${n > 0 ? "later" : "earlier"}`;
 }
 
 /**
@@ -70,6 +113,11 @@ export default async function FestivalPage({
   const [ay, am, ad] = f.ad;
   const meta = TRADITION_META[f.tradition];
   const siblings = getFestivalsByGroupAll(f.group, f.bs[0]).filter((s) => s.slug !== f.slug);
+  const { prev, next } = festivalNeighbours(f);
+  const sameTradition = sameTraditionFestivals(f).slice(0, 8);
+  const sameMonth = sameMonthFestivals(f);
+  const weekday = festivalWeekday(f);
+  const groupSize = siblings.length + 1;
 
   return (
     <div className="min-h-dvh bg-background px-6 pb-24 pt-32 md:px-20">
@@ -133,6 +181,134 @@ export default async function FestivalPage({
           <p>{f.contextEn}</p>
           <p className="text-text-secondary">{f.contextNe}</p>
         </div>
+
+        <section className="mt-12" aria-labelledby="at-a-glance">
+          <h2 id="at-a-glance" className="text-xl font-bold text-primary">
+            {f.nameEn} {by} at a glance
+          </h2>
+          <dl className="bh-card mt-4 grid gap-x-6 gap-y-3 p-6 text-sm sm:grid-cols-[max-content_1fr]">
+            <dt className="font-semibold text-primary">Bikram Sambat date</dt>
+            <dd className="text-text-secondary">{festivalBsLong(f)}</dd>
+            <dt className="font-semibold text-primary">Gregorian date</dt>
+            <dd className="text-text-secondary">
+              {weekday}, {festivalAdLong(f)}
+            </dd>
+            <dt className="font-semibold text-primary">Tradition</dt>
+            <dd className="text-text-secondary">
+              {meta.en} ({meta.ne})
+            </dd>
+            {f.tithi && (
+              <>
+                <dt className="font-semibold text-primary">Lunar day (tithi)</dt>
+                <dd className="text-text-secondary">{f.tithi}</dd>
+              </>
+            )}
+            {f.muhurat && (
+              <>
+                <dt className="font-semibold text-primary">Auspicious time (muhurat)</dt>
+                <dd className="text-text-secondary">{f.muhurat}</dd>
+              </>
+            )}
+            <dt className="font-semibold text-primary">Public holiday</dt>
+            <dd className="text-text-secondary">
+              {f.publicHoliday
+                ? `Yes, on the ${by} BS public holiday list`
+                : `Not on the ${by} BS public holiday list`}
+            </dd>
+            {groupSize > 1 && (
+              <>
+                <dt className="font-semibold text-primary">Part of</dt>
+                <dd className="text-text-secondary">
+                  A {groupSize}-day observance this year (listed below)
+                </dd>
+              </>
+            )}
+          </dl>
+        </section>
+
+        <section className="mt-12" aria-labelledby="faq">
+          <h2 id="faq" className="text-xl font-bold text-primary">
+            Questions about {f.nameEn} {by}
+          </h2>
+          <div className="mt-4 space-y-6 text-text-body">
+            <div>
+              <h3 className="font-semibold text-primary">
+                When is {f.nameEn} in {by} BS?
+              </h3>
+              <p className="mt-1 leading-relaxed">
+                {f.nameEn} falls on {festivalBsLong(f)}, which is {weekday},{" "}
+                {festivalAdLong(f)} in the Gregorian calendar.
+                {f.tithi ? ` The lunar day (tithi) is ${f.tithi}.` : ""}
+                {f.muhurat ? ` The announced muhurat is ${f.muhurat}.` : ""}
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold text-primary">
+                Is {f.nameEn} a public holiday in Nepal?
+              </h3>
+              <p className="mt-1 leading-relaxed">
+                {f.publicHoliday
+                  ? `Yes. ${f.nameEn} is marked as a public holiday for ${by} BS. Some days on the government holiday list apply only to certain groups or regions, as the description above notes where that is the case, so check with your school or office for its own arrangements.`
+                  : `No. ${f.nameEn} is not marked as a public holiday for ${by} BS, so schools and offices follow their normal schedule unless they announce otherwise.`}
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold text-primary">
+                Where do these dates come from?
+              </h3>
+              <p className="mt-1 leading-relaxed">
+                {sourceNote(by)} The Bikram Sambat date is the authoritative one,
+                and the Gregorian date is converted from it.
+                {by === 2083 ? " An automated test checks every 2083 conversion, so a typo fails the build." : ""}
+              </p>
+            </div>
+            {(prev || next) && (
+              <div>
+                <h3 className="font-semibold text-primary">
+                  What comes before and after {f.nameEn}?
+                </h3>
+                <p className="mt-1 leading-relaxed">
+                  {prev && (
+                    <>
+                      The festival day before it is{" "}
+                      <Link href={`/festivals/${prev.slug}`} className="font-semibold text-primary-red hover:underline">
+                        {prev.nameEn}
+                      </Link>{" "}
+                      on {festivalBsLong(prev)} ({dayCount(daysBetween(f, prev))}).{" "}
+                    </>
+                  )}
+                  {next && (
+                    <>
+                      The next one is{" "}
+                      <Link href={`/festivals/${next.slug}`} className="font-semibold text-primary-red hover:underline">
+                        {next.nameEn}
+                      </Link>{" "}
+                      on {festivalBsLong(next)} ({dayCount(daysBetween(f, next))}).
+                    </>
+                  )}
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {sameMonth.length > 0 && (
+          <section className="mt-12" aria-labelledby="same-month">
+            <h2 id="same-month" className="text-xl font-bold text-primary">
+              Also in {BS_MONTH_NAMES[bm - 1]} {by}
+            </h2>
+            <FestivalLinkList items={sameMonth} label={`Other festivals in ${BS_MONTH_NAMES[bm - 1]} ${by}`} />
+          </section>
+        )}
+
+        {sameTradition.length > 0 && (
+          <section className="mt-12" aria-labelledby="same-tradition">
+            <h2 id="same-tradition" className="text-xl font-bold text-primary">
+              Other {meta.en} observances in {by} BS
+            </h2>
+            <FestivalLinkList items={sameTradition} label={`Other ${meta.en} observances in ${by}`} />
+          </section>
+        )}
 
         <p className="mt-8 font-mono text-[11px] text-muted-foreground">
           Dates follow the patro for {f.bs[0]} BS.{" "}

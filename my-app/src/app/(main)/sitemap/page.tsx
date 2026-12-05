@@ -14,8 +14,8 @@ import {
 import { buildPageMetadata } from "@/lib/seo"
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Sitemap — Explore Butwal Hacks",
-  description: "Find every Butwal Hacks page in one place: events, projects, teams, and resources.",
+  title: "Sitemap: Every Page on the Site",
+  description: "Find every Butwal Hacks page in one place: events, projects, teams, guides, festivals, policies and resources for student builders in Nepal.",
   path: "/sitemap",
 })
 

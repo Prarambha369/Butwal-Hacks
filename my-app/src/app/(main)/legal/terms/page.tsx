@@ -8,7 +8,7 @@ import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld";
 export const dynamic = "force-static";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Terms of Use",
+  title: "Terms of Use: Plain-Language Summary",
   description:
     "The rules for using the Butwal Hacks website and services: age and guardian consent, acceptable use, your content, liability, and how to contact us.",
   path: "/legal/terms",

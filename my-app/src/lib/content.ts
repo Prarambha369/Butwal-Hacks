@@ -3,6 +3,8 @@ type InitiativeStatus = "active" | "planned" | "proposed"
 export type Initiative = {
   slug: string
   name: string
+  /** Page title for search results; the layout template adds the brand. */
+  seoTitle: string
   status: InitiativeStatus
   tags: string[]
   summary: string
@@ -35,6 +37,7 @@ export const initiatives: Initiative[] = [
   {
     slug: "hackathon",
     name: "Hackathon",
+    seoTitle: "Hackathon: 48-Hour Student Build Sprints",
     status: "active",
     tags: ["hackathon", "building", "teamwork", "coding"],
     summary: "48-hour build sprints where students ship real projects — websites, apps, hardware, games. Open to all skill levels across Nepal.",
@@ -47,6 +50,7 @@ export const initiatives: Initiative[] = [
   {
     slug: "mini-hackathon",
     name: "MiniHackathon",
+    seoTitle: "MiniHackathon: One-Day Beginner Hack Sessions",
     status: "active",
     tags: ["hackathon", "beginner", "hackday", "mentorship"],
     summary: "Shorter, beginner-friendly hack sessions under the HackDay format. Ship a prototype in a single day, no experience required.",
@@ -59,6 +63,7 @@ export const initiatives: Initiative[] = [
   {
     slug: "gamejam",
     name: "GameJam",
+    seoTitle: "GameJam: Build a Playable Game in a Weekend",
     status: "active",
     tags: ["gamejam", "game-dev", "creative", "design"],
     summary: "Build a playable game in 24-48 hours. Design, code, and ship with a team — no game dev experience needed to start.",

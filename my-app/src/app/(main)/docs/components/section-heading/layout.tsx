@@ -12,7 +12,7 @@ import { notFound } from "next/navigation";
  * inheriting the homepage's title and description verbatim.
  */
 export const metadata: Metadata = {
-  title: "Section Heading — Component reference | Butwal Hacks",
+  title: { absolute: "Section Heading — Component reference | Butwal Hacks" },
   description:
     "Reference for the SectionHeading component: heading level, optional description, and icon variants used across Butwal Hacks pages.",
   alternates: { canonical: "/docs/components/section-heading" },

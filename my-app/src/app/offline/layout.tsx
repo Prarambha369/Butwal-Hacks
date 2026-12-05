@@ -9,7 +9,7 @@ import type { Metadata } from "next";
  * `page.tsx` is a client component and cannot export metadata.
  */
 export const metadata: Metadata = {
-  title: "You're offline | Butwal Hacks",
+  title: { absolute: "You're offline | Butwal Hacks" },
   description:
     "This page needs a connection. Your saved work is unaffected — reconnect and try again.",
   robots: { index: false, follow: false },

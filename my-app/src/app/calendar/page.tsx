@@ -4,8 +4,8 @@ import { buildPageMetadata } from "@/lib/seo";
 import { createServiceClient } from "@/utils/supabase";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Calendar",
-  description: "BH events, festivals, and public holidays on one calendar.",
+  title: "Events and Festival Calendar for Nepal",
+  description: "Butwal Hacks events, Nepali festivals and public holidays on one calendar, with Bikram Sambat (BS) and AD dates side by side.",
   path: "/calendar",
 });
 
