@@ -7,7 +7,7 @@ import { buildPageMetadata } from "@/lib/seo"
 export const dynamic = "force-static";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "About",
+  title: "About Our Student-Run Tech Nonprofit",
   description:
     "Learn about Butwal Hacks, a nonprofit initiative focused on practical technology learning and community mentorship.",
   path: "/about",

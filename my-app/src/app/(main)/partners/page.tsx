@@ -9,7 +9,7 @@ import { PartnerLogoImage } from "@/components/partners/partner-logo-image"
 import { partnerWall } from "@/lib/partner-profiles"
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Partners — Butwal Hacks",
+  title: "Partners Who Back Student Hackathons",
   description:
     "The organisations that support Butwal Hacks, each with a page on what they did for students in Lumbini Province and which events they backed.",
   path: "/partners",

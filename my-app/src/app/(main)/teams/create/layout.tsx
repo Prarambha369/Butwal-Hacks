@@ -10,7 +10,7 @@ import type { Metadata } from "next";
  * for a route that renders an empty form.
  */
 export const metadata: Metadata = {
-  title: "Create a team | Butwal Hacks",
+  title: { absolute: "Create a team | Butwal Hacks" },
   description: "Create a team and invite collaborators on Butwal Hacks.",
   robots: { index: false, follow: false },
 };

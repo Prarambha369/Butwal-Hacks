@@ -19,8 +19,25 @@ export const SITE_OG_IMAGE = {
   type: "image/png",
 } as const
 
+/** Suffix the root layout's `title.template` appends to every child page title. */
+export const TITLE_SUFFIX = ` | ${SITE_NAME}`
+
+/**
+ * The full document title for a page title: the brand is appended unless the
+ * title already names it. Use it wherever the rendered title is needed as a
+ * string (share cards, JSON-LD); metadata itself goes through the template.
+ */
+export function fullPageTitle(title: string): string {
+  return title.includes(SITE_NAME) ? title : `${title}${TITLE_SUFFIX}`
+}
+
 /**
  * Build the metadata for a public page.
+ *
+ * Titles: pass the page's own name without the brand ("Hackathon Guides for
+ * Students in Nepal"); the root layout's `title.template` appends
+ * " | Butwal Hacks". A title that already contains the brand is emitted as
+ * `title.absolute` so it is not branded twice.
  *
  * `image` and `robots` are optional. Without an image the page gets the
  * site-wide share card (`SITE_OG_IMAGE`). The whole `openGraph` object is
@@ -46,19 +63,22 @@ export function buildPageMetadata({ title, description, path, keywords = [], ima
       }]
     : [{ ...SITE_OG_IMAGE }]
 
+  const documentTitle = fullPageTitle(title)
+
   return {
-    title, description,
+    title: title.includes(SITE_NAME) ? { absolute: title } : title,
+    description,
     applicationName: SITE_NAME,
     category: "nonprofit technology community",
     keywords: [...DEFAULT_KEYWORDS, ...keywords],
     alternates: { canonical },
     robots: robots ?? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
     openGraph: {
-      title, description, url: canonical, siteName: SITE_NAME, locale: "en_US", type: "website",
+      title: documentTitle, description, url: canonical, siteName: SITE_NAME, locale: "en_US", type: "website",
       images: ogImage,
     },
     twitter: {
-      card: "summary_large_image", title, description,
+      card: "summary_large_image", title: documentTitle, description,
       images: [image ? image.url : SITE_OG_IMAGE.url],
     },
   }

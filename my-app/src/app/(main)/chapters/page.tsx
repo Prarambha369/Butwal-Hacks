@@ -7,7 +7,7 @@ import { ComingSoon } from "@/components/ui/coming-soon"
 export const revalidate = 300;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Chapters — Butwal Hacks",
+  title: "School and Campus Chapters in Lumbini",
   description:
     "Butwal Hacks school chapters are being set up across Lumbini Province. The chapter directory and application flow are still being built.",
   path: "/chapters",

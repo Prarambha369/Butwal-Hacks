@@ -87,6 +87,12 @@ export interface PolicyMeta {
   published: boolean;
   /** Where an unpublished policy's URL sends people instead of the index. */
   redirectTo?: string;
+  /**
+   * Search title and description for the policy page, when `title` and
+   * `summary` are too short for a results listing. The root layout appends
+   * " | Butwal Hacks" to the title.
+   */
+  seo?: { title: string; description: string };
 }
 
 export const POLICIES: PolicyMeta[] = [
@@ -98,6 +104,11 @@ export const POLICIES: PolicyMeta[] = [
     // Moved under .github/ on main (#58); the old root path 404'd this page.
     file: ".github/CODE_OF_CONDUCT.md",
     published: true,
+    seo: {
+      title: "Code of Conduct for Events and Spaces",
+      description:
+        "The behaviour standard for every Butwal Hacks hackathon, workshop and online space, who it covers, how it is enforced, and how to report a violation.",
+    },
   },
   {
     slug: "terms",
@@ -115,6 +126,11 @@ export const POLICIES: PolicyMeta[] = [
       "What we collect, why, who sees it, and the rights you have over it.",
     file: "policies/PRIVACY_POLICY.md",
     published: true,
+    seo: {
+      title: "Privacy Policy: What We Collect and Why",
+      description:
+        "What Butwal Hacks collects on the website and app, why, who sees it, how long it is kept, guardian consent for under-18s, and the rights you have over it.",
+    },
   },
   {
     slug: "cookies",
@@ -154,6 +170,11 @@ export const POLICIES: PolicyMeta[] = [
       "The rules of an event: what you may build, what you must disclose, and the grounds for disqualification.",
     file: "policies/HACKATHON_RULES.md",
     published: true,
+    seo: {
+      title: "Hackathon Rules: Eligibility and Judging",
+      description:
+        "The rules of a Butwal Hacks hackathon: eligibility, what you may build, using AI tools, submission, judging, prizes, and the grounds for disqualification.",
+    },
   },
   {
     slug: "registration-notices",
@@ -162,6 +183,11 @@ export const POLICIES: PolicyMeta[] = [
       "The exact consent text captured at registration and project submission, and what is recorded.",
     file: "policies/REGISTRATION_NOTICES.md",
     published: true,
+    seo: {
+      title: "Registration Notices and Consent Text",
+      description:
+        "The exact consent text Butwal Hacks shows at event registration and project submission, which items are required or optional, and what is recorded.",
+    },
   },
   {
     slug: "cheating-response",
@@ -170,6 +196,11 @@ export const POLICIES: PolicyMeta[] = [
       "What happens when a project is suspected of not having been built during the event.",
     file: "policies/CHEATING_RESPONSE.md",
     published: true,
+    seo: {
+      title: "Cheating Response: How Reports Are Handled",
+      description:
+        "What happens when a hackathon project is suspected of not being built during the event: how to report it discreetly, how it is investigated, and outcomes.",
+    },
   },
   {
     slug: "incident-response",

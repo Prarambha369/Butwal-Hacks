@@ -6,7 +6,7 @@ import { BS_MONTH_NAMES, BS_MONTH_NAMES_NE } from "@/lib/nepali-date";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Festivals (चाडपर्व)",
+  title: "Nepali Festival Calendar (चाडपर्व)",
   description:
     "Public festivals of Bikram Sambat with BS and AD dates, from Dashain and Tihar to Lhosar and Holi. 2083 follows the Samiti patro.",
   path: "/festivals",

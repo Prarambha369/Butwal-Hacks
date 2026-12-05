@@ -11,7 +11,7 @@ import type { Metadata } from "next";
  * that 308s somewhere else.
  */
 export const metadata: Metadata = {
-  title: "Project impact report — moved | Butwal Hacks",
+  title: { absolute: "Project impact report — moved | Butwal Hacks" },
   robots: { index: false, follow: false },
 };
 

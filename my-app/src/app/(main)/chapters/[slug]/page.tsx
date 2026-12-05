@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props) {
 
   return {
     ...buildPageMetadata({
-      title: `${chapter.name} — Butwal Hacks`,
+      title: `${chapter.name} Chapter`,
       description: chapter.description.slice(0, 160),
       path: `/chapters/${chapter.slug}`,
     }),

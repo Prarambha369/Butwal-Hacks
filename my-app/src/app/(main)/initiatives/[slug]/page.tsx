@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: InitiativeDetailPageProps): P
   }
 
   return buildPageMetadata({
-    title: initiative.name,
+    title: initiative.seoTitle,
     description: `${initiative.summary} Status: ${initiative.status}.`,
     path: `/initiatives/${initiative.slug}`,
   })

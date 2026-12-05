@@ -17,7 +17,7 @@ import ExcuseGenerator from "@/components/home/excuse-generator"
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Explore — Butwal Hacks Community",
+  title: "Explore the Community: Builders and Mentors",
   description:
     "Meet the builders, mentors, and organizers of Butwal Hacks. Look anyone up by BH-ID and find your next teammate.",
   path: "/explore",

@@ -128,7 +128,13 @@ const jsonLd = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
-  title: "Butwal Hacks — Build, Ship, and Earn Verified Credentials in Nepal",
+  // Child pages set their own name; the template brands it. Pages built with
+  // buildPageMetadata whose title already says "Butwal Hacks" opt out with
+  // title.absolute (lib/seo.ts).
+  title: {
+    default: "Butwal Hacks — Build, Ship, and Earn Verified Credentials in Nepal",
+    template: "%s | Butwal Hacks",
+  },
   description:
     "A student-run nonprofit organizing free hackathons, hands-on workshops, and project-based learning for young builders in Nepal.",
   applicationName: "Butwal Hacks",

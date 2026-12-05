@@ -9,7 +9,7 @@ import { logger } from "@/lib/logger";
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Sponsors — Butwal Hacks",
+  title: "Sponsors of Free Student Hackathons",
   description:
     "Organisations and institutions that back free hackathons and student builder programs across Lumbini, Nepal.",
   path: "/sponsors",

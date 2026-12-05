@@ -49,8 +49,8 @@ export async function generateMetadata({
   }
 
   return buildPageMetadata({
-    title: policy.title,
-    description: policy.summary,
+    title: policy.seo?.title ?? policy.title,
+    description: policy.seo?.description ?? policy.summary,
     path: `/policies/${policy.slug}`,
   });
 }

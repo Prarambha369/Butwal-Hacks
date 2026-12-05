@@ -7,8 +7,8 @@ import { Book, FileText, Code, Video, ExternalLink, GraduationCap } from "lucide
 import Breadcrumbs from "@/components/breadcrumbs"
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Learn",
-  description: "Guides, workshop resources, and docs for builders in Lumbini. Start from zero.",
+  title: "Learn to Build: Guides, Docs and Workshops",
+  description: "Guides, workshop resources, code examples and docs for student builders in Lumbini. Start from zero and work up to your first hackathon project.",
   path: "/learn",
 })
 
