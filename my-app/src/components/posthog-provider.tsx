@@ -1,7 +1,7 @@
 "use client"
 
 import posthog from "posthog-js"
-import { useEffect, Suspense, useState } from "react"
+import { useEffect, useRef, Suspense, useState } from "react"
 import { useAuthUser } from "@/components/auth-user-provider"
 import { usePathname, useSearchParams } from "next/navigation"
 import { COOKIE_CONSENT_KEY, hasCookieConsent } from "@/components/cookie-consent-banner"
@@ -41,6 +41,9 @@ function PostHogTracker() {
   const [consentGranted, setConsentGranted] = useState(false)
   // Track PostHog readiness — so auth effect reruns after init
   const [phReady, setPhReady] = useState(false)
+  // Last route a page view was sent for, so a rerun of the effect for another
+  // reason (the session check finishing) does not count the same view twice
+  const lastPageview = useRef<string | null>(null)
 
   // Listen for cookie consent and check initial state
   useEffect(() => {
@@ -148,14 +151,22 @@ function PostHogTracker() {
   // this one has already run, so without it the landing page view was never
   // sent and only later client-side navigations were counted. $current_url is
   // left to PostHog, which records the full URL that web analytics expects.
+  //
+  // A visitor PostHog still remembers as signed in waits for the session
+  // check, so the identify effect above can reset or re-identify them first
+  // and the view is not filed under a person who has since signed out.
+  // Anonymous visitors do not wait: the check can take seconds on a slow app.
   useEffect(() => {
     if (!phReady) return
+    if (isLoading && posthog.get_property("$user_state") === "identified") return
 
-    posthog.capture("$pageview", {
-      pathname,
-      search: searchParams?.toString() || null,
-    })
-  }, [pathname, searchParams, phReady])
+    const search = searchParams?.toString() || null
+    const key = `${pathname}?${search ?? ""}`
+    if (lastPageview.current === key) return
+    lastPageview.current = key
+
+    posthog.capture("$pageview", { pathname, search })
+  }, [pathname, searchParams, phReady, isLoading])
 
   return null
 }

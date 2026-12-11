@@ -28,8 +28,9 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/events",
   useSearchParams: () => new URLSearchParams(),
 }));
+const auth = vi.hoisted(() => ({ user: null, isLoading: false }));
 vi.mock("@/components/auth-user-provider", () => ({
-  useAuthUser: () => ({ user: null, isLoading: false }),
+  useAuthUser: () => ({ ...auth }),
 }));
 
 import { PostHogProvider } from "@/components/posthog-provider";
@@ -43,6 +44,7 @@ describe("PostHog landing page view", () => {
     ph.__loaded = false;
     ph.capture.mockClear();
     ph.init.mockClear();
+    auth.isLoading = false;
     ph.reset.mockClear();
     ph.get_property.mockReset();
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN", "phc_test");
@@ -73,6 +75,30 @@ describe("PostHog landing page view", () => {
     localStorage.setItem("bh:cookie-consent", "granted");
     render(<PostHogProvider>page</PostHogProvider>);
     expect(ph.reset).toHaveBeenCalled();
+  });
+
+  it("holds the page view for a remembered sign-in until the session check ends", () => {
+    ph.get_property.mockReturnValue("identified");
+    auth.isLoading = true;
+    localStorage.setItem("bh:cookie-consent", "granted");
+    const view = render(<PostHogProvider>page</PostHogProvider>);
+    expect(pageviews()).toHaveLength(0);
+
+    auth.isLoading = false;
+    view.rerender(<PostHogProvider>page</PostHogProvider>);
+    expect(ph.reset).toHaveBeenCalled();
+    expect(pageviews()).toHaveLength(1);
+  });
+
+  it("does not make an anonymous visitor wait for the session check, or count twice", () => {
+    auth.isLoading = true;
+    localStorage.setItem("bh:cookie-consent", "granted");
+    const view = render(<PostHogProvider>page</PostHogProvider>);
+    expect(pageviews()).toHaveLength(1);
+
+    auth.isLoading = false;
+    view.rerender(<PostHogProvider>page</PostHogProvider>);
+    expect(pageviews()).toHaveLength(1);
   });
 
   it("sends nothing before consent, then the page view once it is granted", () => {
