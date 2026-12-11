@@ -25,7 +25,7 @@ import { ArrowRight, CalendarPlus, FlaskConical } from "lucide-react"
 export const metadata: Metadata = buildPageMetadata({
   title: "Upcoming Hackathons in Butwal, Nepal",
   description:
-    "Looking for the next upcoming hackathon in Butwal? Butwal Hacks lists free hackathons for students in Nepal — beginner-friendly events across Lumbini Province with no registration fee.",
+    "Find the next upcoming hackathon in Butwal. Free, beginner-friendly hackathons for students in Nepal, held across Lumbini Province with no registration fee.",
   path: "/events",
 })
 

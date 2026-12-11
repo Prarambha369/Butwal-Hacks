@@ -11,7 +11,7 @@ import SponsorsSection from "@/components/sponsor/sponsors-section"
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Sponsor Prospectus for Student Hackathons",    description:
-    "Reach student builders in Lumbini. Sponsor Butwal Hacks with community, silver, gold, or platinum tiers — resume database access, workshop rights, and full financial transparency. Get in touch.",
+    "Sponsor Butwal Hacks and reach student builders in Lumbini. Community, silver, gold and platinum tiers with resume access, workshop slots and open finances.",
   path: "/support",
 })
 

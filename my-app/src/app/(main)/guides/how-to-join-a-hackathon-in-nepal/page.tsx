@@ -10,9 +10,9 @@ import { SITE_URL } from "@/lib/constants";
 import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "First Hackathon in Nepal — the Complete Beginner's Guide",
+  title: "Your First Hackathon in Nepal: A Beginner's Guide",
   description:
-    "A complete beginner's walkthrough for your first hackathon in Nepal: what a free Butwal Hacks event looks like, how free registration and team matching work, what to bring, and what to expect on build day in Butwal, Lumbini Province.",
+    "A beginner's guide to your first hackathon in Nepal: how free registration and team matching work, what to bring, and what build day in Butwal looks like.",
   path: "/guides/how-to-join-a-hackathon-in-nepal",
 });
 
