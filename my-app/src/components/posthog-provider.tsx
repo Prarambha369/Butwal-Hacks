@@ -134,24 +134,28 @@ function PostHogTracker() {
           email: user.email,
         })
       }
-    } else {
+    } else if (posthog.get_property("$user_state") === "identified") {
+      // Signed out: drop the identified person. Never reset an anonymous
+      // visitor, or every page load starts a new person and a new session.
       posthog.reset()
     }
   // ponytail: user.email and user.name are stable alongside user.sub
   // phReady added so identify runs after PostHog loads even if auth loaded first
   }, [user?.sub, isLoading, phReady])
 
-  // Capture page views on route changes
+  // Capture a page view once PostHog is ready, then on every route change.
+  // phReady is a dependency on purpose: PostHog initializes in an effect after
+  // this one has already run, so without it the landing page view was never
+  // sent and only later client-side navigations were counted. $current_url is
+  // left to PostHog, which records the full URL that web analytics expects.
   useEffect(() => {
-    if (!posthog.__loaded) return
+    if (!phReady) return
 
-    const url = pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : "")
     posthog.capture("$pageview", {
-      $current_url: url,
       pathname,
       search: searchParams?.toString() || null,
     })
-  }, [pathname, searchParams])
+  }, [pathname, searchParams, phReady])
 
   return null
 }

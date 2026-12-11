@@ -9,7 +9,7 @@ export const dynamic = "force-static";
 export const metadata: Metadata = buildPageMetadata({
   title: "How to Join a Hackathon in Nepal",
   description:
-    "You can join a hackathon in Nepal in three steps: pick an upcoming free student hackathon in Butwal, register online, and show up. No registration fee and no coding experience required.",
+    "Join a hackathon in Nepal in three steps: pick a free student hackathon in Butwal, register online and show up. No registration fee or coding experience needed.",
   path: "/join",
 })
 

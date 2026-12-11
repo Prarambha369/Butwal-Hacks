@@ -10,6 +10,7 @@ const ph = vi.hoisted(() => ({
   has_opted_out_capturing: vi.fn(() => false),
   identify: vi.fn(),
   reset: vi.fn(),
+  get_property: vi.fn((): string | undefined => undefined),
   capture: vi.fn(),
 }));
 
