@@ -128,8 +128,6 @@ jobs:
           AUTH0_BASE_URL: http://localhost:3000
           APP_BASE_URL: http://localhost:3000
           NEXT_PUBLIC_SITE_URL: https://www.butwalhacks.com
-          AUTH0_M2M_CLIENT_ID: ${{ secrets.AUTH0_M2M_CLIENT_ID }}
-          AUTH0_M2M_CLIENT_SECRET: ${{ secrets.AUTH0_M2M_CLIENT_SECRET }}
 
       - name: Skip build notice
         if: steps.check-secrets.outputs.secrets_available != 'true'
@@ -176,23 +174,18 @@ jobs:
       - uses: actions/setup-node@v4.4.0
         with:
           node-version: 22
-      - uses: actions/cache@v4
-        with:
-          # Repo-root relative: actions/cache ignores defaults.run.working-directory,
-          # and my-app is a workspace whose 35 deps all hoist to this node_modules.
-          path: node_modules
-          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
-      - name: Install dependencies
-        run: npm install
-        working-directory: my-app
+      # No install step: the script uses only Node built-ins, so no third-party
+      # package code runs in the one job that holds the M2M client secret.
       - name: Verify M2M Management API access
-        run: node ../scripts/verify-auth0-m2m.mjs
-        working-directory: my-app
+        run: node scripts/verify-auth0-m2m.mjs
         env:
           AUTH0_DOMAIN: ${{ secrets.AUTH0_DOMAIN }}
           AUTH0_M2M_CLIENT_ID: ${{ secrets.AUTH0_M2M_CLIENT_ID }}
           AUTH0_M2M_CLIENT_SECRET: ${{ secrets.AUTH0_M2M_CLIENT_SECRET }}
           AUTH0_MANAGEMENT_API_AUDIENCE: ${{ secrets.AUTH0_MANAGEMENT_API_AUDIENCE }}
+          # Set the repository variable to "true" once the grant is narrowed in
+          # the Auth0 dashboard; from then on any extra scope fails this job.
+          AUTH0_M2M_STRICT_SCOPES: ${{ vars.AUTH0_M2M_STRICT_SCOPES }}
 
   ai-review:
     name: AI Review
@@ -282,8 +275,6 @@ jobs:
           AUTH0_BASE_URL: http://localhost:3000
           APP_BASE_URL: http://localhost:3000
           NEXT_PUBLIC_SITE_URL: https://www.butwalhacks.com
-          AUTH0_M2M_CLIENT_ID: ${{ secrets.AUTH0_M2M_CLIENT_ID }}
-          AUTH0_M2M_CLIENT_SECRET: ${{ secrets.AUTH0_M2M_CLIENT_SECRET }}
       - name: Upload Playwright artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -348,10 +339,7 @@ jobs:
           AUTH0_BASE_URL: http://localhost:3000
           APP_BASE_URL: http://localhost:3000
           NEXT_PUBLIC_SITE_URL: https://www.butwalhacks.com
-          AUTH0_M2M_CLIENT_ID: ${{ secrets.AUTH0_M2M_CLIENT_ID }}
-          AUTH0_M2M_CLIENT_SECRET: ${{ secrets.AUTH0_M2M_CLIENT_SECRET }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          AUTH0_MANAGEMENT_API_AUDIENCE: ${{ secrets.AUTH0_MANAGEMENT_API_AUDIENCE }}
           CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
           CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
 
@@ -399,9 +387,6 @@ jobs:
           AUTH0_TEST_EMAIL: ${{ secrets.AUTH0_TEST_EMAIL }}
           AUTH0_TEST_PASSWORD: ${{ secrets.AUTH0_TEST_PASSWORD }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          AUTH0_M2M_CLIENT_ID: ${{ secrets.AUTH0_M2M_CLIENT_ID }}
-          AUTH0_M2M_CLIENT_SECRET: ${{ secrets.AUTH0_M2M_CLIENT_SECRET }}
-          AUTH0_MANAGEMENT_API_AUDIENCE: ${{ secrets.AUTH0_MANAGEMENT_API_AUDIENCE }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
