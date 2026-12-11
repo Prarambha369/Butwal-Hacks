@@ -98,7 +98,16 @@ To rotate the web-app client secret as well: Applications, then Settings, then C
 
 The Management API client `AUTH0_M2M_CLIENT_SECRET` is used for account linking. Its token cache lives in module scope, so a rotation is picked up on the next cold start; redeploy to be certain.
 
-The M2M app needs these scopes for account linking: `read:users` and `update:users`.
+The M2M app needs exactly two Management API scopes, `read:users` and `update:users`, and should be granted nothing else:
+
+| Call (all in `src/lib/auth0-management.ts`) | Scope |
+|---|---|
+| `GET /api/v2/users/{id}` | `read:users` |
+| `POST /api/v2/users/{id}/identities` | `update:users` |
+| `DELETE /api/v2/users/{id}/identities/{provider}/{user_id}` | `update:users` |
+| `POST /api/v2/jobs/verification-email` | `update:users` |
+
+CI reaches only the first call, so a client used by GitHub Actions alone needs `read:users` and no more. The **Auth0 M2M Verify** job reads the scopes off the token it is issued and warns when the grant holds any other; set the repository variable `AUTH0_M2M_STRICT_SCOPES` to `true` to make that a failure. Edit the grant under Applications, then APIs, then Auth0 Management API, then Machine To Machine Applications.
 
 ### Step 3 — update Vercel and fix the split-brain config
 

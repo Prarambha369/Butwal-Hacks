@@ -3,7 +3,9 @@
  *
  * Wraps the Auth0 Management API v2 for identity linking, unlinking,
  * and retrieving user identities. Requires an M2M app configured in
- * the Auth0 dashboard with the `read:users` and `update:users` scopes.
+ * the Auth0 dashboard with the `read:users` and `update:users` scopes, and no
+ * others. `scripts/verify-auth0-m2m.mjs` lists each call and its scope and
+ * checks the grant in CI: a new call here needs its scope added there.
  *
  * Environment variables required:
  * - AUTH0_DOMAIN         (e.g., "auth.butwalhacks.com" or "tenant.auth0.com")
