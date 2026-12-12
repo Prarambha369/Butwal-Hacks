@@ -87,6 +87,10 @@ export interface EventSchemaInput {
   price?: string | null;
   /** ISO 4217 code. Defaults to NPR, the same hardcode festivals.ts uses. */
   priceCurrency?: string;
+  /** Where to register, when that is not the event page itself. */
+  offerUrl?: string | null;
+  /** ISO 8601 date-time registration opened. Omitted when not known. */
+  offerValidFrom?: string | null;
 }
 
 /**
@@ -149,8 +153,9 @@ export function eventJsonLd(e: EventSchemaInput) {
             "@type": "Offer",
             price: e.price,
             priceCurrency: e.priceCurrency ?? "NPR",
-            url: e.url,
+            url: e.offerUrl ?? e.url,
             availability: "https://schema.org/InStock",
+            ...(e.offerValidFrom ? { validFrom: e.offerValidFrom } : {}),
           },
         }
       : {}),

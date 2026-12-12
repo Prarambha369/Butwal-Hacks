@@ -44,10 +44,10 @@ describe("festivalEventJsonLd", () => {
     }
   });
 
-  it("never invents an organizer, performer, offer, venue or image", () => {
+  it("never invents an organizer, performer, offer or venue", () => {
     for (const f of ALL_FESTIVALS) {
       const ld = festivalEventJsonLd(f) as Record<string, unknown>;
-      for (const key of ["performer", "organizer", "offers", "image", "isAccessibleForFree"]) {
+      for (const key of ["performer", "organizer", "offers", "isAccessibleForFree"]) {
         expect(ld, `${f.slug}.${key}`).not.toHaveProperty(key);
       }
       expect(JSON.stringify(ld.location), f.slug).not.toContain("Butwal");

@@ -9,7 +9,7 @@
 import { FESTIVALS_2081 } from "./festivals-2081";
 import { FESTIVALS_2082 } from "./festivals-2082";
 import { FESTIVALS_2083, TRADITION_META, type FestivalEntry, type FestivalTradition } from "./festivals-2083";
-import { siteUrl, TITLE_SUFFIX } from "./seo";
+import { SITE_OG_IMAGE, siteUrl, TITLE_SUFFIX } from "./seo";
 import { BS_MONTH_NAMES } from "./nepali-date";
 
 export type { FestivalEntry, FestivalTradition };
@@ -88,9 +88,12 @@ export function isFestivalIndexable(f: FestivalEntry): boolean {
  *
  * Only facts the dataset holds. Earlier versions named Butwal Hacks as the
  * organizer, placed every festival at "<name>, Butwal" and attached a
- * price-0 Offer, and used the site logo as the event image; none of that is true of a nationwide public observance, so
+ * price-0 Offer; none of that is true of a nationwide public observance, so
  * it was removed. Location is the country the patro covers. No performer,
  * organizer or offers are invented to satisfy Search Console warnings.
+ *
+ * The image is the page's own share card (its og:image), which is what a
+ * festival page shows when it is shared. There is no per-festival artwork.
  */
 export function festivalEventJsonLd(f: FestivalEntry) {
   const iso = adToIso(f.ad);
@@ -106,6 +109,7 @@ export function festivalEventJsonLd(f: FestivalEntry) {
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     url,
+    image: [SITE_OG_IMAGE.url],
     inLanguage: ["ne", "en"],
     location: {
       "@type": "Place",

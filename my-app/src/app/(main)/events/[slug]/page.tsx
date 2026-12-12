@@ -11,7 +11,8 @@ import RelatedLinks from "@/components/home/related-links"
 import EventDetailContent from "@/components/events/event-detail-content";
 import { EVENT_FAQS } from "@/lib/event-faq";
 import SafeJsonLd from "@/lib/json-ld";
-import { eventJsonLd, faqPageJsonLd } from "@/lib/schema";
+import { faqPageJsonLd } from "@/lib/schema";
+import { eventPageJsonLd } from "@/lib/event-page-schema";
 import { SITE_URL } from "@/lib/constants";
 import { socialCardUrl } from "@/lib/cloudinary-url";
 import {
@@ -21,7 +22,6 @@ import {
   resolveEventBanner,
   shareBannerPath,
 } from "@/lib/event-share-banners";
-import { isOnlineLocation } from "@/lib/event-status";
 import { t } from "@/lib/i18n"
 import type { Locale } from "@/lib/i18n"
 import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld";
@@ -152,22 +152,7 @@ export default async function EventDetailPage({ params }: Props) {
         ]}
       />
       <SafeJsonLd
-        data={eventJsonLd({
-          title: eventData.title,
-          description: eventData.description,
-          startDate: eventData.start_date,
-          endDate: eventData.end_date,
-          url: eventUrl,
-          image: eventData.banner_url ? absoluteBannerUrl(eventData.banner_url) : null,
-          locationName: eventData.location,
-          attendanceMode: isOnlineLocation(eventData.location)
-            ? "OnlineEventAttendanceMode"
-            : "OfflineEventAttendanceMode",
-          // DB events are free by default (no registration fee, PRODUCT.md), so
-          // the offer is priced explicitly rather than left for Google to infer.
-          price: "0",
-          priceCurrency: "NPR",
-        })}
+        data={eventPageJsonLd({ ...eventData, created_at: event.created_at })}
       />
       {/* The visible FAQ section on this page renders EVENT_FAQS, so the markup
           below is the same three questions rather than a parallel copy. */}
