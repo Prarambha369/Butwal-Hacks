@@ -37,6 +37,12 @@ export const SITE_URL: string = (
 ).trim();
 
 /**
+ * The festival calendar's own static site (docs/CLOUDFLARE.md). Festival pages
+ * are canonical there; the main site redirects /festivals/* to it.
+ */
+export const CALENDAR_ORIGIN = "https://calendar.butwalhacks.com";
+
+/**
  * Contact email for the organization.
  */
 export const CONTACT_EMAIL = "hello@butwalhacks.com";

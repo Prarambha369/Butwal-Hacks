@@ -9,7 +9,8 @@
 import { FESTIVALS_2081 } from "./festivals-2081";
 import { FESTIVALS_2082 } from "./festivals-2082";
 import { FESTIVALS_2083, TRADITION_META, type FestivalEntry, type FestivalTradition } from "./festivals-2083";
-import { SITE_OG_IMAGE, siteUrl, TITLE_SUFFIX } from "./seo";
+import { CALENDAR_ORIGIN } from "./constants";
+import { SITE_OG_IMAGE, TITLE_SUFFIX } from "./seo";
 import { BS_MONTH_NAMES } from "./nepali-date";
 
 export type { FestivalEntry, FestivalTradition };
@@ -27,6 +28,48 @@ export function getFestivalAll(slug: string) {
 
 export function getFestivalsByGroupAll(group: string, year: number) {
   return ALL_FESTIVALS.filter((f) => f.bs[0] === year && f.group === group);
+}
+
+/**
+ * The festival calendar lives on its own static site (docs/CLOUDFLARE.md),
+ * built from this same code with NEXT_PUBLIC_SITE_KIND=calendar. That host is
+ * the canonical home of every festival page: www redirects /festivals/* there.
+ */
+export { CALENDAR_ORIGIN };
+const ON_CALENDAR_SITE = process.env.NEXT_PUBLIC_SITE_KIND === "calendar";
+
+/** Canonical URL of a festival page. */
+export function festivalUrl(slug: string): string {
+  return `${CALENDAR_ORIGIN}/${slug}`;
+}
+
+/** Link to a festival page: site-relative on the calendar site, absolute elsewhere. */
+export function festivalHref(slug: string): string {
+  return ON_CALENDAR_SITE ? `/${slug}` : festivalUrl(slug);
+}
+
+/** Breadcrumb trail under Home, for the site the page is built into. */
+export function festivalCrumbs(f: FestivalEntry): { name: string; path: string }[] {
+  return ON_CALENDAR_SITE
+    ? [{ name: f.nameEn, path: `/${f.slug}` }]
+    : [
+        { name: "Festivals", path: "/festivals" },
+        { name: f.nameEn, path: `/festivals/${f.slug}` },
+      ];
+}
+
+/** Link to the festival index. */
+export const FESTIVALS_HREF = ON_CALENDAR_SITE ? "/" : CALENDAR_ORIGIN;
+
+/**
+ * Share cards for an indexable festival: 1200x630 and 1200x1200, drawn by
+ * scripts/festival-cards.mjs into calendar-site/public/festival-cards. Other
+ * festival pages have no card and use the site share card.
+ */
+export function festivalCards(f: FestivalEntry): { wide: string; square: string } | null {
+  if (!isFestivalIndexable(f)) return null;
+  const base = `${CALENDAR_ORIGIN}/festival-cards/${f.slug}`;
+  return { wide: `${base}.png`, square: `${base}-square.png` };
 }
 
 function adToIso([y, m, d]: [number, number, number]): string {
@@ -92,12 +135,13 @@ export function isFestivalIndexable(f: FestivalEntry): boolean {
  * it was removed. Location is the country the patro covers. No performer,
  * organizer or offers are invented to satisfy Search Console warnings.
  *
- * The image is the page's own share card (its og:image), which is what a
- * festival page shows when it is shared. There is no per-festival artwork.
+ * The image is the festival's own share card, in both shapes Google asks
+ * for. There is no organizer: nobody hosts a national observance.
  */
 export function festivalEventJsonLd(f: FestivalEntry) {
   const iso = adToIso(f.ad);
-  const url = `${siteUrl}/festivals/${f.slug}`;
+  const url = festivalUrl(f.slug);
+  const cards = festivalCards(f);
 
   return {
     "@context": "https://schema.org",
@@ -109,7 +153,7 @@ export function festivalEventJsonLd(f: FestivalEntry) {
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     url,
-    image: [SITE_OG_IMAGE.url],
+    image: cards ? [cards.wide, cards.square] : [SITE_OG_IMAGE.url],
     inLanguage: ["ne", "en"],
     location: {
       "@type": "Place",

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PartyPopper } from "lucide-react";
-import { ALL_FESTIVALS, TRADITION_META } from "@/lib/festivals";
+import { ALL_FESTIVALS, CALENDAR_ORIGIN, festivalHref, TRADITION_META } from "@/lib/festivals";
 import { BS_MONTH_NAMES, BS_MONTH_NAMES_NE } from "@/lib/nepali-date";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -10,6 +10,7 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Public festivals of Bikram Sambat with BS and AD dates, from Dashain and Tihar to Lhosar and Holi. 2083 follows the Samiti patro.",
   path: "/festivals",
+  canonicalUrl: CALENDAR_ORIGIN,
 });
 
 function adShort(y: number, m: number, d: number): string {
@@ -72,7 +73,7 @@ export default function FestivalsIndex() {
                   <li key={f.slug}>
                     <Link
                       prefetch={false}
-                      href={`/festivals/${f.slug}`}
+                      href={festivalHref(f.slug)}
                       className="bh-card-interactive flex items-center gap-4 p-4"
                     >
                       <span className="w-14 shrink-0 text-center">

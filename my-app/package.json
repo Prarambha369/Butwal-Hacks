@@ -14,6 +14,8 @@
     "test": "vitest run",
     "audit:ui": "node scripts/audit-ui.mjs",
     "static:build": "node scripts/build-static.mjs",
+    "calendar:cards": "node scripts/festival-cards.mjs",
+    "calendar:build": "node scripts/build-calendar.mjs",
     "static:deploy:preview": "node scripts/build-static.mjs --noindex --site-url https://preview.butwal-hacks-site.pages.dev && wrangler pages deploy ../.static-build/out --project-name butwal-hacks-site --branch preview"
   },
   "dependencies": {

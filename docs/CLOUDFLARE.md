@@ -9,6 +9,7 @@
 - [How the static build works](#how-the-static-build-works)
 - [Keeping data pages fresh](#keeping-data-pages-fresh)
 - [IndexNow](#indexnow)
+- [Festival calendar site](#festival-calendar-site)
 - [Free-plan impact](#free-plan-impact)
 - [Preview](#preview)
 - [Domains and DNS](#domains-and-dns)
@@ -109,6 +110,22 @@ The `STATIC_*` Supabase secrets are separate on purpose: `NEXT_PUBLIC_SUPABASE_U
 - **Whole sitemap:** Actions → IndexNow full submit → Run workflow, or `gh workflow run indexnow.yml --repo Prarambha369/Butwal-Hacks`. Use it once after setup, or after a change that touches every page. There is a dry-run input.
 - **`<lastmod>`:** the sitemap gives `lastModified` only where a real content date exists (blog posts: `updated_at`, else the publish date). Other pages used to carry the build time, which claimed every page changed on every deploy; they now carry none, and IndexNow reports real changes instead.
 
+## Festival calendar site
+
+The festival calendar is a second static site, `https://calendar.butwalhacks.com`, on its own Pages project (`butwal-calendar`, Free plan). It holds the index of every festival by BS year and month at `/` and one page per festival day at `/<slug>` (for example `/vijaya-dashami-2083`). It is the canonical home of those pages: on www, `/festivals` and `/festivals/<slug>` redirect to it with a 301, and the www sitemap no longer lists them.
+
+It is built from the same code as the main site, not a copy of it:
+
+- **Pages:** `src/app/(main)/festivals/page.tsx` and `[slug]/page.tsx`. Links between them go through `festivalHref()` and `FESTIVALS_HREF` in `src/lib/festivals.ts`, which are site-relative in the calendar build and absolute calendar URLs everywhere else.
+- **Shell:** `my-app/calendar-site/app/` has the calendar's own root layout (logo, theme toggle, a short footer that links back to www), `robots.ts`, `sitemap.ts` and a 404. It has no sign-in, search, assistant, analytics or service worker.
+- **Build:** `npm run calendar:build` (`scripts/build-calendar.mjs`) copies the app to `.calendar-build`, replaces `src/app` with that shell plus the two pages, and runs the static export with `NEXT_PUBLIC_SITE_KIND=calendar`. Festival data is in the repository, so it needs no database and no secrets. Output is `.calendar-build/out`.
+- **Share cards:** each indexable festival has a 1200x630 and a 1200x1200 PNG in `my-app/calendar-site/public/festival-cards/`, used as `og:image` and as the Event `image`. They are drawn by `npm run calendar:cards` (`scripts/festival-cards.mjs`) from the festival's own name, dates and tradition, and committed. Run it again after adding a year or changing a name or date; it needs DM Sans and Noto Sans Devanagari installed. A test fails if a card is missing.
+- **Deploy:** `.github/workflows/calendar-site.yml` builds on every pull request that touches `my-app/` (build only) and deploys on push to `main` with `wrangler pages deploy --project-name butwal-calendar --branch main`. It uses the same `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as the main site. Set the repository variable `CALENDAR_GOOGLE_SITE_VERIFICATION` if Search Console needs an HTML-tag verification for the subdomain.
+- **IndexNow:** its own key, `my-app/calendar-site/public/94cfe1f800dadf32b2087652f669a1a5.txt`. The deploy job reports changed pages with `scripts/indexnow.mjs changed --site calendar`; the IndexNow full submit workflow has a `site` input for the whole sitemap.
+- **pages.dev:** `butwal-calendar.pages.dev` serves the same files with `X-Robots-Tag: noindex`, so only the real host is indexed.
+
+To undo the move, delete the two `/festivals` lines in `staticRedirectsFile()` (`src/lib/static-site.ts`): the www build still contains every festival page.
+
 ## Free-plan impact
 
 | Item | Cost |
@@ -118,6 +135,7 @@ The `STATIC_*` Supabase secrets are separate on purpose: `NEXT_PUBLIC_SUPABASE_U
 | Cloudflare Pages files | About 6,200 files per deployment, under the 20,000-file Free limit; each file well under 25 MiB |
 | GitHub Actions | About 5 minutes per run, only on pushes to `main` and manual runs, plus up to a minute waiting for the deploy before the IndexNow ping; free on a public repository |
 | IndexNow | Free; no account or API key beyond the public key file |
+| Festival calendar site | A second Pages project (Free allows 100); about 1,100 files per deployment, direct upload, so no Pages builds. About 3 minutes of Actions per run |
 | Supabase Edge Functions (contact form) | One invocation per contact message, well inside the Free plan's 500,000 invocations a month. Resend Free allows 3,000 emails a month and 100 a day; Slack incoming webhooks are free |
 | Vercel Hobby | Every marketing page view, ISR render, image optimisation and proxy run for butwalhacks.com leaves Vercel. What remains is the app host, plus small cached API reads from marketing pages (`/api/site-content` is ISR; `/api/metrics` is cached for a day) |
 
@@ -141,6 +159,7 @@ DNS for `butwalhacks.com` is managed at **Porkbun** only. Nothing in this reposi
 | `www` | CNAME `butwal-hacks-site.pages.dev` | The static site (custom domain `www.butwalhacks.com` on the Pages project; Cloudflare issues its certificate once the CNAME resolves) |
 | `@` (apex) | Porkbun URL forwarding, permanent (301) to `https://www.butwalhacks.com`, with **Include the requested URI path** turned on, so `butwalhacks.com/events/x` lands on `www.butwalhacks.com/events/x` | Redirect only; the apex is not added to Pages |
 | `app` | CNAME to Vercel (unchanged) | The app |
+| `calendar` | CNAME `butwal-calendar.pages.dev` | The festival calendar (custom domain `calendar.butwalhacks.com` on the `butwal-calendar` Pages project) |
 
 Mail (MX, SPF, DKIM, DMARC for Zoho, Resend and SES) and every other record stay as they are.
 

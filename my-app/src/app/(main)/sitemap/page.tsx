@@ -12,6 +12,7 @@ import {
   ArrowRight,
 } from "lucide-react"
 import { buildPageMetadata } from "@/lib/seo"
+import { CALENDAR_ORIGIN } from "@/lib/constants"
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Sitemap: Directory of Main Pages",
@@ -45,7 +46,7 @@ const sections: SiteSection[] = [
     links: [
       { href: "/events", label: "All Events", description: "Upcoming and past events calendar" },
       { href: "/calendar", label: "Calendar", description: "Every event and festival on one calendar" },
-      { href: "/festivals", label: "Festivals", description: "Community festivals and cultural events" },
+      { href: CALENDAR_ORIGIN, label: "Festivals", description: "Community festivals and cultural events" },
       { href: "/gallery", label: "Event Gallery", description: "Photos from hackathons and meetups" },
     ],
   },

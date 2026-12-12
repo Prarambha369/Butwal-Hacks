@@ -45,15 +45,17 @@ export function fullPageTitle(title: string): string {
  * shallowly and a partial object would drop `siteName`/`locale`/`images`
  * from the shared card.
  */
-export function buildPageMetadata({ title, description, path, keywords = [], image, robots }: {
+export function buildPageMetadata({ title, description, path, canonicalUrl, keywords = [], image, robots }: {
   title: string
   description: string
   path: string
+  /** Absolute canonical, for a page whose home is another host (festivals). */
+  canonicalUrl?: string
   keywords?: string[]
   image?: { url: string; alt: string; width?: number; height?: number }
   robots?: Metadata["robots"]
 }): Metadata {
-  const canonical = path === "/" ? SITE_URL : `${SITE_URL}${path}`
+  const canonical = canonicalUrl ?? (path === "/" ? SITE_URL : `${SITE_URL}${path}`)
   const ogImage = image
     ? [{
         url: image.url,
