@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EVENT_FACTS, eventPageJsonLd } from "@/lib/event-page-schema";
 import { EVENT_SHARE_BANNERS } from "@/lib/event-share-banners";
 import { ALL_FESTIVALS, festivalEventJsonLd, isFestivalIndexable } from "@/lib/festivals";
+import { SITE_OG_IMAGE } from "@/lib/seo";
 
 /**
  * Search Console's Events report flags three optional fields: image,
@@ -92,6 +93,6 @@ describe("Event JSON-LD fields Search Console asks for", () => {
     }) as EventLd;
     expect(ld.offers?.validFrom).toBeUndefined();
     expect(ld.location?.address).toBeUndefined();
-    expect(ld.image).toEqual(["https://www.butwalhacks.com/og-image.png"]);
+    expect(ld.image).toEqual([SITE_OG_IMAGE.url]);
   });
 });
