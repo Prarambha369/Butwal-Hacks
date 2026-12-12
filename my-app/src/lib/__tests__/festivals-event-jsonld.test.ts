@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { ALL_FESTIVALS, festivalEventJsonLd, isFestivalIndexable } from "@/lib/festivals";
-import { siteUrl } from "@/lib/seo";
 
 /**
  * Event markup for festival pages. It is emitted only on indexable pages (see
@@ -30,7 +29,7 @@ describe("festivalEventJsonLd", () => {
       expect(ld.description, where).toBeTruthy();
       expect(ld.startDate, where).toMatch(ISO_DATE);
       expect(ld.endDate, where).toMatch(ISO_DATE);
-      expect(ld.url, where).toBe(`${siteUrl}/festivals/${f.slug}`);
+      expect(ld.url, where).toBe(`https://calendar.butwalhacks.com/${f.slug}`);
       expect(ld.location["@type"], where).toBe("Place");
       expect(ld.location.address.addressCountry, where).toBe("NP");
     }

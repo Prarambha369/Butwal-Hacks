@@ -5,6 +5,7 @@ import {
   indexableFestivalSlugs,
   isFestivalIndexable,
   type FestivalEntry,
+  CALENDAR_ORIGIN,
 } from "@/lib/festivals";
 
 vi.mock("@/utils/supabase", () => ({
@@ -71,14 +72,21 @@ describe("festival minimum-content rule", () => {
     expect([...slugs]).toEqual(["new"]);
   });
 
-  it("submits exactly the indexable festival pages in the sitemap", async () => {
+  it("submits exactly the indexable festival pages in the calendar sitemap", async () => {
+    const { default: sitemap } = await import("../../../calendar-site/app/sitemap");
+    const urls = sitemap().map((e) => e.url);
+    expect(urls[0]).toBe(CALENDAR_ORIGIN);
+    expect(urls.slice(1).sort()).toEqual(
+      ALL_FESTIVALS.filter(isFestivalIndexable)
+        .map((f) => `${CALENDAR_ORIGIN}/${f.slug}`)
+        .sort(),
+    );
+  });
+
+  it("lists no festival page in the main sitemap, where they only redirect", async () => {
     const { default: sitemap } = await import("@/app/sitemap");
     const urls = (await sitemap()).map((e) => new URL(e.url).pathname);
-    const listed = urls.filter((p) => p.startsWith("/festivals/")).sort();
-    const expected = ALL_FESTIVALS.filter(isFestivalIndexable)
-      .map((f) => `/festivals/${f.slug}`)
-      .sort();
-    expect(listed).toEqual(expected);
+    expect(urls.filter((p) => p.startsWith("/festivals"))).toEqual([]);
     // No posts in tests: the empty, noindex /blog must not be submitted.
     expect(urls).not.toContain("/blog");
   });

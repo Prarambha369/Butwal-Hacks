@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, CalendarPlus } from "lucide-react";
 import { adToBs, bsToAd, bsDaysInMonth, BS_MONTH_NAMES, BS_MONTH_NAMES_NE, nptDayParts } from "@/lib/nepali-date";
-import { ALL_FESTIVALS, TRADITION_META, type FestivalEntry } from "@/lib/festivals";
+import { ALL_FESTIVALS, festivalHref, FESTIVALS_HREF, TRADITION_META, type FestivalEntry } from "@/lib/festivals";
 import { PUBLIC_HOLIDAYS, type PublicHolidayEntry } from "@/lib/public-holidays";
 import { categorizeEvent, type BhEventCategory } from "@/lib/event-categories";
 import { useLanguage } from "@/components/language-provider";
@@ -491,7 +491,7 @@ function FestivalLinks({ festivals, locale }: { festivals: FestivalEntry[]; loca
       <span className="sr-only">{festivals.length} festival{festivals.length === 1 ? "" : "s"}</span>
       <Link
         prefetch={false}
-        href={`/festivals/${first.slug}`}
+        href={festivalHref(first.slug)}
         className="block truncate text-[10px] font-bold text-status-yellow hover:opacity-80 transition-opacity min-h-[32px] sm:min-h-0 flex items-center"
       >
         {locale === "ne" ? first.nameNe : first.nameEn}
@@ -499,7 +499,7 @@ function FestivalLinks({ festivals, locale }: { festivals: FestivalEntry[]; loca
       {festivals.length > 1 && (
         <Link
           prefetch={false}
-          href="/festivals"
+          href={FESTIVALS_HREF}
           className="block text-[9px] font-mono text-muted-foreground hover:text-status-yellow transition-colors"
         >
           {t("home.calendar.festival_more", locale).replace("{n}", String(festivals.length - 1))}

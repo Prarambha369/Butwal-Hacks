@@ -15,6 +15,11 @@ on:
         description: List the URLs without submitting them
         type: boolean
         default: false
+      site:
+        description: Which site's sitemap to submit
+        type: choice
+        options: [www, calendar]
+        default: www
 
 permissions:
   contents: read
@@ -31,4 +36,4 @@ jobs:
         with:
           node-version: 22
       - name: Submit
-        run: node my-app/scripts/indexnow.mjs full ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: node my-app/scripts/indexnow.mjs full --site ${{ inputs.site }} ${{ inputs.dry_run && '--dry-run' || '' }}

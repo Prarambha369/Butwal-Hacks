@@ -31,6 +31,15 @@ export const INDEXNOW_KEY = "44b92bb8b54d4249bb9540374581aee8";
 export const SITE_ORIGIN = "https://www.butwalhacks.com";
 export const SITE_HOST = new URL(SITE_ORIGIN).host;
 export const KEY_LOCATION = `${SITE_ORIGIN}/${INDEXNOW_KEY}.txt`;
+/**
+ * One key per host. `www` is the marketing site (the constants above); pass
+ * `--site calendar` for the festival calendar (scripts/build-calendar.mjs),
+ * whose key file is calendar-site/public/<key>.txt.
+ */
+export const SITES = {
+  www: { origin: SITE_ORIGIN, key: INDEXNOW_KEY },
+  calendar: { origin: "https://calendar.butwalhacks.com", key: "94cfe1f800dadf32b2087652f669a1a5" },
+};
 export const MANIFEST_FILE = "indexnow-manifest.json";
 export const INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow";
 /** IndexNow accepts at most 10,000 URLs per request. */
@@ -125,28 +134,29 @@ export function changedUrls(prev, next) {
 }
 
 /** Only URLs on the site's own host; IndexNow rejects a batch with a foreign one. */
-export function ownUrls(urls) {
+export function ownUrls(urls, site = SITES.www) {
+  const host = new URL(site.origin).host;
   return [...new Set(urls)].filter((u) => {
     try {
-      return new URL(u).host === SITE_HOST;
+      return new URL(u).host === host;
     } catch {
       return false;
     }
   });
 }
 
-export function requestBody(urls) {
-  return { host: SITE_HOST, key: INDEXNOW_KEY, keyLocation: KEY_LOCATION, urlList: urls };
+export function requestBody(urls, site = SITES.www) {
+  return { host: new URL(site.origin).host, key: site.key, keyLocation: `${site.origin}/${site.key}.txt`, urlList: urls };
 }
 
 /** POSTs in batches. 200 and 202 are success; anything else throws with the status. */
-export async function submit(urls, { fetchImpl = fetch, log = console.log } = {}) {
+export async function submit(urls, { fetchImpl = fetch, log = console.log, site = SITES.www } = {}) {
   for (let i = 0; i < urls.length; i += MAX_URLS_PER_REQUEST) {
     const batch = urls.slice(i, i + MAX_URLS_PER_REQUEST);
     const res = await fetchImpl(INDEXNOW_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json; charset=utf-8" },
-      body: JSON.stringify(requestBody(batch)),
+      body: JSON.stringify(requestBody(batch, site)),
     });
     if (res.status !== 200 && res.status !== 202) {
       const detail = await res.text().catch(() => "");
@@ -168,18 +178,19 @@ async function fetchText(url) {
 }
 
 /** The key file must be served as-is (200, no redirect) or engines reject the ping. */
-async function checkKeyFile() {
-  const { status, text } = await fetchText(KEY_LOCATION);
-  if (status !== 200 || text.trim() !== INDEXNOW_KEY) {
-    throw new Error(`${KEY_LOCATION} answered ${status}${status === 200 ? " with the wrong content" : ""}`);
+async function checkKeyFile(site) {
+  const location = `${site.origin}/${site.key}.txt`;
+  const { status, text } = await fetchText(location);
+  if (status !== 200 || text.trim() !== site.key) {
+    throw new Error(`${location} answered ${status}${status === 200 ? " with the wrong content" : ""}`);
   }
 }
 
-async function waitForLiveBuild(build, timeoutMs = 10 * 60_000) {
+async function waitForLiveBuild(build, site, timeoutMs = 10 * 60_000) {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
     try {
-      const { status, text } = await fetchText(`${SITE_ORIGIN}/${MANIFEST_FILE}`);
+      const { status, text } = await fetchText(`${site.origin}/${MANIFEST_FILE}`);
       if (status === 200 && JSON.parse(text).build === build) return;
     } catch {
       // not live yet
@@ -204,6 +215,8 @@ async function main(argv) {
     return i === -1 ? undefined : rest[i + 1];
   };
   const dryRun = rest.includes("--dry-run");
+  const site = SITES[opt("--site") ?? "www"];
+  if (!site) throw new Error(`--site must be one of: ${Object.keys(SITES).join(", ")}`);
 
   let urls;
   if (command === "changed") {
@@ -211,21 +224,21 @@ async function main(argv) {
     if (!next) throw new Error("--next manifest missing or unreadable");
     const build = opt("--wait-for");
     if (build) {
-      console.log(`Waiting for deploy ${build} to be live on ${SITE_HOST}…`);
-      await waitForLiveBuild(build);
+      console.log(`Waiting for deploy ${build} to be live on ${site.origin}…`);
+      await waitForLiveBuild(build, site);
     }
     const prev = readJson(opt("--prev"));
     if (!prev?.pages || Object.keys(prev.pages).length === 0) {
       console.log("No previous manifest, so nothing to compare. Run the IndexNow workflow once to submit the whole sitemap.");
       return;
     }
-    urls = ownUrls(changedUrls(prev, next));
+    urls = ownUrls(changedUrls(prev, next), site);
   } else if (command === "full") {
-    const { status, text } = await fetchText(`${SITE_ORIGIN}/sitemap.xml`);
+    const { status, text } = await fetchText(`${site.origin}/sitemap.xml`);
     if (status !== 200) throw new Error(`sitemap.xml answered ${status}`);
-    urls = ownUrls(sitemapUrls(text));
+    urls = ownUrls(sitemapUrls(text), site);
   } else {
-    throw new Error("usage: indexnow.mjs changed --prev FILE --next FILE [--wait-for BUILD] [--dry-run] | full [--dry-run]");
+    throw new Error("usage: indexnow.mjs changed --prev FILE --next FILE [--wait-for BUILD] [--dry-run] | full [--dry-run]; add --site calendar for the festival calendar");
   }
 
   if (urls.length === 0) {
@@ -237,8 +250,8 @@ async function main(argv) {
     console.log("--dry-run: not submitted.");
     return;
   }
-  await checkKeyFile();
-  await submit(urls);
+  await checkKeyFile(site);
+  await submit(urls, { site });
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

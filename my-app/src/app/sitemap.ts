@@ -2,7 +2,6 @@ import type { MetadataRoute } from 'next'
 import { SITE_URL } from '@/lib/constants'
 import { createServiceClient } from '@/utils/supabase'
 import { blogPosts, initiatives, events } from '@/lib/content'
-import { ALL_FESTIVALS, isFestivalIndexable } from '@/lib/festivals'
 import { PUBLISHED_POLICIES } from '@/lib/policy-registry'
 import { isAppPath } from '@/lib/static-site'
 import { PARTNER_PROFILES } from '@/lib/partner-profiles'
@@ -111,23 +110,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // chapter detail pages are noindex legacy links, so listing them would ask
   // crawlers to index content the site no longer presents as current.
 
-  // ─── Static: Festival index + indexable festival pages ────
-  // Only pages that pass the minimum-content rule (isFestivalIndexable in
-  // lib/festivals.ts). The rest are noindex and must not be submitted.
-  entries.push({
-    url: `${siteUrl}/festivals`,
-   
-    changeFrequency: 'monthly',
-    priority: 0.7,
-  })
-  for (const festival of ALL_FESTIVALS) {
-    if (!isFestivalIndexable(festival)) continue
-    entries.push({
-      url: `${siteUrl}/festivals/${festival.slug}`,
-      changeFrequency: 'yearly',
-      priority: 0.6,
-    })
-  }
+  // Festival pages are not listed: they live on calendar.butwalhacks.com,
+  // which has its own sitemap (calendar-site/app/sitemap.ts), and /festivals/*
+  // here only redirects.
 
   // content.ts events and DB events overlap: content.ts carries the tag
   // registry for events whose pages are served from the database, so both

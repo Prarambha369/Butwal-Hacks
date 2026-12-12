@@ -8,6 +8,11 @@ import {
   getFestivalsByGroupAll,
   TRADITION_META,
   festivalEventJsonLd,
+  festivalCards,
+  festivalCrumbs,
+  festivalHref,
+  festivalUrl,
+  FESTIVALS_HREF,
   isFestivalIndexable,
   festivalPageTitle,
   festivalMetaDescription,
@@ -43,10 +48,15 @@ export async function generateMetadata({
       path: `/festivals/${slug}`,
     });
   }
+  const cards = festivalCards(f);
   return buildPageMetadata({
     title: festivalPageTitle(f),
     description: festivalMetaDescription(f),
     path: `/festivals/${f.slug}`,
+    canonicalUrl: festivalUrl(f.slug),
+    ...(cards
+      ? { image: { url: cards.wide, alt: `${f.nameEn} ${f.bs[0]} (${f.nameNe})`, width: 1200, height: 630 } }
+      : {}),
     // Thin or older-year duplicate pages stay reachable for visitors but out
     // of the index; the rule lives in lib/festivals.ts (isFestivalIndexable).
     robots: isFestivalIndexable(f) ? undefined : { index: false, follow: true },
@@ -76,7 +86,7 @@ function FestivalLinkList({ items, label }: { items: FestivalEntry[]; label: str
       {items.map((s) => (
         <li key={s.slug}>
           <Link
-            href={`/festivals/${s.slug}`}
+            href={festivalHref(s.slug)}
             className="bh-card-interactive flex items-center justify-between gap-4 p-3"
           >
             <span className="font-semibold text-primary">{s.nameEn}</span>
@@ -124,13 +134,10 @@ export default async function FestivalPage({
       <div className="mx-auto max-w-3xl">
         {isFestivalIndexable(f) && <SafeJsonLd data={festivalEventJsonLd(f)} />}
         <BreadcrumbJsonLd
-          crumbs={[
-            { name: "Festivals", path: "/festivals" },
-            { name: f.nameEn, path: `/festivals/${f.slug}` },
-          ]}
+          crumbs={festivalCrumbs(f)}
         />
         <Link
-          href="/festivals"
+          href={FESTIVALS_HREF}
           className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary-red"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -271,7 +278,7 @@ export default async function FestivalPage({
                   {prev && (
                     <>
                       The festival day before it is{" "}
-                      <Link href={`/festivals/${prev.slug}`} className="font-semibold text-primary-red hover:underline">
+                      <Link href={festivalHref(prev.slug)} className="font-semibold text-primary-red hover:underline">
                         {prev.nameEn}
                       </Link>{" "}
                       on {festivalBsLong(prev)} ({dayCount(daysBetween(f, prev))}).{" "}
@@ -280,7 +287,7 @@ export default async function FestivalPage({
                   {next && (
                     <>
                       The next one is{" "}
-                      <Link href={`/festivals/${next.slug}`} className="font-semibold text-primary-red hover:underline">
+                      <Link href={festivalHref(next.slug)} className="font-semibold text-primary-red hover:underline">
                         {next.nameEn}
                       </Link>{" "}
                       on {festivalBsLong(next)} ({dayCount(daysBetween(f, next))}).
@@ -312,7 +319,7 @@ export default async function FestivalPage({
 
         <p className="mt-8 font-mono text-[11px] text-muted-foreground">
           Dates follow the patro for {f.bs[0]} BS.{" "}
-          <Link href="/#calendar" className="font-bold text-primary-red hover:underline">
+          <Link href="https://www.butwalhacks.com/#calendar" className="font-bold text-primary-red hover:underline">
             See it on the calendar
           </Link>
         </p>
@@ -329,7 +336,7 @@ export default async function FestivalPage({
               {siblings.map((s) => (
                 <li key={s.slug}>
                   <Link
-                    href={`/festivals/${s.slug}`}
+                    href={festivalHref(s.slug)}
                     className="bh-card-interactive flex items-center justify-between gap-4 p-4"
                   >
                     <span>

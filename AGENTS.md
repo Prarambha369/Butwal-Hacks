@@ -114,6 +114,7 @@ Butwal-Hacks/
 | `src/lib/app-maintenance.ts` | `APP_MAINTENANCE` flag: app paths show "Under maintenance" on the static site until 26 Dec 2026 |
 | `src/lib/public-reads/` | Public reads for marketing pages (plain server modules, `server-only`) |
 | `scripts/build-static.mjs` | Builds the static export for Cloudflare (`npm run static:build`) |
+| `scripts/build-calendar.mjs` | Builds the festival calendar site (`npm run calendar:build`); `scripts/festival-cards.mjs` draws its share cards |
 | `scripts/indexnow.mjs` | IndexNow key and per-deploy ping of changed pages; full submit via the IndexNow workflow |
 | `src/app/globals.css` | All 35 `--bh-*` design tokens and the `bh-*` utilities |
 
@@ -121,6 +122,7 @@ Butwal-Hacks/
 
 - The marketing site is a **static export** on Cloudflare Pages (project `butwal-hacks-site`, Free plan) at `https://www.butwalhacks.com`; the apex forwards to `www` at Porkbun, which is the only DNS manager. `.github/workflows/static-site.yml` rebuilds and deploys it with `wrangler pages deploy` on push to `main` and on demand.
 - `app.butwalhacks.com` is the Next.js app on Vercel (project `butwal-hacks`). It is **paused until 26 December 2026**; while `APP_MAINTENANCE` in `src/lib/app-maintenance.ts` is set, the static site serves an "Under maintenance" page on every app path and a banner on every page. Set it to `null` to end maintenance.
+- The festival calendar is a second static site, `https://calendar.butwalhacks.com` (Pages project `butwal-calendar`), built from the same festival pages by `npm run calendar:build` with its own shell in `my-app/calendar-site/`. It is the canonical home of festival pages; www redirects `/festivals/*` there. Link to a festival with `festivalHref()` from `src/lib/festivals.ts`, never a hardcoded `/festivals/...` path. `.github/workflows/calendar-site.yml` builds it on pull requests and deploys it on push to `main`.
 - A marketing page must export statically: no `"use server"` module anywhere in its import graph (read through `src/lib/public-reads/`, write through an API route called with `appUrl()`), and no `searchParams`, `cookies()` or `headers()` at render time. Run `npm run static:build` (needs Supabase read env in the shell) when you touch one.
 - A page that needs a session belongs to the app: add it to `APP_PREFIXES` and `STATIC_EXCLUDED_ROUTE_DIRS` in `src/lib/static-site.ts`.
 
