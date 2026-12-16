@@ -40,7 +40,7 @@ const EVENT_ROWS = [
     title: "CyberUtsav Lumbini",
     start_date: "2027-01-15T03:15:00+00:00",
     end_date: "2027-01-17T12:15:00+00:00",
-    location: "Butwal, Lumbini Province, Nepal (venue TBA)",
+    location: "Lumbini World School, Tillottama-13, Madhawaliya, Butwal, Lumbini Province 32903, Nepal",
     created_at: "2026-11-25T08:39:41+00:00",
   },
 ];
@@ -81,6 +81,21 @@ describe("Event JSON-LD fields Search Console asks for", () => {
   it("points the CyberUtsav offer at the partner's registration form", () => {
     const ld = eventPageJsonLd(EVENT_ROWS[2]) as EventLd;
     expect(ld.offers?.url).toBe("https://registration.cyberutsav.com/butwal");
+  });
+
+  it("gives CyberUtsav Lumbini the Lumbini World School address", () => {
+    expect(eventPageJsonLd(EVENT_ROWS[2]).location).toEqual({
+      "@type": "Place",
+      name: EVENT_ROWS[2].location,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Tillottama-13, Madhawaliya",
+        addressLocality: "Butwal",
+        addressRegion: "Lumbini Province",
+        postalCode: "32903",
+        addressCountry: "NP",
+      },
+    });
   });
 
   it("does not date an offer from a row backfilled after the event, or invent an address", () => {
