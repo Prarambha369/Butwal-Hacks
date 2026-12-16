@@ -76,7 +76,8 @@ export const ORG_DOCS: readonly OrgDoc[] = [
     id: "support",
     keywords: ["sponsor", "partner", "donat", "fund", "support", "money", "open collective", "contribut"],
     content: [
-      "To sponsor or partner with Butwal Hacks, see https://butwalhacks.com/support.",
+      "Butwal Hacks is looking for sponsors for CyberUtsav 3.0 Lumbini, a free 3-day student hackathon on 15–17 January 2027 at Lumbini World School, Butwal. Food for the three days is the biggest need; cash, prizes, printing, internet and mentors help too.",
+      "To get the sponsor proposal, email sponsor@butwalhacks.com. Details: https://butwalhacks.com/partners",
       "Butwal Hacks is community-funded: every rupee is tracked publicly on Open Collective, and there are no administrative salaries.",
     ].join("\n"),
   },

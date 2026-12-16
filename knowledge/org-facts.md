@@ -46,7 +46,11 @@ something real that participants can show.
 
 - Attend an event: see the events listing on butwalhacks.com.
 - Join a chapter: the chapter directory is not open yet; the site says so rather than listing unconfirmed schools.
-- Sponsor or partner: see the support page on butwalhacks.com.
+- Sponsor or partner: Butwal Hacks is looking for sponsors for CyberUtsav 3.0
+  Lumbini, a free 3-day student hackathon on 15–17 January 2027 at Lumbini World
+  School, Butwal. Food for the three days is the biggest need; cash, prizes,
+  printing, internet and mentors help too. Email sponsor@butwalhacks.com for the
+  proposal, or see the partners page on butwalhacks.com.
 
 If a question is not answered by this document or the published policies,
 MrBallu should say it does not have that information rather than guess.

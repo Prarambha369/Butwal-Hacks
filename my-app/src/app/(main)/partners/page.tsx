@@ -1,8 +1,11 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { Mail } from "lucide-react"
 import Breadcrumbs from "@/components/breadcrumbs"
 import { buildPageMetadata } from "@/lib/seo"
-import { ComingSoon } from "@/components/ui/coming-soon"
+import { Ballu } from "@/components/mascot/ballu"
+import { SPONSOR_EMAIL, SPONSOR_PROPOSAL_MAILTO } from "@/lib/constants"
+import { PROMO_CONTEXT_LINE, PROMO_EVENT_PATH } from "@/lib/promo-popup"
 import { getActivePartners } from "@/lib/public-reads/partners"
 import { fallbackPartnerLogoSrc, logoDisplayHeight, partnerLogoFor } from "@/lib/partner-logos"
 import { PartnerLogoImage } from "@/components/partners/partner-logo-image"
@@ -11,24 +14,34 @@ import { partnerWall } from "@/lib/partner-profiles"
 export const metadata: Metadata = buildPageMetadata({
   title: "Partners Who Back Student Hackathons",
   description:
-    "The organisations that support Butwal Hacks, each with a page on what they did for students in Lumbini Province and which events they backed.",
+    "The organisations that support Butwal Hacks, and how to sponsor CyberUtsav 3.0 Lumbini, a free student hackathon in Butwal on 15–17 January 2027.",
   path: "/partners",
   keywords: ["Butwal Hacks partners", "sponsors Nepal hackathon", "support youth tech Nepal"],
 })
 
 export const revalidate = 300;
 
+const SPONSOR_NEEDS = [
+  {
+    term: "What we need most",
+    detail: "Food for the three days: lunch, high tea, snacks and drinking water.",
+  },
+  { term: "What also helps", detail: "Cash, prizes, printing, internet and mentors." },
+  { term: "What you get", detail: "Your brand shown at the event and on our social media." },
+]
+
 /**
  * Every organisation that supports Butwal Hacks, once each (the same list as
- * the homepage strip, deduplicated by partnerWall), then the partner programme, which is
- * not open yet: no tier or price is published. Keeps the `#donors` anchor
- * that older links rely on.
+ * the homepage strip, deduplicated by partnerWall), then the call for
+ * CyberUtsav 3.0 Lumbini sponsors. The proposal and its prices go out by email,
+ * never on the page. Keeps the `#donors` anchor that older links rely on.
  */
 export default async function PartnersPage() {
   // One card per partner: table rows in the maintainers' order, duplicates
   // dropped, then any profile the table does not have yet. Events are not
   // listed here; each partner's own page credits its events and links to them.
   const partners = partnerWall(await getActivePartners())
+  const SponsorHeading = partners.length > 0 ? "h2" : "h1"
   return (
     <main className="min-h-dvh bg-background">
       <section className="mx-auto max-w-6xl px-4 py-14 sm:py-16">
@@ -41,6 +54,12 @@ export default async function PartnersPage() {
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
               Organisations that back Butwal Hacks with funding, venues, prizes, platforms, or people. Open a partner to
               see what they did and for which events.
+            </p>
+            <p className="mt-3 max-w-2xl text-sm font-semibold leading-relaxed text-primary">
+              We are looking for sponsors for CyberUtsav 3.0 Lumbini.{" "}
+              <a href="#donors" className="text-primary-red underline underline-offset-4 hover:no-underline">
+                See what we need
+              </a>
             </p>
             <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {partners.map(({ key, name, profile, row }) => {
@@ -101,23 +120,50 @@ export default async function PartnersPage() {
           </section>
         )}
 
-        <div className="mt-12" id="donors">
-          <ComingSoon
-            eyebrow="Partner programme"
-            headingLevel={partners.length > 0 ? "h2" : "h1"}
-            title="Partnerships are not open yet"
-            description="We are writing the sponsorship terms before we publish any tier, logo, or price. When that is done, this page will list the organisations that back Butwal Hacks and exactly what their support pays for."
-            planned={[
-              "Sponsorship tiers with real prices and what each one funds.",
-              "A partner wall of organisations that have signed.",
-              "Recognition terms: logo placement, event credits, reporting.",
-              "An annual partner report tied to the public budget.",
-            ]}
-            status="No sponsorship tier has been published yet. Nothing on this page is an offer."
-            mascot="pointing"
-            primary={{ label: "Support the mission", href: "/support" }}
-            secondary={{ label: "Talk to the team", href: "/contact" }}
-          />
+        <div className="mt-12 scroll-mt-24" id="donors">
+          <div className="mx-auto max-w-3xl">
+            <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+              <Ballu emotion="pointing" size={112} className="shrink-0" />
+              <div className="min-w-0">
+                <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-primary-red">
+                  Sponsors wanted
+                </p>
+                <SponsorHeading className="text-4xl font-black leading-[1.05] tracking-tight text-primary sm:text-5xl">
+                  Sponsor CyberUtsav 3.0 Lumbini
+                </SponsorHeading>
+                <p className="mt-3 max-w-prose text-base leading-relaxed text-muted-foreground">
+                  We are looking for sponsors now. CyberUtsav 3.0 Lumbini is a free 3-day student hackathon for up to
+                  150 students. It runs on {PROMO_CONTEXT_LINE.replace(" · ", " at ")}.
+                </p>
+              </div>
+            </div>
+
+            <dl className="mt-10 space-y-5 rounded-xl border border-border bg-surface p-6 sm:p-8">
+              {SPONSOR_NEEDS.map(({ term, detail }) => (
+                <div key={term}>
+                  <dt className="text-sm font-bold text-primary">{term}</dt>
+                  <dd className="mt-1 text-sm leading-relaxed text-secondary">{detail}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href={SPONSOR_PROPOSAL_MAILTO} className="bh-btn-primary text-sm">
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                Email us for the proposal
+              </a>
+              <Link href={PROMO_EVENT_PATH} className="bh-btn-secondary text-sm">
+                See the event
+              </Link>
+            </div>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+              You can also write to <span className="font-semibold text-primary">{SPONSOR_EMAIL}</span> or call{" "}
+              <a href="tel:+9779768841245" className="font-semibold text-primary-red hover:underline">
+                +977 976-8841245
+              </a>
+              .
+            </p>
+          </div>
         </div>
 
         <p className="mx-auto mt-10 max-w-3xl text-sm leading-relaxed text-muted-foreground">

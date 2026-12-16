@@ -4,7 +4,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { BarChart3, Mail, MapPin, Target, ShieldCheck, UsersRound } from "lucide-react"
 import { buildPageMetadata } from "@/lib/seo"
-import { SponsorForm } from "./sponsor-form"
+import { SPONSOR_EMAIL, SPONSOR_PROPOSAL_MAILTO } from "@/lib/constants"
 import { getPublicOpportunities } from "@/lib/public-reads/opportunities"
 import OpportunitySections, { type OpportunityWithSponsor } from "@/components/sponsor/opportunity-sections"
 import SponsorsSection from "@/components/sponsor/sponsors-section"
@@ -57,7 +57,7 @@ export default async function SupportPage() {
         <div className="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-[1.05fr_1fr]">
           <div>
             <p className="inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
-              Sponsorship Open 2026
+              Sponsors wanted: CyberUtsav 3.0 Lumbini
             </p>
             <h1 className="mt-5 text-5xl font-bold font-heading leading-[0.95] tracking-tight text-primary sm:text-6xl">
               Sponsor <span className="text-primary">Student Builders</span> in Nepal
@@ -66,13 +66,20 @@ export default async function SupportPage() {
               Building youth-driven tech across Lumbini. Butwal Hacks is a district-led initiative connecting sponsors
               with top student talent building software that solves real local problems.
             </p>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-secondary sm:text-lg">
+              Right now we are looking for sponsors for CyberUtsav 3.0 Lumbini, 15–17 January 2027.{" "}
+              <Link href="/partners#donors" className="font-semibold text-primary-red hover:underline">
+                See what we need
+              </Link>
+              .
+            </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <a
-                href="mailto:hello@butwalhacks.com?subject=Sponsor%20Prospectus%20Request"
+                href={SPONSOR_PROPOSAL_MAILTO}
                 className="bh-btn-primary text-sm"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" />
-                Request Prospectus
+                Email us for the proposal
               </a>
               <Link
                 href="#tiers"
@@ -226,7 +233,22 @@ export default async function SupportPage() {
       </section>
 
       <section className="px-4 py-14 sm:py-16">
-        <SponsorForm />
+        <div className="mx-auto max-w-4xl text-center">
+          <h2 className="text-4xl font-bold font-heading tracking-tight text-primary">Talk to us about sponsoring</h2>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-secondary">
+            Write to {SPONSOR_EMAIL} and we will send you the proposal. We are also open to custom partnerships,
+            scholarships and hackathon tracks that fit your goals.
+          </p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <a href={SPONSOR_PROPOSAL_MAILTO} className="bh-btn-primary text-sm">
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              Email {SPONSOR_EMAIL}
+            </a>
+            <Link href="/contact?topic=sponsor" className="bh-btn-secondary text-sm">
+              Use the contact form
+            </Link>
+          </div>
+        </div>
       </section>
 
       <OpportunitySections bounties={bounties} jobs={jobs} />
