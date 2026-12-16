@@ -12,8 +12,9 @@ and project-based learning programmes for students.
 - No participation fees, and no prior experience is required.
 - Students lead: they organise the events, build the projects, and teach each
   other. It is not a staff-run programme for students.
-- Community-funded. There are no administrative salaries — funds go to
-  programmes.
+- Community-funded. There are no salaries. Event money pays for
+  venue, food, prizes and learning, and anything left over is saved for the next
+  event and small costs like printing.
 - Open source. The platform's code is public on GitHub.
 
 We are not a general-purpose social network, not a code hosting platform, and

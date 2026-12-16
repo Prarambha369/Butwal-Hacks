@@ -82,7 +82,7 @@ export default function AboutPage() {
           </li>
           <li className="flex items-start gap-2">
             <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-red" />
-            <span><strong className="text-primary">Community-funded.</strong> No administrative salaries. All funds go to programs.</span>
+            <span><strong className="text-primary">Community-funded.</strong> No salaries. Money left after an event is saved for the next one.</span>
           </li>
           <li className="flex items-start gap-2">
             <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-red" />
