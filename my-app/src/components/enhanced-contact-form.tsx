@@ -4,6 +4,7 @@ import type { FormEvent } from "react"
 import { useState } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
+import { SPONSOR_EMAIL } from "@/lib/constants"
 
 const TOPICS = [
   { value: "general", label: "General question", hint: "What do you want to ask or tell us? Anything is fine." },
@@ -131,7 +132,7 @@ export function EnhancedContactForm() {
         </select>
         {topic === "sponsor" && (
           <p className="mt-2 text-sm text-secondary">
-            Sponsors usually start at the <Link href="/support" className="font-semibold text-primary underline underline-offset-4 hover:text-primary-red">prospectus</Link> — tiers, reach, and the form there.
+            Sponsors usually start at the <Link href="/support" className="font-semibold text-primary underline underline-offset-4 hover:text-primary-red">prospectus</Link> for the tiers. For the CyberUtsav 3.0 Lumbini proposal, send this form or email {SPONSOR_EMAIL}.
           </p>
         )}
       </div>

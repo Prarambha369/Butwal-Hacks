@@ -72,6 +72,6 @@ Everything above is derived from these public pages:
 - `/explore` — public member directory, searchable by BH-ID
 - `/teams`, `/mentors`, `/projects`, `/partners` — community directories
 - `/blog` — longer-form writing
-- `/support` — donate or sponsor
+- `/support` — donate or sponsor (CyberUtsav 3.0 Lumbini sponsors wanted; proposal from sponsor@butwalhacks.com)
 - `/contact` — reach the organizers
 - `/policies` — code of conduct, event rules, privacy, and cheating reports

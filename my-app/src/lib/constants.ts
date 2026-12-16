@@ -46,3 +46,7 @@ export const CALENDAR_ORIGIN = "https://calendar.butwalhacks.com";
  * Contact email for the organization.
  */
 export const CONTACT_EMAIL = "hello@butwalhacks.com";
+
+/** Where sponsors write, and the link that asks for the CyberUtsav proposal. */
+export const SPONSOR_EMAIL = "sponsor@butwalhacks.com";
+export const SPONSOR_PROPOSAL_MAILTO = `mailto:${SPONSOR_EMAIL}?subject=${encodeURIComponent("Sponsor proposal for CyberUtsav 3.0 Lumbini")}`;
