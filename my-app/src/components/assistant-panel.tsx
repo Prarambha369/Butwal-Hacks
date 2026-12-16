@@ -78,7 +78,6 @@ const CHAT_SUGGESTIONS: Record<string, string[]> = {
     "Where is the team work board?",
   ],
   sponsor: [
-    "How do I connect Open Collective?",
     "How do I set up my company profile?",
     "How do I search for hackers?",
     "How do bounties work?",

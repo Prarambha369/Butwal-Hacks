@@ -14,8 +14,8 @@ export const dynamic = "force-dynamic";
 /**
  * /dashboard/sponsor-onboarding — sponsor funnel interstitial.
  *
- * Triggers: a sponsor lands here before completing the Open Collective →
- * company profile → talent search funnel. Shows the three-step funnel and
+ * Triggers: a sponsor lands here before completing the
+ * company profile → talent search funnel. Shows the two-step funnel and
  * drops them into the right next step.
  *
  * Completion heuristics:
@@ -89,8 +89,7 @@ export default async function SponsorOnboardingPage() {
               Sponsor Onboarding
             </h1>
             <p className="text-sm text-muted-foreground max-w-lg mx-auto leading-relaxed">
-              Connect your sponsorship, set up your company profile so hackers can
-              find you, then browse verified talent. The whole funnel takes a few
+              Set up your company profile so hackers can find you, then browse verified talent. The whole funnel takes a few
               minutes.
             </p>
           </div>
@@ -100,21 +99,13 @@ export default async function SponsorOnboardingPage() {
             <FunnelStep
               number="1"
               current
-              title="Connect Open Collective"
-              description="We run our money on Open Collective. Link your sponsorship so bounties and payouts stay public."
-              href="https://opencollective.com/butwal-hacks"
-              external
-            />
-
-            <FunnelStep
-              number="2"
               title="Set Up Your Company Profile"
               description="Tell hackers who you are — company name, website, logo, industries, and locations. This is what appears on your sponsor page and in recruiter search."
               href="/portal/sponsors/company"
             />
 
             <FunnelStep
-              number="3"
+              number="2"
               title="Discover Verified Hackers"
               description="Browse the talent directory filtered by skills, trust markers, and achievements. Reach out to hackers whose profile matches what you are looking for."
               href="/portal/recruiters"
@@ -140,14 +131,12 @@ function FunnelStep({
   title,
   description,
   href,
-  external,
   current,
 }: {
   number: string;
   title: string;
   description: string;
   href: string;
-  external?: boolean;
   current?: boolean;
 }) {
   const isCurrent = current ?? false;
@@ -171,25 +160,13 @@ function FunnelStep({
               {description}
             </p>
             <div className="mt-3">
-              {external ? (
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`inline-flex items-center gap-1.5 text-xs font-bold transition-colors ${isCurrent ? "text-primary-red" : "text-muted-foreground hover:text-primary"}`}
-                >
-                  Open Open Collective
-                  <ArrowRight className="w-3 h-3" />
-                </a>
-              ) : (
-                <Link
-                  href={href}
-                  className={`inline-flex items-center gap-1.5 text-xs font-bold transition-colors ${isCurrent ? "text-primary-red hover:text-deep-red" : "text-muted-foreground hover:text-primary"}`}
-                >
-                  {isCurrent ? "Start this step" : `Go to ${title}`}
-                  <ArrowRight className="w-3 h-3" />
-                </Link>
-              )}
+              <Link
+                href={href}
+                className={`inline-flex items-center gap-1.5 text-xs font-bold transition-colors ${isCurrent ? "text-primary-red hover:text-deep-red" : "text-muted-foreground hover:text-primary"}`}
+              >
+                {isCurrent ? "Start this step" : `Go to ${title}`}
+                <ArrowRight className="w-3 h-3" />
+              </Link>
             </div>
           </div>
         </div>
