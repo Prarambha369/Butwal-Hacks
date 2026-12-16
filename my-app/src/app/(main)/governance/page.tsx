@@ -35,7 +35,7 @@ export default function GovernancePage() {
             ]}
             status="No board, officer list, or charter is in force on this page."
             mascot="reading"
-            primary={{ label: "Public finances", href: "/transparency" }}
+            primary={{ label: "Financial transparency", href: "/transparency" }}
             secondary={{ label: "Privacy policy", href: "/policies/privacy" }}
           />
         </div>

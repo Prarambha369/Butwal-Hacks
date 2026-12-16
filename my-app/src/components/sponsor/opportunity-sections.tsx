@@ -1,4 +1,4 @@
-import { Briefcase, ExternalLink, MapPin, DollarSign, Clock } from "lucide-react";
+import { ExternalLink, MapPin, DollarSign, Clock } from "lucide-react";
 import Image from "next/image";
 
 export interface OpportunityWithSponsor {
@@ -34,7 +34,8 @@ const TYPE_LABELS: Record<string, string> = {
 /**
  * OpportunitySections — bounty board + job listings, migrated from the
  * retired /opportunities page into /support#opportunities (one sponsor
- * action page). Data is fetched by the host page and passed in.
+ * action page). Data is fetched by the host page and passed in. With no
+ * listings only the #opportunities anchor renders, because other pages link to it.
  */
 export default function OpportunitySections({
   bounties,
@@ -94,21 +95,11 @@ export default function OpportunitySections({
       )}
 
       {/* All Opportunities */}
-      <section className="px-4 py-12">
-        <div className="mx-auto max-w-6xl">
-          <h2 className="text-2xl font-bold mb-6">All Opportunities</h2>
+      {jobs.length > 0 && (
+        <section className="px-4 py-12">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="text-2xl font-bold mb-6">All Opportunities</h2>
 
-          {jobs.length === 0 ? (
-            <div className="bh-card p-12 text-center">
-              <div className="mx-auto w-14 h-14 rounded-full bg-surface/10 flex items-center justify-center mb-4">
-                <Briefcase size={28} className="text-secondary" />
-              </div>
-              <h3 className="text-base font-bold text-primary mb-1">No opportunities yet</h3>
-              <p className="text-sm text-secondary max-w-sm mx-auto">
-                Opportunities from sponsors will appear here. Check back soon!
-              </p>
-            </div>
-          ) : (
             <div className="space-y-3">
               {jobs.map((opp) => (
                 <div key={opp.id} className="bh-card p-5 hover:border-primary-red/30 transition-all">
@@ -166,9 +157,9 @@ export default function OpportunitySections({
                 </div>
               ))}
             </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

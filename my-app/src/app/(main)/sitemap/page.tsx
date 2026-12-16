@@ -68,18 +68,18 @@ const sections: SiteSection[] = [
       { href: "/about", label: "About Us", description: "Mission, vision, and team behind Butwal Hacks" },
       { href: "/about#philosophy", label: "Philosophy", description: "Our beliefs and operating principles" },
       { href: "/blog", label: "Blog", description: "Stories, updates, and community articles" },
-      { href: "/support", label: "Sponsor Prospectus", description: "Partner with us to support youth tech" },
+      { href: "/support", label: "Become a Sponsor", description: "Partner with us to support youth tech" },
       { href: "/partners", label: "Partners", description: "Organizations backing our programs" },
     ],
   },
   {
     title: "Trust & Transparency",
-    description: "Open financials, governance, and verified credentials.",
+    description: "Finances, governance, and verified credentials.",
     icon: <Shield className="h-5 w-5" />,
     links: [
-      { href: "/transparency", label: "Financial Transparency", description: "Live budget data from Open Collective" },
+      { href: "/transparency", label: "Financial Transparency", description: "The finance page, still being built" },
       { href: "/governance", label: "Governance", description: "Board structure, policies, and ethics" },
-      { href: "/transparency?view=report", label: "Annual Report", description: "Yearly impact and growth metrics" },
+      { href: "/transparency?view=report", label: "Year in Review", description: "Yearly impact and growth metrics" },
     ],
   },
   {

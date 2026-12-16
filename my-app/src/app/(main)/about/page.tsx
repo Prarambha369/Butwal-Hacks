@@ -50,7 +50,7 @@ const beliefs = [
 ];
 
 export default function AboutPage() {
-  const lastUpdated = "2026-12-01";
+  const lastUpdated = "2026-12-16";
 
   return (
     <main className="min-h-dvh bg-background">
@@ -82,7 +82,7 @@ export default function AboutPage() {
           </li>
           <li className="flex items-start gap-2">
             <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-red" />
-            <span><strong className="text-primary">Community-funded.</strong> Every rupee is tracked on Open Collective. No administrative salaries. All funds go to programs.</span>
+            <span><strong className="text-primary">Community-funded.</strong> No administrative salaries. All funds go to programs.</span>
           </li>
           <li className="flex items-start gap-2">
             <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-red" />
@@ -91,7 +91,7 @@ export default function AboutPage() {
         </ul>
         <h2 className="mt-10 text-2xl sm:text-3xl font-bold font-heading text-primary">Transparency</h2>
         <p className="mt-3 text-muted-foreground leading-relaxed">
-          Our finances are public on Open Collective. Our code is open-source on GitHub.
+          Our code is open-source on GitHub.
           How we think about honesty is written down in our <a href="#philosophy" className="font-semibold text-primary underline underline-offset-4 hover:text-primary-red">philosophy</a> below.
         </p>
       </section>

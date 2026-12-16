@@ -10,7 +10,6 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FE0000?style=flat-square&labelColor=1a1a1a" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/node-%3E%3D20-5FA04E?style=flat-square&labelColor=1a1a1a" alt="Node 20 or newer">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&labelColor=1a1a1a" alt="TypeScript strict">
-  <a href="https://opencollective.com/butwal-hacks"><img src="https://img.shields.io/badge/funding-Open%20Collective-7C3AED?style=flat-square&labelColor=1a1a1a" alt="Open Collective"></a>
 </p>
 
 <p align="center"><strong>Verified credentials and hackathon management for young builders in Nepal.</strong></p>
@@ -54,7 +53,7 @@ This repository serves several different audiences. Jump to the one that matches
 | A **designer or frontend dev** | [DESIGN.md](DESIGN.md) | The `--bh-*` tokens and `bh-*` utility classes |
 | **Reporting a vulnerability** | [.github/SECURITY.md](.github/SECURITY.md) | Private disclosure, never a public issue |
 | **Looking for the legal terms** | `/policies/privacy`, `/legal/terms`, `/cookie-policy` and `/policies` | Privacy Policy, Terms of Use, Cookie Notice, event rules |
-| A **sponsor or partner** | [PRODUCT.md](PRODUCT.md#product-identity) | How sponsorship and bounties work via Open Collective |
+| A **sponsor or partner** | [PRODUCT.md](PRODUCT.md#product-identity) | How sponsorship and bounties work |
 
 New to the codebase? Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) once. It explains the decisions that are expensive to reverse.
 
@@ -151,7 +150,7 @@ All five must pass before a PR is opened. See [AGENTS.md](AGENTS.md) for the ful
 | Email | Resend |
 | Analytics | PostHog and Vercel Analytics |
 | Error tracking | Sentry |
-| Payments | Open Collective |
+| Bounty payout records | Open Collective webhook |
 | AI | Groq (team matching, chatbot, certificate OCR) |
 | Hosting | Cloudflare Pages (`www.butwalhacks.com`); Vercel (`app.butwalhacks.com`) |
 

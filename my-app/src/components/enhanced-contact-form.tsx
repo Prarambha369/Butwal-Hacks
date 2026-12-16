@@ -132,7 +132,7 @@ export function EnhancedContactForm() {
         </select>
         {topic === "sponsor" && (
           <p className="mt-2 text-sm text-secondary">
-            Sponsors usually start at the <Link href="/support" className="font-semibold text-primary underline underline-offset-4 hover:text-primary-red">prospectus</Link> for the tiers. For the CyberUtsav 3.0 Lumbini proposal, send this form or email {SPONSOR_EMAIL}.
+            Sponsors usually start at the <Link href="/support" className="font-semibold text-primary underline underline-offset-4 hover:text-primary-red">sponsor page</Link>. For the CyberUtsav 3.0 Lumbini proposal, send this form or email {SPONSOR_EMAIL}.
           </p>
         )}
       </div>

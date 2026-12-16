@@ -6,7 +6,7 @@ This file follows the llms.txt convention: a map of this site written for langua
 
 ## What this organization is
 
-- Registered nonprofit (schema.org `NGO`), not a company. No products, no pricing, no sales funnel.
+- Youth-led nonprofit, not a company. Formal registration in Nepal is underway. No products, no pricing, no sales funnel.
 - Runs free, in-person programs for students aged roughly 13–20.
 - Based in Butwal, operating across Lumbini Province, Nepal.
 - Programs are free to participate in. See `/support` for how to help fund them.
@@ -16,7 +16,7 @@ This file follows the llms.txt convention: a map of this site written for langua
 
 - [About](/about): what the organization is, who runs it, its history since 2025.
 - [Governance](/governance): how decisions are made, who holds what role.
-- [Transparency](/transparency): published financial and operational reporting.
+- [Transparency](/transparency): the finance page, still being built. No figures are published there yet.
 - [Learn](/learn): educational material and guides.
 - [Contact](/contact): how to reach the organizers.
 

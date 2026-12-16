@@ -12,8 +12,8 @@ and project-based learning programmes for students.
 - No participation fees, and no prior experience is required.
 - Students lead: they organise the events, build the projects, and teach each
   other. It is not a staff-run programme for students.
-- Community-funded. Every rupee is tracked publicly on Open Collective, and
-  there are no administrative salaries — funds go to programmes.
+- Community-funded. There are no administrative salaries — funds go to
+  programmes.
 - Open source. The platform's code is public on GitHub.
 
 We are not a general-purpose social network, not a code hosting platform, and

@@ -25,7 +25,7 @@ export const ORG_OVERVIEW = [
   "Butwal Hacks is a youth-led, student-run technology initiative based in Butwal, Rupandehi District, Lumbini Province, Nepal. It is a nonprofit initiative.",
   "It runs free hackathons, workshops, and project-based learning programmes for students across Lumbini Province. No fees, and no prior experience is required.",
   "Mission: give every young technologist in Nepal a way to prove what they can build — a verified identity, a portfolio they own, and a community that shows up.",
-  "How it works: student-run (students organise the events, build the projects and teach each other); community-funded (every rupee is tracked publicly on Open Collective, with no administrative salaries — funds go to programmes); build-first (every event ends with something real participants can show). The platform's code is open source on GitHub.",
+  "How it works: student-run (students organise the events, build the projects and teach each other); community-funded (no administrative salaries — funds go to programmes); build-first (every event ends with something real participants can show). The platform's code is open source on GitHub.",
   "Website: https://butwalhacks.com",
 ].join("\n");
 
@@ -78,7 +78,7 @@ export const ORG_DOCS: readonly OrgDoc[] = [
     content: [
       "Butwal Hacks is looking for sponsors for CyberUtsav 3.0 Lumbini, a free 3-day student hackathon on 15–17 January 2027 at Lumbini World School, Butwal. Food for the three days is the biggest need; cash, prizes, printing, internet and mentors help too.",
       "To get the sponsor proposal, email sponsor@butwalhacks.com. Details: https://butwalhacks.com/partners",
-      "Butwal Hacks is community-funded: every rupee is tracked publicly on Open Collective, and there are no administrative salaries.",
+      "Butwal Hacks is community-funded, and there are no administrative salaries.",
     ].join("\n"),
   },
 ];
