@@ -11,14 +11,16 @@ describe("built-in org knowledge", () => {
   it.each([
     "youth-led, student-run technology initiative",
     "free hackathons, workshops, and project-based learning programmes",
-    "no administrative salaries",
+    "no salaries",
+    "pays for venue, food, prizes and learning",
+    "anything left over is saved for the next event and small costs like printing",
   ])("states %s, as knowledge/org-facts.md does", (claim) => {
     const flat = (s: string) => s.replace(/\s+/g, " ");
     expect(flat(orgFacts)).toContain(claim);
     expect(flat(ORG_OVERVIEW + ORG_DOCS.map((d) => d.content).join(" "))).toContain(claim);
   });
 
-  it.each([/open collective/i, /registered/i, /nepal hacks/i])("does not claim %s", (claim) => {
+  it.each([/open collective/i, /registered/i, /nepal hacks/i, /(all|100%( of)?) funds|funds go to/i])("does not claim %s", (claim) => {
     expect(orgFacts).not.toMatch(claim);
     expect(ORG_OVERVIEW + ORG_DOCS.map((d) => d.content).join(" ")).not.toMatch(claim);
   });

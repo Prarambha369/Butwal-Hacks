@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { DollarSign, CheckCircle2, Clock, Ban, ExternalLink } from "lucide-react";
+import { DollarSign, CheckCircle2, Clock, Ban } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -10,7 +10,6 @@ interface Payout {
   amount: number;
   currency: string;
   status: "pending" | "approved" | "paid" | "cancelled";
-  oc_expense_id: string | null;
   notes: string | null;
   created_at: string;
   paid_at: string | null;
@@ -57,7 +56,6 @@ export default function PayoutsClient({ payouts }: { payouts: Payout[] }) {
                   <th className="px-6 py-4">Amount</th>
                   <th className="px-6 py-4 text-center">Status</th>
                   <th className="px-6 py-4">Date</th>
-                  <th className="px-6 py-4 text-right">OC Ref</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
@@ -99,21 +97,6 @@ export default function PayoutsClient({ payouts }: { payouts: Payout[] }) {
                       </td>
                       <td className="px-6 py-4 text-xs text-secondary">
                         {new Date(payout.created_at).toLocaleDateString()}
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        {payout.oc_expense_id ? (
-                          <a
-                            href={`https://opencollective.com/butwal-hacks/expenses/${payout.oc_expense_id}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-primary-red hover:underline"
-                          >
-                            <ExternalLink size={12} />
-                            OC
-                          </a>
-                        ) : (
-                          <span className="text-xs text-secondary">—</span>
-                        )}
                       </td>
                     </tr>
                   );
