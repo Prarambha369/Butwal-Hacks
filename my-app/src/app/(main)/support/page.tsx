@@ -94,7 +94,6 @@ export default async function SupportPage() {
           <div className="rounded-xl border border-border bg-surface p-4">
             <div className="rounded-xl border border-border bg-surface/50 p-6">
               <p className="text-sm font-semibold text-secondary">Institutional Sponsorship</p>
-              <p className="mt-2 text-sm text-secondary">Part of the 77 Hacks vision: tech opportunity in every district, starting with young people.</p>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-lg border border-border bg-background p-3">
                   <p className="text-xs uppercase tracking-wide text-secondary">Focus</p>
@@ -114,8 +113,7 @@ export default async function SupportPage() {
         <div className="mx-auto max-w-4xl text-center">
           <h2 className="text-4xl font-bold font-heading tracking-tight text-primary">The Mission</h2>
           <p className="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-secondary sm:text-lg">
-            Butwal Hacks is part of the 77 Hacks vision: technology excellence in every district of Nepal. We believe
-            talent is distributed evenly, but opportunity is not.
+            We believe talent is distributed evenly, but opportunity is not.
           </p>
           <p className="mx-auto mt-4 max-w-3xl text-base leading-relaxed text-secondary sm:text-lg">
             Sponsorship turns potential into skill: mentorships, programs, and community infrastructure

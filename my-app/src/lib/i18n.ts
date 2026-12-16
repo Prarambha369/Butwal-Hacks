@@ -53,7 +53,6 @@ const translations: Record<string, { en: string; ne: string }> = {
   'nav.governance': { en: 'Governance', ne: 'शासन' },
   'nav.transparency': { en: 'Transparency', ne: 'पारदर्शिता' },
   'nav.contact': { en: 'Contact', ne: 'सम्पर्क' },
-  'nav.77_hacks': { en: '77 Hacks', ne: '७७ ह्याक्स' },
   'nav.sponsorship': { en: 'Sponsorship', ne: 'प्रायोजन' },
   'nav.notifications': { en: 'Notifications', ne: 'सूचनाहरू' },
   'nav.youth_tech_initiative': { en: 'Youth Tech Initiative', ne: 'युवा प्रविधि पहल' },
