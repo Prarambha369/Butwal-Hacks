@@ -142,6 +142,8 @@ function hackdaySponsor(p: {
   about?: string;
   url?: string;
   types?: ContributionType[];
+  /** What they did for events other than HackDay. */
+  otherContributions?: PartnerContribution[];
   todo: string[];
 }): PartnerProfile {
   return {
@@ -159,6 +161,7 @@ function hackdaySponsor(p: {
         tier: p.tier,
         detail: p.detail ?? `${p.name} supported HackDay Butwal as its ${p.role}.`,
       },
+      ...(p.otherContributions ?? []),
     ],
     whyItMatters: `${HACKDAY_IMPACT} Support from ${p.name} helped make that day possible for students in Rupandehi.`,
     types: p.types ?? [],
@@ -459,6 +462,15 @@ export const PARTNER_PROFILES: readonly PartnerProfile[] = [
     about: "Lumbini World School is a school in Tilottama, Rupandehi District.",
     detail: "Lumbini World School hosted HackDay Butwal: the whole 10-hour event took place on its campus in Tilottama.",
     types: ["venue"],
+    otherContributions: [
+      {
+        // No eventSlug: that would list the school under "Sponsors and partners" on the event page.
+        event: "CyberUtsav Lumbini",
+        when: "January 15–17, 2027",
+        role: "Venue",
+        detail: "Lumbini World School is the venue for CyberUtsav Lumbini, the free three-day student hackathon Butwal Hacks co-organises.",
+      },
+    ],
     // TODO(owner): website URL.
     todo: ["Lumbini World School: website URL."],
   }),

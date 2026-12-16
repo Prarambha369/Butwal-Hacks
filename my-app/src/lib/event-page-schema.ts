@@ -5,8 +5,7 @@
  * `events.location` is one free-text field and there is no "registration
  * opened" column, so the postal address and the offer's validFrom live here,
  * keyed by slug like lib/event-share-banners.ts. Each value has a source; a
- * field with no source (a street for Arambha Resort, a venue that is still to
- * be announced) is left out rather than guessed.
+ * field with no source (a street for Arambha Resort) is left out rather than guessed.
  */
 import {
   absoluteBannerUrl,
@@ -26,15 +25,17 @@ interface EventFacts {
 
 const LUMBINI = { addressRegion: "Lumbini Province", addressCountry: "NP" } as const;
 
+// As recorded on the HackDay events row.
+const LUMBINI_WORLD_SCHOOL = {
+  streetAddress: "Tillottama-13, Madhawaliya",
+  addressLocality: "Butwal",
+  postalCode: "32903",
+  ...LUMBINI,
+} as const;
+
 export const EVENT_FACTS: Readonly<Record<string, EventFacts>> = {
   "hackday-butwal": {
-    // Venue as recorded on the events row: Lumbini World School.
-    address: {
-      streetAddress: "Tillottama-13, Madhawaliya",
-      addressLocality: "Butwal",
-      postalCode: "32903",
-      ...LUMBINI,
-    },
+    address: LUMBINI_WORLD_SCHOOL,
     // The day hackday.butwalhacks.com, which carried the sign-up, went up.
     registrationOpened: "2025-11-09T00:00:00+05:45",
   },
@@ -45,8 +46,7 @@ export const EVENT_FACTS: Readonly<Record<string, EventFacts>> = {
     registrationOpened: "2025-08-11T00:00:00+05:45",
   },
   "cyberutsav-lumbini": {
-    // Venue to be announced; the city is confirmed.
-    address: { addressLocality: "Butwal", ...LUMBINI },
+    address: LUMBINI_WORLD_SCHOOL,
     // The day the event site switched from pre-registration to registration.
     registrationOpened: "2026-11-23T00:00:00+05:45",
   },

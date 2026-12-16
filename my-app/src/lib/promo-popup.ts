@@ -6,7 +6,7 @@ import { EXTERNAL_REGISTRATION_URLS } from "@/lib/external-registration";
  * the decision needs localStorage, so nothing is in the static HTML and the
  * card adds nothing to SSR or SEO.
  *
- * Event data (events row `cyberutsav-lumbini`): 15–17 January 2027, Butwal.
+ * Event data (events row `cyberutsav-lumbini`): 15–17 January 2027, Lumbini World School, Butwal.
  * There is no registration-deadline column, so the card expires when the
  * event starts. If registration closes earlier, move PROMO_EXPIRES_AT.
  */
@@ -14,7 +14,7 @@ export const PROMO_EVENT_SLUG = "cyberutsav-lumbini";
 export const PROMO_REGISTER_URL = EXTERNAL_REGISTRATION_URLS[PROMO_EVENT_SLUG];
 export const PROMO_GUIDE_VIDEO_URL = "https://www.instagram.com/p/DfZ2WCYjgnA/";
 export const PROMO_EVENT_PATH = `/events/${PROMO_EVENT_SLUG}`;
-export const PROMO_CONTEXT_LINE = "15–17 January 2027 · Butwal, Lumbini Province";
+export const PROMO_CONTEXT_LINE = "15–17 January 2027 · Lumbini World School, Butwal";
 
 /** Event start (09:00 NPT). The card is never shown at or after this instant. */
 export const PROMO_EXPIRES_AT = new Date("2027-01-15T09:00:00+05:45");

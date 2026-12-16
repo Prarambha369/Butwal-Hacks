@@ -83,6 +83,14 @@ describe("partnersForEvent", () => {
   });
 });
 
+describe("Lumbini World School", () => {
+  it("is the CyberUtsav Lumbini venue, and not listed as one of its sponsors", () => {
+    const cyberutsav = getPartnerProfile("lumbini-world-school")!.contributions.find((c) => c.event === "CyberUtsav Lumbini");
+    expect(cyberutsav?.role).toBe("Venue");
+    expect(partnersForEvent("cyberutsav-lumbini")).toEqual([]);
+  });
+});
+
 describe("partnerProfileFor", () => {
   it("falls back to the name for rows without a website", () => {
     expect(partnerProfileFor({ name: "Al-Habibi", href: null })?.slug).toBe("al-habibi");
