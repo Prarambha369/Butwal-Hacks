@@ -130,7 +130,7 @@ export default async function SponsorDashboardPage() {
             <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Distributed</span>
           </div>
           <p className="text-4xl font-bold text-primary">$0</p>
-          <p className="text-xs text-muted-foreground">Funds distributed via Open Collective</p>
+          <p className="text-xs text-muted-foreground">Funds distributed</p>
         </div>
 
         <div className="bh-card p-6 space-y-3">
@@ -209,10 +209,6 @@ export default async function SponsorDashboardPage() {
               <div className="flex items-center justify-between p-3 rounded-lg bg-surface-hover border border-border">
                 <span className="text-xs text-muted-foreground">Company Name</span>
                 <span className="text-xs font-bold text-primary">{profile?.full_name ?? "Not set"}</span>
-              </div>
-              <div className="flex items-center justify-between p-3 rounded-lg bg-surface-hover border border-border">
-                <span className="text-xs text-muted-foreground">Open Collective</span>
-                <span className="text-xs font-bold text-primary">Not connected</span>
               </div>
               <Link
                 href="/portal/sponsors/company"

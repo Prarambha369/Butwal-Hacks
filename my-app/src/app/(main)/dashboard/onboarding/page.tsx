@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
  * One flow, three destinations:
  *  - Hacker     → /dashboard/hacker   (BH-ID already issued; build profile, find teammates)
  *  - Organizer  → /dashboard/organizer (force first event creation)
- *  - Sponsor    → /portal/recruiters  (Open Collective → talent search)
+ *  - Sponsor    → /portal/recruiters  (talent search)
  *  - Maintainer → /dashboard/maintainer (already has access)
  *
  * Returning users (ROLE_SELECTED_KEY set, or non-hacker role) skip straight
@@ -132,7 +132,7 @@ function WelcomeSection() {
           color="text-status-blue"
           bg="bg-status-blue/10"
           border="border-status-blue/20"
-          description="Connect with verified talent. Fund bounties via Open Collective and search hackers by skill."
+          description="Connect with verified talent. Fund bounties and search hackers by skill."
         />
       </div>
 

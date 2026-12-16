@@ -242,7 +242,7 @@ const toolCatalog: RoleSection[] = [
         href: "/portal/bounties",
         icon: <Briefcase className="w-4 h-4" />,
         purpose: "Post challenges, set rewards, and attract top talent to solve real problems.",
-        howTo: "Create a bounty with description, reward amount, and deliverables. Review submissions and pay out via Open Collective.",
+        howTo: "Create a bounty with description, reward amount, and deliverables. Review submissions.",
       },
       {
         name: "Company Profile",
