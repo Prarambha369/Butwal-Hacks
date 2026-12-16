@@ -144,6 +144,7 @@ function hackdaySponsor(p: {
   types?: ContributionType[];
   /** What they did for events other than HackDay. */
   otherContributions?: PartnerContribution[];
+  years?: number[];
   todo: string[];
 }): PartnerProfile {
   return {
@@ -165,7 +166,7 @@ function hackdaySponsor(p: {
     ],
     whyItMatters: `${HACKDAY_IMPACT} Support from ${p.name} helped make that day possible for students in Rupandehi.`,
     types: p.types ?? [],
-    years: [2026],
+    years: p.years ?? [2026],
     metaDescription: `${p.name} was ${p.role} of HackDay Butwal, the free beginner hackathon Butwal Hacks ran in Tilottama, Nepal, in January 2026.`,
     todo: p.todo,
   };
@@ -471,6 +472,7 @@ export const PARTNER_PROFILES: readonly PartnerProfile[] = [
         detail: "Lumbini World School is the venue for CyberUtsav Lumbini, the free three-day student hackathon Butwal Hacks co-organises.",
       },
     ],
+    years: [2026, 2027],
     // TODO(owner): website URL.
     todo: ["Lumbini World School: website URL."],
   }),
