@@ -2,7 +2,7 @@ export const revalidate = 300;
 
 import type { Metadata } from "next"
 import Link from "next/link"
-import { BarChart3, Mail, MapPin, Target, ShieldCheck, UsersRound } from "lucide-react"
+import { Mail, MapPin, Target, ShieldCheck, UsersRound } from "lucide-react"
 import { buildPageMetadata } from "@/lib/seo"
 import { SPONSOR_EMAIL, SPONSOR_PROPOSAL_MAILTO } from "@/lib/constants"
 import { getPublicOpportunities } from "@/lib/public-reads/opportunities"
@@ -10,8 +10,9 @@ import OpportunitySections, { type OpportunityWithSponsor } from "@/components/s
 import SponsorsSection from "@/components/sponsor/sponsors-section"
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Sponsor Prospectus for Student Hackathons",    description:
-    "Sponsor Butwal Hacks and reach student builders in Lumbini. Community, silver, gold and platinum tiers with resume access, workshop slots and open finances.",
+  title: "Sponsor Student Hackathons in Nepal",
+  description:
+    "Sponsor Butwal Hacks and reach student builders in Lumbini. We are looking for sponsors for CyberUtsav 3.0 Lumbini. Email us for the proposal.",
   path: "/support",
 })
 
@@ -82,7 +83,7 @@ export default async function SupportPage() {
                 Email us for the proposal
               </a>
               <Link
-                href="#tiers"
+                href="#mission"
                 className="rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-surface/50"
               >
                 Learn More
@@ -109,7 +110,7 @@ export default async function SupportPage() {
         </div>
       </section>
 
-      <section className="border-b border-border px-4 py-14 sm:py-16">
+      <section id="mission" className="border-b border-border px-4 py-14 sm:py-16">
         <div className="mx-auto max-w-4xl text-center">
           <h2 className="text-4xl font-bold font-heading tracking-tight text-primary">The Mission</h2>
           <p className="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-secondary sm:text-lg">
@@ -125,15 +126,10 @@ export default async function SupportPage() {
 
       <section className="border-b border-border px-4 py-14 sm:py-16">
         <div className="mx-auto max-w-6xl">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-4xl font-bold font-heading tracking-tight text-primary">Audience &amp; Impact</h2>
-              <p className="mt-2 max-w-2xl text-sm text-secondary">
-                Our reach across Lumbini directly connects sponsors with high-intent technical talent.
-              </p>
-            </div>
-            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary">
-              <BarChart3 className="h-3.5 w-3.5" /> Live impact tracker
+          <div className="mb-8">
+            <h2 className="text-4xl font-bold font-heading tracking-tight text-primary">Audience &amp; Impact</h2>
+            <p className="mt-2 max-w-2xl text-sm text-secondary">
+              Our reach across Lumbini directly connects sponsors with high-intent technical talent.
             </p>
           </div>
           <div className="grid gap-4 md:grid-cols-3">
@@ -152,83 +148,15 @@ export default async function SupportPage() {
         </div>
       </section>
 
-      <section id="tiers" className="border-b border-border px-4 py-14 sm:py-16">
-        <div className="mx-auto max-w-6xl">
-          <h2 className="text-center text-4xl font-bold font-heading tracking-tight text-primary">Partnership Tiers</h2>
-          <p className="mx-auto mt-2 max-w-3xl text-center text-sm text-secondary">
-            Four partnership levels — from logo placement to main stage keynote.
-          </p>
-          <div
-            className="mt-8 overflow-x-auto rounded-xl border border-border bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-red"
-            role="region"
-            aria-label="Partnership tiers comparison"
-            tabIndex={0}
-          >
-            <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="border-b border-border bg-surface text-secondary">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Benefit</th>
-                  <th className="px-4 py-3 font-semibold">Community</th>
-                  <th className="px-4 py-3 font-semibold">Silver</th>
-                  <th className="px-4 py-3 font-semibold">Gold</th>
-                  <th className="px-4 py-3 font-semibold">Platinum</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border text-secondary">
-                <tr>
-                  <td className="px-4 py-3 font-medium text-primary">Logo Placement</td>
-                  <td className="px-4 py-3">Website</td>
-                  <td className="px-4 py-3">Web + Banners</td>
-                  <td className="px-4 py-3">Web + Banners + Swag</td>
-                  <td className="px-4 py-3">All Primary Channels</td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-3 font-medium text-primary">Recruitment Access</td>
-                  <td className="px-4 py-3">—</td>
-                  <td className="px-4 py-3 text-primary">Resume Database</td>
-                  <td className="px-4 py-3 text-primary">On-site Interviews</td>
-                  <td className="px-4 py-3 text-primary">Priority Hiring Desk</td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-3 font-medium text-primary">Workshop Rights</td>
-                  <td className="px-4 py-3">—</td>
-                  <td className="px-4 py-3">—</td>
-                  <td className="px-4 py-3">1 Workshop Session</td>
-                  <td className="px-4 py-3">Main Stage Keynote</td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-3 font-medium text-primary">Brand Integration</td>
-                  <td className="px-4 py-3">None</td>
-                  <td className="px-4 py-3">Social Media</td>
-                  <td className="px-4 py-3">Social + Swag</td>
-                  <td className="px-4 py-3 text-primary">Named Prize Category</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
       <section className="border-b border-border px-4 py-10">
         <div className="mx-auto max-w-4xl rounded-xl border border-border bg-surface p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
-                <ShieldCheck className="h-4 w-4 text-primary" />
-                Transparency First
-              </p>
-              <p className="mt-2 text-sm text-secondary">
-                We&apos;re a registered nonprofit. Every sponsor contribution is tracked and published in our
-                annual public report.
-              </p>
-            </div>
-            <Link
-              href="/learn#resources"
-              className="rounded-lg border border-border bg-background px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface/50"
-            >
-              View Reports
-            </Link>
-          </div>
+          <p className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+            <ShieldCheck className="h-4 w-4 text-primary" />
+            Who we are
+          </p>
+          <p className="mt-2 text-sm text-secondary">
+            We&apos;re a youth-led nonprofit. Formal registration in Nepal is underway.
+          </p>
         </div>
       </section>
 

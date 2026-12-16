@@ -121,8 +121,8 @@ export default function ContactPage() {
             <h3 className="font-bold text-primary">I want to sponsor an event. Where do I start?</h3>
             <p className="mt-1">
               Read the{" "}
-              <Link href="/support" className="font-semibold text-primary-red hover:underline">sponsor prospectus</Link>{" "}
-              for the tiers, then choose &ldquo;Sponsorship&rdquo; in the form
+              <Link href="/support" className="font-semibold text-primary-red hover:underline">sponsor page</Link>
+              , then choose &ldquo;Sponsorship&rdquo; in the form
               and tell us about your organization and what you want to support.
             </p>
           </div>

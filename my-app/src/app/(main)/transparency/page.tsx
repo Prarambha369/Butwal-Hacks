@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ExternalLink } from "lucide-react"
 
 import Breadcrumbs from "@/components/breadcrumbs"
 import { buildPageMetadata } from "@/lib/seo"
@@ -16,11 +15,9 @@ export const revalidate = 300;
 export const metadata: Metadata = buildPageMetadata({
   title: "Financial Transparency",
   description:
-    "Butwal Hacks publishes its budget on Open Collective. The in-app finance dashboard is still being built; the canonical ledger is public today.",
+    "The Butwal Hacks finance dashboard is still being built. No figures are published here yet.",
   path: "/transparency",
 })
-
-const OPEN_COLLECTIVE = "https://opencollective.com/butwal-hacks";
 
 export default async function TransparencyPage({
   searchParams,
@@ -30,7 +27,7 @@ export default async function TransparencyPage({
   const { view, year: yearParam } = await searchParams;
   const showReport = view === "report";
   const year = parseInt(yearParam ?? "", 10) || new Date().getFullYear() - 1;
-  const lastUpdated = "2026-10-29";
+  const lastUpdated = "2026-12-16";
 
   return (
     <main className="min-h-dvh bg-background text-primary">
@@ -41,7 +38,7 @@ export default async function TransparencyPage({
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary-red">
-                  Open Collective
+                  Finances
                 </p>
                 <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-tight text-primary sm:text-5xl">
                   Financial Transparency
@@ -114,36 +111,22 @@ export default async function TransparencyPage({
           <div className="mx-auto max-w-6xl">
             <ComingSoon
               eyebrow="Finance dashboard"
-              title="The in-app ledger is still being built"
-              description="The canonical ledger is public on Open Collective right now — every contribution and expense, with dates. This page will summarise it here once the import is reliable, rather than showing numbers we cannot reconcile."
+              title="The finance dashboard is still being built"
+              description="This page stays empty until the figures are reliable, rather than showing numbers we cannot reconcile."
               planned={[
-                "Balance, received, and spent, read live from Open Collective.",
+                "Balance, received, and spent.",
                 "Expense categories tied to real receipts.",
                 "Per-programme budgets and what each event actually cost.",
-                "A downloadable annual statement.",
               ]}
-              status="No figures are shown here yet. Use the Open Collective link below for the source of truth."
+              status="No figures are shown here yet."
               mascot="tablet"
-              primary={{ label: "Open Collective ledger", href: OPEN_COLLECTIVE, external: true }}
-              secondary={{ label: "Year in review", href: "/transparency?view=report" }}
+              primary={{ label: "Year in review", href: "/transparency?view=report" }}
               headingLevel="h2"
             />
 
             <div className="mt-10 rounded-xl border border-border bg-surface p-6">
               <p className="text-sm font-bold text-primary">What is already public</p>
               <ul className="mt-3 space-y-2 text-sm leading-relaxed text-secondary">
-                <li>
-                  Every transaction on{" "}
-                  <a
-                    href={OPEN_COLLECTIVE}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-primary-red hover:underline"
-                  >
-                    opencollective.com/butwal-hacks <ExternalLink className="inline h-3 w-3" />
-                  </a>
-                  .
-                </li>
                 <li>
                   The published{" "}
                   <Link href="/legal/terms" className="font-semibold text-primary-red hover:underline">
