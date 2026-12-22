@@ -46,6 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/guides/how-to-join-a-hackathon-in-nepal`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${siteUrl}/contact`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${siteUrl}/join`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${siteUrl}/credentials/hackday`, changeFrequency: 'yearly', priority: 0.5 },
 
     // ─── Tier 4: Reference & Legal (priority 0.5-0.6) ─────
     // The Privacy Policy is /policies/privacy (published, emitted below);

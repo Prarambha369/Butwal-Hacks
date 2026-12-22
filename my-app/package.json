@@ -66,11 +66,11 @@
     "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "^16.1.6",
-    "happy-dom": "^20.10.6",
+    "happy-dom": "^21.0.4",
     "postcss": "^8.5",
     "tailwindcss": "^4.1.9",
     "typescript": "^5",
-    "vitest": "^4.1.11",
+    "vitest": "^4.1.12",
     "wrangler": "^4.168.0"
   }
 }
