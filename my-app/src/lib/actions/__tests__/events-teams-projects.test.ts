@@ -18,6 +18,12 @@ vi.mock("@/lib/analytics/server", () => ({
   captureServerEvent: vi.fn(),
 }));
 
+// Who may create an event is covered in lib/__tests__/access-checks.test.ts.
+vi.mock("@/lib/dashboard-access", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/dashboard-access")>()),
+  organizerRedirect: () => null,
+}));
+
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
 }));
@@ -327,7 +333,8 @@ describe("acceptTeamInvite", () => {
     const db = mockSupabase();
     setProfileFound(db); // current user profile UUID = "profile-uuid"
     // Invite found, targeted at this user
-    db.single.mockResolvedValueOnce({ data: { profile_id: "profile-uuid", team_id: "team-1" }, error: null });
+    db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null }); // caller
+    db.single.mockResolvedValueOnce({ data: { status: "pending", profile_id: "profile-uuid", team_id: "team-1" }, error: null });
     // Insert team member succeeds (chain behavior)
     // Update invite status succeeds
     db.update.mockReturnValue(db);
@@ -354,7 +361,8 @@ describe("denyTeamInvite", () => {
     const db = mockSupabase();
     setProfileFound(db);
     // Invite found for this user
-    db.single.mockResolvedValueOnce({ data: { profile_id: "profile-uuid" }, error: null });
+    db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null }); // caller
+    db.single.mockResolvedValueOnce({ data: { status: "pending", profile_id: "profile-uuid" }, error: null });
     // Update succeeds
     db.update.mockReturnValue(db);
     db.eq.mockReturnValue(db);
@@ -479,6 +487,8 @@ describe("submitProject", () => {
     const db = mockSupabase();
     setProfileFound(db);
     db.single.mockResolvedValue({ data: { id: "project-1" }, error: null });
+
+    db.maybeSingle.mockResolvedValueOnce({ data: { id: "membership" }, error: null }); // on the team
 
     const { submitProject } = await import("../projects");
     await submitProject({

@@ -9,7 +9,7 @@ import { notifyEventCreated } from "@/lib/discord";
 import { SITE_URL } from "@/lib/constants";
 import { slugify, uniqueSlug } from "@/lib/slug";
 import { auth0 } from "@/lib/auth0";
-import { accessSubjectFor, canUploadEventBanner, isMaintainer } from "@/lib/dashboard-access";
+import { accessSubjectFor, canUploadEventBanner, isMaintainer, organizerRedirect } from "@/lib/dashboard-access";
 import { verifyBannerUpload } from "@/lib/event-banner-verify";
 
 interface CreateEventInput {
@@ -139,6 +139,17 @@ function isMissingBannerColumn(error: { code?: string; message?: string } | null
   )
 }
 
+/** The organizer dashboard's rule, applied to the write itself. */
+async function mayCreateEvent(supabase: ReturnType<typeof createServiceClient>, profileId: string) {
+  const session = await auth0.getSession()
+  const [{ data: profile }, { data: events }] = await Promise.all([
+    supabase.from("profiles").select("role").eq("id", profileId).maybeSingle(),
+    supabase.from("events").select("created_at, end_date").eq("organizer_id", profileId),
+  ])
+  const subject = accessSubjectFor(session?.user, profile as { role?: string | null } | null)
+  return organizerRedirect(subject, events ?? []) === null
+}
+
 // ponytail: Looks up profile UUID from Auth0 user ID to satisfy organizer_id FK
 export async function createEvent(input: CreateEventInput) {
   try {
@@ -147,6 +158,9 @@ export async function createEvent(input: CreateEventInput) {
 
     const supabase = createServiceClient()
     const profileId = await resolveProfileId()
+    if (!(await mayCreateEvent(supabase, profileId))) {
+      return { success: false, error: "Only event organizers can create events." }
+    }
     const slug = await resolveEventSlug(supabase, input.slug, input.title)
 
     // A title with no slug-safe characters ("🎉") cannot produce a slug, and
@@ -221,6 +235,16 @@ export async function createChapterEvent(input: CreateChapterEventInput, orgSlug
 
     const supabase = createServiceClient()
     const profileId = await resolveProfileId()
+    // Same rule as the page: an admin of the chapter the event is filed under.
+    const { data: membership } = await supabase
+      .from("chapter_members")
+      .select("org_role")
+      .eq("chapter_id", input.chapterId)
+      .eq("profile_id", profileId)
+      .maybeSingle()
+    if ((membership as { org_role?: string } | null)?.org_role !== "admin") {
+      return { success: false, error: "Only an admin of this chapter can create its events." }
+    }
     const slug = await resolveEventSlug(supabase, input.slug, input.title)
 
     if (!slug) {

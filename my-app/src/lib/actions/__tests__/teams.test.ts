@@ -182,7 +182,7 @@ describe("acceptTeamInvite", () => {
     setProfileFound(db);
     db.single.mockReset();
     db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null }); // profile found
-    db.single.mockResolvedValueOnce({ data: { profile_id: "profile-uuid", team_id: "team-1" }, error: null }); // invite found
+    db.single.mockResolvedValueOnce({ data: { status: "pending", profile_id: "profile-uuid", team_id: "team-1" }, error: null }); // invite found
     // team_members insert succeeds (chain behavior returns db, error is undefined)
     // team_invites update succeeds
 
@@ -224,7 +224,7 @@ describe("denyTeamInvite", () => {
     setProfileFound(db);
     db.single.mockReset();
     db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null }); // profile
-    db.single.mockResolvedValueOnce({ data: { profile_id: "profile-uuid" }, error: null }); // invite
+    db.single.mockResolvedValueOnce({ data: { status: "pending", profile_id: "profile-uuid" }, error: null }); // invite
 
     const { denyTeamInvite } = await import("../teams");
     const result = await denyTeamInvite("invite-1");
@@ -269,6 +269,10 @@ describe("getUnassignedAttendees", () => {
 
   it("returns empty array when no registrations exist", async () => {
     const db = mockSupabase();
+    setAuthenticated();
+    db.eq.mockImplementationOnce(() => db).mockImplementationOnce(() => db); // caller, event
+    db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null });
+    db.single.mockResolvedValueOnce({ data: { organizer_id: "profile-uuid" }, error: null });
     db.select.mockReturnValue(db);
     db.eq.mockResolvedValue({ data: [], error: null });
 
@@ -280,6 +284,10 @@ describe("getUnassignedAttendees", () => {
 
   it("returns unassigned attendees", async () => {
     const db = mockSupabase();
+    setAuthenticated();
+    db.eq.mockImplementationOnce(() => db).mockImplementationOnce(() => db); // caller, event
+    db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null });
+    db.single.mockResolvedValueOnce({ data: { organizer_id: "profile-uuid" }, error: null });
     // Mock strategy for getUnassignedAttendees:
     // Execution order: registrations.eq → profiles.in → teams.eq (nested subquery) → team_members.in → team_members.in
     //

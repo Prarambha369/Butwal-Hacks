@@ -20,7 +20,7 @@ const mockedGetSession = auth0.getSession as any;
 
 function buildMockDb() {
   const db: Record<string, any> = {};
-  const methods = ["from", "select", "eq", "update", "single", "maybeSingle", "insert"];
+  const methods = ["from", "select", "eq", "not", "update", "single", "maybeSingle", "insert"];
   for (const m of methods) db[m] = vi.fn(() => db);
   return db;
 }
@@ -211,16 +211,17 @@ describe("claimTrustMarker", () => {
     const db = buildMockDb();
     mockedCreateServiceClient.mockReturnValue(db);
 
-    // Chain 1: from().select().eq().maybeSingle() — eq is non-terminal, maybeSingle is terminal
-    db.eq.mockImplementationOnce(() => db);
     db.maybeSingle.mockResolvedValueOnce({
-      data: { token: "valid-token", trust_markers: { id: "marker-1" } },
+      data: {
+        token: "valid-token",
+        is_claimed: false,
+        expires_at: "2099-01-01T00:00:00Z",
+        trust_markers: { id: "marker-1" },
+      },
       error: null,
     });
-    // Chain 2: from().update({ is_claimed, profile_id }).eq("id", markerId) — terminal is eq
-    db.eq.mockResolvedValueOnce({ error: null });
-    // Chain 3: from().select("bh_id").eq("id", profileId).single() — needs eq to return db, single to resolve
-    db.eq.mockImplementationOnce(() => db);
+    // First select reads the token; the second returns the row the update claimed.
+    db.select.mockImplementationOnce(() => db).mockResolvedValueOnce({ data: [{ id: "marker-1" }], error: null });
     db.single.mockResolvedValueOnce({ data: { bh_id: "BH-24-001" }, error: null });
 
     const { claimTrustMarker } = await import("../issue-marker");

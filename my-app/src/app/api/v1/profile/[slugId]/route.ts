@@ -56,6 +56,7 @@ export const GET = withRateLimit(async (
           )
         `)
         .eq("bh_id", slugId)
+        .eq("is_listed", true)
         .single();
 
       if (error || !profile) {
