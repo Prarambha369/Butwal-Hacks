@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Heart } from 'lucide-react';
 import { useAuthUser } from "@/components/auth-user-provider";
 import { cn } from '@/lib/utils';
@@ -19,6 +19,8 @@ export default function LikeButton({ projectId, initialLikes = 0 }: LikeButtonPr
   const [isLiked, setIsLiked] = useState(false);
   const [loading, setLoading] = useState(true);
   const { user } = useAuthUser();
+  // A status answer that arrives after a click is older than the click.
+  const toggledRef = useRef(false);
 
   useEffect(() => {
     if (!user?.sub) {
@@ -30,18 +32,23 @@ export default function LikeButton({ projectId, initialLikes = 0 }: LikeButtonPr
         const res = await fetch(appUrl(`/api/projects/like?project_id=${encodeURIComponent(projectId)}`), {
           credentials: APP_CREDENTIALS,
         });
-        if (res.ok) setIsLiked(((await res.json()) as { liked?: boolean }).liked === true);
+        if (res.ok) {
+          const liked = ((await res.json()) as { liked?: boolean }).liked === true;
+          if (!toggledRef.current) setIsLiked(liked);
+        }
       } catch (e) {
         logger.error('Error checking like status', e);
       } finally {
         setLoading(false);
       }
     };
+    toggledRef.current = false;
     checkLikeStatus();
   }, [projectId, user?.sub]);
 
   const handleToggle = async () => {
     // ponytail: optimistic UI — update state immediately, revert on failure
+    toggledRef.current = true;
     const prevLiked = isLiked;
     const prevCount = likes;
     setIsLiked(!prevLiked);

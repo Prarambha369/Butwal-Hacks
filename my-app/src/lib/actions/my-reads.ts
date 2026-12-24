@@ -39,18 +39,20 @@ export async function getMyProfile(): Promise<MyProfile | null> {
 async function isTeamMember(teamId: string): Promise<boolean> {
   const me = await getMyProfile();
   if (!me) return false;
-  const { data } = await createServiceClient()
+  const { data, error } = await createServiceClient()
     .from("team_members")
     .select("id")
     .eq("team_id", teamId)
     .eq("profile_id", me.id)
     .maybeSingle();
+  if (error) throw new Error("Could not check team membership");
   return !!data;
 }
 
 async function cardsFor(ids: string[]): Promise<ProfileCard[]> {
   if (ids.length === 0) return [];
-  const { data } = await createServiceClient().from("profiles").select(CARD_COLUMNS).in("id", ids);
+  const { data, error } = await createServiceClient().from("profiles").select(CARD_COLUMNS).in("id", ids);
+  if (error) throw new Error("Could not load member profiles");
   return (data ?? []) as ProfileCard[];
 }
 
@@ -127,6 +129,6 @@ export async function getRecentAuditLogs() {
     .from("audit_logs")
     .select("id, actor_id, action, target_type, target_id, metadata, created_at")
     .order("created_at", { ascending: false })
-    .limit(10);
+    .limit(50); // the feed keeps 50; fewer would lose entries between polls
   return data ?? [];
 }

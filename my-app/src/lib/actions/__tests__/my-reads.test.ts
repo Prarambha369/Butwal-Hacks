@@ -11,10 +11,11 @@ import * as reads from "../my-reads";
 
 const getSession = auth0.getSession as ReturnType<typeof vi.fn>;
 
-/** One queued result per `from(table)` call. */
+/** One queued result per `from(table)` call; a queued Error is a query error. */
 let queue: Record<string, unknown[]>;
 const from = vi.fn((table: string) => {
-  const result = { data: queue[table]?.shift() ?? null, error: null };
+  const next = queue[table]?.shift() ?? null;
+  const result = next instanceof Error ? { data: null, error: next } : { data: next, error: null };
   const q: Record<string, unknown> = {
     then: (resolve: (v: unknown) => void) => resolve(result),
     maybeSingle: () => Promise.resolve(result),
@@ -63,6 +64,17 @@ describe("team reads", () => {
     const request = { id: "i", team_id: "t1", profile_id: "p2", status: "pending_approval" };
     queue = { profiles: [me, [card]], team_members: [{ id: "m" }], team_invites: [[request]] };
     expect(await reads.getTeamJoinRequests("t1")).toEqual([{ ...request, profiles: card }]);
+  });
+});
+
+describe("query errors", () => {
+  it("are reported, not shown as an empty list", async () => {
+    queue = { profiles: [me], team_members: [new Error("down")] };
+    await expect(reads.getTeamJoinRequests("t1")).rejects.toThrow("membership");
+
+    const request = { id: "i", team_id: "t1", profile_id: "p2", status: "pending_approval" };
+    queue = { profiles: [me, new Error("down")], team_members: [{ id: "m" }], team_invites: [[request]] };
+    await expect(reads.getTeamJoinRequests("t1")).rejects.toThrow("profiles");
   });
 });
 
