@@ -2,9 +2,9 @@
 
 > The cookies and browser storage Butwal Hacks uses, why, and how to control them.
 >
-> Policy version: 2026-12-01
+> Policy version: 2026-12-25
 >
-> Effective date: 1 December 2026
+> Effective date: 25 December 2026
 
 ## Summary
 

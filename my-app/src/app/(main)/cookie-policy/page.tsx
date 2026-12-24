@@ -226,8 +226,8 @@ export default function CookieNoticePage() {
       <LegalDocumentLayout
         title="Cookie Notice"
         summary="The cookies and browser storage we use, why, and how to change your choice."
-        lastUpdated="December 1, 2026"
-        effectiveDate="December 1, 2026"
+        lastUpdated="December 25, 2026"
+        effectiveDate="December 25, 2026"
         activePolicy="cookie"
         sections={sections}
       />
