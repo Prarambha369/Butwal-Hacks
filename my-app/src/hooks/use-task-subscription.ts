@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { createClient } from "@/utils/supabase";
-import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 import type { TaskItem } from "@/components/tasks/task-card";
 
 interface UseTaskSubscriptionOptions {
@@ -10,16 +8,17 @@ interface UseTaskSubscriptionOptions {
   setTasks: React.Dispatch<React.SetStateAction<TaskItem[]>>;
 }
 
+const POLL_MS = 30_000;
+
 /**
- * Subscribes to Supabase Realtime postgres_changes on the `tasks` table,
- * filtered to the given workspace. Incoming INSERT/UPDATE/DELETE events
- * are merged into the local tasks state.
+ * Keeps the task list fresh by polling GET /api/tasks (which checks workspace
+ * access) while the tab is visible.
  *
- * Optimistic update cooldown: tasks mutated by the current client within
- * the last 2 seconds are skipped to avoid overriding optimistic state.
+ * A task changed by this client in the last 2 seconds keeps its local version
+ * so a poll cannot undo an optimistic update.
  *
  * Usage in KanbanBoard:
- *   useTaskSubscription({ workspaceId, tasks, setTasks });
+ *   useTaskSubscription({ workspaceId, setTasks });
  */
 export function useTaskSubscription({ workspaceId, setTasks }: UseTaskSubscriptionOptions) {
   const pendingRef = useRef<Set<string>>(new Set());
@@ -27,71 +26,36 @@ export function useTaskSubscription({ workspaceId, setTasks }: UseTaskSubscripti
 
   useEffect(() => {
     if (!workspaceId) return;
+    let cancelled = false;
 
-    const supabase = createClient();
-
-    const channel = supabase
-      .channel(`tasks-${workspaceId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "tasks",
-          filter: `workspace_id=eq.${workspaceId}`,
-        },
-        (payload: RealtimePostgresChangesPayload<TaskItem>) => {
-          const newTask = payload.new as unknown as TaskItem;
-          if (!newTask?.id) return;
-
-          // Skip if this task was just created by the current client
-          if (pendingRef.current.has(newTask.id)) return;
-
-          setTasks((prev) => {
-            if (prev.some((t) => t.id === newTask.id)) return prev;
-            return [...prev, newTask];
-          });
-        },
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "tasks",
-          filter: `workspace_id=eq.${workspaceId}`,
-        },
-        (payload: RealtimePostgresChangesPayload<TaskItem>) => {
-          const updated = payload.new as unknown as TaskItem;
-          if (!updated?.id) return;
-
-          // Skip if this task was just mutated by the current client
-          if (pendingRef.current.has(updated.id)) return;
-
-          setTasks((prev) =>
-            prev.map((t) => (t.id === updated.id ? updated : t)),
-          );
-        },
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "DELETE",
-          schema: "public",
-          table: "tasks",
-          filter: `workspace_id=eq.${workspaceId}`,
-        },
-        (payload: RealtimePostgresChangesPayload<TaskItem>) => {
-          const deleted = payload.old as unknown as TaskItem;
-          if (!deleted?.id) return;
-
-          setTasks((prev) => prev.filter((t) => t.id !== deleted.id));
-        },
-      )
-      .subscribe();
+    const poll = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        // shortcut: first 200 tasks only; page through if a board outgrows it.
+        const res = await fetch(`/api/tasks?workspace_id=${encodeURIComponent(workspaceId)}&limit=200`, {
+          cache: "no-store",
+        });
+        if (!res.ok || cancelled) return;
+        const { tasks } = (await res.json()) as { tasks: TaskItem[] };
+        if (cancelled) return;
+        setTasks((prev) => {
+          const local = new Map(prev.filter((t) => pendingRef.current.has(t.id)).map((t) => [t.id, t]));
+          const next = tasks
+            // A pending task missing locally was just deleted here.
+            .filter((t) => !pendingRef.current.has(t.id) || local.has(t.id))
+            .map((t) => local.get(t.id) ?? t);
+          const known = new Set(next.map((t) => t.id));
+          return [...next, ...[...local.values()].filter((t) => !known.has(t.id))];
+        });
+      } catch {
+        // Keep the current tasks; the next tick retries.
+      }
+    };
+    const timer = setInterval(poll, POLL_MS);
 
     return () => {
-      supabase.removeChannel(channel);
+      cancelled = true;
+      clearInterval(timer);
       // Cleanup pending timeouts
       for (const timeout of timeoutsRef.current.values()) {
         clearTimeout(timeout);

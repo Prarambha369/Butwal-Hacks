@@ -2,9 +2,8 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
-import { createClient } from "@/utils/supabase";
+import { getRecentAuditLogs } from "@/lib/actions/my-reads";
 import { Activity, Clock, ScrollText, ArrowUp } from "lucide-react";
-import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 
 interface AuditLogEntry {
   id: string;
@@ -35,37 +34,24 @@ export default function AuditLogFeed({ initialLogs }: AuditLogFeedProps) {
   const [newCount, setNewCount] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const prevLengthRef = useRef(initialLogs.length);
+  const seenRef = useRef(new Set(initialLogs.map((l) => l.id)));
 
-  // Subscribe to new audit_log INSERT events via Supabase Realtime
+  // Poll for new entries while the tab is visible.
   useEffect(() => {
-    const supabase = createClient();
-
-    const channel = supabase
-      .channel("audit-log-feed")
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "audit_logs",
-        },
-        (payload: RealtimePostgresChangesPayload<AuditLogEntry>) => {
-          const newEntry = payload.new as unknown as AuditLogEntry;
-          if (!newEntry?.id) return;
-
-          setLogs((prev) => {
-            // Avoid duplicates
-            if (prev.some((l) => l.id === newEntry.id)) return prev;
-            return [newEntry, ...prev].slice(0, 50); // Keep latest 50
-          });
-          setNewCount((c) => c + 1);
-        },
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    const timer = setInterval(async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const latest = (await getRecentAuditLogs()) as AuditLogEntry[];
+        const fresh = latest.filter((l) => !seenRef.current.has(l.id));
+        if (fresh.length === 0) return;
+        fresh.forEach((l) => seenRef.current.add(l.id));
+        setLogs((prev) => [...fresh, ...prev].slice(0, 50)); // Keep latest 50
+        setNewCount((c) => c + fresh.length);
+      } catch {
+        // Keep the current list; the next tick retries.
+      }
+    }, 30_000);
+    return () => clearInterval(timer);
   }, []);
 
   // Track log length changes to reset newCount when logs change from props

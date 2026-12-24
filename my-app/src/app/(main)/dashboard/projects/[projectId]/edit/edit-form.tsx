@@ -11,7 +11,7 @@ import { RoseSpinner } from '@/components/ui/rose-loader';
 import { updateProject } from '@/lib/actions/projects';
 import { toast } from 'sonner';
 import { useAuthUser } from '@/components/auth-user-provider';
-import { createClient } from '@/utils/supabase';
+import { getMyProfile } from '@/lib/actions/my-reads';
 import { CloudinaryUpload } from '@/components/cloudinary-upload';
 import { PROJECT_CATEGORIES } from '@/lib/supabase-types';
 import { PRIZE_CATEGORIES } from '@/lib/prize-categories';
@@ -56,15 +56,9 @@ export default function EditProjectForm({ project }: { project: ProjectData }) {
   useEffect(() => {
     const userId = user?.sub;
     if (!userId) return;
-    const supabase = createClient();
-    supabase
-      .from('profiles')
-      .select('bh_id')
-      .eq('auth0_user_id', userId)
-      .single()
-      .then(({ data }) => {
-        if (data?.bh_id) setBhId(data.bh_id);
-      });
+    getMyProfile().then((data) => {
+      if (data?.bh_id) setBhId(data.bh_id);
+    });
   }, [user?.sub]);
 
   const { register, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm({

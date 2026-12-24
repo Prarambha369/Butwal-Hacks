@@ -6,7 +6,7 @@ import Link from "next/link"
 import { useAuthUser } from "@/components/auth-user-provider"
 import { LogOut, User } from "lucide-react"
 import { useState, useEffect } from "react"
-import { createClient } from "@/utils/supabase"
+import { getMyProfile } from "@/lib/actions/my-reads"
 
 /**
  * OrgSwitcher — Chapter selector + user menu combo.
@@ -19,15 +19,9 @@ export function OrgSwitcher() {
 
   useEffect(() => {
     if (!user?.sub) return
-    const supabase = createClient()
-    supabase
-      .from("profiles")
-      .select("bh_id, full_name")
-      .eq("auth0_user_id", user.sub)
-      .single()
-      .then(({ data }) => {
-        if (data) setProfile(data)
-      })
+    getMyProfile().then((data) => {
+      if (data) setProfile({ bh_id: data.bh_id ?? "", full_name: data.full_name ?? "" })
+    })
   }, [user?.sub])
 
   if (!user) return null
