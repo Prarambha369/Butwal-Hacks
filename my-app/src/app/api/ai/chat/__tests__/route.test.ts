@@ -331,7 +331,7 @@ describe("POST /api/ai/chat", () => {
       expect(mockedCallGroq).toHaveBeenCalledTimes(1);
       expect(mockedUpcomingEvents).not.toHaveBeenCalled();
       const prompt = systemPrompt();
-      expect(prompt).toContain("three steps");
+      expect(prompt).toContain("No prior coding experience");
       expect(prompt).toContain("butwalhacks.com/join");
     });
 

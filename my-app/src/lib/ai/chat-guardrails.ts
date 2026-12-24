@@ -119,9 +119,9 @@ export interface GuardrailVerdict {
 
 /** Fixed refusals — never mention that a filter exists or why it tripped. */
 const REFUSAL_INJECTION =
-  "I can only help with questions about Butwal Hacks — our community, events, chapters, programs, and how to get involved. What would you like to know?";
+  "I can only help with questions about Butwal Hacks — our community, events, programs, and how to get involved. What would you like to know?";
 const REFUSAL_SENSITIVE =
-  "I don't share private or internal information. I can help with anything public about Butwal Hacks — events, chapters, programs, and how to join.";
+  "I don't share private or internal information. I can help with anything public about Butwal Hacks — events, programs, and how to join.";
 
 /**
  * Inspect and bound a user message before it reaches the model.

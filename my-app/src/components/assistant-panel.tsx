@@ -61,7 +61,7 @@ function AssistantReply({ content }: { content: string }) {
 const CHAT_SUGGESTIONS: Record<string, string[]> = {
   default: [
     "What is Butwal Hacks?",
-    "How do I join a chapter?",
+    "How do I join?",
     "What events are coming up?",
     "How can I sponsor?",
   ],
@@ -75,18 +75,12 @@ const CHAT_SUGGESTIONS: Record<string, string[]> = {
     "How do I create my first event?",
     "How do I issue a trust marker?",
     "How do I manage registrations?",
-    "Where is the team work board?",
-  ],
-  sponsor: [
-    "How do I set up my company profile?",
-    "How do I search for hackers?",
-    "How do bounties work?",
   ],
 };
 
 const CHAT_WELCOME: Message = {
   role: "assistant",
-  content: "Hey there! I'm MrBallu. Ask me about Butwal Hacks, our chapters, events, programs, or how to get involved.",
+  content: "Hey there! I'm MrBallu. Ask me about Butwal Hacks, our events, programs, or how to get involved.",
 };
 
 // ─── Hooks ───────────────────────────────────────────────────────────

@@ -10,8 +10,9 @@
  *   node scripts/seed-knowledge-base.mjs --dry     # report only, no writes
  *
  * Sources (both required for a complete KB, per the rebuild decision):
- *   1. Curated docs — policies/*.md. Canonical, human-maintained facts.
- *   2. Database — site_content, published blog_posts, active chapters. Live
+ *   1. Curated docs — the policies the site publishes, and the answers in
+ *      my-app/src/lib/ai/org-knowledge.ts.
+ *   2. Database — site_content, published blog_posts. Live
  *      facts the docs don't carry. Read with the service role.
  *
  * Idempotency: every chunk is stored with a SHA-256 of its text. Re-running
@@ -30,7 +31,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 
 // Embedding requests go through the shared client used by the API so model,
 // dimensions, retries, and timeouts live in one place. Node must be >= 22.18
@@ -41,11 +42,11 @@ import {
   GEMINI_EMBEDDING_MODEL,
   EMBEDDING_DIMENSIONS,
 } from "../my-app/src/lib/ai/gemini-embeddings.ts";
+import { ORG_OVERVIEW, ORG_DOCS } from "../my-app/src/lib/ai/org-knowledge.ts";
+import { POLICIES } from "../my-app/src/lib/policy-registry.ts";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(SCRIPT_DIR, "..");
-const POLICIES_DIR = join(REPO_ROOT, "policies");
-const KNOWLEDGE_DIR = join(REPO_ROOT, "knowledge");
 
 // Above this many characters a doc gets split; below it the whole doc is one
 // chunk. Chunks too small retrieve poorly, chunks too large dilute the
@@ -151,93 +152,48 @@ function hash(text) {
 // ── Sources ────────────────────────────────────────────────────────────
 
 /**
- * Policy files the public bot may quote — an explicit allowlist.
+ * Policy files the public bot may quote: only the ones the site publishes.
  *
- * This is allowlist-driven on purpose, not "everything in policies/ except
- * README". `policies/` holds internal working documents too:
- * COMPLIANCE_GAPS.md ("what we *actually* do", open risk items) and
- * LEGAL_ENTITY.md (an undecided registration structure). The knowledge base is
- * publicly queryable, so anything ingested is effectively published — a
- * directory scan would publish a new internal doc the moment it is written.
- * A maintainer adding a genuinely public policy must add it here to ship it.
+ * The knowledge base is publicly queryable, so anything ingested is effectively
+ * published. `policies/` also holds drafts under legal review and internal
+ * working documents; `published: true` in the policy registry is the allowlist.
  */
-const PUBLIC_POLICY_FILES = [
-  "ACCEPTABLE_USE_POLICY.md",
-  "CHEATING_RESPONSE.md",
-  "COMMUNITY_VALUES.md",
-  "COOKIE_POLICY.md",
-  "DISCIPLINARY_ACTION.md",
-  "HACKATHON_RULES.md",
-  "INCIDENT_RESPONSE.md",
-  "PARTICIPANT_AND_GUARDIAN_TERMS.md",
-  "PRIVACY_POLICY.md",
-  "REGISTRATION_NOTICES.md",
-  "SAFEGUARDING_POLICY.md",
-  "TERMS_OF_SERVICE.md",
-  "DATA_SUBJECT_RIGHTS.md",
-];
+const PUBLIC_POLICY_FILES = POLICIES.filter((p) => p.published).map((p) => p.file);
 
-/**
- * Organisation facts, kept out of the policy allowlist on purpose.
- *
- * These are answers to "who founded this, when, and what have you run" rather
- * than rules a participant must follow. The KB is publicly queryable, so the
- * same allowlist rule applies: a file has to be listed here by name to be
- * ingested, and `knowledge/README.md` style internal notes are never picked up
- * by accident.
- */
-const PUBLIC_KNOWLEDGE_FILES = ["org-facts.md"];
-
-/**
- * Read and chunk an explicit allowlist of markdown files from one directory.
- *
- * Deliberately NOT sourced from readdir(): only the given filenames are read,
- * so internal documents can never reach the public-facing bot. A file listed
- * here but missing on disk is skipped silently — the document set is still in
- * flux and a rename should not crash the seeder.
- */
-function readMarkdownSet(dir, files, { type, tags, sourcePrefix }) {
-  if (!existsSync(dir)) return [];
+/** Published policies, chunked, plus MrBallu's built-in answers. */
+function collectDocs() {
   const items = [];
-  for (const file of files) {
-    const absolute = join(dir, file);
-    if (!existsSync(absolute)) continue;
-    const raw = readFileSync(absolute, "utf8");
-    const titleMatch = /^#\s+(.+)$/m.exec(raw);
-    const title = titleMatch ? titleMatch[1].trim() : file.replace(/\.md$/i, "");
+  for (const file of PUBLIC_POLICY_FILES) {
+    const raw = readFileSync(join(REPO_ROOT, file), "utf8");
+    const title = /^#\s+(.+)$/m.exec(raw)?.[1].trim() ?? basename(file, ".md");
     for (const [i, chunk] of chunkMarkdown(raw).entries()) {
       items.push({
         content: `# ${title}\n\n${chunk}`,
         metadata: {
-          type,
-          slug: file.replace(/\.md$/i, "").toLowerCase(),
+          type: "community",
+          slug: basename(file, ".md").toLowerCase(),
           title,
-          tags,
-          source: `${sourcePrefix}/${file}#${i}`,
+          tags: ["policy", "docs"],
+          source: `${file}#${i}`,
         },
       });
     }
   }
+  // One chunk per answer. The sample questions are embedded with it, so a
+  // question in Nepali or romanised Nepali lands near the English answer.
+  for (const doc of [{ id: "overview", ask: [], content: ORG_OVERVIEW }, ...ORG_DOCS]) {
+    items.push({
+      content: ["# About Butwal Hacks", ...doc.ask, doc.content].join("\n"),
+      metadata: {
+        type: "community",
+        slug: doc.id,
+        title: `About: ${doc.id}`,
+        tags: ["about"],
+        source: `org-knowledge#${doc.id}`,
+      },
+    });
+  }
   return items;
-}
-
-/** Keep the documented "policy documents" contract for readers of collectDocs. */
-function collectDocs() {
-  const policyChunks = readMarkdownSet(POLICIES_DIR, PUBLIC_POLICY_FILES, {
-    type: "community",
-    tags: ["policy", "docs"],
-    sourcePrefix: "policies",
-  });
-  // Organisation facts get their own directory rather than joining the policy
-  // allowlist: a policy is a rules document, whereas these are answers to
-  // "who founded this, when, and what have you run". Keeping them apart means
-  // one allowlist can change without the other silently picking up a file.
-  const knowledgeChunks = readMarkdownSet(KNOWLEDGE_DIR, PUBLIC_KNOWLEDGE_FILES, {
-    type: "community",
-    tags: ["about"],
-    sourcePrefix: "knowledge",
-  });
-  return [...policyChunks, ...knowledgeChunks];
 }
 
 async function supabaseRpc(path, init) {
@@ -257,7 +213,7 @@ async function supabaseRpc(path, init) {
   return res.status === 204 ? null : res.json();
 }
 
-/** Live DB content: site copy, published posts, active chapters. */
+/** Live DB content: site copy, published posts. */
 /**
  * Read one PostgREST source, treating "table missing" as empty rather than fatal.
  *
@@ -314,33 +270,6 @@ async function collectDb() {
         },
       });
     }
-  }
-
-  // `chapters` has `location`, not `city`, and no `status` column at all — the
-  // earlier query threw even when the table was present. Every chapter row is
-  // published by definition, so there is nothing to filter on.
-  const chapters = await optionalRpc(
-    "chapters?select=slug,name,location,description",
-    "chapters",
-  );
-  for (const ch of chapters ?? []) {
-    const text = [
-      `# Chapter: ${ch.name}`,
-      ch.location ? `Location: ${ch.location}` : null,
-      ch.description || null,
-    ]
-      .filter(Boolean)
-      .join("\n\n");
-    items.push({
-      content: text,
-      metadata: {
-        type: "chapter",
-        slug: ch.slug,
-        title: ch.name,
-        tags: ["chapter", ch.location].filter(Boolean),
-        source: `chapters/${ch.slug}`,
-      },
-    });
   }
 
   return items;
