@@ -7,6 +7,26 @@ import { sanitizeString, normalizeSocialUrl } from "@/lib/validation";
 import { auth0 } from "@/lib/auth0";
 import { getLinkedIdentities } from "@/lib/auth0-management";
 import { PROFILE_SETTINGS_PATH } from "@/lib/routes";
+import { z } from "zod";
+
+/**
+ * The only columns a member may set on their own row. z.object drops every
+ * other key: a server action receives whatever the caller sends, so the
+ * parameter type alone restricts nothing.
+ */
+const ProfileUpdateSchema = z.object({
+  full_name: z.string().optional(),
+  bio: z.string().optional(),
+  avatar_url: z.string().nullable().optional(),
+  open_to_mentor: z.boolean().optional(),
+  cal_com_url: z.string().optional(),
+  socials: z.object({
+    github: z.string().optional(),
+    linkedin: z.string().optional(),
+    twitter: z.string().optional(),
+    website: z.string().optional(),
+  }).optional(),
+});
 
 /**
  * Update the signed-in member's own profile.
@@ -18,21 +38,12 @@ import { PROFILE_SETTINGS_PATH } from "@/lib/routes";
  * then wrote to whatever `auth0_user_id` it was handed. The target is now
  * derived from the session, which cannot be forged.
  */
-export async function updateProfile(updates: {
-  full_name?: string;
-  bio?: string;
-  avatar_url?: string | null;
-  open_to_mentor?: boolean;
-  cal_com_url?: string;
-  socials?: {
-    github?: string;
-    linkedin?: string;
-    twitter?: string;
-    website?: string;
-  }
-}) {
+export async function updateProfile(input: z.input<typeof ProfileUpdateSchema>) {
   const session = await auth0.getSession();
   if (!session?.user?.sub) throw new Error("Unauthorized");
+  const parsed = ProfileUpdateSchema.safeParse(input);
+  if (!parsed.success) throw new Error("Invalid profile data");
+  const updates = parsed.data;
   const supabase = createServiceClient();
 
   // Sanitize all string fields — discard invalid URLs entirely
