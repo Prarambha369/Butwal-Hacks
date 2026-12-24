@@ -76,6 +76,8 @@ export default function MaintainerSidebar({
             <Link
               key={link.href}
               href={link.href}
+              // A prefetch here is a session check and role query per link.
+              prefetch={false}
               onClick={onNavigate}
               aria-current={isActive ? "page" : undefined}
               className={cn(
@@ -98,6 +100,7 @@ export default function MaintainerSidebar({
       <div className="px-2 py-2 border-t border-border">
         <Link
           href="/docs/getting-started"
+          prefetch={false}
           onClick={onNavigate}
           className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-200 text-muted-foreground hover:text-primary hover:bg-surface-hover"
         >

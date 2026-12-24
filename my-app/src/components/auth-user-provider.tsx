@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { User } from "@auth0/nextjs-auth0/types";
 import { APP_CREDENTIALS, appUrl } from "@/lib/app-origin";
+import { SIGNED_IN_HINT } from "@/lib/cookie-domain";
 
 type AuthUser = { user: User | null | undefined; isLoading: boolean };
 
@@ -22,6 +23,17 @@ export const PROFILE_RETRY_DELAYS_MS = [2000, 4000];
 export const PROFILE_TIMEOUT_MS = 3000;
 
 type Probe = { kind: "user"; user: User } | { kind: "signed-out" } | { kind: "failed" };
+
+/**
+ * On butwalhacks.com hosts the app sets SIGNED_IN_HINT next to the session, so
+ * without it there is nothing to ask about. Elsewhere (localhost, previews)
+ * always ask.
+ */
+function hasNoSession(): boolean {
+  const { hostname } = window.location;
+  if (hostname !== "butwalhacks.com" && !hostname.endsWith(".butwalhacks.com")) return false;
+  return !document.cookie.split("; ").includes(`${SIGNED_IN_HINT}=1`);
+}
 
 async function probeProfile(): Promise<Probe> {
   const controller = new AbortController();
@@ -44,8 +56,8 @@ async function probeProfile(): Promise<Probe> {
 }
 
 /**
- * AuthUserProvider — reads the session profile once per page load and shares
- * the result. Mount once in the root layout; every component below reads via
+ * AuthUserProvider — reads the session profile once per page load (not at all
+ * for a visitor with no signed-in hint) and shares the result. Mount once in the root layout; every component below reads via
  * `useAuthUser()` instead of calling `useUser()` itself (N call sites used to
  * mean N parallel `/auth/profile` requests).
  *
@@ -77,7 +89,8 @@ export function AuthUserProvider({ children }: { children: ReactNode }) {
       if (probe.kind === "signed-out" || n >= PROFILE_RETRY_DELAYS_MS.length) return;
       timer = setTimeout(() => void attempt(n + 1), PROFILE_RETRY_DELAYS_MS[n]);
     };
-    void attempt(0);
+    if (hasNoSession()) setState({ user: null, isLoading: false });
+    else void attempt(0);
     return () => {
       cancelled = true;
       if (timer) clearTimeout(timer);

@@ -3,6 +3,7 @@ import { auth0 } from "@/lib/auth0";
 import { PORTAL_ROLES } from "@/lib/dashboard-access";
 import { buildNonceCsp, generateNonce, usesNonceCsp } from "@/lib/csp";
 import { applyCors } from "@/lib/cors";
+import { sharedCookieDomain, SIGNED_IN_HINT } from "@/lib/cookie-domain";
 import { isAppPath } from "@/lib/static-site";
 import {
   handleLocalDev,
@@ -134,6 +135,27 @@ function forwardRequestHeaders(
 }
 
 /**
+ * Sets the signed-in hint while there is a session cookie (`__session`, or its
+ * chunks) and clears it once there is none. Appended as a raw header so the
+ * cookies auth0 set on the response stay exactly as it wrote them.
+ */
+function syncSignedInHint(request: NextRequest, response: NextResponse): void {
+  const signedIn =
+    request.nextUrl.pathname !== "/auth/logout" &&
+    (request.cookies.getAll().some((c) => c.name.startsWith("__session") && c.value) ||
+      response.headers.getSetCookie().some((c) => /^__session\w*=[^;]/.test(c)));
+  if (signedIn === request.cookies.has(SIGNED_IN_HINT)) return;
+
+  const domain = sharedCookieDomain();
+  response.headers.append(
+    "set-cookie",
+    `${SIGNED_IN_HINT}=1; Path=/; SameSite=Lax; Max-Age=${signedIn ? 2592000 : 0}` +
+      (domain ? `; Domain=${domain}` : "") +
+      (request.nextUrl.protocol === "https:" ? "; Secure" : ""),
+  );
+}
+
+/**
  * Dynamically rendered routes (dashboard, portal, claim — see
  * `NONCE_ROUTE_PREFIXES`) get a fresh nonce and the nonce CSP, which has no
  * 'unsafe-inline'. Next.js reads the nonce from the request's CSP header
@@ -145,6 +167,7 @@ function forwardRequestHeaders(
  */
 export default async function proxy(request: NextRequest) {
   const response = await route(request);
+  syncSignedInHint(request, response);
   // The static marketing site reads the session from here cross-origin
   // (components/auth-user-provider.tsx); allowlisted origins only.
   if (request.nextUrl.pathname === "/auth/profile") applyCors(request, response);
@@ -279,8 +302,12 @@ async function route(request: NextRequest): Promise<NextResponse> {
  * served straight from the CDN with next.config's static headers, exactly
  * what the proxy's pass-through returned before.
  *
- * Every other host (app., calendar., chapter subdomains, localhost, preview
- * URLs) keeps the full matcher, so their routing is unchanged.
+ * The app host also skips public profile, trust-marker, widget, sponsor and
+ * project pages: route() only passes them through, and they are ISR (or
+ * public), so a proxy run would be the only function cost of a cached view.
+ *
+ * Every other host (calendar., chapter subdomains, localhost, preview URLs)
+ * keeps the full matcher, so their routing is unchanged.
  *
  * Next.js anchors `has`/`missing` values (^…$), so the host pattern matches
  * only the apex and www hosts. The values must stay inline literals: Next
@@ -291,7 +318,12 @@ export const config = {
     {
       source:
         "/((?!_next|api/|trpc/|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-      missing: [{ type: "header", key: "host", value: "(?:www\\.)?butwalhacks\\.com" }],
+      missing: [{ type: "header", key: "host", value: "(?:(?:www|app)\\.)?butwalhacks\\.com" }],
+    },
+    {
+      source:
+        "/((?!_next|api/|trpc/|p/|verify/|widget/|sponsor/|projects/|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+      has: [{ type: "header", key: "host", value: "app\\.butwalhacks\\.com" }],
     },
     {
       source: "/(sign-in|auth/.*|dashboard|dashboard/.*|portal|portal/.*|teams/.*|orgs/.*|claim/.*)",

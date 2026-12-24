@@ -161,6 +161,7 @@ export default function CookieNoticePage() {
             head={["Name", "Provider", "What it does"]}
             rows={[
               ["__session, __txn_*", "Auth0", "Keeps you signed in, and protects the sign-in redirect. Strictly necessary"],
+              ["bh_signed_in", "Butwal Hacks", "Says only that you are signed in, so pages know whether to load your account. Strictly necessary"],
               ["bh:role-selected, bh:wizard-dismissed, bh:profile-guide-dismissed, bh-onboarding-tour-done", "Butwal Hacks", "Remember your progress through dashboard set-up"],
               ["bh-signed-up-<account id>", "Butwal Hacks", "Stops a first sign-in being counted twice in analytics. Only with analytics consent"],
               ["PostHog (as above)", "PostHog", "If you accepted analytics and sign in, your analytics are linked to your account identifier, name and email address"],

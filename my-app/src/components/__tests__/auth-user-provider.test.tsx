@@ -36,6 +36,28 @@ describe("AuthUserProvider", () => {
     expect(fetchMock).toHaveBeenCalledWith("/auth/profile", expect.anything());
   });
 
+  it.each([
+    ["https://www.butwalhacks.com/", "", 0],
+    ["https://www.butwalhacks.com/", "bh_signed_in=1", 1],
+    ["http://localhost:3000/", "", 1],
+  ])("on %s with cookie '%s' asks for the profile %i time(s)", async (url, cookie, calls) => {
+    const { happyDOM } = window as unknown as { happyDOM: { setURL(u: string): void } };
+    const before = window.location.href;
+    happyDOM.setURL(url);
+    vi.spyOn(document, "cookie", "get").mockReturnValue(cookie);
+    const fetchMock = vi.fn(async () => new Response("Unauthorized", { status: 401 }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(
+      <AuthUserProvider>
+        <Probe />
+      </AuthUserProvider>,
+    );
+    await waitFor(() => expect(screen.getByText("signed-out")).toBeInTheDocument());
+    expect(fetchMock).toHaveBeenCalledTimes(calls);
+    vi.restoreAllMocks();
+    happyDOM.setURL(before);
+  });
+
   it("treats a 401 as signed out and never asks again", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const fetchMock = vi.fn(async () => new Response("Unauthorized", { status: 401 }));

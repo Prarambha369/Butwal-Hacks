@@ -49,3 +49,10 @@ export function sharedCookieDomain(): string | undefined {
     return undefined;
   }
 }
+
+/**
+ * Readable by page scripts, so a visitor without it never costs a call to
+ * /auth/profile. src/proxy.ts keeps it in step with the Auth0 session cookie.
+ * Never an access check: the server ignores its value.
+ */
+export const SIGNED_IN_HINT = "bh_signed_in";

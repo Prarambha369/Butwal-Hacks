@@ -9,8 +9,8 @@ import { config } from "@/proxy";
 
 /**
  * The matcher decides which requests pay for a proxy invocation. On the
- * marketing host only the paths route() acts on may match; every other host
- * keeps the full matcher.
+ * marketing host only the paths route() acts on may match; the app host skips
+ * public pass-through pages; every other host keeps the full matcher.
  */
 function matches(host: string, path: string): boolean {
   return unstable_doesMiddlewareMatch({
@@ -43,6 +43,21 @@ describe("proxy matcher", () => {
       it.each(["/", "/events", "/dashboard", "/auth/login", "/orgs/pokhara"])("runs the proxy for %s", (path) => {
         expect(matches(host, path)).toBe(true);
       });
+    },
+  );
+
+  it.each(["/p/BH-24-001", "/verify/m1", "/widget/BH-24-001", "/sponsor/s1", "/projects/p1"])(
+    "skips the proxy on the app host for public %s",
+    (path) => {
+      expect(matches("app.butwalhacks.com", path)).toBe(false);
+      expect(matches("localhost", path)).toBe(true);
+    },
+  );
+
+  it.each(["/policies", "/portal", "/sponsors", "/projects", "/claim/tok", "/teams/t1", "/transparency"])(
+    "still runs the proxy on the app host for %s",
+    (path) => {
+      expect(matches("app.butwalhacks.com", path)).toBe(true);
     },
   );
 
