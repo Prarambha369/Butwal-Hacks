@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Check, X, Mail } from 'lucide-react';
-import { createClient } from '@/utils/supabase';
-import { useAuthUser } from "@/components/auth-user-provider";
+import { getMyPendingInvites } from '@/lib/actions/my-reads';
 
 import { RoseSpinner } from '@/components/ui/rose-loader';
 import { toast } from 'sonner';
@@ -25,40 +24,10 @@ export default function TeamInviteList({ onUpdate }: TeamInviteListProps) {
   const [invites, setInvites] = useState<TeamInviteData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [profileUuid, setProfileUuid] = useState<string | null>(null);
-  const supabase = createClient();
-  const { user } = useAuthUser();
-
-  // ponytail: Resolve Auth0 sub to profile UUID on mount
-  useEffect(() => {
-    const userId = user?.sub;
-    if (!userId) return;
-    supabase
-      .from('profiles')
-      .select('id')
-      .eq('auth0_user_id', userId)
-      .single()
-      .then(({ data }) => {
-        if (data) setProfileUuid(data.id);
-      });
-  }, [user?.sub]);
-
   const fetchInvites = async () => {
     setLoading(true);
     try {
-      if (!user || !profileUuid) return;
-
-      const { data, error } = await supabase
-        .from('team_invites')
-        .select(`
-          *,
-          teams (*)
-        `)
-        .eq('profile_id', profileUuid)
-        .eq('status', 'pending');
-
-      if (error) throw error;
-      setInvites(data || []);
+      setInvites((await getMyPendingInvites()) as unknown as TeamInviteData[]);
     } catch {
       setError('Could not load team invitations. Check your connection and try again.');
     } finally {

@@ -11,7 +11,7 @@ import { RoseSpinner } from '@/components/ui/rose-loader';
 import { submitProject } from '@/lib/actions/projects';
 import { toast } from 'sonner';
 import posthog from 'posthog-js';
-import { createClient } from '@/utils/supabase';
+import { getMyProfile, getMyRegisteredEvents } from '@/lib/actions/my-reads';
 import { useAuthUser } from '@/components/auth-user-provider';
 import { PROJECT_CATEGORIES, type ProjectCategory } from '@/lib/supabase-types';
 import { PRIZE_CATEGORIES } from '@/lib/prize-categories';
@@ -44,7 +44,6 @@ interface EventOption {
 
 export default function ProjectSubmissionForm() {
   const router = useRouter();
-  const supabase = createClient();
   const { user } = useAuthUser();
   const [events, setEvents] = useState<EventOption[]>([]);
   const [generatingPitch, setGeneratingPitch] = useState(false);
@@ -79,28 +78,10 @@ export default function ProjectSubmissionForm() {
     const userId = user?.sub;
     if (!userId) return;
     const fetchEvents = async () => {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('id, bh_id')
-        .eq('auth0_user_id', userId)
-        .single();
+      const profile = await getMyProfile();
       if (!profile) return;
       setBhId(profile.bh_id ?? undefined);
-
-      const { data: registrations } = await supabase
-        .from('event_registrations')
-        .select('event_id')
-        .eq('profile_id', profile.id);
-
-      const eventIds = registrations?.map(r => r.event_id) || [];
-      if (eventIds.length === 0) return;
-
-      const { data: eventData } = await supabase
-        .from('events')
-        .select('id, title')
-        .in('id', eventIds);
-
-      setEvents(eventData || []);
+      setEvents(await getMyRegisteredEvents());
     };
     fetchEvents();
   }, [user?.sub]);

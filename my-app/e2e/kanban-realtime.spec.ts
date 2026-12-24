@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures";
 import { skipInCI, signIn, ensureWorkspace } from "./helpers";
 
 /**
- * E2E tests for the Kanban board API and Realtime data flow.
+ * E2E tests for the Kanban board API.
  *
  * These tests verify that:
  *   1. Tasks can be created, read, updated, and deleted via the API
@@ -11,10 +11,7 @@ import { skipInCI, signIn, ensureWorkspace } from "./helpers";
  *   4. Cross-column moves maintain position integrity
  *   5. Concurrent operations don't produce duplicate positions
  *
- * The real-time subscription layer (useTaskSubscription hook) bridges
- * these API changes to connected clients via Supabase Realtime. By
- * verifying the API layer, we ensure the data flowing through the
- * subscription is correct.
+ * The board has no live updates: other members' changes show on reload.
  *
  * Prerequisites:
  *   - Local dev server running (npm run dev)
