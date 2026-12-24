@@ -8,6 +8,7 @@ import TeamInviteList from '@/components/dashboard/team-invite-list';
 import InviteHackerModal from '@/components/dashboard/invite-hacker-modal';
 import LinkProjectModal from '@/components/dashboard/link-project-modal';
 
+import { getMyProfile, getTeamMemberCards } from '@/lib/actions/my-reads';
 import { createClient } from '@/utils/supabase';
 import { useAuthUser } from "@/components/auth-user-provider";
 import { Team, TeamMember, Profile } from '@/lib/supabase-types';
@@ -28,24 +29,12 @@ export default function TeamManagement() {
   const { user } = useAuthUser();
   const [profileUuid, setProfileUuid] = useState<string | null>(null);
 
-  // ponytail: Resolve Auth0 sub to profile UUID once on mount
-  useEffect(() => {
-    const userId = user?.sub;
-    if (!userId) return;
-    supabase
-      .from('profiles')
-      .select('id')
-      .eq('auth0_user_id', userId)
-      .single()
-      .then(({ data }) => {
-        if (data) setProfileUuid(data.id);
-      });
-  }, [user?.sub]);
-
   const fetchTeamData = async () => {
     setLoading(true);
     try {
-      if (!user || !profileUuid) { setLoading(false); return; }
+      const profileUuid = (await getMyProfile())?.id;
+      if (!profileUuid) return;
+      setProfileUuid(profileUuid);
 
       // Find the user's team
       const { data: memberData, error: memberError } = await supabase
@@ -75,16 +64,10 @@ export default function TeamManagement() {
         .select('*')
         .eq('team_id', teamId);
 
-      // Fetch profiles for members (safe public columns only — emails,
-      // tokens and linked accounts are never granted to the anon key).
-      const memberProfileIds = membersData?.map(m => m.profile_id) || [];
-      const { data: profileData } = await supabase
-        .from('profiles')
-        .select('id, bh_id, full_name, avatar_url')
-        .in('id', memberProfileIds);
+      const profileData = await getTeamMemberCards(teamId);
 
       const profileMap: Record<string, Pick<Profile, 'id' | 'bh_id' | 'full_name' | 'avatar_url'>> = {};
-      profileData?.forEach(p => {
+      profileData.forEach(p => {
         profileMap[p.id] = p;
       });
 

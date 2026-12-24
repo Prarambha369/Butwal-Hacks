@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Check, X, UserPlus } from 'lucide-react';
-import { createClient } from '@/utils/supabase';
+import { getTeamJoinRequests } from '@/lib/actions/my-reads';
 import { getAvatarUrl } from '@/lib/utils';
 
 
@@ -19,29 +19,18 @@ interface JoinRequest {
   id: string;
   team_id: string;
   status: string;
-  profiles: { full_name?: string; bh_id?: string; avatar_url?: string } | null;
+  profiles: { full_name?: string; bh_id?: string; avatar_url?: string | null } | null;
 }
 
 export default function TeamRequestList({ teamId, onUpdate }: TeamRequestListProps) {
   const [requests, setRequests] = useState<JoinRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const supabase = createClient();
 
   const fetchRequests = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('team_invites')
-        .select(`
-          *,
-          profiles (*)
-        `)
-        .eq('team_id', teamId)
-        .eq('status', 'pending_approval');
-
-      if (error) throw error;
-      setRequests(data || []);
+      setRequests(await getTeamJoinRequests(teamId));
     } catch {
       setError('Could not load join requests. Check your connection and try again.');
     } finally {

@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Heart } from 'lucide-react';
-import { createClient } from '@/utils/supabase';
 import { useAuthUser } from "@/components/auth-user-provider";
 import { cn } from '@/lib/utils';
 import { RoseSpinner } from '@/components/ui/rose-loader';
@@ -19,51 +18,37 @@ export default function LikeButton({ projectId, initialLikes = 0 }: LikeButtonPr
   const [likes, setLikes] = useState(initialLikes);
   const [isLiked, setIsLiked] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [profileUuid, setProfileUuid] = useState<string | null>(null);
-  const supabase = createClient();
   const { user } = useAuthUser();
-
-  // ponytail: Resolve Auth0 sub to profile UUID on mount
-  useEffect(() => {
-    const userId = user?.sub;
-    if (!userId) return;
-    supabase
-      .from('profiles')
-      .select('id')
-      .eq('auth0_user_id', userId)
-      .single()
-      .then(({ data }) => {
-        if (data) setProfileUuid(data.id);
-      });
-  }, [user?.sub]);
+  // A status answer that arrives after a click is older than the click.
+  const toggledRef = useRef(false);
 
   useEffect(() => {
+    if (!user?.sub) {
+      setLoading(false);
+      return;
+    }
     const checkLikeStatus = async () => {
       try {
-        if (!user || !profileUuid) {
-          setLoading(false);
-          return;
+        const res = await fetch(appUrl(`/api/projects/like?project_id=${encodeURIComponent(projectId)}`), {
+          credentials: APP_CREDENTIALS,
+        });
+        if (res.ok) {
+          const liked = ((await res.json()) as { liked?: boolean }).liked === true;
+          if (!toggledRef.current) setIsLiked(liked);
         }
-
-        const { data } = await supabase
-          .from('project_likes')
-          .select('id')
-          .eq('project_id', projectId)
-          .eq('profile_id', profileUuid)
-          .single();
-
-        setIsLiked(!!data);
       } catch (e) {
         logger.error('Error checking like status', e);
       } finally {
         setLoading(false);
       }
     };
+    toggledRef.current = false;
     checkLikeStatus();
-  }, [projectId, profileUuid]);
+  }, [projectId, user?.sub]);
 
   const handleToggle = async () => {
     // ponytail: optimistic UI — update state immediately, revert on failure
+    toggledRef.current = true;
     const prevLiked = isLiked;
     const prevCount = likes;
     setIsLiked(!prevLiked);
