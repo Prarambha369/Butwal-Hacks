@@ -490,6 +490,8 @@ describe("submitProject", () => {
 
     db.maybeSingle.mockResolvedValueOnce({ data: { id: "membership" }, error: null }); // on the team
 
+    db.maybeSingle.mockResolvedValueOnce({ data: { id: "registration" }, error: null }); // registered
+
     const { submitProject } = await import("../projects");
     await submitProject({
       title: "Team Project",

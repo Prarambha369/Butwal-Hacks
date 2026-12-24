@@ -14,3 +14,18 @@ export async function isTeamMember(
     .maybeSingle();
   return !!data;
 }
+
+/** Did this profile register for the event? A project may only be entered into one they did. */
+export async function isRegistered(
+  supabase: ReturnType<typeof createServiceClient>,
+  eventId: string,
+  profileId: string,
+): Promise<boolean> {
+  const { data } = await supabase
+    .from("event_registrations")
+    .select("id")
+    .eq("event_id", eventId)
+    .eq("profile_id", profileId)
+    .maybeSingle();
+  return !!data;
+}

@@ -200,6 +200,40 @@ describe("new projects with a team", () => {
   });
 });
 
+describe("new projects with an event", () => {
+  const submission = {
+    title: "My project",
+    description: "A long enough description",
+    demoUrl: "",
+    githubUrl: "",
+    techStack: ["ts"],
+    eventId: "22222222-2222-4222-8222-222222222222",
+    teamId: null,
+    rulesAccepted: true,
+    publicCodeAttested: true,
+  };
+  const request = () =>
+    new Request("https://x/api/projects", {
+      method: "POST",
+      body: JSON.stringify({ title: "t", description: "d", event_id: "e1", rules_accepted: true, public_code_attested: true }),
+    }) as never;
+
+  it("refuses an event the caller never registered for", async () => {
+    signIn();
+    queue = { profiles: [{ id: "me" }] };
+    await expect(submitProject(submission)).rejects.toThrow("Register for this event");
+    expect((await postProject(request())).status).toBe(403);
+    expect(writes).toEqual([]);
+  });
+
+  it("allows a registered member", async () => {
+    signIn();
+    queue = { profiles: [{ id: "me" }], event_registrations: [{ id: "r" }, { id: "r" }] };
+    await submitProject(submission);
+    expect((await postProject(request())).status).toBeLessThan(300);
+  });
+});
+
 describe("getUnassignedAttendees", () => {
   it("refuses signed out", async () => {
     await expect(getUnassignedAttendees("e")).rejects.toThrow("Unauthorized");

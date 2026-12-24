@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { sanitizeUrl, sanitizeString } from '@/lib/validation';
 import { logger } from '@/lib/logger';
 import { withRateLimit } from '@/lib/rate-limiter';
-import { isTeamMember } from '@/lib/team-membership';
+import { isRegistered, isTeamMember } from '@/lib/team-membership';
 
 
 const createProjectSchema = z.object({
@@ -132,6 +132,10 @@ export const POST = withRateLimit(async (request: Request) => {
     if (!profile) return NextResponse.json({ error: 'Profile not found' }, { status: 400 });
     if (body.team_id && !(await isTeamMember(supabase, body.team_id, profile.id))) {
       return NextResponse.json({ error: 'You are not a member of this team' }, { status: 403 });
+    }
+
+    if (body.event_id && !(await isRegistered(supabase, body.event_id, profile.id))) {
+      return NextResponse.json({ error: 'Register for this event first' }, { status: 403 });
     }
 
     const { error } = await supabase
