@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { cn } from "@/lib/utils";
-import { User, ShieldCheck, CalendarDays, ArrowRight, CheckCircle2, Lock, Loader2, Mail, Send } from "lucide-react";
+import { ArrowRight, CheckCircle2, Lock, Loader2, Mail, Send } from "lucide-react";
 import { toast } from "sonner";
 import { selectRole, requestRoleUpgrade } from "@/lib/actions/role-selection";
 

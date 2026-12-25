@@ -1,7 +1,6 @@
 "use client";
 
 import { Github } from "lucide-react";
-import { ShieldCheck } from "lucide-react";
 
 interface ClaimPageClientProps {
   token: string;
