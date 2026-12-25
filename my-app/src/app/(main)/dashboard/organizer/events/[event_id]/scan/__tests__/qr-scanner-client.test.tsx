@@ -83,7 +83,7 @@ describe("QrScannerClient", () => {
     render(<QrScannerClient eventId="test-event-123" />);
 
     const input = screen.getByPlaceholderText(
-      "Paste registration UUID or BH-ID...",
+      "BH-ID, like BH-26-012",
     );
     expect(input).toBeDefined();
   });
@@ -156,7 +156,7 @@ describe("QrScannerClient", () => {
       render(<QrScannerClient eventId="test-event-123" />);
 
       const input = screen.getByPlaceholderText(
-        "Paste registration UUID or BH-ID...",
+        "BH-ID, like BH-26-012",
       );
       fireEvent.change(input, { target: { value: "test-uuid" } });
 
@@ -174,7 +174,7 @@ describe("QrScannerClient", () => {
       render(<QrScannerClient eventId="test-event-123" />);
 
       const input = screen.getByPlaceholderText(
-        "Paste registration UUID or BH-ID...",
+        "BH-ID, like BH-26-012",
       );
       fireEvent.change(input, {
         target: { value: "123e4567-e89b-12d3-a456-426614174000" },
@@ -204,7 +204,7 @@ describe("QrScannerClient", () => {
       });
       render(<QrScannerClient eventId="test-event-123" />);
 
-      fireEvent.change(screen.getByPlaceholderText("Paste registration UUID or BH-ID..."), {
+      fireEvent.change(screen.getByPlaceholderText("BH-ID, like BH-26-012"), {
         target: { value: "bh-26-012" },
       });
       fireEvent.click(screen.getByText("Check In"));
@@ -227,7 +227,7 @@ describe("QrScannerClient", () => {
       render(<QrScannerClient eventId="test-event-123" />);
 
       const input = screen.getByPlaceholderText(
-        "Paste registration UUID or BH-ID...",
+        "BH-ID, like BH-26-012",
       );
       fireEvent.change(input, {
         target: { value: "123e4567-e89b-12d3-a456-426614174000" },
@@ -258,7 +258,7 @@ describe("QrScannerClient", () => {
       render(<QrScannerClient eventId="test-event-123" />);
 
       const input = screen.getByPlaceholderText(
-        "Paste registration UUID or BH-ID...",
+        "BH-ID, like BH-26-012",
       );
       fireEvent.change(input, {
         target: { value: "123e4567-e89b-12d3-a456-426614174000" },

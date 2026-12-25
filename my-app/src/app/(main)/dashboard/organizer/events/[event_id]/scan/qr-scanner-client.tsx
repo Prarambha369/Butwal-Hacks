@@ -365,7 +365,7 @@ export function QrScannerClient({ eventId }: QrScannerClientProps) {
             onKeyDown={(e) => {
               if (e.key === "Enter") handleManualCheckin();
             }}
-            placeholder="Paste registration UUID or BH-ID..."
+            placeholder="BH-ID, like BH-26-012"
             className="w-full min-w-0 sm:w-auto sm:flex-1 bg-background/50 border border-border/30 rounded-lg px-4 py-3 outline-none text-sm font-mono transition-all focus:border-primary-red/50 focus:ring-2 focus:ring-primary-red/20"
           />
           <button
