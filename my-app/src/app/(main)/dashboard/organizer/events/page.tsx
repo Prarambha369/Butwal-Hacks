@@ -52,7 +52,7 @@ export default async function OrganizerEventsPage() {
           events.map((event) => (
             <div key={event.id} className="bh-card p-6 space-y-6 hover:border-primary-red/30 transition-all group">
               <div className="flex items-start justify-between">
-                <span className={`text-xs font-bold ${event.is_published ? 'bg-primary-red/10 text-primary-red border border-primary-red/20' : 'bg-surface-hover text-muted-foreground border border-border'}`}>
+                <span className={`text-xs font-bold ${event.is_published ? 'text-primary-red' : 'text-muted-foreground'}`}>
                   {event.is_published ? 'Published' : 'Draft'}
                 </span>
               </div>

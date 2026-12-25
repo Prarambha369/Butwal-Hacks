@@ -119,9 +119,9 @@ function CalendarGrid({ events }: { events: EventItem[] }) {
 
 function StatusBadge({ status }: { status: EventItem["status"] }) {
   const styles = {
-    upcoming: "bg-status-blue/10 text-status-blue border-status-blue/20",
-    live: "bg-status-green/10 text-status-green border-status-green/20",
-    completed: "bg-muted/10 text-muted-foreground border-border",
+    upcoming: "text-status-blue",
+    live: "text-status-green",
+    completed: "text-muted-foreground",
   };
   const labels = { upcoming: "Upcoming", live: "Live", completed: "Completed" };
   return (

@@ -20,10 +20,10 @@ export interface ConductReport {
 }
 
 const STATUS_STYLES: Record<ConductReport["status"], string> = {
-  open: "bg-status-orange/15 text-status-orange border-status-orange/30",
-  under_review: "bg-status-blue/15 text-status-blue border-status-blue/30",
-  resolved: "bg-status-green/15 text-status-green border-status-green/30",
-  dismissed: "bg-surface-hover text-muted-foreground border-border",
+  open: "text-status-orange",
+  under_review: "text-status-blue",
+  resolved: "text-status-green",
+  dismissed: "text-muted-foreground",
 };
 
 const STATUS_LABELS: Record<ConductReport["status"], string> = {

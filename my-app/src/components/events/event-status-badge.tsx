@@ -2,10 +2,10 @@ import { PHASE_LABEL, type EventPhase } from "@/lib/event-status";
 import { cn } from "@/lib/utils";
 
 const STYLE: Record<EventPhase, string> = {
-  open: "border-status-green/30 bg-status-green/10 text-status-green",
-  "closing-soon": "border-status-orange/30 bg-status-orange/10 text-status-orange",
-  live: "border-primary-red/30 bg-primary-red/10 text-primary-red",
-  past: "border-border bg-surface-hover text-muted-foreground",
+  open: "text-status-green",
+  "closing-soon": "text-status-orange",
+  live: "text-primary-red",
+  past: "text-muted-foreground",
 };
 
 const DOT: Record<EventPhase, string> = {

@@ -31,7 +31,7 @@ export function ClaimPageClient({
           </p>
         )}
         <div className="mt-4">
-          <span className="inline-block text-xs font-bold text-primary-red">
+          <span className="inline-block text-xs font-bold capitalize text-primary-red">
             {markerType.replace(/_/g, " ")}
           </span>
         </div>

@@ -257,12 +257,12 @@ export function ToolGuideSection() {
                                 <span className={cn(
                                   "text-xs font-bold shrink-0",
                                   tool.badge === "New"
-                                    ? "bg-primary-red/10 text-primary-red"
+                                    ? "text-primary-red"
                                     : tool.badge === "AI"
-                                    ? "bg-status-blue/10 text-status-blue"
+                                    ? "text-status-blue"
                                     : tool.badge === "Verified"
-                                    ? "bg-status-green/10 text-status-green"
-                                    : "bg-surface-hover text-muted-foreground"
+                                    ? "text-status-green"
+                                    : "text-muted-foreground"
                                 )}>
                                   {tool.badge}
                                 </span>

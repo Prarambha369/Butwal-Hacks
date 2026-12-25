@@ -221,8 +221,8 @@ export default function TrustOverridePanel({ markers }: TrustOverridePanelProps)
                       className={cn(
                         "inline-flex items-center gap-1 text-xs font-bold",
                         marker.is_revoked
-                          ? "bg-primary-red/10 border-primary-red/30 text-primary-red line-through"
-                          : "bg-status-green/10 border-status-green/30 text-status-green"
+                          ? "text-primary-red line-through"
+                          : "text-status-green"
                       )}
                     >
                       <span

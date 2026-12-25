@@ -15,19 +15,19 @@ function CertificateCard({ cert }: CertificateCardProps) {
   const statusConfig = {
     Verified: {
       label: 'Verified',
-      color: 'text-primary-red bg-primary-red/10 border-primary-red/20',
+      color: 'text-primary-red',
       icon: <CheckCircle2 size={12} strokeWidth={3} />,
       watermark: 'Verified',
     },
     NotVerified: {
       label: 'Pending',
-      color: 'text-status-yellow bg-status-yellow/10 border-status-yellow/20',
+      color: 'text-status-yellow',
       icon: <AlertCircle size={12} strokeWidth={3} />,
       watermark: 'Pending',
     },
     UnknownSource: {
       label: 'Unverified',
-      color: 'text-muted-foreground bg-surface-hover border-border',
+      color: 'text-muted-foreground',
       icon: <HelpCircle size={12} strokeWidth={3} />,
       watermark: 'Unknown',
     },

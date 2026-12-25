@@ -169,7 +169,7 @@ export default async function EventsPage() {
                 prefetch={false}
                 className="group flex flex-col rounded-xl border border-border bg-surface p-5 transition-colors hover:border-primary-red/40"
               >
-                <span className="w-fit text-xs font-bold text-status-blue">
+                <span className="w-fit text-xs font-bold capitalize text-status-blue">
                   {initiative.status}
                 </span>
                 <h3 className="mt-3 text-base font-bold text-primary">{initiative.name}</h3>

@@ -259,7 +259,7 @@ export default function ProjectGrid() {
                       )}
                     </div>
                     {/* Liked count badge on image */}
-                    <div className="absolute bottom-3 right-3 text-primary text-xs font-medium flex items-center gap-1">
+                    <div className="absolute bottom-3 right-3 rounded-md bg-black/70 px-2 py-1 text-white text-xs font-medium flex items-center gap-1">
                       <Heart className="w-3 h-3 text-primary-red fill-red-500" />
                       {likeCount}
                     </div>

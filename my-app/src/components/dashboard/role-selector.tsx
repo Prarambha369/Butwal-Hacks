@@ -358,10 +358,7 @@ export function RoleSelector({ email, emailVerified, requestOnly }: RoleSelector
                   <Lock className="w-3.5 h-3.5 text-muted-foreground" />
                 )}
                 {needsRequest && (
-                  <span className={cn(
-                    "text-xs font-bold",
-                    "bg-status-blue/10 text-status-blue"
-                  )}>
+                  <span className="text-xs font-bold text-status-blue">
                     Request
                   </span>
                 )}
