@@ -126,6 +126,7 @@ export function IssueMarkerForm({ events, eventOptional }: IssueMarkerFormProps)
           type="text"
           required
           minLength={2}
+          maxLength={200}
           placeholder="e.g. Community Pillar, Hackathon Winner, Top Mentor"
           className="bh-input"
           disabled={isSubmitting}
@@ -141,6 +142,7 @@ export function IssueMarkerForm({ events, eventOptional }: IssueMarkerFormProps)
           name="description"
           required
           minLength={5}
+          maxLength={2000}
           rows={4}
           className="bh-textarea"
           placeholder="Describe why this marker is being issued and what the recipient did..."

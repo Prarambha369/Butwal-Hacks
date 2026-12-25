@@ -41,6 +41,12 @@ it("shows the reason when the server refuses", async () => {
   expect(await screen.findByText("Forbidden: not your event")).toBeTruthy();
 });
 
+it("stops at the lengths the route accepts", () => {
+  const { container } = render(<IssueMarkerForm events={events} eventOptional={false} />);
+  expect(container.querySelector("[name=title]")!.getAttribute("maxlength")).toBe("200");
+  expect(container.querySelector("textarea")!.getAttribute("maxlength")).toBe("2000");
+});
+
 it("offers no form to an organizer without events", () => {
   const { container } = render(<IssueMarkerForm events={[]} eventOptional={false} />);
   expect(container.querySelector("form")).toBeNull();

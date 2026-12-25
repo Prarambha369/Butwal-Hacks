@@ -72,6 +72,7 @@ describe("getProjectDetails", () => {
   it("returns null for an unknown project and for an address that is not an id", async () => {
     expect((await load({ data: null, error: null })).result).toBeNull();
     expect((await load({ data: null, error: { code: "22P02" } })).result).toBeNull();
+    expect((await load({ data: null, error: { code: "SUPABASE_NOT_CONFIGURED" } })).result).toBeNull();
   });
 
   it("throws on any other database error, so a 404 is not cached", async () => {

@@ -26,9 +26,10 @@ export async function getProjectDetails(id: string) {
     .eq('id', id)
     .maybeSingle();
 
-  // 22P02: the address does not hold an id at all. Any other error is ours, and
-  // must not be cached as "Page not found".
-  if (error && error.code !== "22P02") throw error;
+  // 22P02: the address does not hold an id at all. The other code is a build or
+  // preview without database keys. Any other error is a real failure, and must
+  // not be cached as "Page not found".
+  if (error && !["22P02", "SUPABASE_NOT_CONFIGURED"].includes(error.code)) throw error;
   if (!data) return null;
 
   const { profiles, teams, events, ...project } = data as unknown as ProjectRow;
