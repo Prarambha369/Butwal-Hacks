@@ -1,117 +1,179 @@
 /**
- * Built-in Butwal Hacks knowledge for MrBallu.
+ * Butwal Hacks knowledge for MrBallu: the one place these facts are written.
  *
- * Why this exists: the chat route used to know nothing except what vector
- * retrieval returned, and the knowledge base (`knowledge_embeddings`) is only
- * filled by the manual `npm run seed:kb` step. Where that step has not run, the
- * table is empty, every question about the organisation retrieves nothing, and
- * "What is Butwal Hacks?" got the canned "I couldn't find anything" refusal.
+ * All of it goes into every grounded prompt. It is small, and picking entries
+ * by keyword missed misspellings, follow-ups and Nepali.
  *
- * So a small, curated set of facts ships with the code:
- * - `ORG_OVERVIEW` goes into every system prompt, so the most basic question
- *   about the organisation can always be answered.
- * - `ORG_DOCS` is matched by keyword when vector search finds nothing (or is
- *   unavailable), so "how do I join" and "upcoming events" still get grounded.
- *
- * Every sentence here is taken from copy the site already publishes —
- * `knowledge/org-facts.md` (the curated facts the seed script embeds), the
- * About page, the Join page, the Events page and the Chapters page. Nothing is
- * invented. When that copy changes, change this file in the same PR; the
- * drift test in `__tests__/org-knowledge.test.ts` checks the key claims still
- * appear in `knowledge/org-facts.md`.
+ * This is public text. Each entry names its source: a published page, a
+ * published policy, or the owner. Do not add anything without one.
  */
 
 export const ORG_OVERVIEW = [
-  "Butwal Hacks is a youth-led, student-run technology initiative based in Butwal, Rupandehi District, Lumbini Province, Nepal. It is a nonprofit initiative.",
-  "It runs free hackathons, workshops, and project-based learning programmes for students across Lumbini Province. No fees, and no prior experience is required.",
-  "Mission: give every young technologist in Nepal a way to prove what they can build — a verified identity, a portfolio they own, and a community that shows up.",
-  "How it works: student-run (students organise the events, build the projects and teach each other); community-funded (there are no salaries; event money pays for venue, food, prizes and learning, and anything left over is saved for the next event and small costs like printing); build-first (every event ends with something real participants can show). The platform's code is open source on GitHub.",
+  "Butwal Hacks is a youth-led, student-run technology initiative based in Butwal, Rupandehi District, Lumbini Province, Nepal.",
+  "It is a nonprofit; formal registration in Nepal is underway.",
+  "It runs free hackathons, workshops, and project-based learning programmes for students. No participation fees, and no prior experience is required.",
+  "Mission: give every young technologist in Nepal a way to prove what they can build: a verified identity, a portfolio they own, and a community that shows up.",
+  "Students organise the events, build the projects and teach each other. There are no salaries. Money left after an event is kept as a reserve for the next one.",
+  "The platform's code is open source on GitHub.",
   "Website: https://butwalhacks.com",
 ].join("\n");
 
 export interface OrgDoc {
-  id: "founders" | "events" | "join" | "chapters" | "support";
-  /** Lower-case substrings; a doc matches when any of them appears in the question. */
-  keywords: readonly string[];
+  id: string;
+  source: string;
   content: string;
 }
 
 export const ORG_DOCS: readonly OrgDoc[] = [
   {
-    id: "founders",
-    keywords: ["founder", "founded", "co-founder", "who started", "who runs", "history of", "timeline", "daydream", "hackday", "gemini", "mlh", "police", "first event", "past event"],
+    id: "about",
+    source: "/about, home FAQ, owner",
     content: [
-      "Founders: Prarambha Bashyal founded Butwal Hacks in March 2025; Rabin Chudali and Hardik Chapagain later joined as co-founders.",
-      "In October 2025 the team moved from planning into full in-field operations.",
-      "First event: Daydream Butwal, the flagship hackathon, held October 10–12, 2025 at Arambha Resort, Butwal.",
-      "Second event: HackDay Gemini, January 2026, in partnership with MLH (Major League Hacking), in Butwal.",
-      "The Lumbini Province Police approached Butwal Hacks to help host a hackathon; Butwal Hacks team members served as organisers of Nepal's first government-led hackathon.",
+      "Butwal Hacks is a youth-led, student-run nonprofit in Butwal, Nepal that runs free hackathons, workshops and project-based learning for students.",
+      "Is it registered? Formal registration in Nepal is underway.",
     ].join("\n"),
   },
   {
-    id: "events",
-    keywords: ["event", "hackathon", "workshop", "meetup", "upcoming"],
+    id: "founders",
+    source: "/about, owner",
     content: [
-      "Butwal Hacks runs free student hackathons, workshops, and meetups in Butwal, Lumbini Province, Nepal — each open to beginners with no registration fee.",
-      "Upcoming and past events are listed at https://butwalhacks.com/events, each with its own registration link.",
+      "Prarambha Bashyal founded Butwal Hacks in 2025. Rabin Chudali and Hardik Chapagain later joined as co-founders.",
+    ].join("\n"),
+  },
+  {
+    id: "history",
+    source: "/about, /events, /partners/major-league-hacking",
+    content: [
+      "First event: Daydream Butwal, a hackathon on 10-12 October 2025 at Arambha Resort, Butwal.",
+      "Then HackDay Butwal on 17 January 2026 at Lumbini World School: a free, beginner-friendly one-day hackathon and an official MLH (Major League Hacking) Member Event, with Google Gemini as main event partner. Teams submitted 16 projects.",
+    ].join("\n"),
+  },
+  {
+    id: "police",
+    source: "/partners/lumbini-province-police, owner",
+    content: [
+      "The Lumbini Province Police personally invited Prarambha Bashyal and Rabin Chudali onto the core organising team of Hack4Safety, a police event with organisers from several groups.",
+      "That invitation was to the two of them personally. Hack4Safety is the police's own event, and the police do not sponsor or partner with Butwal Hacks. The website lists them as a collaborator.",
+    ].join("\n"),
+  },
+  {
+    id: "hack-club",
+    source: "owner",
+    content: [
+      "Hack Club Butwal was a separate club, not Butwal Hacks, and it has since disbanded.",
     ].join("\n"),
   },
   {
     id: "join",
-    keywords: ["join", "register", "registration", "sign up", "signup", "apply", "participate", "get involved", "involved", "attend", "beginner", "member", "volunteer", "team"],
+    source: "/join",
     content: [
-      "Joining a hackathon takes three steps: pick an upcoming event on https://butwalhacks.com/events, register through its registration link, and show up.",
-      "Events are free for everyone — no registration fee, and the essentials are provided: venue, internet, mentorship, and food. No prior coding experience is needed; mentors are on site to help with a first build.",
-      "Come solo or with friends. Team matching happens at registration and again on event day, pairing participants by skills and interests.",
+      "To join a hackathon: pick an upcoming event on https://butwalhacks.com/events, register through its registration link, and show up.",
+      "No prior coding experience is needed; mentors are there to help with a first build.",
+      "Come solo or with friends. Team rules can differ per event, so check the event page.",
       "Full guide: https://butwalhacks.com/join",
     ].join("\n"),
   },
   {
+    id: "cost",
+    source: "/join, /events/cyberutsav-lumbini",
+    content: [
+      "Butwal Hacks events are free: there is no registration fee. CyberUtsav Lumbini is also free.",
+    ].join("\n"),
+  },
+  {
+    id: "eligibility",
+    source: "/policies/hackathon-rules, /events/cyberutsav-lumbini",
+    content: [
+      "Butwal Hacks hackathon rules: you must be at least 13, and anyone aged 13 to 17 needs a parent or guardian's consent, which the event organiser collects. Participants are mainly students, including people who graduated in the last 12 months. Organisers, volunteers, judges and sponsors may not compete.",
+      "An event's own announcement can set different rules. CyberUtsav Lumbini is for high school, A-Levels students and recent graduates, in teams of 3.",
+      "Rules: https://butwalhacks.com/policies/hackathon-rules",
+    ].join("\n"),
+  },
+  {
+    id: "events",
+    source: "/events",
+    content: [
+      "Butwal Hacks runs free student hackathons, workshops and meetups in Lumbini Province.",
+      "Upcoming and past events are listed at https://butwalhacks.com/events, each with its own registration link.",
+    ].join("\n"),
+  },
+  {
+    id: "cyberutsav",
+    source: "/events/cyberutsav-lumbini, owner",
+    content: [
+      "CyberUtsav Lumbini is a free 3-day student hackathon on 15-17 January 2027 (9 AM to 6 PM Nepal time), co-hosted by Butwal Hacks. It is the Lumbini chapter of the CyberUtsav series.",
+      "Venue: Lumbini World School, Tillottama-13, Madhawaliya, Butwal. Up to 150 participants, teams of 3, for high school, A-Levels students and recent graduates.",
+      "Register at https://registration.cyberutsav.com/butwal. Bring your laptop, charger and basic essentials.",
+      "Whether meals are provided to participants has not been announced. To check, email contact@butwalhacks.com.",
+      "Format: online workshops, then the Butwal round where teams build and pitch to a jury, then the Grand Finale in Kathmandu. Tracks: Cybersecurity, AI/ML, IoT and Hardware, Web Development, Social Impact, Open Innovation.",
+      "The Butwal event is a selection round: exactly 1 team, the winning team, goes to the Grand Finale in Kathmandu. Prizes are awarded at the Grand Finale, not in Butwal.",
+      "Details: https://butwalhacks.com/events/cyberutsav-lumbini",
+    ].join("\n"),
+  },
+  {
+    id: "certificates",
+    source: "home page, /credentials, certificate pages",
+    content: [
+      "Butwal Hacks issues signed certificates that anyone can check, using the verification link or ID on the certificate. They show on your public Hacker ID profile.",
+      "To ask whether a particular event gives certificates, email contact@butwalhacks.com.",
+      "If a certificate you expect is missing or wrong, email contact@butwalhacks.com.",
+    ].join("\n"),
+  },
+  {
     id: "chapters",
-    keywords: ["chapter", "school", "college", "campus", "club"],
-    content:
-      "Butwal Hacks school chapters are being set up across Lumbini Province. The chapter directory and application flow are still being built, so there is no list of chapters yet. Details: https://butwalhacks.com/chapters",
+    source: "owner",
+    content: [
+      "Butwal Hacks has no chapters, at any school or college, and you cannot start one.",
+      "To take part, join an event: https://butwalhacks.com/events. How to join: https://butwalhacks.com/join",
+    ].join("\n"),
   },
   {
     id: "support",
-    keywords: ["sponsor", "partner", "donat", "fund", "support", "money", "open collective", "contribut"],
+    source: "/partners, /support, owner",
     content: [
-      "Butwal Hacks is looking for sponsors for CyberUtsav 3.0 Lumbini, a free 3-day student hackathon on 15–17 January 2027 at Lumbini World School, Butwal. Food for the three days is the biggest need; cash, prizes, printing, internet and mentors help too.",
-      "To get the sponsor proposal, email sponsor@butwalhacks.com. Details: https://butwalhacks.com/partners",
-      "Butwal Hacks is community-funded. There are no salaries. Event money pays for venue, food, prizes and learning, and anything left over is saved for the next event and small costs like printing.",
+      "Butwal Hacks is looking for sponsors for CyberUtsav Lumbini (15-17 January 2027). Sponsors can give cash, prizes or services such as printing, internet or mentors.",
+      "Butwal Hacks does not ask sponsors for food, meals, catering or drinks.",
+      "Email sponsor@butwalhacks.com and the team will send you the sponsor proposal. Sponsors get their brand shown at the event and on social media.",
+      "There are no salaries. Money goes to running events, and anything left over is kept as a reserve for the next one.",
+      "Supporters and collaborators are listed at https://butwalhacks.com/partners",
+    ].join("\n"),
+  },
+  {
+    id: "volunteer",
+    source: "/contact, home FAQ",
+    content: [
+      "You can volunteer by mentoring, helping organise events, or contributing code on GitHub.",
+      "Use the contact form at https://butwalhacks.com/contact (topic: Volunteering) and say what you are good at and how much time you can give.",
+    ].join("\n"),
+  },
+  {
+    id: "account",
+    source: "/contact, /policies/privacy",
+    content: [
+      "Sign-in and your dashboard are on https://app.butwalhacks.com.",
+      "If you cannot sign in or something is wrong with your account, email contact@butwalhacks.com.",
+      "To see, correct or delete your personal data, email tech@butwalhacks.com. Never send your password to anyone.",
+      "Privacy Policy: https://butwalhacks.com/policies/privacy",
+    ].join("\n"),
+  },
+  {
+    id: "safety",
+    source: "/policies/code-of-conduct, /policies/cheating-response, /contact",
+    content: [
+      "Every event and online space follows the Code of Conduct: https://butwalhacks.com/policies/code-of-conduct",
+      "Report harassment, bad behaviour or suspected cheating to conduct@butwalhacks.com. Reports are handled discreetly and you can ask to stay anonymous. Please do not accuse anyone publicly.",
+      "Participants aged 13 to 17 need a parent or guardian's consent.",
+      "Report security problems to tech@butwalhacks.com.",
+    ].join("\n"),
+  },
+  {
+    id: "contact",
+    source: "/contact, site footer",
+    content: [
+      "General questions, sponsorship and press: contact@butwalhacks.com, or the form at https://butwalhacks.com/contact",
+      "Privacy, data requests and security: tech@butwalhacks.com. Code of conduct and cheating reports: conduct@butwalhacks.com.",
+      "Butwal Hacks has no office; the team meets at events across Rupandehi and Lumbini Province.",
+      "Social: https://www.instagram.com/butwalhacks/ and https://www.linkedin.com/company/butwalhacks/",
     ].join("\n"),
   },
 ];
-
-/**
- * Questions that ask about the organisation as a whole ("what is Butwal
- * Hacks?", "tell me about Butwal Hacks"). They are answered from ORG_OVERVIEW,
- * so they count as a match even though no ORG_DOCS entry is about them.
- *
- * Merely naming the organisation is not enough: "what does Butwal Hacks'
- * privacy policy say about cookies?" is not answered by the overview, and must
- * still reach the no-match refusal when retrieval finds nothing.
- */
-const ORG_NAME = String.raw`(butwal\s*hacks?|you\s+guys|your\s+(org|organi[sz]ation|community))`;
-const OVERVIEW_PATTERNS: readonly RegExp[] = [
-  new RegExp(String.raw`^${ORG_NAME}[\s!.?]*$`),
-  new RegExp(String.raw`\b(what|who)('s|\s+is|\s+are)\s+(the\s+)?${ORG_NAME}[\s!.?]*$`),
-  new RegExp(String.raw`\b(tell\s+me\s+(more\s+)?about|about|explain|describe)\s+${ORG_NAME}[\s!.?]*$`),
-  new RegExp(String.raw`\bwhat\s+(does|do)\s+${ORG_NAME}\s+do\b`),
-  new RegExp(String.raw`\b${ORG_NAME}('s|’s)?\s+(mission|purpose|goal|vision|values)\b`),
-  /\bwhat('s|\s+is)\s+(the|your)\s+(mission|purpose)\b/,
-];
-
-export interface KeywordMatch {
-  /** The question asks about the organisation itself. */
-  overview: boolean;
-  docs: OrgDoc[];
-}
-
-/** Match a question against the built-in knowledge. Deterministic and offline. */
-export function matchOrgKnowledge(question: string): KeywordMatch {
-  const text = question.toLowerCase();
-  const docs = ORG_DOCS.filter((doc) => doc.keywords.some((k) => text.includes(k)));
-  const overview = OVERVIEW_PATTERNS.some((p) => p.test(text));
-  return { overview, docs };
-}

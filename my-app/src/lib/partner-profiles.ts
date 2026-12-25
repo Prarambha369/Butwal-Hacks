@@ -11,7 +11,7 @@
  * and on the HackDay event page.
  *
  * Facts only. Every claim is backed by this repository (lib/content.ts, the
- * event share banners, knowledge/org-facts.md, policies/), by the HackDay repo
+ * event share banners, lib/ai/org-knowledge.ts, policies/), by the HackDay repo
  * (sponsors.ts, prizes.ts, judging.ts, event.ts), or by the owner's notes.
  * What we cannot verify is a short neutral sentence plus a `todo` entry and a
  * `TODO(owner)` comment, so the owner can supply the detail. Never fill a gap
