@@ -1,6 +1,6 @@
 import { createServiceClient } from "@/utils/supabase"
 import { notFound } from "next/navigation"
-import { GraduationCap, Users } from "lucide-react"
+import { Users } from "lucide-react"
 import { TeamFormationClient } from "./team-formation-client"
 import { getEventTeams, getUnassignedAttendees } from "@/lib/actions/teams"
 import type { Metadata } from "next"
@@ -42,9 +42,6 @@ export default async function EventTeamsPage({
         <div className="flex items-center justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-3 mt-1">
-              <div className="w-10 h-10 rounded-xl bg-primary-red/10 flex items-center justify-center">
-                <GraduationCap className="w-5 h-5 text-primary-red" />
-              </div>
               <div>
                 <h1 className="text-2xl font-bold text-primary tracking-tight">Team Formation</h1>
                 <p className="text-sm text-muted-foreground">{event.title}</p>

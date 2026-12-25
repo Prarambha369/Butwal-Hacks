@@ -1,6 +1,6 @@
 import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from '@/utils/supabase';
-import { Trophy, Star, Zap, Lock, Award } from 'lucide-react';
+import { Trophy, Star, Zap, Lock } from 'lucide-react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { buildPageMetadata } from "@/lib/seo"
 
@@ -81,7 +81,6 @@ export default async function AchievementsPage() {
         </div>
       ) : (
         <EmptyState
-          icon={<Award className="w-12 h-12" />}
           mascot="calm-neutral"
           title="No achievements yet"
           description="Start building to unlock achievements. Submit your first project, join a team, and earn trust markers."

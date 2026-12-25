@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Building2, ArrowRight, MapPin, Hash } from "lucide-react";
+import { ArrowRight, MapPin, Hash } from "lucide-react";
 import { createServiceClient } from "@/utils/supabase";
 
 interface SponsorRow {
@@ -36,11 +36,7 @@ export default async function SponsorsSection() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary">
-              <Building2 className="h-3.5 w-3.5" />
-              Our Sponsors
-            </p>
-            <h2 className="mt-2 text-4xl font-bold font-heading tracking-tight text-primary">
+            <h2 className="text-4xl font-bold font-heading tracking-tight text-primary">
               Backed by organizations that believe in Nepali builders
             </h2>
           </div>
@@ -72,7 +68,7 @@ function SponsorCard({ sponsor }: { sponsor: SponsorRow }) {
     >
       {/* Logo */}
       <div className="flex items-center gap-3">
-        {sponsor.company_logo_url ? (
+        {sponsor.company_logo_url && (
           <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-surface flex-shrink-0 ring-1 ring-border">
             <Image
               src={sponsor.company_logo_url}
@@ -80,10 +76,6 @@ function SponsorCard({ sponsor }: { sponsor: SponsorRow }) {
               fill
               className="object-contain"
             />
-          </div>
-        ) : (
-          <div className="w-12 h-12 rounded-xl bg-surface/60 flex items-center justify-center flex-shrink-0 ring-1 ring-border">
-            <Building2 className="w-5 h-5 text-muted-foreground" />
           </div>
         )}
         <div className="min-w-0">

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ShieldCheck, X } from "lucide-react";
+import { X } from "lucide-react";
 
 import { RoseSpinner } from "@/components/ui/rose-loader";
 
@@ -55,9 +55,6 @@ export default function RegistrationConsentModal({
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="p-2.5 rounded-lg bg-primary-red/10 text-primary-red">
-              <ShieldCheck className="w-5 h-5" />
-            </span>
             <div>
               <h3 id="registration-consent-title" className="text-xl font-bold text-primary">
                 Before you register

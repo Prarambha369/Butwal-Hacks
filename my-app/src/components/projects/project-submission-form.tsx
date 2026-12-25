@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Send, Github, ExternalLink, Code2, Image as ImageIcon, Calendar, Tags, Sparkles, Loader2, Trophy, Video, AlignLeft } from 'lucide-react';
+import { Send, Github, ExternalLink, Image as ImageIcon, Calendar, Tags, Sparkles, Loader2, Trophy, Video, AlignLeft } from 'lucide-react';
 import { RoseSpinner } from '@/components/ui/rose-loader';
 import { submitProject } from '@/lib/actions/projects';
 import { toast } from 'sonner';
@@ -149,9 +149,6 @@ export default function ProjectSubmissionForm() {
     <div className="w-full max-w-2xl mx-auto">
       <div className="bh-card p-8 shadow-2xl animate-[fadeInUp_0.4s_ease-out]">
         <div className="flex items-center gap-3 mb-8">
-          <div className="p-3 rounded-lg bg-bh-red-action text-white">
-            <Code2 className="w-6 h-6" />
-          </div>
           <div>
             <h2 className="text-2xl font-bold text-primary">Submit Your Project</h2>
             <p className="text-sm text-muted-foreground">Show the community what you&apos;ve built.</p>

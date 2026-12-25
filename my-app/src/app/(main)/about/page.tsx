@@ -101,8 +101,7 @@ export default function AboutPage() {
           underline motif, no arrows. */}
       <section id="philosophy" aria-labelledby="philosophy-heading" className="border-y border-border bg-surface scroll-mt-20">
         <div className="mx-auto max-w-3xl px-4 py-16 sm:py-20">
-          <p className="text-xs font-mono uppercase tracking-[0.18em] text-primary-red">Our philosophy</p>
-          <h2 id="philosophy-heading" className="mt-4 text-3xl sm:text-4xl font-bold font-heading tracking-tight text-primary">
+          <h2 id="philosophy-heading" className="text-3xl sm:text-4xl font-bold font-heading tracking-tight text-primary">
             The definition of us
           </h2>
           <ol className="mt-10 space-y-10">

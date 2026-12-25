@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ImageOff } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 /**
  * Neutral 404 for a gallery photo.
@@ -12,9 +12,6 @@ export default function GalleryPhotoNotFound() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center px-4 pt-24 pb-16">
       <div className="bh-card w-full max-w-md p-8 text-center space-y-4">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-surface-hover">
-          <ImageOff className="h-7 w-7 text-muted-foreground" aria-hidden="true" />
-        </div>
         <h1 className="text-2xl font-bold text-primary">
           This photo isn&apos;t available
         </h1>

@@ -37,7 +37,7 @@ export function ClaimPageClient({
           </p>
         )}
         <div className="mt-4">
-          <span className="inline-block px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary-red/10 text-primary-red border border-primary-red/30">
+          <span className="inline-block text-xs font-bold text-primary-red">
             {markerType.replace(/_/g, " ")}
           </span>
         </div>

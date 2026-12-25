@@ -46,10 +46,10 @@ export default function SupportPage() {
       <section className="border-b border-border px-4 py-14 sm:py-16">
         <div className="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-[1.05fr_1fr]">
           <div>
-            <p className="inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
+            <p className="inline-flex text-xs font-semibold text-primary">
               Sponsors wanted: CyberUtsav 3.0 Lumbini
             </p>
-            <h1 className="mt-5 text-5xl font-bold font-heading leading-[0.95] tracking-tight text-primary sm:text-6xl">
+            <h1 className="mt-3 text-5xl font-bold font-heading leading-[0.95] tracking-tight text-primary sm:text-6xl">
               Sponsor <span className="text-primary">Student Builders</span> in Nepal
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-secondary sm:text-lg">

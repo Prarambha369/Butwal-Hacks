@@ -5,7 +5,6 @@ import { ChevronDown } from "lucide-react";
 import { useLanguage } from "@/components/language-provider";
 import { t } from "@/lib/i18n";
 import { homeFaqEntries } from "@/lib/home-faq";
-import SectionEyebrow from "@/components/section-eyebrow";
 
 const faqs = homeFaqEntries;
 
@@ -21,9 +20,6 @@ export default function NonProfitFAQ() {
     <section aria-labelledby="faq-heading" className="py-16 md:py-24 bg-background border-b border-border">
       <div className="mx-auto max-w-3xl px-4">
         <div className="text-center mb-12">
-          <div className="mb-4">
-            <SectionEyebrow text={t('home.faq.badge', locale)} />
-          </div>
           <h2 id="faq-heading" className="text-3xl md:text-5xl font-bold text-primary tracking-tight leading-[1.05] text-balance">
             {t('home.faq.title', locale)}
           </h2>

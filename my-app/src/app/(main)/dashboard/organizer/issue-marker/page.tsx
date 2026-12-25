@@ -1,8 +1,6 @@
 import React from "react";
 import { auth0 } from "@/lib/auth0";
 import { redirect } from "next/navigation";
-import { AlertCircle } from "lucide-react";
-import { SectionHeading } from "@/components/ui/section-heading";
 import { IssueMarkerForm } from "@/components/dashboard/organizer/issue-marker-form";
 import { buildPageMetadata } from "@/lib/seo"
 import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access";
@@ -50,9 +48,7 @@ export default async function IssueMarkerPage() {
 
         <div className="space-y-6">
           <div className="bh-card p-6 space-y-4">
-            <SectionHeading variant="icon" icon={<AlertCircle size={20} />} color="yellow" as="h3">
-              Marker Guidelines
-            </SectionHeading>
+            <h2 className="text-base font-bold text-primary">Marker Guidelines</h2>
             <ul className="text-xs text-muted-foreground space-y-3">
               <li className="flex gap-2">
                 <span className="text-status-yellow">•</span>

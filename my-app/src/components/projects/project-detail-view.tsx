@@ -1,8 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Image from 'next/image';
-import { Github, ExternalLink, Heart, Calendar, Users, Code2, ArrowLeft, Trophy, Video } from 'lucide-react';
+import { Heart, Calendar, Users, Code2, ArrowLeft, Trophy } from 'lucide-react';
 import Link from 'next/link';
-
 
 import { cloudinaryUrl } from '@/lib/utils';
 import { formatDualDate } from '@/lib/nepali-date';
@@ -49,11 +48,11 @@ export default function ProjectDetailView({ project }: ProjectDetailProps) {
             {project.title}
           </h1>
           <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-surface-hover border border-border text-primary text-xs font-medium">
+            <div className="flex items-center gap-2 text-primary text-xs font-medium">
               <Calendar className="w-3 h-3" />
               {project.created_at ? formatDualDate(new Date(project.created_at)) : 'Recent'}
             </div>
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-deep-red/20 border border-primary-red/30 text-primary-red text-xs font-medium">
+            <div className="flex items-center gap-2 text-primary-red text-xs font-medium">
               <Users className="w-3 h-3" />
               {contributorCount} Contributor{contributorCount !== 1 ? 's' : ''}
             </div>
@@ -75,7 +74,7 @@ export default function ProjectDetailView({ project }: ProjectDetailProps) {
             
             <div className="flex flex-wrap gap-3">
               {project.tech_stack?.map((tech: string, i: number) => (
-                <span key={i} className="px-3 py-1 rounded-full bg-surface-hover border border-border text-xs font-mono text-muted-foreground">
+                <span key={i} className="text-xs font-mono text-muted-foreground">
                   {tech}
                 </span>
               ))}
@@ -90,7 +89,7 @@ export default function ProjectDetailView({ project }: ProjectDetailProps) {
                   {project.prize_categories.map((category) => (
                     <span
                       key={category}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-deep-red/20 border border-primary-red/30 text-primary-red text-xs font-semibold"
+                      className="inline-flex items-center gap-1.5 text-primary-red text-xs font-semibold"
                     >
                       <Trophy className="w-3 h-3" />
                       {category}
@@ -110,9 +109,6 @@ export default function ProjectDetailView({ project }: ProjectDetailProps) {
                 className="p-6 bh-card hover:border-primary-red/50 transition-all group"
               >
                 <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-lg bg-surface-hover text-primary group-hover:bg-deep-red transition-colors">
-                    <Github className="w-6 h-6" />
-                  </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Source Code</p>
                     <p className="text-base font-bold text-primary">GitHub Repository</p>
@@ -128,9 +124,6 @@ export default function ProjectDetailView({ project }: ProjectDetailProps) {
                 className="p-6 bh-card hover:border-primary-red/50 transition-all group"
               >
                 <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-lg bg-surface-hover text-primary group-hover:bg-deep-red transition-all">
-                    <ExternalLink className="w-6 h-6" />
-                  </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Live Demo</p>
                     <p className="text-base font-bold text-primary">View Prototype</p>
@@ -146,9 +139,6 @@ export default function ProjectDetailView({ project }: ProjectDetailProps) {
                 className="p-6 bh-card hover:border-primary-red/50 transition-all group"
               >
                 <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-lg bg-surface-hover text-primary group-hover:bg-deep-red transition-colors">
-                    <Video className="w-6 h-6" />
-                  </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Demo Video</p>
                     <p className="text-base font-bold text-primary">Watch the Demo</p>
@@ -191,7 +181,7 @@ export default function ProjectDetailView({ project }: ProjectDetailProps) {
             </div>
             <div className="pt-6 border-t border-border flex items-center justify-between">
               <span className="text-sm text-muted-foreground">Community Love</span>
-              <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-deep-red/20 border border-primary-red/30 text-primary-red text-xs font-bold">
+              <div className="flex items-center gap-2 text-primary-red text-xs font-bold">
                 <Heart className="w-3 h-3 fill-red-500" />
                 {likesCount}
               </div>

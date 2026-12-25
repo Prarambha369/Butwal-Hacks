@@ -6,7 +6,6 @@ import {
   User,
   ShieldCheck,
   CalendarDays,
-  Sparkles,
   ArrowRight,
   CheckCircle2,
   Lock,
@@ -227,9 +226,6 @@ export function RoleSelector({ email, emailVerified, requestOnly }: RoleSelector
       <div className="bh-card p-6 md:p-8 max-w-lg mx-auto">
         {requestSent ? (
           <div className="text-center space-y-4 py-6">
-            <div className="w-16 h-16 rounded-full bg-status-green/20 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-8 h-8 text-status-green" />
-            </div>
             <h2 className="text-xl font-bold text-primary">Request Sent!</h2>
             <p className="text-sm text-muted-foreground">
               Your request for <strong className="text-primary">{role.title}</strong> access has been submitted. A maintainer will review it and reach out to you.
@@ -340,9 +336,6 @@ export function RoleSelector({ email, emailVerified, requestOnly }: RoleSelector
 
       {/* Header */}
       <div className="text-center space-y-3 max-w-xl mx-auto">
-        <div className="inline-flex p-3 rounded-xl bg-primary-red/10">
-          <Sparkles className="w-6 h-6 text-primary-red" />
-        </div>
         <h1 className="text-3xl md:text-4xl font-black tracking-tight text-primary">
           Welcome to Butwal Hacks
         </h1>
@@ -388,7 +381,7 @@ export function RoleSelector({ email, emailVerified, requestOnly }: RoleSelector
                 )}
                 {needsRequest && (
                   <span className={cn(
-                    "text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full",
+                    "text-xs font-bold",
                     "bg-status-blue/10 text-status-blue"
                   )}>
                     Request

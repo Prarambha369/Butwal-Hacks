@@ -86,26 +86,6 @@ export default function Hero() {
       <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-primary-red/8 blur-3xl" />
       <div className="bh-container relative">
         {/* Floating stickers — desktop only, clearly jokes, honestly free */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block">
-          <span
-            className="animate-bh-float absolute left-[2%] top-[8%] rounded-full border border-border bg-background px-3 py-1 font-mono text-xs font-semibold text-primary-red shadow-sm"
-            style={{ ["--bh-float-rot" as string]: "-6deg", animationDelay: "0s" }}
-          >
-            {t("home.hero.sticker1", locale)}
-          </span>
-          <span
-            className="animate-bh-float absolute right-[3%] top-[22%] rounded-full border border-border bg-background px-3 py-1 font-mono text-xs font-semibold text-status-blue shadow-sm"
-            style={{ ["--bh-float-rot" as string]: "5deg", animationDelay: "1.2s" }}
-          >
-            {t("home.hero.sticker2", locale)}
-          </span>
-          <span
-            className="animate-bh-float absolute bottom-[10%] left-[8%] rounded-full border border-border bg-background px-3 py-1 font-mono text-xs font-semibold text-status-green shadow-sm"
-            style={{ ["--bh-float-rot" as string]: "3deg", animationDelay: "2.4s" }}
-          >
-            {t("home.hero.sticker3", locale)}
-          </span>
-        </div>
         {/* Mr. Ballu — desktop-only floating sticker, bottom-right. Its own
             `hidden lg:block` layer (not the aria-hidden sticker layer above) so
             the alt text reaches assistive tech; mobile renders nothing and the

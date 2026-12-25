@@ -85,7 +85,7 @@ export default function CookieConsentBanner() {
           </button>
 
           <div className="flex items-start gap-3 md:gap-4">
-            <div className="hidden sm:flex w-10 h-10 rounded-xl bg-primary-red/10 items-center justify-center shrink-0">
+            <div className="hidden sm:flex w-10 h-10 items-center justify-center shrink-0">
               <Ballu emotion="cookies" size={32} />
             </div>
 

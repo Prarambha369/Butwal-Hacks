@@ -15,7 +15,7 @@ export function DonorSpotlight() {
   return (
     <div className="mt-12">
       <div className="mb-6 flex items-center gap-3">
-        <Badge variant="default" className="bg-accent text-accent-foreground">
+        <Badge>
           Donor of the Month
         </Badge>
         <span className="text-sm text-secondary">February 2026</span>

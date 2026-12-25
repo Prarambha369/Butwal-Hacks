@@ -24,10 +24,7 @@ export async function TestimonialsSection() {
   return (
     <section className="border-b border-border bg-background/30 px-6 py-28" aria-label="Testimonials">
       <div className="mx-auto w-full max-w-4xl text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary-red">
-          Voices from the Community
-        </p>
-        <h2 className="mt-4 text-4xl font-extrabold leading-tight text-primary md:text-5xl">
+        <h2 className="text-4xl font-extrabold leading-tight text-primary md:text-5xl">
           What Builders Say
         </h2>
 

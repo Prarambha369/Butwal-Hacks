@@ -37,10 +37,7 @@ export default async function TransparencyPage({
           <div className="mt-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary-red">
-                  Finances
-                </p>
-                <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-tight text-primary sm:text-5xl">
+                <h1 className="text-4xl font-black leading-[1.05] tracking-tight text-primary sm:text-5xl">
                   Financial Transparency
                 </h1>
                 <p className="mt-1 text-xs font-mono text-muted-foreground">
@@ -110,7 +107,6 @@ export default async function TransparencyPage({
         <section className="px-4 py-12">
           <div className="mx-auto max-w-6xl">
             <ComingSoon
-              eyebrow="Finance dashboard"
               title="The finance dashboard is still being built"
               description="This page stays empty until the figures are reliable, rather than showing numbers we cannot reconcile."
               planned={[

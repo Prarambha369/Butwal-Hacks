@@ -4,10 +4,9 @@ import { roleHome } from "@/lib/role-gate";
 import { createServiceClient } from "@/utils/supabase";
 import { RoleSelector } from "@/components/dashboard/role-selector";
 import AssistantPanel from "@/components/assistant-panel";
-import { Sparkles, User, CalendarDays } from "lucide-react";
+import { User, CalendarDays } from "lucide-react";
 import { Ballu } from "@/components/mascot/ballu";
 import { buildPageMetadata } from "@/lib/seo"
-
 
 export const metadata = { ...buildPageMetadata({title: "Onboarding", description: "Complete your onboarding", path: "/dashboard/onboarding", keywords: []}) };
 
@@ -63,8 +62,7 @@ export default async function OnboardingPage() {
       {/* Navbar-style top bar (light, matches marketing shell) */}
       <header className="flex items-center justify-between px-6 py-4 border-b border-border bg-white">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-primary-red" />
-          <span className="text-sm font-bold uppercase tracking-widest text-primary-red">
+                    <span className="text-sm font-bold uppercase tracking-widest text-primary-red">
             Butwal Hacks
           </span>
         </div>
@@ -91,7 +89,7 @@ export default async function OnboardingPage() {
 function WelcomeSection() {
   return (
     <div className="text-center space-y-6 mb-10">
-      <div className="inline-flex p-3 rounded-xl bg-primary-red/10">
+      <div className="inline-flex">
         <Ballu emotion="waving" size={64} />
       </div>
 

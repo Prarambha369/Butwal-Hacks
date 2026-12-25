@@ -35,7 +35,7 @@ export default function FestivalsIndex() {
   return (
     <div className="min-h-dvh bg-background px-6 pb-24 pt-32 md:px-20">
       <div className="mx-auto max-w-3xl">
-        <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-primary-red/10 bg-primary-red/5 px-3 py-1">
+        <div className="mb-4 inline-flex items-center gap-1.5">
           <span className="font-mono text-[10px] font-semibold text-primary-red">
             BS {years[years.length - 1]}–{years[0]}
           </span>

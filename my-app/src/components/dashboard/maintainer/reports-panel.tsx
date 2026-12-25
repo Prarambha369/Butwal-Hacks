@@ -102,7 +102,7 @@ export default function ReportsPanel({ reports }: { reports: ConductReport[] }) 
                 {CATEGORY_LABELS[report.category]}
               </span>
               <span
-                className={`px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase tracking-widest ${STATUS_STYLES[report.status]}`}
+                className={`text-xs font-bold ${STATUS_STYLES[report.status]}`}
               >
                 {STATUS_LABELS[report.status]}
               </span>

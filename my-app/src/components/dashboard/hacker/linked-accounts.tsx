@@ -239,9 +239,6 @@ export default function LinkedAccounts({ className }: LinkedAccountsProps) {
     <div className={cn("bh-card p-6 space-y-5", className)}>
       {/* Header */}
       <div className="flex items-center gap-2">
-        <div className="p-1.5 rounded-lg bg-primary-red/10">
-          <Link2 className="w-4 h-4 text-primary-red" />
-        </div>
         <div>
           <h3 className="font-bold text-sm text-primary">Linked Accounts</h3>
           <p className="text-[10px] text-muted-foreground font-mono">
@@ -368,9 +365,6 @@ export default function LinkedAccounts({ className }: LinkedAccountsProps) {
         linkedAccounts.some((l) => l.provider === p.id)
       ) && (
         <div className="text-center py-6 space-y-2">
-          <div className="mx-auto w-12 h-12 rounded-full bg-surface-hover flex items-center justify-center">
-            <Link2 className="w-6 h-6 text-muted-foreground" />
-          </div>
           <p className="text-sm font-bold text-primary">No accounts linked</p>
           <p className="text-xs text-muted-foreground max-w-xs mx-auto">
             Connect your GitHub, LinkedIn, or Google account so you can sign in with it. GitHub and LinkedIn profile URLs are filled in automatically if your profile is missing them.
@@ -381,9 +375,6 @@ export default function LinkedAccounts({ className }: LinkedAccountsProps) {
       {/* Error state */}
       {error && (
         <div className="text-center py-4 space-y-2">
-          <div className="mx-auto w-10 h-10 rounded-full bg-status-red/10 flex items-center justify-center">
-            <AlertCircle className="w-5 h-5 text-status-red" />
-          </div>
           <p className="text-xs text-muted-foreground">{error}</p>
           <button
             onClick={fetchLinkedAccounts}

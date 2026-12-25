@@ -108,13 +108,13 @@ export default function IdentityCard({ profile }: IdentityCardProps) {
 
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
               {/* Achievement Badges Summary */}
-              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-yellow/10 border border-status-yellow/20 text-status-yellow text-xs font-bold">
+              <div className="flex items-center gap-1.5 text-status-yellow text-xs font-bold">
                 <Trophy size={14} />
                 <span>{profile.trustMarkers?.length || 0} Achievements</span>
               </div>
 
               {/* Unique ID Capsule */}
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-hover border border-border font-mono text-xs text-muted-foreground group/id">
+              <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground group/id">
                 <span className="opacity-50">BH ID:</span>
                 <span className="font-bold text-primary">{profile.uniqueId}</span>
                 <button 

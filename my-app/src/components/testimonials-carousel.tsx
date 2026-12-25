@@ -32,11 +32,6 @@ export default function TestimonialCarousel({ items }: { items: CarouselTestimon
       {/* Quote */}
       <div className="mx-auto flex max-w-2xl flex-col items-center gap-6">
         <Quote className="h-10 w-10 text-primary-red/30" aria-hidden="true" />
-        {t.vip && (
-          <span className="inline-flex text-[10px] font-mono font-semibold uppercase tracking-[0.25em] text-primary-red">
-            Community voice
-          </span>
-        )}
         <blockquote className="text-xl leading-relaxed text-primary/80 md:text-2xl">
           &ldquo;{t.quote}&rdquo;
         </blockquote>

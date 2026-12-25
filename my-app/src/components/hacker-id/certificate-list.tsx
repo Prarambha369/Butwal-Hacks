@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { CheckCircle2, AlertCircle, HelpCircle, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, AlertCircle, HelpCircle } from 'lucide-react';
 import Image from 'next/image';
 import { Certificate } from '@/lib/supabase-types';
 
@@ -77,7 +77,7 @@ function CertificateCard({ cert }: CertificateCardProps) {
 
           {/* Status Badge */}
           <div className="shrink-0">
-            <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full border text-[10px] font-black uppercase tracking-widest ${config.color}`}>
+            <div className={`flex items-center gap-1.5 text-xs font-semibold ${config.color}`}>
               {config.icon}
               {config.label}
             </div>
@@ -114,9 +114,6 @@ function CertificateCard({ cert }: CertificateCardProps) {
             <div className="w-full md:w-1/2 flex flex-col gap-6 text-left">
               <div className="bh-card p-8 space-y-6">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-primary-red/10 rounded-lg text-primary-red">
-                    <ShieldCheck size={24} />
-                  </div>
                   <h3 className="text-2xl font-bold text-primary">Verification Audit</h3>
                 </div>
 
@@ -158,9 +155,6 @@ export default function CertificateList({ certificates }: { certificates: Certif
   if (certificates.length === 0) {
     return (
       <div className="bh-card p-12 text-center space-y-4">
-        <div className="w-16 h-16 bg-surface-hover rounded-full flex items-center justify-center mx-auto">
-          <CheckCircle2 size={32} className="text-muted-foreground opacity-20" />
-        </div>
         <p className="text-muted-foreground font-mono text-sm">
           No certificates yet. They show up here after your first verified event.
         </p>

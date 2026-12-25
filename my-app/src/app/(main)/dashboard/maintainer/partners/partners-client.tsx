@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Pencil, Trash2, X, Check, Handshake } from "lucide-react";
+import { Plus, Pencil, Trash2, X, Check } from "lucide-react";
 import {
   savePartner,
   deletePartner,
@@ -83,7 +83,6 @@ export function PartnersClient({ initialPartners }: { initialPartners: Partner[]
 
       {partners.length === 0 && !editingId && (
         <EmptyState
-          icon={<Handshake className="w-12 h-12" />}
           mascot="welcome"
           title="No partners yet"
           description="The homepage partner wall stays hidden until you add a partner."

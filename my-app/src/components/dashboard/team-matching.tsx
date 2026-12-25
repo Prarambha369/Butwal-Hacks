@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Users, Search, Zap, RefreshCw, ExternalLink } from "lucide-react";
+import { Zap, RefreshCw, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { Skeleton, FeedSkeleton } from "@/components/ui/skeleton";
@@ -35,9 +35,6 @@ export default function TeamMatching() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-lg bg-primary-red/10">
-            <Users className="h-5 w-5 text-primary-red" />
-          </div>
           <div>
             <h2 className="text-lg font-bold text-primary">AI Team Matching</h2>
             <p className="text-xs text-muted-foreground">Find teammates based on skills &amp; interests</p>
@@ -75,7 +72,7 @@ export default function TeamMatching() {
                 {data.yourSkills.map((s) => (
                   <span
                     key={s}
-                    className="px-2.5 py-1 rounded-full bg-primary-red/10 border border-primary-red/20 text-[10px] font-semibold text-primary-red"
+                    className="text-xs font-semibold text-primary-red"
                   >
                     {s}
                   </span>
@@ -200,9 +197,6 @@ export default function TeamMatching() {
       ) : data ? (
         /* Empty state */
         <div className="bh-card p-8 text-center">
-          <div className="mx-auto w-12 h-12 rounded-full bg-surface-hover flex items-center justify-center mb-3">
-            <Search className="w-6 h-6 text-muted-foreground" />
-          </div>
           <p className="text-sm font-bold text-primary mb-1">No matches found</p>
           <p className="text-xs text-muted-foreground max-w-xs mx-auto">
             Add skills to your profile and participate in events to get better matching results.

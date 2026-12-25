@@ -87,7 +87,7 @@ export default function PWAInstallPrompt() {
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-sm w-full px-4">
       {showInstall && (
         <div className="bh-card p-4 flex items-center gap-3 shadow-[0_8px_32px_rgba(0,0,0,0.4)] animate-in slide-in-from-bottom-4 duration-300">
-          <div className="p-2 rounded-xl bg-primary-red/10">
+          <div className="">
             <Ballu emotion="welcome" size={32} />
           </div>
           <div className="flex-1 min-w-0">
@@ -112,7 +112,7 @@ export default function PWAInstallPrompt() {
 
       {showUpdate && (
         <div className="bh-card p-4 flex items-center gap-3 shadow-[0_8px_32px_rgba(0,0,0,0.4)] animate-in slide-in-from-bottom-4 duration-300">
-          <div className="p-2 rounded-xl bg-status-blue/10">
+          <div className="">
             <Ballu emotion="happy-excited" size={32} />
           </div>
           <div className="flex-1 min-w-0">

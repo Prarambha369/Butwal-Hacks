@@ -1,5 +1,5 @@
 import { createServiceClient } from "@/utils/supabase"
-import { GraduationCap } from "lucide-react"
+
 import type { Metadata } from "next"
 import { MentorDirectoryClient } from "./mentor-directory-client"
 import type { MentorProfile } from "@/lib/mentor-types";
@@ -39,9 +39,6 @@ export default async function MentorsPage() {
         {/* Header */}
         <div className="space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary-red/10 flex items-center justify-center">
-              <GraduationCap className="w-5 h-5 text-primary-red" />
-            </div>
             <div>
               <h1 className="text-2xl font-bold text-primary tracking-tight">Mentor Directory</h1>
               <p className="text-sm text-muted-foreground">

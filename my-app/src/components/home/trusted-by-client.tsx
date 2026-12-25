@@ -110,7 +110,7 @@ export default function TrustedByClient({ partners: rows }: { partners: Partner[
                     </span>
                   )}
                   {profile?.relationship === "collaborator" && (
-                    <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    <span className="font-mono text-xs font-semibold text-muted-foreground">
                       Collaborator
                     </span>
                   )}

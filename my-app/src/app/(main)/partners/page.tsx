@@ -84,7 +84,7 @@ export default async function PartnersPage() {
                       {name}
                     </span>
                     {collaborator && (
-                      <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      <span className="font-mono text-xs font-semibold text-muted-foreground">
                         Collaborator
                       </span>
                     )}
@@ -125,9 +125,6 @@ export default async function PartnersPage() {
             <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
               <Ballu emotion="pointing" size={112} className="shrink-0" />
               <div className="min-w-0">
-                <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-primary-red">
-                  Sponsors wanted
-                </p>
                 <SponsorHeading className="text-4xl font-black leading-[1.05] tracking-tight text-primary sm:text-5xl">
                   Sponsor CyberUtsav 3.0 Lumbini
                 </SponsorHeading>

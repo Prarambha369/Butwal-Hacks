@@ -259,7 +259,7 @@ export default function ProjectGrid() {
                       )}
                     </div>
                     {/* Liked count badge on image */}
-                    <div className="absolute bottom-3 right-3 px-2 py-1 rounded-full bg-background/60 border border-border text-primary text-[10px] font-medium flex items-center gap-1">
+                    <div className="absolute bottom-3 right-3 text-primary text-xs font-medium flex items-center gap-1">
                       <Heart className="w-3 h-3 text-primary-red fill-red-500" />
                       {likeCount}
                     </div>
@@ -352,9 +352,6 @@ export default function ProjectGrid() {
         </>
       ) : (
         <div className="py-20 text-center space-y-4">
-          <div className="mx-auto w-16 h-16 rounded-full bg-surface-hover flex items-center justify-center text-muted-foreground">
-            <Search className="w-8 h-8" />
-          </div>
           <div>
             <p className="text-xl font-bold text-primary">No projects found</p>
             <p className="text-muted-foreground">Try adjusting your search or filters.</p>

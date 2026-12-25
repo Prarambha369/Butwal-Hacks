@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Pencil, Trash2, X, Check, FileText } from "lucide-react";
+import { Plus, Pencil, Trash2, X, Check } from "lucide-react";
 import {
   savePost,
   deletePost,
@@ -129,7 +129,6 @@ export function BlogClient({ initialPosts }: { initialPosts: BlogRow[] }) {
         ))}
         {posts.length === 0 && !editingId && (
           <EmptyState
-            icon={<FileText className="w-12 h-12" />}
             mascot="welcome"
             title="No posts yet"
             description="The public blog shows the built-in posts until you publish your first one."

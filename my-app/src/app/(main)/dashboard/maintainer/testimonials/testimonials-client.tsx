@@ -186,8 +186,8 @@ export default function TestimonialsClient({ initialQueue }: { initialQueue: Mod
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.3em] text-primary-red">
-            moderation{pending > 0 ? ` · ${pending} waiting` : ""}
+          <p className="text-sm text-muted-foreground">
+            {pending > 0 ? `${pending} waiting for moderation` : ""}
           </p>
           <h1 className="mt-1 text-2xl font-black tracking-tight text-primary md:text-3xl">
             Testimonials
@@ -202,7 +202,6 @@ export default function TestimonialsClient({ initialQueue }: { initialQueue: Mod
       <div className="space-y-3">
         {queue.length === 0 && (
           <EmptyState
-            icon={<Star className="w-12 h-12" />}
             mascot="thinking-puzzled"
             title="No testimonials yet"
             description="Member submissions will appear here once hackers share their experience."

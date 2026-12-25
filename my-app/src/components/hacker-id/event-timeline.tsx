@@ -124,9 +124,6 @@ export default function EventTimeline({ events }: { events: EventHistory[] }) {
   if (events.length === 0) {
     return (
       <div className="bh-card p-12 text-center space-y-4">
-        <div className="w-16 h-16 bg-surface-hover rounded-full flex items-center justify-center mx-auto">
-          <Calendar size={32} className="text-muted-foreground opacity-20" />
-        </div>
         <p className="text-muted-foreground font-mono text-sm">
           No events yet. Join one to get started.
         </p>

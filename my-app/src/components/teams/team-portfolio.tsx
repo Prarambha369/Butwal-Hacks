@@ -21,9 +21,6 @@ export default function TeamPortfolio({ name, members, memberCount, projects }: 
       <div className="flex flex-col md:flex-row items-center justify-between gap-8 p-8 rounded-xl bg-surface-hover border border-border">
         <div className="min-w-0 max-w-full">
           <div className="flex items-center gap-3 justify-center md:justify-start">
-            <div className="p-3 rounded-lg bg-primary-red/10 text-primary-red">
-              <Users className="w-8 h-8" />
-            </div>
             <h1 className="min-w-0 break-words text-3xl md:text-6xl font-black tracking-tight font-heading">
               {name}
             </h1>

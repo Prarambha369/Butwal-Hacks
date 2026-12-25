@@ -52,7 +52,6 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/dashboard/hacker",
   useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
 }));
 
 const links = [

@@ -36,9 +36,6 @@ export default function StepsStrip() {
           <div className="flex justify-center">
             <Ballu emotion="explain" size={72} alt={t("mascot.alt.explaining", locale)} />
           </div>
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.3em] text-primary-red">
-            {t("home.steps.badge", locale)}
-          </p>
           <h2 className="text-3xl md:text-5xl font-bold text-primary leading-[1.05] tracking-tight text-balance">
             {t("home.steps.title", locale)}
           </h2>

@@ -364,9 +364,6 @@ export default function OnboardingTour({ role = "hacker" }: OnboardingTourProps)
             }}
           >
             <div className="px-6 pt-8 pb-2">
-              <div className="w-12 h-12 rounded-xl bg-primary-red/10 flex items-center justify-center text-primary-red">
-                {marker.icon}
-              </div>
             </div>
 
             <div className="px-6 pb-6 space-y-3">

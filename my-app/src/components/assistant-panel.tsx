@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { X, Send, Loader2, Sparkles, CheckCircle2, MessageSquare } from "lucide-react";
+import { X, Send, Loader2, Sparkles, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 import { Ballu, type BalluEmotion } from "@/components/mascot/ballu";
 import { parsePolicyMarkdown } from "@/lib/policy-markdown";
@@ -13,7 +13,6 @@ import { APP_CREDENTIALS, appUrl } from "@/lib/app-origin";
 // ─── Types ──────────────────────────────────────────────────────────
 
 type Tab = "chat" | "feedback";
-
 
 interface Message {
   role: "user" | "assistant";
@@ -430,9 +429,6 @@ export default function AssistantPanel({
             <>
               {msgSubmitted ? (
                 <div className={cn("px-6 py-10 text-center space-y-3 flex-1", reducedMotion ? "" : "animate-in fade-in zoom-in duration-300")}>
-                  <div className="mx-auto w-12 h-12 rounded-full bg-status-green/10 border border-status-green/30 flex items-center justify-center">
-                    <CheckCircle2 className="w-6 h-6 text-status-green" />
-                  </div>
                   <div className="flex justify-center">
                     <Ballu emotion="celebrating-arms-up" size={48} />
                   </div>

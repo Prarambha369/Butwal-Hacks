@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import Breadcrumbs from "@/components/breadcrumbs";
 import { buildPageMetadata } from "@/lib/seo";
@@ -34,9 +34,6 @@ export default function GuidesPage() {
       <section className="mx-auto max-w-4xl px-4 py-14 sm:py-16">
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Guides" }]} />
         <div className="flex items-start gap-4 mb-6">
-          <div className="p-3 rounded-lg bg-primary-red/10 shrink-0">
-            <BookOpen className="w-6 h-6 text-primary-red" />
-          </div>
           <div>
             <h1 className="text-4xl sm:text-5xl font-bold font-heading tracking-tight text-primary">
               Guides

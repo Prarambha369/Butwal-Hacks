@@ -231,7 +231,6 @@ export default async function AttendeesPage({ params }: Props) {
                 <tr>
                   <td colSpan={5}>
                     <EmptyState
-                      icon={<Users className="w-12 h-12" />}
                       mascot="thinking-puzzled"
                       title="No registrations yet"
                       description="Hackers appear here after they register for this event."

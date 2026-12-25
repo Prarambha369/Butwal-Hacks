@@ -78,7 +78,7 @@ function TierCard({ donor, tier }: { donor: DonorData; tier: Tier }) {
               {donor.name}
             </CardTitle>
             <div className="mt-1 flex items-center gap-2">
-              <Badge variant="outline" className="text-xs">{donor.type}</Badge>
+              <Badge>{donor.type}</Badge>
               {tier !== "gold" && <span className="text-xs text-secondary">{donor.date}</span>}
             </div>
           </div>

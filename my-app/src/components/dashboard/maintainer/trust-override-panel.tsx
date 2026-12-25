@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ShieldCheck,
   XCircle,
   RotateCcw,
   Search,
@@ -195,9 +194,6 @@ export default function TrustOverridePanel({ markers }: TrustOverridePanelProps)
       {/* Marker list */}
       {filtered.length === 0 ? (
         <div className="bh-card p-12 text-center">
-          <div className="inline-flex p-3 rounded-lg bg-surface-hover mb-4">
-            <ShieldCheck className="w-8 h-8 text-muted-foreground" />
-          </div>
           <p className="text-sm font-bold text-primary">No trust markers found</p>
           <p className="text-xs text-muted-foreground mt-1">
             {search
@@ -223,7 +219,7 @@ export default function TrustOverridePanel({ markers }: TrustOverridePanelProps)
                   <div className="flex items-center gap-2 flex-wrap">
                     <span
                       className={cn(
-                        "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border",
+                        "inline-flex items-center gap-1 text-xs font-bold",
                         marker.is_revoked
                           ? "bg-primary-red/10 border-primary-red/30 text-primary-red line-through"
                           : "bg-status-green/10 border-status-green/30 text-status-green"
@@ -237,7 +233,7 @@ export default function TrustOverridePanel({ markers }: TrustOverridePanelProps)
                       />
                       {marker.is_revoked ? "Revoked" : "Active"}
                     </span>
-                    <span className="text-[10px] font-mono text-muted-foreground px-2 py-0.5 rounded-full bg-surface-hover border border-border">
+                    <span className="text-xs font-mono text-muted-foreground">
                       {marker.type.replace(/_/g, " ")}
                     </span>
                   </div>
@@ -334,9 +330,6 @@ export default function TrustOverridePanel({ markers }: TrustOverridePanelProps)
           />
           <div className="relative w-full max-w-sm bg-background border border-status-green/30 rounded-lg p-6 space-y-4 shadow-lg">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-status-green/10 border border-status-green/20">
-                <RotateCcw className="w-5 h-5 text-status-green" />
-              </div>
               <div>
                 <h3 className="text-lg font-bold text-primary">Reinstate Marker</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
@@ -381,9 +374,6 @@ export default function TrustOverridePanel({ markers }: TrustOverridePanelProps)
           <div className="relative w-full max-w-lg bg-background border border-primary-red/30 rounded-lg p-6 space-y-5 shadow-lg">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-primary-red/10 border border-primary-red/20">
-                  <AlertTriangle className="w-5 h-5 text-primary-red" />
-                </div>
                 <div>
                   <h3 className="text-lg font-bold text-primary">Revoke Trust Marker</h3>
                   <p className="text-xs text-muted-foreground mt-0.5">

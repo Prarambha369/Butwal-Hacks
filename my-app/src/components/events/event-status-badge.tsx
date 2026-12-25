@@ -38,7 +38,7 @@ export function EventStatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em]",
+        "inline-flex h-6 items-center gap-1.5 font-mono text-xs font-bold",
         STYLE[phase],
         className,
       )}

@@ -100,7 +100,6 @@ export default async function DashboardHubPage() {
     <div className="min-h-dvh bg-background text-primary pt-20 pb-24 px-4">
       <div className="mx-auto max-w-6xl space-y-8">
         <PageHeader
-          eyebrow={t('dashboard.hub', locale)}
           title={t('dashboard.welcome_heading', locale)}
           description={t('dashboard.hub_description', locale)}
         />

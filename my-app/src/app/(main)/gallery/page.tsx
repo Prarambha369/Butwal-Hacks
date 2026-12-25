@@ -1,4 +1,4 @@
-import { Calendar } from "lucide-react";
+
 import { buildPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { fetchGalleryPage, fetchGalleryTotals, fetchGalleryEvents } from "@/lib/public-reads/gallery";
@@ -45,9 +45,6 @@ export default async function GalleryPage() {
       <div className="mx-auto max-w-7xl">
         {/* Header */}
         <div className="mb-10 text-center space-y-4">
-          <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary-red">
-            Memories
-          </p>
           <h1 className="text-4xl font-bold leading-tight text-primary md:text-5xl">
             Event Gallery
           </h1>
@@ -59,9 +56,6 @@ export default async function GalleryPage() {
 
         {galleryEmpty ? (
           <div className="bh-card p-20 text-center space-y-6">
-            <div className="mx-auto w-20 h-20 rounded-full bg-surface-hover flex items-center justify-center">
-              <Calendar className="w-10 h-10 text-muted-foreground" />
-            </div>
             <div className="space-y-2">
               <p className="text-xl font-bold text-primary">No photos yet</p>
               <p className="text-muted-foreground max-w-md mx-auto">

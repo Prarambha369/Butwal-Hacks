@@ -321,9 +321,6 @@ export default function GoogleCalendarSettings({ className }: { className?: stri
 function Header() {
   return (
     <div className="flex items-center gap-2">
-      <div className="p-1.5 rounded-lg bg-primary-red/10">
-        <Calendar className="w-4 h-4 text-primary-red" />
-      </div>
       <div>
         <h3 className="font-bold text-sm text-primary">Google Calendar</h3>
         <p className="text-[10px] text-muted-foreground font-mono">

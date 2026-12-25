@@ -92,7 +92,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
   return (
     <div className="min-h-dvh flex items-center justify-center p-6 bg-background text-primary">
       <div className="max-w-md w-full text-center space-y-6">
-        <div className="mx-auto w-20 h-20 rounded-full bg-primary-red/10 flex items-center justify-center text-primary-red">
+        <div className="mx-auto w-20 h-20 flex items-center justify-center">
           <Ballu emotion="confused-frustrated" size={80} />
         </div>
         <div className="space-y-2">

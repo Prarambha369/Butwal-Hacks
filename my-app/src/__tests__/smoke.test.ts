@@ -93,7 +93,6 @@ const routes = [
   { name: "/legal/terms", path: "@/app/(main)/legal/terms/page" },
 
   // Docs Pages
-  { name: "/docs/components/section-heading", path: "@/app/(main)/docs/components/section-heading/page" },
   { name: "/docs/engineering/environment-setup", path: "@/app/(main)/docs/engineering/environment-setup/page" },
 
   // Special Pages

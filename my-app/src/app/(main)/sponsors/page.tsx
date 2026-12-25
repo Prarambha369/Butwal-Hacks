@@ -77,10 +77,7 @@ export default async function SponsorsPage() {
         />
 
         <div className="mt-8 mb-10">
-          <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary">
-            Our supporters
-          </p>
-          <h1 className="mt-3 text-5xl font-bold font-heading tracking-tight text-primary sm:text-6xl">
+          <h1 className="text-5xl font-bold font-heading tracking-tight text-primary sm:text-6xl">
             Sponsors &amp; partners
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-secondary sm:text-lg">
