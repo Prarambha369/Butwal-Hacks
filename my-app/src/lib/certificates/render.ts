@@ -1,8 +1,6 @@
-import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { PDFDocument, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
 import QRCode from "qrcode";
 import {
-  isLatinEncodable,
-  isWinAnsi,
   standardFontKey,
   normaliseTemplate,
   resolveFieldValue,
@@ -10,6 +8,7 @@ import {
   type NormalisedTemplate,
   type TemplateField,
 } from "./template";
+import { hexToRgb, layoutLine } from "./text-line";
 
 /**
  * Template-aware certificate PDF renderer.
@@ -23,11 +22,9 @@ import {
  * at any page size. The conversion to PDF points is the only place pixels
  * exist, and it happens once, here.
  *
- * Fonts: pdf-lib's standard fonts are WinAnsi (Latin-1). pdf-lib does not
- * implement OpenType shaping, so Devanagari cannot be rendered correctly by
- * any configuration of this code. Rather than emit mojibake we replace
- * unmappable characters with "?" and return a warning naming the field, so the
- * organiser sees the problem instead of shipping a certificate nobody can read.
+ * Fonts: English uses pdf-lib's standard fonts and Nepali is shaped by
+ * `text-line.ts`. A character neither can print becomes "?" with a warning
+ * naming the field, never mojibake.
  */
 
 const PX_TO_PT = 72 / 96;
@@ -53,32 +50,6 @@ type RenderOptions = {
   includeQr?: boolean;
 };
 
-  /**
-   * Replace characters the standard fonts cannot encode.
-   *
-   * Uses isWinAnsi rather than a 32..255 range test. Letting the C1 block
-   * through moved the failure from "prints ?" to "throws from inside pdf-lib",
-   * because the text-measurement call is not inside a try/catch.
-   */
-  function sanitiseForStandardFonts(text: string): {
-    text: string;
-    replaced: boolean;
-    replacedCount: number;
-  } {
-    if (isLatinEncodable(text)) return { text, replaced: false, replacedCount: 0 };
-    let replacedCount = 0;
-    let out = "";
-    for (const ch of text) {
-      if (isWinAnsi(ch.codePointAt(0)!)) {
-        out += ch;
-      } else {
-        out += "?";
-        replacedCount++;
-      }
-    }
-    return { text: out, replaced: replacedCount > 0, replacedCount };
-  }
-
 /**
  * Bound an organizer-supplied template field label before it is interpolated
  * into a warning that reaches the log. The label is free text on the template,
@@ -98,15 +69,6 @@ function safeLabel(label: string): string {
     .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ")
     .trim();
   return flat.length > 60 ? `${flat.slice(0, 60)}...` : flat;
-}
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } {
-  const clean = hex.replace("#", "");
-  return {
-    r: parseInt(clean.slice(0, 2), 16) / 255,
-    g: parseInt(clean.slice(2, 4), 16) / 255,
-    b: parseInt(clean.slice(4, 6), 16) / 255,
-  };
 }
 
   /** Artwork is a Cloudinary asset; nothing else is a legitimate source. */
@@ -258,30 +220,29 @@ export async function renderCertificate(options: RenderOptions): Promise<RenderR
       warnings.push(`field ${safeLabel(field.label)}: no value, skipped`);
       continue;
     }
-const { text, replaced, replacedCount } = sanitiseForStandardFonts(raw);
-      if (replaced) {
-        // The count, never the value. This warning reaches
-        // logger.warn("certificate.pdf.warnings") on the UNAUTHENTICATED PDF
-        // route, and the value is the recipient's own field content -- their
-        // full name, in the case that actually fires. Devanagari is not
-        // WinAnsi-encodable, so every Nepali-named participant trips this, and
-        // the certificate id sits in the same log record, so it is directly
-        // re-identifying. A count is enough to diagnose a font problem; the
-        // text is not needed and does not belong in a log.
-        warnings.push(
-          `field ${safeLabel(field.label)}: ${replacedCount} character(s) the PDF fonts cannot render, printed with ? in their place`,
-        );
-      }
 
-    const font = await fontFor(field);
+    const line = await layoutLine(doc, raw, {
+      font: await fontFor(field),
+      bold: field.bold,
+      color: hexToRgb(field.color),
+    });
+    if (line.replacedCount > 0) {
+      // The count, never the value. This warning reaches
+      // logger.warn("certificate.pdf.warnings") on the UNAUTHENTICATED PDF
+      // route next to the certificate id, and the value is usually the
+      // recipient's full name. A count is enough to diagnose a font problem.
+      warnings.push(
+        `field ${safeLabel(field.label)}: ${line.replacedCount} character(s) the PDF fonts cannot render, printed with ? in their place`,
+      );
+    }
+
     const fontSize = Math.max(4, field.fontSize * tpl.pageWidth * PX_TO_PT);
-    const { r, g, b } = hexToRgb(field.color);
-    const textWidth = font.widthOfTextAtSize(text, fontSize);
+    const textWidth = line.widthAt(fontSize);
 
     const maxWidth = field.width ? field.width * pageW : pageW;
     // Shrink rather than overflow: a long name must stay inside its box.
     const usedSize = textWidth > maxWidth && textWidth > 0 ? fontSize * (maxWidth / textWidth) : fontSize;
-    const usedWidth = font.widthOfTextAtSize(text, usedSize);
+    const usedWidth = line.widthAt(usedSize);
 
     const boxCentreX = field.x * pageW;
     const leftX =
@@ -295,16 +256,14 @@ const { text, replaced, replacedCount } = sanitiseForStandardFonts(raw);
     const topY = field.y * pageH;
     const baselineY = pageH - topY - usedSize;
 
-    page.drawText(text, {
+    line.draw(page, {
       x: Math.max(0, leftX),
       y: Math.max(0, baselineY),
       size: usedSize,
-      font,
-      color: rgb(r, g, b),
-      rotate: degrees(field.rotation || 0),
+      rotation: field.rotation || 0,
     });
 
-    drawn[field.token] = text;
+    drawn[field.token] = line.text;
   }
 
   // ── QR to the live verification page ─────────────────────────────────────
