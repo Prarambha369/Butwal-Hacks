@@ -10,8 +10,8 @@
  *   node scripts/seed-knowledge-base.mjs --dry     # report only, no writes
  *
  * Sources (both required for a complete KB, per the rebuild decision):
- *   1. Curated docs — the policies the site publishes, and the answers in
- *      my-app/src/lib/ai/org-knowledge.ts.
+ *   1. Curated docs — the policies the site publishes. The org facts are not
+ *      seeded: they are in every prompt (my-app/src/lib/ai/org-knowledge.ts).
  *   2. Database — site_content, published blog_posts. Live
  *      facts the docs don't carry. Read with the service role.
  *
@@ -42,7 +42,6 @@ import {
   GEMINI_EMBEDDING_MODEL,
   EMBEDDING_DIMENSIONS,
 } from "../my-app/src/lib/ai/gemini-embeddings.ts";
-import { ORG_OVERVIEW, ORG_DOCS } from "../my-app/src/lib/ai/org-knowledge.ts";
 import { POLICIES } from "../my-app/src/lib/policy-registry.ts";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
@@ -160,7 +159,7 @@ function hash(text) {
  */
 const PUBLIC_POLICY_FILES = POLICIES.filter((p) => p.published).map((p) => p.file);
 
-/** Published policies, chunked, plus MrBallu's built-in answers. */
+/** Published policies, chunked. */
 function collectDocs() {
   const items = [];
   for (const file of PUBLIC_POLICY_FILES) {
@@ -178,20 +177,6 @@ function collectDocs() {
         },
       });
     }
-  }
-  // One chunk per answer. The sample questions are embedded with it, so a
-  // question in Nepali or romanised Nepali lands near the English answer.
-  for (const doc of [{ id: "overview", ask: [], content: ORG_OVERVIEW }, ...ORG_DOCS]) {
-    items.push({
-      content: ["# About Butwal Hacks", ...doc.ask, doc.content].join("\n"),
-      metadata: {
-        type: "community",
-        slug: doc.id,
-        title: `About: ${doc.id}`,
-        tags: ["about"],
-        source: `org-knowledge#${doc.id}`,
-      },
-    });
   }
   return items;
 }
