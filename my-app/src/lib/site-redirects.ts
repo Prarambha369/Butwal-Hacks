@@ -29,9 +29,30 @@ export const SITE_REDIRECTS: SiteRedirect[] = [
   { source: "/initiatives", destination: "/events#initiatives", permanent: true },
   // /donors folded into /partners#donors (single recognition wall).
   { source: "/donors", destination: "/partners#donors", permanent: true },
-  // /opportunities folded into /support#opportunities (listings live
-  // on the sponsor page now).
-  { source: "/opportunities", destination: "/support#opportunities", permanent: true },
+  // Sponsorship listings are gone; the sponsor page is the closest home.
+  { source: "/opportunities", destination: "/support", permanent: true },
+  // Chapters and chapter organizations were removed; joining is the next step.
+  { source: "/chapters", destination: "/join", permanent: true },
+  { source: "/chapters/:slug", destination: "/join", permanent: true },
+  { source: "/orgs", destination: "/join", permanent: true },
+  { source: "/orgs/:slug", destination: "/join", permanent: true },
+  { source: "/orgs/:slug/dashboard", destination: "/join", permanent: true },
+  { source: "/orgs/:slug/members", destination: "/join", permanent: true },
+  { source: "/orgs/:slug/events", destination: "/join", permanent: true },
+  { source: "/orgs/:slug/events/new", destination: "/join", permanent: true },
+  // The sponsor portal was removed. Specific paths come before the catch-alls.
+  { source: "/portal", destination: "/dashboard", permanent: true },
+  { source: "/portal/sponsors", destination: "/sponsors", permanent: true },
+  { source: "/portal/sponsors/company", destination: "/sponsors", permanent: true },
+  { source: "/portal/bounties/new", destination: "/dashboard", permanent: true },
+  { source: "/portal/bounties/:id/edit", destination: "/dashboard", permanent: true },
+  { source: "/portal/:page", destination: "/dashboard", permanent: true },
+  { source: "/dashboard/sponsor-onboarding", destination: "/dashboard", permanent: true },
+  // Task boards and the chapter admin pages were removed.
+  { source: "/dashboard/hacker/work", destination: "/dashboard/hacker", permanent: true },
+  { source: "/dashboard/organizer/work", destination: "/dashboard/organizer", permanent: true },
+  { source: "/dashboard/maintainer/chapters", destination: "/dashboard/maintainer", permanent: true },
+  { source: "/dashboard/maintainer/dedicate-school", destination: "/dashboard/maintainer", permanent: true },
   // /annual-report folded into /transparency?view=report (tab).
   { source: "/annual-report", destination: "/transparency?view=report", permanent: true },
   // Auth stubs consolidated: one /sign-in entry (mode + returnTo

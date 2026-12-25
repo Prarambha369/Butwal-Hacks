@@ -113,7 +113,7 @@ One primary action per section. Which fill is primary depends on the surface:
 | Surface | Primary action | Red is reserved for |
 |---------|----------------|---------------------|
 | Public and marketing (`/`, `/explore`, `/about`, `/projects`, `/support`, `/partners`, `/learn`, nav, footer) | `.bh-btn-primary` — red fill, white label | — |
-| Authenticated (`/dashboard/*`, `/portal/*`) | `.bh-btn-ink` — neutral fill | Irreversible actions: delete, publish, revoke |
+| Authenticated (`/dashboard/*`) | `.bh-btn-ink` — neutral fill | Irreversible actions: delete, publish, revoke |
 
 Both are 44px minimum, pill-shaped, and carry a tokenised focus ring
 (`ring-primary-red` with `ring-offset-background`). Never hand-roll a button

@@ -9,7 +9,7 @@ import { useState, useEffect } from "react"
 import { getMyProfile } from "@/lib/actions/my-reads"
 
 /**
- * OrgSwitcher — Chapter selector + user menu combo.
+ * OrgSwitcher — the signed-in user menu.
  * Simple dropdown that links to dashboard and sign-out (replaces
  * the legacy organization switcher + user button).
  */

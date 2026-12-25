@@ -53,7 +53,7 @@ export default async function DashboardHubPage() {
 
   const profileId = profile?.id;
 
-  // These five only need `profileId`, so they are independent of each other
+  // These four only need `profileId`, so they are independent of each other
   // and were five sequential round-trips. Serialising them put every PostgREST
   // latency in the critical path before first paint, which is the LCP. One
   // profile query has to come first because it resolves `profileId`; the rest
@@ -62,7 +62,6 @@ export default async function DashboardHubPage() {
     { count: projectCount },
     { count: trustMarkerCount },
     { count: hackathonCount },
-    { count: chapterCount },
     { data: projectDetails },
   ] = await Promise.all([
     // Get project count for onboarding progress
@@ -78,11 +77,6 @@ export default async function DashboardHubPage() {
     // Get event registration count
     supabase
       .from("event_registrations")
-      .select("id", { count: "exact", head: true })
-      .eq("profile_id", profileId ?? "none"),
-    // Get chapter count
-    supabase
-      .from("chapter_members")
       .select("id", { count: "exact", head: true })
       .eq("profile_id", profileId ?? "none"),
     // Project details for onboarding substep tracking
@@ -119,14 +113,12 @@ export default async function DashboardHubPage() {
           trustMarkerCount={trustMarkerCount ?? 0}
           projectCount={projectCount ?? 0}
           hackathonCount={hackathonCount ?? 0}
-          chapterCount={chapterCount ?? 0}
         />
 
         {/* ── Section 3: Onboarding Steps ── */}
         <OnboardingSteps
           profile={profile}
           projectCount={projectCount ?? 0}
-          chapterCount={chapterCount ?? 0}
           projectHasStack={projectHasStack}
           projectHasLink={projectHasLink}
         />

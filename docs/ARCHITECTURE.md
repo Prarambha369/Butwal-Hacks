@@ -54,8 +54,7 @@ Browser ──► www.butwalhacks.com ──► Cloudflare Pages (static export;
                                                             ├── Cloudinary    (image CDN)
                                                             ├── Upstash Redis (rate limiting)
                                                             ├── Resend        (transactional email)
-                                                            ├── Groq          (AI features)
-                                                            └── Open Collective (payout webhook)
+                                                            └── Groq          (AI features)
 ```
 
 - **Hosting split:** the marketing site is a static export on Cloudflare Pages at `www.butwalhacks.com` (the apex forwards to `www` at Porkbun, which manages DNS); `app.butwalhacks.com` is the Next.js app on Vercel, where `my-app/src/proxy.ts` enforces sessions and routing. The split is defined once in `my-app/src/lib/static-site.ts`. See [CLOUDFLARE.md](CLOUDFLARE.md).
@@ -67,7 +66,7 @@ Browser ──► www.butwalhacks.com ──► Cloudflare Pages (static export;
 
 | ID | Decision | Rationale |
 |----|----------|-----------|
-| ADR-001 | Auth0 over Supabase Auth | OAuth, MFA, organizations for multi-chapter, and Post-Login Actions for webhook sync. Supabase is database-only |
+| ADR-001 | Auth0 over Supabase Auth | OAuth, MFA, organizations, and Post-Login Actions for webhook sync. Supabase is database-only |
 | ADR-002 | Service Role Key, no RLS | Authorization lives in application code rather than database policies. The cost is that every service-role call must sit behind an explicit auth check |
 | ADR-003 | Cloudinary for media | Signed uploads, automatic optimization, metadata tagging. The client gets a signature from `/api/cloudinary-signature` and uploads directly |
 | ADR-004 | Ed25519 trust marker signing | Cryptographic signing via the Node `crypto` module, public key embedded in verification pages. Rotation requires re-signing active markers |
@@ -76,7 +75,7 @@ Browser ──► www.butwalhacks.com ──► Cloudflare Pages (static export;
 | ADR-007 | Upstash Redis for rate limiting | Serverless Redis over REST, with five tiers. Fails open when unreachable |
 | ADR-008 | Flat design foundation | Solid surfaces, 1px borders, red glow spent only on CTAs and verified markers. See [DESIGN.md](../DESIGN.md) |
 | ADR-009 | `proxy.ts` over `middleware.ts` | Auth0 v4 requires a specific middleware setup. A single proxy handles auth and subdomain routing together |
-| ADR-010 | Open Collective over Stripe | No payment processing on the platform |
+| ADR-010 | No payment processing on the platform | Sponsorship is arranged by email and the contact form |
 | ADR-011 | Single-app monorepo | The root `package.json` delegates into `my-app/`. One codebase builds both targets: the Vercel app and the static marketing export (ADR-013) |
 | ADR-012 | PostHog for analytics | Vercel Analytics for traffic, PostHog for behavioral funnel tracking |
 | ADR-013 | Static marketing site on Cloudflare | `www.butwalhacks.com` is a static export on Cloudflare Pages (free, no per-request CPU), rebuilt from Supabase on every push to `main`; the app stays on Vercel at `app.butwalhacks.com`. Chosen over OpenNext on Workers, which still ran server code per request. See [CLOUDFLARE.md](CLOUDFLARE.md) |
@@ -134,7 +133,7 @@ Internet → Vercel edge → Vercel serverless → Supabase
 | CSRF | Auth0 session cookies, httpOnly and secure |
 | CSP | Per-route `frame-ancestors` in `next.config.ts` |
 | Secrets | Server-only environment variables, never sent to the browser |
-| Webhook auth | `X-Webhook-Secret` header verification, plus signature checks on Open Collective |
+| Webhook auth | `X-Webhook-Secret` header verification |
 
 #### The rule that breaks things
 

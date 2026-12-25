@@ -7,7 +7,7 @@ import { corsPreflight, withCors } from "@/lib/cors";
 import { scoreText, searchStatic, suggestNearMisses } from "@/lib/search-index";
 import { SEARCH_TERM_PATTERN } from "@/lib/validation";
 
-type SearchType = "profile" | "project" | "event" | "blog" | "initiative" | "chapter";
+type SearchType = "profile" | "project" | "event" | "blog" | "initiative";
 
 interface SearchItem {
   type: SearchType;

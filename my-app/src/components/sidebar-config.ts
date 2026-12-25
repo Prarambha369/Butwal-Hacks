@@ -20,7 +20,6 @@ export interface DashboardSidebarProps {
   slugId: string
   links: NavLink[]
   onboardingProfile?: SlimProfile | null
-  onboardingChapterCount?: number
   onboardingProjectCount?: number
 }
 

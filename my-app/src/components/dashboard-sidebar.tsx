@@ -21,7 +21,6 @@ export default function DashboardSidebar({
   slugId,
   links,
   onboardingProfile,
-onboardingChapterCount,
     onboardingProjectCount,
     mobileOpen: controlledOpen,
     onNavigate,
@@ -55,7 +54,6 @@ onboardingChapterCount,
       {onboardingProfile !== undefined && (
         <OnboardingProgressWidget
           profile={onboardingProfile}
-          chapterCount={onboardingChapterCount}
           projectCount={onboardingProjectCount}
         />
       )}

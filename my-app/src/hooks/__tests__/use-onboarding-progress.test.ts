@@ -11,11 +11,11 @@ import { useOnboardingProgress } from "../use-onboarding-progress";
 describe("useOnboardingProgress", () => {
   it("returns 0% progress with empty profile and no activity", () => {
     const { result } = renderHook(() =>
-      useOnboardingProgress(null, 0, 0),
+      useOnboardingProgress(null, 0),
     );
 
     expect(result.current.completedCount).toBe(0);
-    expect(result.current.totalCount).toBe(4);
+    expect(result.current.totalCount).toBe(3);
     expect(result.current.progress).toBe(0);
     expect(result.current.allComplete).toBe(false);
     expect(result.current.currentStepIndex).toBe(0);
@@ -28,13 +28,13 @@ describe("useOnboardingProgress", () => {
       socials: { github: "testuser" },
     };
     const { result } = renderHook(() =>
-      useOnboardingProgress(profile, 0, 0),
+      useOnboardingProgress(profile, 0),
     );
 
     expect(result.current.steps[0].isComplete).toBe(true);
     expect(result.current.steps[0].id).toBe("profile");
     expect(result.current.completedCount).toBe(1);
-    expect(result.current.progress).toBe(25);
+    expect(result.current.progress).toBe(33);
   });
 
   it("does not complete profile step with default name 'New Hacker'", () => {
@@ -44,7 +44,7 @@ describe("useOnboardingProgress", () => {
       socials: { github: "testuser" },
     };
     const { result } = renderHook(() =>
-      useOnboardingProgress(profile, 0, 0),
+      useOnboardingProgress(profile, 0),
     );
 
     expect(result.current.steps[0].isComplete).toBe(false);
@@ -57,7 +57,7 @@ describe("useOnboardingProgress", () => {
       socials: { github: "testuser" },
     };
     const { result } = renderHook(() =>
-      useOnboardingProgress(profile, 0, 0),
+      useOnboardingProgress(profile, 0),
     );
 
     expect(result.current.steps[0].isComplete).toBe(false);
@@ -70,75 +70,57 @@ describe("useOnboardingProgress", () => {
       socials: {},
     };
     const { result } = renderHook(() =>
-      useOnboardingProgress(profile, 0, 0),
+      useOnboardingProgress(profile, 0),
     );
 
     expect(result.current.steps[0].isComplete).toBe(false);
   });
 
-  it("completes chapter step when chapterCount > 0", () => {
-    const { result } = renderHook(() =>
-      useOnboardingProgress(null, 2, 0),
-    );
-
-    expect(result.current.steps[1].id).toBe("chapter");
-    expect(result.current.steps[1].isComplete).toBe(true);
-    expect(result.current.completedCount).toBe(1);
-  });
-
-  it("does not complete chapter step with zero chapters", () => {
-    const { result } = renderHook(() =>
-      useOnboardingProgress(null, 0, 0),
-    );
-
-    expect(result.current.steps[1].isComplete).toBe(false);
-  });
-
   it("completes project step when projectCount > 0", () => {
     const { result } = renderHook(() =>
-      useOnboardingProgress(null, 0, 3),
+      useOnboardingProgress(null, 3),
     );
 
-    expect(result.current.steps[2].id).toBe("project");
-    expect(result.current.steps[2].isComplete).toBe(true);
+    expect(result.current.steps[1].id).toBe("project");
+    expect(result.current.steps[1].isComplete).toBe(true);
     expect(result.current.completedCount).toBe(1);
   });
 
   it("does not complete project step with zero projects", () => {
     const { result } = renderHook(() =>
-      useOnboardingProgress(null, 0, 0),
+      useOnboardingProgress(null, 0),
     );
 
-    expect(result.current.steps[2].isComplete).toBe(false);
+    expect(result.current.steps[1].isComplete).toBe(false);
   });
 
   it("completes marker step when trust_markers exist", () => {
     const profile = { trust_markers: [{ id: "m1" }] };
     const { result } = renderHook(() =>
-      useOnboardingProgress(profile, 0, 0),
+      useOnboardingProgress(profile, 0),
     );
 
-    expect(result.current.steps[3].id).toBe("marker");
-    expect(result.current.steps[3].isComplete).toBe(true);
+    expect(result.current.steps[2].id).toBe("marker");
+    expect(result.current.steps[2].isComplete).toBe(true);
     expect(result.current.completedCount).toBe(1);
   });
 
   it("does not complete marker step with empty trust_markers", () => {
     const profile = { trust_markers: [] };
     const { result } = renderHook(() =>
-      useOnboardingProgress(profile, 0, 0),
+      useOnboardingProgress(profile, 0),
     );
 
-    expect(result.current.steps[3].isComplete).toBe(false);
+    expect(result.current.steps[2].isComplete).toBe(false);
   });
 
   it("does not complete marker step when trust_markers is null", () => {
     const profile = { trust_markers: null };
     const { result } = renderHook(() =>
-      useOnboardingProgress(profile, 0, 0),
+      useOnboardingProgress(profile, 0),
     );
 
-    expect(result.current.steps[3].isComplete).toBe(false);
+    expect(result.current.steps[2].isComplete).toBe(false);
   });
 
   it("returns 100% when all steps complete", () => {
@@ -149,11 +131,11 @@ describe("useOnboardingProgress", () => {
       trust_markers: [{ id: "m1" }],
     };
     const { result } = renderHook(() =>
-      useOnboardingProgress(profile, 1, 1),
+      useOnboardingProgress(profile, 1),
     );
 
     expect(result.current.allComplete).toBe(true);
-    expect(result.current.completedCount).toBe(4);
+    expect(result.current.completedCount).toBe(3);
     expect(result.current.progress).toBe(100);
     expect(result.current.currentStepIndex).toBe(-1);
   });
@@ -165,14 +147,14 @@ describe("useOnboardingProgress", () => {
       socials: { github: "user" },
     };
     const { result } = renderHook(() =>
-      useOnboardingProgress(profile, 0, 0),
+      useOnboardingProgress(profile, 0),
     );
 
-    // Profile step complete (step 0), first incomplete is chapter (step 1)
+    // Profile step complete (step 0), first incomplete is project (step 1)
     expect(result.current.currentStepIndex).toBe(1);
   });
 
-  it("returns 25% progress per completed step", () => {
+  it("returns a third of the progress per completed step", () => {
     const profile = {
       full_name: "User",
       bio: "bio",
@@ -180,11 +162,11 @@ describe("useOnboardingProgress", () => {
       trust_markers: [{ id: "m1" }],
     };
     const { result } = renderHook(() =>
-      useOnboardingProgress(profile, 1, 0),
+      useOnboardingProgress(profile, 0),
     );
 
-    // 3 of 4 complete = 75%
-    expect(result.current.completedCount).toBe(3);
-    expect(result.current.progress).toBe(75);
+    // 2 of 3 complete = 67%
+    expect(result.current.completedCount).toBe(2);
+    expect(result.current.progress).toBe(67);
   });
 });

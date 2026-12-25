@@ -59,7 +59,7 @@ export default async function HackerDashboardLayout({
   // maintainer and organizer layouts were already converted. Reachable
   // whenever the bootstrap in dashboard/layout.tsx fails on both the
   // create_profile_with_bh_id RPC and the insert fallback.
-  const blocked = roleRedirect(profile?.role, ["hacker", "lead", "maintainer", "organizer"]);
+  const blocked = roleRedirect(profile?.role, ["hacker", "lead", "sponsor", "maintainer", "organizer"]);
   if (blocked) {
     redirect(blocked);
   }
@@ -67,15 +67,8 @@ export default async function HackerDashboardLayout({
   const slugId = profile?.slug_id ?? userId.slice(0, 8).toUpperCase();
 
   // Fetch counts for onboarding progress widget
-  let chapterCount = 0;
   let projectCount = 0;
   if (profile) {
-    const { count: cc } = await db
-      .from("chapter_members")
-      .select("*", { count: "exact", head: true })
-      .eq("profile_id", profile.id);
-    chapterCount = cc ?? 0;
-
     const { count: pc } = await db
       .from("projects")
       .select("*", { count: "exact", head: true })
@@ -103,7 +96,6 @@ export default async function HackerDashboardLayout({
         slugId={slugId}
         links={hackerNav}
         onboardingProfile={onboardingProfile}
-        onboardingChapterCount={chapterCount}
         onboardingProjectCount={projectCount}
       >
         {children}

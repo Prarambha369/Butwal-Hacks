@@ -8,7 +8,6 @@ import {
   User,
   ShieldCheck,
   CalendarDays,
-  Building2,
   Users,
   ChevronDown,
   ExternalLink,
@@ -72,16 +71,6 @@ const ALL_DASHBOARDS: RoleEntry[] = [
     description: "Butwal Hacks Personnel",
   },
   {
-    id: "sponsor",
-      href: "/dashboard/sponsor-onboarding",
-    label: "Sponsor",
-    icon: <Building2 className="w-4 h-4" />,
-    dot: "bg-status-blue",
-    badge: "bg-status-blue/10 text-status-blue border-status-blue/20",
-    badgeText: "Sponsor",
-    description: "Event Funders",
-  },
-  {
     id: "lead",
       href: "/dashboard/hacker",
     label: "Lead",
@@ -89,7 +78,7 @@ const ALL_DASHBOARDS: RoleEntry[] = [
     dot: "bg-status-orange",
     badge: "bg-status-orange/10 text-status-orange border-status-orange/20",
     badgeText: "Lead",
-    description: "Chapter Lead",
+    description: "Community Lead",
   },
 ];
 

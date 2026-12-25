@@ -17,9 +17,7 @@
  *
  *   Everything here is pure and synchronous. The queries that feed it live in
  * the layouts; keeping the decisions here means the middleware and the layouts
- * cannot disagree about who is who, which they already did once: middleware
- * let organizers into /portal while the layout bounced them, so nobody could
- * use it at all.
+ * cannot disagree about who is who.
  */
 import { roleRedirect } from "@/lib/role-gate";
 
@@ -176,27 +174,6 @@ export function organizerAccess(
     reason: "Active event timeline",
   };
 }
-
-/**
- * `/portal/*` -- the sponsor view.
- *
- * Sponsors reach the portal to see the projects and people behind events they
- * sponsored. Organizers do not: they run events from /dashboard/organizer, and
- * listing them in the middleware only produced a dead end, because the portal
- * layout bounced them anyway and nobody could use the section.
- *
- * A maintainer gets in only on a verified staff address, same as the maintainer
- * dashboard -- otherwise a role='maintainer' profile on a personal address is
- * refused at /dashboard/maintainer and walks straight in here.
- */
-export function portalRedirect(subject: AccessSubject): string | null {
-  if (subject.role === "sponsor") return null;
-  if (subject.role === "maintainer") return maintainerRedirect(subject);
-  return roleRedirect(subject.role, ["sponsor"]);
-}
-
-/** The roles the middleware must list for /portal to match this predicate. */
-export const PORTAL_ROLES = ["sponsor", "maintainer"] as const;
 
 /**
  * `/dashboard/organizer/*` -- the event dashboard.

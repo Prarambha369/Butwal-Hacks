@@ -10,7 +10,7 @@ import { buildPageMetadata } from "@/lib/seo"
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Contact Us: Volunteer, Sponsor or Ask",
-  description: "Contact Butwal Hacks about volunteering, sponsorship, press, starting a school chapter, or anything else. Send the form or email contact@butwalhacks.com.",
+  description: "Contact Butwal Hacks about volunteering, sponsorship, press, or anything else. Send the form or email contact@butwalhacks.com.",
   path: "/contact",
 })
 
@@ -20,7 +20,6 @@ const CONTACT_TOPICS = [
   { title: "Volunteering", body: "Give your time and skills to a student-run nonprofit. Tell us what you are good at and how much time you can give." },
   { title: "Sponsorship", body: "Back a free hackathon for students in Lumbini. Tell us about your organization and what you want to support." },
   { title: "Press", body: "Writing about student tech in Nepal? Include your outlet, your deadline and what you need from us." },
-  { title: "Starting a chapter", body: "Bring Butwal Hacks to your school or campus. Tell us the school, the city, and who is with you." },
 ]
 
 export default function ContactPage() {
@@ -37,7 +36,7 @@ export default function ContactPage() {
         </p>
       </section>
 
-      {/* Enhanced Contact Form (?topic=general|volunteer|sponsor|press|chapter) */}
+      {/* Enhanced Contact Form (?topic=general|volunteer|sponsor|press) */}
       <section className="mx-auto max-w-6xl px-4 py-16">
         <Suspense>
           <EnhancedContactForm />

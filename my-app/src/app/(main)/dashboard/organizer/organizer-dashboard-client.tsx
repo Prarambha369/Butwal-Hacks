@@ -390,13 +390,6 @@ function FirstEventGate() {
             >
               Issue a Trust Marker
             </Link>
-            <Link
-              href="/dashboard/organizer/work"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-primary-red transition-colors"
-            >
-              Team Work Board
-            </Link>
-
           </div>
         </div>
 

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import {
   User,
-  Building2,
   Code2,
   Award,
   Sparkles,
@@ -29,14 +28,12 @@ type Profile = {
 interface OnboardingStepsProps {
   profile: Profile | null;
   projectCount: number;
-  chapterCount: number;
   projectHasStack?: boolean;
   projectHasLink?: boolean;
 }
 
 const STEP_ICONS: Record<string, React.ReactNode> = {
   profile: <User className="w-5 h-5" />,
-  chapter: <Building2 className="w-5 h-5" />,
   project: <Code2 className="w-5 h-5" />,
   marker: <Award className="w-5 h-5" />,
 };
@@ -56,23 +53,11 @@ interface SubStep {
   href?: string
 }
 
-const CHAPTER_SUBSTEPS: Omit<SubStep, "isComplete">[] = [
-  { id: "browse", label: "Browse chapters", action: "Explore", href: "/explore" },
-  { id: "join", label: "Join a chapter", action: "Find yours" },
-]
-
 const PROJECT_SUBSTEPS: Omit<SubStep, "isComplete">[] = [
   { id: "create", label: "Create a project", action: "Start", href: "/dashboard/hacker/projects" },
   { id: "stack", label: "Add tech stack", action: "Add tags" },
   { id: "link", label: "Link GitHub or demo", action: "Connect" },
 ]
-
-function getChapterSubsteps(chapterCount: number): SubStep[] {
-  return CHAPTER_SUBSTEPS.map((s, i) => ({
-    ...s,
-    isComplete: i === 0 ? true : chapterCount > 0, // "Browse" is always done; "Join" depends on count
-  }))
-}
 
 function getProjectSubsteps(
   projectCount: number,
@@ -92,7 +77,6 @@ function getProjectSubsteps(
 export function OnboardingSteps({
   profile,
   projectCount,
-  chapterCount,
   projectHasStack = false,
   projectHasLink = false,
 }: OnboardingStepsProps) {
@@ -112,7 +96,7 @@ export function OnboardingSteps({
     allComplete,
     progress,
     currentStepIndex,
-  } = useOnboardingProgress(profile, chapterCount, projectCount);
+  } = useOnboardingProgress(profile, projectCount);
 
   const handleDismiss = () => {
     localStorage.setItem(WIZARD_DISMISSED_KEY, "true");
@@ -242,14 +226,11 @@ export function OnboardingSteps({
           const isCurrent = i === currentStepIndex;
           const isComplete = step.isComplete;
 
-          // Compute substeps for chapter and project when current
-          const chapterSubsteps = isCurrent && step.id === "chapter"
-            ? getChapterSubsteps(chapterCount)
-            : null;
+          // Compute substeps for the project step when current
           const projectSubsteps = isCurrent && step.id === "project"
             ? getProjectSubsteps(projectCount, projectHasStack, projectHasLink)
             : null;
-          const currentSubsteps = chapterSubsteps || projectSubsteps || null;
+          const currentSubsteps = projectSubsteps;
           const substepProgress = currentSubsteps
             ? Math.round((currentSubsteps.filter(s => s.isComplete).length / currentSubsteps.length) * 100)
             : null;

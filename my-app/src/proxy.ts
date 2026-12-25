@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth0 } from "@/lib/auth0";
-import { PORTAL_ROLES } from "@/lib/dashboard-access";
 import { buildNonceCsp, generateNonce, usesNonceCsp } from "@/lib/csp";
 import { applyCors } from "@/lib/cors";
 import { isAppPath } from "@/lib/static-site";
@@ -9,7 +8,6 @@ import {
   redirectSignIn,
   redirectToDomain,
   requireAnyAuth,
-  requireRole,
   requireRoleByPath,
   runAuthMiddleware,
 } from "@/proxy-helpers";
@@ -18,7 +16,6 @@ const MARKETING_ROUTES = new Set([
   "/",
   "/about",
   "/blog",
-  "/chapters",
   "/contact",
   "/cookie-policy",
   "/docs",
@@ -55,10 +52,8 @@ const MARKETING_PREFIXES = [
 
 const APP_PREFIXES = [
   "/dashboard/",
-  "/portal/",
   "/p/",
   "/teams/",
-  "/orgs/",
   "/api/",
 ];
 
@@ -180,13 +175,6 @@ async function route(request: NextRequest): Promise<NextResponse> {
     return NextResponse.next();
   }
 
-  if (pathname.startsWith("/portal/")) {
-    if (!isAppHost(hostname)) {
-      return redirectToDomain(request, "app");
-    }
-    return requireRole(request, pathname, [...PORTAL_ROLES]);
-  }
-
   if (isCalendarHost(hostname)) {
     if (pathname.startsWith("/_next/") || pathname.startsWith("/auth/")) {
       return NextResponse.next();
@@ -199,13 +187,10 @@ async function route(request: NextRequest): Promise<NextResponse> {
 
   if (isAppHost(hostname)) {
     if (pathname === "/dashboard" || isRouteInSet(pathname, APP_PREFIXES)) {
-      if (pathname === "/dashboard" || pathname.startsWith("/dashboard/") || pathname.startsWith("/portal/")) {
+      if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
         return requireRoleByPath(request, pathname);
       }
 
-      if (pathname.startsWith("/orgs/")) {
-        return requireAnyAuth(request, pathname);
-      }
       return NextResponse.next();
     }
 
@@ -237,32 +222,6 @@ async function route(request: NextRequest): Promise<NextResponse> {
     return NextResponse.next();
   }
 
-  const parts = hostname.split(".");
-  if (parts.length >= 3) {
-    const subdomain = parts[0];
-
-    const SUBDOMAIN_MAP: Record<string, string> = {
-      pokhara: "pokhara",
-      kathmandu: "kathmandu",
-      chitwan: "chitwan",
-    };
-
-    const slug = SUBDOMAIN_MAP[subdomain];
-
-    if (slug) {
-      if (pathname.startsWith("/api/") || pathname.startsWith("/auth/")) {
-        return NextResponse.next();
-      }
-
-      const url = request.nextUrl.clone();
-      url.pathname = pathname === "/"
-        ? `/orgs/${slug}/dashboard`
-        : `/orgs/${slug}${pathname}`;
-
-      return NextResponse.rewrite(url);
-    }
-  }
-
   return NextResponse.next();
 }
 
@@ -272,8 +231,8 @@ async function route(request: NextRequest): Promise<NextResponse> {
  * `NextResponse.next()` — only runs it on the paths `route()` actually acts
  * on there:
  *  - /sign-in and /auth/*            → sign-in redirect, Auth0 handlers
- *  - /dashboard, /portal, /portal/*, /teams/*, /orgs/* → app host redirect or
- *    nonce CSP (usesNonceCsp covers bare /dashboard and /portal)
+ *  - /dashboard, /teams/* → app host redirect or nonce CSP (usesNonceCsp
+ *    covers bare /dashboard)
  *  - /claim/*                        → per-request nonce CSP (usesNonceCsp)
  * These match on every host and whatever the ending: the first matcher skips
  * file extensions, which must not switch off a guard on /dashboard/…/x.png.
@@ -281,7 +240,7 @@ async function route(request: NextRequest): Promise<NextResponse> {
  * served straight from the CDN with next.config's static headers, exactly
  * what the proxy's pass-through returned before.
  *
- * Every other host (app., calendar., chapter subdomains, localhost, preview
+ * Every other host (app., calendar., other subdomains, localhost, preview
  * URLs) keeps the full matcher, so their routing is unchanged.
  *
  * Next.js anchors `has`/`missing` values (^…$), so the host pattern matches
@@ -296,7 +255,7 @@ export const config = {
       missing: [{ type: "header", key: "host", value: "(?:www\\.)?butwalhacks\\.com" }],
     },
     {
-      source: "/(sign-in|auth/.*|dashboard|dashboard/.*|portal|portal/.*|teams/.*|orgs/.*|claim/.*)",
+      source: "/(sign-in|auth/.*|dashboard|dashboard/.*|teams/.*|claim/.*)",
     },
   ],
 };

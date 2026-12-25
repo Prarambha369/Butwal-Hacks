@@ -26,36 +26,11 @@ describe("event creation writes a slug", () => {
   it("inserts slug in createEvent", () => {
     const body = src.slice(
       src.indexOf("export async function createEvent"),
-      src.indexOf("export async function createChapterEvent"),
-    );
-    // The row is built once (so the migration-150 retry can reuse it) and
-    // then inserted; either way the inserted object must carry `slug`.
-    expect(body).toMatch(/const row = \{[\s\S]*?\bslug,[\s\S]*?from\("events"\)\.insert\(row\)/);
-  });
-
-  it("inserts slug in createChapterEvent", () => {
-    const body = src.slice(
-      src.indexOf("export async function createChapterEvent"),
       src.indexOf("export async function updateEventSlug"),
     );
     // The row is built once (so the migration-150 retry can reuse it) and
     // then inserted; either way the inserted object must carry `slug`.
     expect(body).toMatch(/const row = \{[\s\S]*?\bslug,[\s\S]*?from\("events"\)\.insert\(row\)/);
-  });
-
-  it("routes both create paths through the slug resolver", () => {
-    // A hardcoded slug in one path and a generated one in the other is how the
-    // two drift; both must call the same helper.
-    const createEvent = src.slice(
-      src.indexOf("export async function createEvent"),
-      src.indexOf("export async function createChapterEvent"),
-    );
-    const createChapterEvent = src.slice(
-      src.indexOf("export async function createChapterEvent"),
-      src.indexOf("export async function updateEventSlug"),
-    );
-    expect(createEvent).toContain("resolveEventSlug(");
-    expect(createChapterEvent).toContain("resolveEventSlug(");
   });
 
   it("refuses to create an event whose slug would be empty", () => {

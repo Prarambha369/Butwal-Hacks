@@ -23,7 +23,6 @@ import {
   Users,
   UsersRound,
   FileText,
-  KanbanSquare,
   CalendarDays,
   MapPin,
   LayoutTemplate,
@@ -33,12 +32,8 @@ import {
   Stethoscope,
   Settings2,
   BookOpen,
-  GraduationCap,
   Image as ImageIcon,
   Handshake,
-  Search,
-  Briefcase,
-  Building2,
 } from "lucide-react";
 
 export interface NavItem {
@@ -88,13 +83,6 @@ export const hackerNav: NavItem[] = [
     section: "Workspace",
   },
   {
-    href: "/dashboard/hacker/work",
-    label: "Work",
-    shortcut: "w",
-    icon: createElement(KanbanSquare, { className: "w-4 h-4" }),
-    section: "Workspace",
-  },
-  {
     href: "/dashboard/hacker/projects",
     label: "Projects",
     shortcut: "p",
@@ -137,13 +125,6 @@ export const organizerNav: NavItem[] = [
     label: "Events",
     shortcut: "e",
     icon: createElement(CalendarDays, { className: "w-4 h-4" }),
-    section: "Workspace",
-  },
-  {
-    href: "/dashboard/organizer/work",
-    label: "Team Work",
-    shortcut: "w",
-    icon: createElement(KanbanSquare, { className: "w-4 h-4" }),
     section: "Workspace",
   },
   {
@@ -224,13 +205,6 @@ export const maintainerNav: NavItem[] = [
     section: "Content",
   },
   {
-    href: "/dashboard/maintainer/chapters",
-    label: "Chapters",
-    shortcut: "h",
-    icon: createElement(GraduationCap, { className: "w-4 h-4" }),
-    section: "Content",
-  },
-  {
     href: "/dashboard/maintainer/blog",
     label: "Blog",
     shortcut: "b",
@@ -243,47 +217,5 @@ export const maintainerNav: NavItem[] = [
     shortcut: "d",
     icon: createElement(BookOpen, { className: "w-4 h-4" }),
     section: "Off-site",
-  },
-  {
-    href: "/dashboard/maintainer/dedicate-school",
-    label: "Dedicate School",
-    shortcut: "g",
-    icon: createElement(GraduationCap, { className: "w-4 h-4" }),
-    section: "Content",
-  },
-];
-
-// Sponsor shortcuts are inert today: the portal layout renders the sidebar but
-// not the palette, so no listener ever reads these. They exist so the one shape
-// stays total — every NavItem carries every field, and a future portal palette
-// can switch on without inventing letters under pressure.
-export const sponsorNav: NavItem[] = [
-  {
-    href: "/portal/sponsors",
-    label: "Overview",
-    shortcut: "o",
-    icon: createElement(LayoutDashboard, { className: "w-4 h-4" }),
-    section: "Overview",
-  },
-  {
-    href: "/portal/recruiters",
-    label: "Discover Hackers",
-    shortcut: "d",
-    icon: createElement(Search, { className: "w-4 h-4" }),
-    section: "Sourcing",
-  },
-  {
-    href: "/portal/bounties",
-    label: "Bounties",
-    shortcut: "b",
-    icon: createElement(Briefcase, { className: "w-4 h-4" }),
-    section: "Sourcing",
-  },
-  {
-    href: "/portal/sponsors/company",
-    label: "Company Profile",
-    shortcut: "c",
-    icon: createElement(Building2, { className: "w-4 h-4" }),
-    section: "Company",
   },
 ];

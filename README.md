@@ -53,7 +53,7 @@ This repository serves several different audiences. Jump to the one that matches
 | A **designer or frontend dev** | [DESIGN.md](DESIGN.md) | The `--bh-*` tokens and `bh-*` utility classes |
 | **Reporting a vulnerability** | [.github/SECURITY.md](.github/SECURITY.md) | Private disclosure, never a public issue |
 | **Looking for the legal terms** | `/policies/privacy`, `/legal/terms`, `/cookie-policy` and `/policies` | Privacy Policy, Terms of Use, Cookie Notice, event rules |
-| A **sponsor or partner** | [PRODUCT.md](PRODUCT.md#product-identity) | How sponsorship and bounties work |
+| A **sponsor or partner** | [PRODUCT.md](PRODUCT.md#product-identity) | How sponsorship works |
 
 New to the codebase? Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) once. It explains the decisions that are expensive to reverse.
 
@@ -150,7 +150,6 @@ All five must pass before a PR is opened. See [AGENTS.md](AGENTS.md) for the ful
 | Email | Resend |
 | Analytics | PostHog and Vercel Analytics |
 | Error tracking | Sentry |
-| Bounty payout records | Open Collective webhook |
 | AI | Groq (team matching, chatbot, certificate OCR) |
 | Hosting | Cloudflare Pages (`www.butwalhacks.com`); Vercel (`app.butwalhacks.com`) |
 
@@ -213,7 +212,7 @@ The common failures (Auth0 redirect loop, Supabase env drift, migration pooler, 
 Built and maintained by the Butwal Hacks core team in Butwal, Nepal — a youth-led nonprofit running hackathons, mentorship, and open projects.
 
 - **Contributors** — see the [full contributor graph](https://github.com/Prarambha369/Butwal-Hacks/graphs/contributors). Commits are authored by [@Prarambha369](https://github.com/Prarambha369).
-- **Built with** — Next.js, TypeScript, Tailwind CSS, Auth0, Supabase, Cloudinary, Upstash Redis, Resend, Groq, PostHog, Sentry, Open Collective, Vitest, and Playwright.
+- **Built with** — Next.js, TypeScript, Tailwind CSS, Auth0, Supabase, Cloudinary, Upstash Redis, Resend, Groq, PostHog, Sentry, Vitest, and Playwright.
 
 ## License
 

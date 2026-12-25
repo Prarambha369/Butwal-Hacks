@@ -39,7 +39,6 @@ export function DashboardShell({
   title,
   sidebar,
   onboardingProfile,
-  onboardingChapterCount,
   onboardingProjectCount,
   children,
 }: {
@@ -63,7 +62,6 @@ export function DashboardShell({
    */
   sidebar?: React.ReactElement<ShellSidebarProps>;
   onboardingProfile?: SlimProfile | null;
-  onboardingChapterCount?: number;
   onboardingProjectCount?: number;
   children: React.ReactNode;
 }) {
@@ -102,7 +100,6 @@ export function DashboardShell({
         slugId={slugId}
         links={links}
         onboardingProfile={onboardingProfile}
-        onboardingChapterCount={onboardingChapterCount}
         onboardingProjectCount={onboardingProjectCount}
         mobileOpen={open}
         onNavigate={() => setNavOpen(false)}

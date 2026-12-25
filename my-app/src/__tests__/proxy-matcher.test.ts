@@ -29,7 +29,7 @@ describe("proxy matcher", () => {
       },
     );
 
-    it.each(["/sign-in", "/auth/login", "/auth/profile", "/dashboard", "/dashboard/hacker", "/portal", "/portal/sponsors", "/teams/t1", "/orgs/pokhara", "/claim/tok"])(
+    it.each(["/sign-in", "/auth/login", "/auth/profile", "/dashboard", "/dashboard/hacker", "/teams/t1", "/claim/tok"])(
       "runs the proxy for %s",
       (path) => {
         expect(matches(host, path)).toBe(true);
@@ -40,7 +40,7 @@ describe("proxy matcher", () => {
   describe.each(["app.butwalhacks.com", "calendar.butwalhacks.com", "pokhara.butwalhacks.com", "localhost"])(
     "other host %s",
     (host) => {
-      it.each(["/", "/events", "/dashboard", "/auth/login", "/orgs/pokhara"])("runs the proxy for %s", (path) => {
+      it.each(["/", "/events", "/dashboard", "/auth/login", "/claim/tok"])("runs the proxy for %s", (path) => {
         expect(matches(host, path)).toBe(true);
       });
     },
@@ -61,8 +61,6 @@ describe("proxy matcher", () => {
         "/dashboard/organizer/events/x.png",
         "/dashboard/organizer/events/x.png/photos",
         "/dashboard/projects/x.svg/edit",
-        "/portal/bounties/x.png/edit",
-        "/orgs/x.css/events/new",
         "/teams/x.js",
       ]) {
         expect(matches(host, path), path).toBe(true);

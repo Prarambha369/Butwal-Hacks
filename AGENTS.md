@@ -141,10 +141,8 @@ export type Role = "hacker" | "organizer" | "maintainer" | "sponsor" | "lead";
 | `hacker` | Default. Own profile, events, teams, projects, trust markers |
 | `organizer` | Own events from creation through seven days after they end (`ORGANIZER_GRACE_DAYS`). An organizer with no events may create the first one |
 | `maintainer` | Maintainer role **and** a verified `@butwalhacks.com` Auth0 email. Fails closed if either is missing |
-| `sponsor` | Event-scoped access, granted after organizer verification |
-| `lead` | Valid role; falls through to the hacker dashboard |
-
-`/portal/*` is sponsor plus verified maintainer. Organizers are excluded.
+| `sponsor` | Kept in the role type; no dashboard of its own, lands on the hacker one |
+| `lead` | Community lead label; falls through to the hacker dashboard |
 
 **Two rules that are not optional:**
 

@@ -17,7 +17,6 @@ type SlimProfile = {
 
 interface OnboardingProgressWidgetProps {
   profile: SlimProfile | null;
-  chapterCount?: number;
   projectCount?: number;
 }
 
@@ -32,7 +31,6 @@ interface OnboardingProgressWidgetProps {
  */
 export default function OnboardingProgressWidget({
   profile,
-  chapterCount = 0,
   projectCount = 0,
 }: OnboardingProgressWidgetProps) {
   const [isDismissed, setIsDismissed] = useState(true);
@@ -45,7 +43,7 @@ export default function OnboardingProgressWidget({
   }, []);
 
   const { completedCount, totalCount, allComplete, steps, currentStepIndex } =
-    useOnboardingProgress(profile, chapterCount, projectCount);
+    useOnboardingProgress(profile, projectCount);
 
   if (!isMounted) return null;
   if (isDismissed || allComplete) return null;

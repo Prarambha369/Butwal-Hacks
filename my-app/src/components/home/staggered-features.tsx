@@ -1,6 +1,6 @@
 "use client";
 
-import { Fingerprint, UsersRound, KanbanSquare, Medal, Github, ArrowRight } from "lucide-react"
+import { Fingerprint, UsersRound, Github, ArrowRight } from "lucide-react"
 import Link from "next/link"
 import { useLanguage } from "@/components/language-provider"
 import { t } from "@/lib/i18n"
@@ -20,22 +20,6 @@ const features = [
     icon: UsersRound,
     color: "text-status-blue bg-status-blue/8",
     href: "/explore",
-    span: "md:col-span-1 md:row-span-2",
-  },
-  {
-    titleKey: "home.features.task_management.title",
-    descKey: "home.features.task_management.desc",
-    icon: KanbanSquare,
-    color: "text-status-green bg-status-green/8",
-    href: "/events",
-    span: "md:col-span-1 md:row-span-1",
-  },
-  {
-    titleKey: "home.features.bounties.title",
-    descKey: "home.features.bounties.desc",
-    icon: Medal,
-    color: "text-status-yellow bg-status-yellow/8",
-    href: "/support#opportunities",
     span: "md:col-span-1 md:row-span-1",
   },
   {

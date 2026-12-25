@@ -5,7 +5,6 @@ import {
   hackerNav,
   organizerNav,
   maintainerNav,
-  sponsorNav,
   sectionGroups,
 } from "@/lib/dashboard-nav";
 
@@ -13,20 +12,18 @@ import {
 const INLINE_HREFS = [
   "/dashboard/hacker",
   "/dashboard/profile",
-  "/dashboard/hacker/work",
   "/dashboard/hacker/projects",
   "/dashboard/hacker/certificates",
   "/teams",
   "/dashboard/hacker/team-matching",
 ];
 
-// Hrefs of the four inline layout arrays this module replaces, in their order.
+// Hrefs of the inline layout arrays this module replaces, in their order.
 const EXPECTED: Record<string, string[]> = {
   hackerNav: INLINE_HREFS,
   organizerNav: [
     "/dashboard/organizer",
     "/dashboard/organizer/events",
-    "/dashboard/organizer/work",
     "/dashboard/organizer/issue-marker",
     "/dashboard/organizer/certificates/templates",
   ],
@@ -39,16 +36,8 @@ const EXPECTED: Record<string, string[]> = {
     "/dashboard/maintainer/site-config",
     "/dashboard/maintainer/photos",
     "/dashboard/maintainer/partners",
-    "/dashboard/maintainer/chapters",
     "/dashboard/maintainer/blog",
     "/api-docs",
-    "/dashboard/maintainer/dedicate-school",
-  ],
-  sponsorNav: [
-    "/portal/sponsors",
-    "/portal/recruiters",
-    "/portal/bounties",
-    "/portal/sponsors/company",
   ],
 };
 
@@ -56,7 +45,6 @@ describe.each([
   ["hackerNav", hackerNav],
   ["organizerNav", organizerNav],
   ["maintainerNav", maintainerNav],
-  ["sponsorNav", sponsorNav],
 ])("%s", (name, nav) => {
   it("matches the inline array it was extracted from: same count, same order", () => {
     expect(nav).toHaveLength(EXPECTED[name].length);

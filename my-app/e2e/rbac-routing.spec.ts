@@ -4,7 +4,7 @@ import { test, expect } from "./fixtures";
  * E2E tests for the proxy middleware's RBAC and subdomain routing.
  *
  * These tests verify that:
- *   1. Unauthenticated requests to /dashboard/* and /portal/* are redirected
+ *   1. Unauthenticated requests to /dashboard/* are redirected
  *      to the Auth0 sign-in page with the correct returnTo parameter.
  *   2. Public routes (/, /events, /blog, /p/...) return 200 for unauthenticated users.
  *   3. Unknown routes trigger the 404 page.
@@ -57,52 +57,22 @@ test.describe("Middleware — Auth Redirects (unauthenticated)", () => {
     expect(location).toContain("/auth/login");
   });
 
-  test("/dashboard/hacker/work redirects to /auth/login", async ({ request }) => {
-    const response = await request.get("/dashboard/hacker/work", { maxRedirects: 0 });
-    expect(response.status()).toBe(307);
-    const location = response.headers()["location"] || "";
-    expect(location).toContain("/auth/login");
-  });
-
-  test("/portal/sponsors redirects to /auth/login with returnTo", async ({ request }) => {
-    const response = await request.get("/portal/sponsors", { maxRedirects: 0 });
-    expect(response.status()).toBe(307);
-    const location = response.headers()["location"] || "";
-    expect(location).toContain("/auth/login");
-    expect(location).toContain(encodeURIComponent("/portal/sponsors"));
-  });
 });
 
-test.describe("Middleware — Orgs Auth Redirects", () => {
-  test("/orgs/pokhara/dashboard redirects to /auth/login with returnTo", async ({ request }) => {
-    const response = await request.get("/orgs/pokhara/dashboard", { maxRedirects: 0 });
-    expect(response.status()).toBe(307);
-    const location = response.headers()["location"] || "";
-    expect(location).toContain("/auth/login");
-    expect(location).toContain("returnTo=");
-    expect(location).toContain(encodeURIComponent("/orgs/pokhara/dashboard"));
-  });
-
-  test("/orgs/kathmandu/events redirects to /auth/login", async ({ request }) => {
-    const response = await request.get("/orgs/kathmandu/events", { maxRedirects: 0 });
-    expect(response.status()).toBe(307);
-    const location = response.headers()["location"] || "";
-    expect(location).toContain("/auth/login");
-  });
-
-  test("/orgs/pokhara/members redirects to /auth/login", async ({ request }) => {
-    const response = await request.get("/orgs/pokhara/members", { maxRedirects: 0 });
-    expect(response.status()).toBe(307);
-    const location = response.headers()["location"] || "";
-    expect(location).toContain("/auth/login");
-  });
-
-  test("/orgs/chitwan/dashboard redirects to /auth/login", async ({ request }) => {
-    const response = await request.get("/orgs/chitwan/dashboard", { maxRedirects: 0 });
-    expect(response.status()).toBe(307);
-    const location = response.headers()["location"] || "";
-    expect(location).toContain("/auth/login");
-  });
+test.describe("Removed pages redirect", () => {
+  for (const [from, to] of [
+    ["/chapters", "/join"],
+    ["/orgs/pokhara/dashboard", "/join"],
+    ["/portal/sponsors", "/sponsors"],
+    ["/portal/bounties", "/dashboard"],
+    ["/dashboard/hacker/work", "/dashboard/hacker"],
+  ]) {
+    test(`${from} goes to ${to}`, async ({ request }) => {
+      const response = await request.get(from, { maxRedirects: 0 });
+      expect(response.status()).toBe(308);
+      expect(response.headers()["location"]).toBe(to);
+    });
+  }
 });
 
 test.describe("Middleware — Public Routes (pass through)", () => {

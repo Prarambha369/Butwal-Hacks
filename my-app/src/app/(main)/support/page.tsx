@@ -5,8 +5,6 @@ import Link from "next/link"
 import { Mail, MapPin, Target, ShieldCheck, UsersRound } from "lucide-react"
 import { buildPageMetadata } from "@/lib/seo"
 import { SPONSOR_EMAIL, SPONSOR_PROPOSAL_MAILTO } from "@/lib/constants"
-import { getPublicOpportunities } from "@/lib/public-reads/opportunities"
-import OpportunitySections, { type OpportunityWithSponsor } from "@/components/sponsor/opportunity-sections"
 import SponsorsSection from "@/components/sponsor/sponsors-section"
 
 export const metadata: Metadata = buildPageMetadata({
@@ -40,16 +38,7 @@ const metrics = [
   },
 ]
 
-export default async function SupportPage() {
-  // Live listings feed the opportunities section below (migrated from
-  // /opportunities — one sponsor action page).
-  const [jobsResult, bountiesResult] = await Promise.all([
-    getPublicOpportunities({ is_bounty: false }),
-    getPublicOpportunities({ is_bounty: true }),
-  ]);
-  const jobs = (jobsResult.data ?? []) as OpportunityWithSponsor[];
-  const bounties = (bountiesResult.data ?? []) as OpportunityWithSponsor[];
-
+export default function SupportPage() {
   return (
     <main className="min-h-dvh bg-background text-primary">
       
@@ -176,8 +165,6 @@ export default async function SupportPage() {
           </div>
         </div>
       </section>
-
-      <OpportunitySections bounties={bounties} jobs={jobs} />
 
       <SponsorsSection />
 

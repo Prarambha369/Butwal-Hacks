@@ -4,7 +4,7 @@ import { roleHome } from "@/lib/role-gate";
 import { createServiceClient } from "@/utils/supabase";
 import { RoleSelector } from "@/components/dashboard/role-selector";
 import AssistantPanel from "@/components/assistant-panel";
-import { Sparkles, User, CalendarDays, Building2 } from "lucide-react";
+import { Sparkles, User, CalendarDays } from "lucide-react";
 import { Ballu } from "@/components/mascot/ballu";
 import { buildPageMetadata } from "@/lib/seo"
 
@@ -19,7 +19,6 @@ export const dynamic = "force-dynamic";
  * One flow, three destinations:
  *  - Hacker     → /dashboard/hacker   (BH-ID already issued; build profile, find teammates)
  *  - Organizer  → /dashboard/organizer (force first event creation)
- *  - Sponsor    → /portal/recruiters  (talent search)
  *  - Maintainer → /dashboard/maintainer (already has access)
  *
  * Returning users (ROLE_SELECTED_KEY set, or non-hacker role) skip straight
@@ -109,8 +108,8 @@ function WelcomeSection() {
         You are safe to ask basic questions.
       </p>
 
-      {/* Three destination cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-lg mx-auto text-left">
+      {/* Two destination cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg mx-auto text-left">
         <TrackCard
           icon={<User className="w-5 h-5" />}
           title="Hacker"
@@ -126,14 +125,6 @@ function WelcomeSection() {
           bg="bg-status-yellow/10"
           border="border-status-yellow/20"
           description="Run hackathons. Create your first event, issue trust markers, and manage participants."
-        />
-        <TrackCard
-          icon={<Building2 className="w-5 h-5" />}
-          title="Sponsor / Recruiter"
-          color="text-status-blue"
-          bg="bg-status-blue/10"
-          border="border-status-blue/20"
-          description="Connect with verified talent. Fund bounties and search hackers by skill."
         />
       </div>
 
