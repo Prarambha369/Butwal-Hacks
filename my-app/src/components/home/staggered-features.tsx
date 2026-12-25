@@ -61,7 +61,7 @@ export default function StaggeredFeatures() {
                 <span aria-hidden="true" className="pointer-events-none absolute right-4 top-3 font-mono text-4xl font-black text-secondary/80 transition-colors group-hover:text-primary-red/20">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <h3 className="text-base font-semibold text-primary mb-1.5 group-hover:text-primary-red transition-colors">
+                <h3 className="pr-14 text-base font-semibold text-primary mb-1.5 group-hover:text-primary-red transition-colors">
                   {t(feature.titleKey, locale)}
                 </h3>
                 <p className="text-sm text-text-secondary leading-relaxed">
