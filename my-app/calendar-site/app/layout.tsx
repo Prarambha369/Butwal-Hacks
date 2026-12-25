@@ -11,6 +11,7 @@ import { DM_Sans, JetBrains_Mono } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import "./globals.css";
+import { ReportProblemLink } from "@/components/report-problem";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CALENDAR_ORIGIN } from "@/lib/festivals";
 import SafeJsonLd from "@/lib/json-ld";
@@ -130,6 +131,9 @@ export default function CalendarLayout({ children }: { children: React.ReactNode
                       </a>
                     </li>
                   ))}
+                  <li>
+                    <ReportProblemLink className="!min-h-[32px]" />
+                  </li>
                 </ul>
               </nav>
             </div>

@@ -238,19 +238,17 @@ export const POST = withRateLimit(async (req: NextRequest) => {
             safeDescription,
             claimUrl,
           ),
+          text: `You have received a Trust Marker from Butwal Hacks: ${safeTitle}\n\nClaim it (the link expires in 7 days):\n${claimUrl}`,
         },
-        { timeoutMs: 10_000, label: "issue-marker" },
+        { timeoutMs: 10_000, label: "issue-marker", idempotencyKey: `claim/${marker.id}` },
       )
 
       emailed = res.ok
-      if (!res.ok) {
-        logger.warn("[issue-marker] email send failed:", `http_${res.status}`)
-      }
     } else {
-      logger.info("[issue-marker] no RESEND_API_KEY — skipped email for", normalizedEmail)
+      logger.info("[issue-marker] no RESEND_API_KEY, email skipped")
     }
 
-    logger.info(`[issue-marker] Created ghost marker ${marker.id} for ${normalizedEmail}`)
+    logger.info(`[issue-marker] Created ghost marker ${marker.id}`)
 
     logger.info('Ghost marker issued', {
       marker_id: marker.id,

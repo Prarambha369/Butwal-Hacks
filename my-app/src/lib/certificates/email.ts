@@ -20,7 +20,7 @@ import { escapeHtml } from "@/lib/validation";
  * deliberate difference rather than an oversight.
  */
 
-const FROM = "Butwal Hacks <notifications@butwalhacks.com>";
+const FROM = "Butwal Hacks <notifications@mail.butwalhacks.com>";
 
 type CertificateEmailInput = {
   to: string;
@@ -42,6 +42,7 @@ function buildCertificateEmail(input: CertificateEmailInput): {
 
   const html = `<!doctype html>
 <html>
+  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
   <body style="margin:0;padding:0;background:#faf9f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf9f8;padding:24px 12px;">
       <tr>
@@ -120,7 +121,12 @@ export async function sendCertificateEmail(
 
   const res = await sendResendEmail(
     { from: FROM, to: [input.to], subject, html, text },
-    { timeoutMs: 10_000, label: "certificate" },
+    {
+      timeoutMs: 10_000,
+      label: "certificate",
+      // Running the batch again within a day cannot mail the same certificate twice.
+      ...(input.certificateId ? { idempotencyKey: `certificate/${input.certificateId}` } : {}),
+    },
   );
 
   if (!res.ok) {

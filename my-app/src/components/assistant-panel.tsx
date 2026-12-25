@@ -2,11 +2,10 @@
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { X, Send, Loader2, Sparkles, MessageSquare } from "lucide-react";
-import { toast } from "sonner";
 import { Ballu, type BalluEmotion } from "@/components/mascot/ballu";
 import { parsePolicyMarkdown } from "@/lib/policy-markdown";
 import PolicyMarkdown, { renderInline } from "@/components/policy-markdown";
-import { useAuthUser } from "@/components/auth-user-provider";
+import { ReportProblemForm } from "@/components/report-problem";
 import { cn } from "@/lib/utils";
 import { APP_CREDENTIALS, appUrl } from "@/lib/app-origin";
 
@@ -103,7 +102,6 @@ export default function AssistantPanel({
 }: {
   context?: "hacker" | "organizer";
 } = {}) {
-  const { user } = useAuthUser();
   const reducedMotion = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("chat");
@@ -116,13 +114,6 @@ export default function AssistantPanel({
   const [chatLoading, setChatLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatInputRef = useRef<HTMLInputElement>(null);
-
-  // ── Message state ──
-  const [msgText, setMsgText] = useState("");
-  const [msgCharCount, setMsgCharCount] = useState(0);
-  const [msgSubmitting, setMsgSubmitting] = useState(false);
-  const [msgSubmitted, setMsgSubmitted] = useState(false);
-  const msgTextareaRef = useRef<HTMLTextAreaElement>(null);
 
   // ── Shared refs ──
   const panelRef = useRef<HTMLDivElement>(null);
@@ -137,7 +128,7 @@ export default function AssistantPanel({
     if (!isOpen) return;
     requestAnimationFrame(() => {
       if (activeTab === "chat") chatInputRef.current?.focus();
-      else if (activeTab === "feedback") msgTextareaRef.current?.focus();
+      else panelRef.current?.querySelector("textarea")?.focus();
     });
   }, [isOpen, activeTab]);
 
@@ -155,16 +146,15 @@ export default function AssistantPanel({
   useEffect(() => {
     if (!isOpen || !panelRef.current) return;
     const panel = panelRef.current;
-    const focusable = panel.querySelectorAll<HTMLElement>(
-      'button, input, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-    if (focusable.length === 0) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
     const handler = (e: KeyboardEvent) => {
       if (e.key !== "Tab") return;
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      const focusable = panel.querySelectorAll<HTMLElement>(
+        'button, input:not([tabindex="-1"]), textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
     };
     panel.addEventListener("keydown", handler);
     return () => panel.removeEventListener("keydown", handler);
@@ -207,38 +197,6 @@ export default function AssistantPanel({
 
   const handleChatKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleChatSubmit(chatInput); }
-  };
-
-  // ── Message handlers ──
-  const handleMsgSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (msgText.trim().length < 3) { toast.error("Please enter at least 3 characters."); return; }
-    setMsgSubmitting(true);
-    try {
-      // POST /api/feedback records the signed-in user from the session.
-      const res = await fetch(appUrl("/api/feedback"), {
-        method: "POST",
-        credentials: APP_CREDENTIALS,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category: "other", message: msgText.trim() }),
-      });
-      const result = (await res.json().catch(() => ({}))) as { error?: string };
-      if (res.ok) {
-        setMsgSubmitted(true);
-        setTimeout(() => {
-          setMsgSubmitted(false);
-          setMsgText("");
-          setMsgCharCount(0);
-          setIsOpen(false);
-        }, 2000);
-      } else {
-        toast.error(result.error || "Failed to send.");
-      }
-    } catch {
-      toast.error("Something went wrong.");
-    } finally {
-      setMsgSubmitting(false);
-    }
   };
 
   return (
@@ -310,8 +268,7 @@ export default function AssistantPanel({
                   : "text-muted-foreground hover:text-primary"
               )}
             >
-              <MessageSquare className="w-4 h-4" />
-              Message
+              Report a problem
             </button>
           </div>
 
@@ -424,56 +381,11 @@ export default function AssistantPanel({
             </>
           )}
 
-          {/* ── Message Tab ── */}
+          {/* ── Report Tab ── */}
           {activeTab === "feedback" && (
-            <>
-              {msgSubmitted ? (
-                <div className={cn("px-6 py-10 text-center space-y-3 flex-1", reducedMotion ? "" : "animate-in fade-in zoom-in duration-300")}>
-                  <div className="flex justify-center">
-                    <Ballu emotion="celebrating-arms-up" size={48} />
-                  </div>
-                  <p className="text-sm font-bold text-primary">Message sent!</p>
-                  <p className="text-xs text-muted-foreground">Your message has been received. We review every submission.</p>
-                </div>
-              ) : (
-                <form onSubmit={handleMsgSubmit} className="px-5 py-4 space-y-4 flex-1 flex flex-col">
-                  {/* Message Input */}
-                  <div className="relative flex-1 flex flex-col">
-                    <textarea
-                      ref={msgTextareaRef}
-                      value={msgText}
-                      onChange={(e) => { setMsgText(e.target.value); setMsgCharCount(e.target.value.length); }}
-                      placeholder="Send a message to the team..."
-                      rows={6}
-                      maxLength={2000}
-                      className="flex-1 w-full rounded-lg bg-background/50 border border-border px-4 py-3 text-sm text-primary placeholder:text-muted-foreground focus:border-bh-red-500/50 focus:outline-none resize-none transition-all"
-                    />
-                    <span className={cn(
-                      "absolute bottom-2 right-3 text-[10px] transition-colors",
-                      msgCharCount > 1800 ? "text-status-orange" : "text-muted-foreground"
-                    )}>{msgCharCount}/2000</span>
-                  </div>
-
-                  {/* Submit */}
-                  <button
-                    type="submit"
-                    disabled={msgSubmitting || msgText.trim().length < 3}
-                    className="w-full rounded-full px-6 py-2.5 text-sm font-bold text-white bg-bh-red-action hover:bg-deep-red transition-all disabled:opacity-40"
-                  >
-                    {msgSubmitting ? (
-                      <span className="flex items-center justify-center gap-2">
-                        <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        Sending...
-                      </span>
-                    ) : "Send Message"}
-                  </button>
-
-                  <p className="text-[10px] text-muted-foreground text-center">
-                    {user?.name ? `Sent as ${user.name}` : "You can send messages without an account"}
-                  </p>
-                </form>
-              )}
-            </>
+            <div className="overflow-y-auto px-5 py-4">
+              <ReportProblemForm />
+            </div>
           )}
         </div>
       </div>
