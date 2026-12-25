@@ -106,8 +106,18 @@ describe("event times", () => {
     ["no end", times.start_date, ""],
     ["a date that does not exist", "2027-13-40T09:00", times.end_date],
     ["29 February in a year without one", "2027-02-29T09:00", "2027-03-03T17:00"],
+    ["29 February in such a year, in UTC", "2027-02-29T09:00Z", "2027-03-03T17:00Z"],
+    ["31 April with an offset", "2027-04-31T09:00:00+05:45", "2027-05-03T17:00:00+05:45"],
   ])("refuses %s", (_what, start, end) => {
     expect(parseEventTimes(start, end).ok).toBe(false);
+  });
+
+  it.each([
+    ["Nepal time", "2028-02-29T09:00", "2028-02-29T03:15:00.000Z"],
+    ["UTC", "2028-02-29T09:00:00.000Z", "2028-02-29T09:00:00.000Z"],
+    ["an offset that lands on another day", "2028-02-29T03:00+05:45", "2028-02-28T21:15:00.000Z"],
+  ])("takes a real 29 February in %s", (_what, start, start_date) => {
+    expect(parseEventTimes(start, "2028-03-02T09:00Z")).toMatchObject({ ok: true, value: { start_date } });
   });
 
   it("stores the real moment when an event is created", async () => {
@@ -291,6 +301,13 @@ describe("removeTeamMember", () => {
 });
 
 describe("removing the captain", () => {
+  it.each(["cap", "me"])("removes nobody when it cannot read whether %s is the captain", async (who) => {
+    team({ organizer_id: "me" });
+    answers.team_members = ({ op }) => (op === "select" ? { error: { code: "500" } } : {});
+    expect(await removeTeamMember("t1", who)).toEqual({ success: false, error: "Failed to remove member." });
+    expect(writes).toEqual([]);
+  });
+
   /** The organizer ("me") removes the captain "cap"; `rest` is who is left. */
   async function removeCaptain(rest: { id: string } | null) {
     team({ organizer_id: "me" });

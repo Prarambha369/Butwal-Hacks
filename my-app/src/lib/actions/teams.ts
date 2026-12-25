@@ -333,13 +333,15 @@ export async function forceAddTeamMember(
   return { success: true };
 }
 
-async function isCaptain(teamId: string, profileId: string): Promise<boolean> {
-  const { data } = await createServiceClient()
+/** Null when it could not be read, which is not the same as "no". */
+async function isCaptain(teamId: string, profileId: string): Promise<boolean | null> {
+  const { data, error } = await createServiceClient()
     .from("team_members")
     .select("is_captain")
     .eq("team_id", teamId)
     .eq("profile_id", profileId)
-    .single();
+    .maybeSingle();
+  if (error) return null;
   return (data as { is_captain?: boolean } | null)?.is_captain === true;
 }
 
@@ -370,6 +372,7 @@ export async function removeTeamMember(
   // role. A member may take themselves off a team; a captain would leave it
   // with nobody in charge.
   const removesCaptain = await isCaptain(teamId, profileId);
+  if (removesCaptain === null) return { success: false, error: "Failed to remove member." };
   if (profileId === callerId) {
     if (removesCaptain) {
       return { success: false, error: "You are the captain. Delete the team instead of leaving it." };
