@@ -27,7 +27,6 @@ describe("modules that must not be browser-callable", () => {
   it.each([
     "profile-resolver.ts",
     "project-reads.ts",
-    "actions/feedback.ts",
     "actions/impact.ts",
     "actions/project-details.ts",
   ])('%s is not "use server"', (file) => {

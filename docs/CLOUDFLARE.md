@@ -33,11 +33,11 @@ The single source of truth is [`my-app/src/lib/static-site.ts`](../my-app/src/li
 
 A request for an app path on the static site gets a redirect to `app.butwalhacks.com`: 307 for `/api/*` (so a POST stays a POST), 302 for everything else, query strings kept.
 
-The few things a marketing page does in the browser go to the app with `fetch(appUrl(...), { credentials: APP_CREDENTIALS })` ([`lib/app-origin.ts`](../my-app/src/lib/app-origin.ts)): the session probe, chat, search, live stats, event registration, gallery paging (`GET /api/gallery`), homepage copy (`GET /api/site-content`), feedback (`POST /api/feedback`), testimonials (`POST /api/testimonials`) and project likes (`POST /api/projects/like`). On Vercel `NEXT_PUBLIC_APP_ORIGIN` is unset, so these stay same-origin and nothing changes. The session cookie is scoped to `butwalhacks.com` ([`lib/cookie-domain.ts`](../my-app/src/lib/cookie-domain.ts)), and the app answers CORS only for the marketing origins ([`lib/cors.ts`](../my-app/src/lib/cors.ts)).
+The few things a marketing page does in the browser go to the app with `fetch(appUrl(...), { credentials: APP_CREDENTIALS })` ([`lib/app-origin.ts`](../my-app/src/lib/app-origin.ts)): the session probe, chat, search, live stats, event registration, gallery paging (`GET /api/gallery`), homepage copy (`GET /api/site-content`), testimonials (`POST /api/testimonials`) and project likes (`POST /api/projects/like`). On Vercel `NEXT_PUBLIC_APP_ORIGIN` is unset, so these stay same-origin and nothing changes. The session cookie is scoped to `butwalhacks.com` ([`lib/cookie-domain.ts`](../my-app/src/lib/cookie-domain.ts)), and the app answers CORS only for the marketing origins ([`lib/cors.ts`](../my-app/src/lib/cors.ts)).
 
 **No server actions on marketing pages.** A static export fails if any `"use server"` module is in a marketing page's import graph. Public reads live in [`lib/public-reads/`](../my-app/src/lib/public-reads/) (plain server modules guarded by `server-only`, each keeping its public filter: published, active or approved). Writes from a marketing page go through an API route.
 
-**The contact form is the exception.** `/contact` posts straight to the `contact` Supabase Edge Function (`$NEXT_PUBLIC_SUPABASE_URL/functions/v1/contact`), which emails the team through Resend and notifies Slack, so it keeps working while the app is paused. Its secrets are Supabase function secrets, not site env. See [`supabase/functions/contact/README.md`](../supabase/functions/contact/README.md).
+**The contact form and problem reports are the exception.** `/contact` posts straight to the `contact` Supabase Edge Function (`$NEXT_PUBLIC_SUPABASE_URL/functions/v1/contact`), and "Report a problem" plus automatic crash reports on all three sites post to the `report` function. Both keep working while the app is paused. Their secrets are Supabase function secrets, not site env. See [`supabase/functions/contact/README.md`](../supabase/functions/contact/README.md) and [`supabase/functions/report/README.md`](../supabase/functions/report/README.md).
 
 ## App maintenance mode
 
@@ -45,7 +45,7 @@ The few things a marketing page does in the browser go to the app with `fetch(ap
 
 - every app path (`APP_PREFIXES` and `APP_DETAIL_PARENTS`, including `/sign-in`, `/dashboard`, `/p/*`, `/teams`, `/transparency`, `/api/*`) serves the "Under maintenance" page in place. It is a 200 rewrite in `_redirects`, so nothing redirects to the app;
 - every page shows a site-wide banner linking to `/maintenance`;
-- browser calls a marketing page makes to the app (session probe, search, chat, gallery paging past the first page, event registration, likes, feedback) fail quietly, and the page falls back to its signed-out or static state.
+- browser calls a marketing page makes to the app (session probe, search, chat, gallery paging past the first page, event registration, likes) fail quietly, and the page falls back to its signed-out or static state.
 
 Only the static export is affected; Vercel builds never render the banner, and `/maintenance` is a 404 there.
 
