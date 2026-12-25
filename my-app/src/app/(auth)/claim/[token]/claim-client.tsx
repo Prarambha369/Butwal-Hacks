@@ -22,11 +22,6 @@ export function ClaimPageClient({
     <div className="bh-card w-full max-w-sm mx-auto p-8 rounded-xl" style={{ maxWidth: "24rem" }}>
       {/* Marker Preview */}
       <div className="text-center mb-6">
-        <div
-          className="inline-flex items-center justify-center w-14 h-14 rounded-full mb-4 bg-primary-red/15 border border-primary-red/40"
-        >
-          <ShieldCheck size={24} className="text-primary-red" />
-        </div>
         <h1 className="text-xl font-bold text-primary">Trust Marker Awarded!</h1>
         <p className="text-sm text-secondary mt-1 leading-relaxed">
           You&apos;ve been awarded a <strong className="text-primary-red">{markerTitle}</strong> trust marker.

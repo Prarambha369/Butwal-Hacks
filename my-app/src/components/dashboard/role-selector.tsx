@@ -2,17 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { cn } from "@/lib/utils";
-import {
-  User,
-  ShieldCheck,
-  CalendarDays,
-  ArrowRight,
-  CheckCircle2,
-  Lock,
-  Loader2,
-  Mail,
-  Send,
-} from "lucide-react";
+import { User, ShieldCheck, CalendarDays, ArrowRight, CheckCircle2, Lock, Loader2, Mail, Send } from "lucide-react";
 import { toast } from "sonner";
 import { selectRole, requestRoleUpgrade } from "@/lib/actions/role-selection";
 
@@ -20,7 +10,6 @@ interface RoleOption {
   id: string;
   title: string;
   description: string;
-  icon: React.ReactNode;
   color: string;
   dot: string;
   bg: string;
@@ -93,7 +82,6 @@ export function RoleSelector({ email, emailVerified, requestOnly }: RoleSelector
       id: "hacker",
       title: "Hacker",
       description: "Normal User",
-      icon: <User className="w-6 h-6" />,
       color: "text-status-green",
       dot: "bg-status-green",
       bg: "bg-status-green/10",
@@ -106,7 +94,6 @@ export function RoleSelector({ email, emailVerified, requestOnly }: RoleSelector
       id: "maintainer",
       title: "Maintainer",
       description: "Butwal Hacks Personnel",
-      icon: <ShieldCheck className="w-6 h-6" />,
       color: "text-primary-red",
       dot: "bg-primary-red",
       bg: "bg-primary-red/10",
@@ -123,7 +110,6 @@ export function RoleSelector({ email, emailVerified, requestOnly }: RoleSelector
       id: "organizer",
       title: "Organizer",
       description: "Event Manager",
-      icon: <CalendarDays className="w-6 h-6" />,
       color: "text-status-yellow",
       dot: "bg-status-yellow",
       bg: "bg-status-yellow/10",
@@ -365,14 +351,6 @@ export function RoleSelector({ email, emailVerified, requestOnly }: RoleSelector
                 needsRequest && "cursor-pointer"
               )}
             >
-              {/* Role icon */}
-              <div className={cn(
-                "w-12 h-12 rounded-xl flex items-center justify-center mb-4",
-                role.bg, role.color
-              )}>
-                {role.icon}
-              </div>
-
               {/* Title + badge */}
               <div className="flex items-center gap-2 mb-2">
                 <h3 className="text-lg font-bold text-primary">{role.title}</h3>
