@@ -47,28 +47,29 @@ function TerminalTyper({ locale }: { locale: "en" | "ne" }) {
   const onLineOne = count <= line1.length;
 
   return (
+    // The box is dark in both themes, so `dark` gives its text the dark palette.
     <div
       aria-hidden="true"
-      className="mx-auto w-full max-w-md overflow-hidden rounded-xl border border-border bg-surface-inverse shadow-sm"
+      className="dark mx-auto w-full max-w-md overflow-hidden rounded-xl border border-border bg-surface-inverse text-[var(--bh-text-body)] shadow-sm"
     >
       {/* Terminal title bar */}
       <div className="flex items-center gap-1.5 border-b border-border/60 px-4 py-2">
         <span className="h-2.5 w-2.5 rounded-full bg-primary-red/80" />
         <span className="h-2.5 w-2.5 rounded-full bg-status-yellow/80" />
         <span className="h-2.5 w-2.5 rounded-full bg-status-green/80" />
-        <span className="ml-2 font-mono text-[10px] text-text-secondary">butwal-hacks — zsh</span>
+        <span className="ml-2 font-mono text-[10px]">butwal-hacks — zsh</span>
       </div>
       <div className="px-4 py-3 text-left font-mono text-xs sm:text-sm">
-        <p className="text-text-secondary break-all">
-          <span className="text-status-green">$</span> {typedFirst}
+        <p className="break-all">
+          <span className="text-[var(--bh-status-green)]">$</span> {typedFirst}
           {onLineOne && !done && <span className="bh-caret text-primary-red">▍</span>}
         </p>
-        <p className="text-status-green break-words">
+        <p className="text-[var(--bh-status-green)] break-words">
           {typedSecond || <span className="invisible">{fullLines[1]}</span>}
           {!onLineOne && !done && <span className="bh-caret text-primary-red">▍</span>}
         </p>
         <p aria-hidden="true" className={done ? undefined : "invisible"}>
-          <span className="text-status-green">$</span> <span className="bh-caret text-primary-red">▍</span>
+          <span className="text-[var(--bh-status-green)]">$</span> <span className="bh-caret text-primary-red">▍</span>
         </p>
       </div>
     </div>

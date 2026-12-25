@@ -7,7 +7,8 @@ import { PageHeader } from "@/components/dashboard/shell/page-header";
 import { StatCard, StatGrid } from "@/components/dashboard/shell/stat-card";
 import AssistantPanel from "@/components/assistant-panel";
 import { Bell, CheckCircle2, Plus, ChevronLeft, ChevronRight, Calendar, ListTodo, ArrowRight } from "lucide-react";
-import { adToBs, BS_MONTH_NAMES } from "@/lib/nepali-date"
+import { adToBs, BS_MONTH_NAMES, nptDayParts } from "@/lib/nepali-date"
+import { eventDaysInMonth } from "@/lib/event-days"
 
 // ─── Types ───────────────────────────────────────────────────────────
 
@@ -15,6 +16,8 @@ interface EventItem {
   id: string;
   name: string;
   date: string;
+  startDate: string;
+  endDate: string | null;
   status: "upcoming" | "live" | "completed";
 }
 
@@ -46,21 +49,15 @@ const DEFAULT_TASKS = [
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function CalendarGrid({ events }: { events: EventItem[] }) {
-  const now = new Date();
-  const [year, setYear] = useState(now.getFullYear());
-  const [month, setMonth] = useState(now.getMonth());
+  // Nepal's today, so the server render and the browser agree with the event days.
+  const today = nptDayParts(new Date());
+  const [year, setYear] = useState(today.y);
+  const [month, setMonth] = useState(today.m - 1);
 
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const firstDay = new Date(year, month, 1).getDay();
 
-  const eventDays = useMemo(() => {
-    const days = new Set<number>();
-    events.forEach((ev) => {
-      const match = ev.date.match(/(\d+)/);
-      if (match) days.add(parseInt(match[1], 10));
-    });
-    return days;
-  }, [events]);
+  const eventDays = useMemo(() => eventDaysInMonth(events, year, month), [events, year, month]);
 
   const prevMonth = () => {
     if (month === 0) { setYear((y) => y - 1); setMonth(11); }
@@ -101,7 +98,7 @@ function CalendarGrid({ events }: { events: EventItem[] }) {
           <div key={i} className={`relative flex items-center justify-center h-9 rounded-lg text-xs font-medium transition-colors ${
             day === null ? "invisible"
             : eventDays.has(day) ? "bg-primary-red/10 text-primary-red font-bold"
-            : day === now.getDate() && month === now.getMonth() && year === now.getFullYear() ? "bg-surface-hover text-primary border border-border"
+            : day === today.day && month === today.m - 1 && year === today.y ? "bg-surface-hover text-primary border border-border"
             : "text-muted-foreground hover:bg-surface-hover"
           }`}>
             {day}
