@@ -2,7 +2,7 @@ name: Static site
 
 # Builds the static marketing site and deploys it to Cloudflare Pages
 # (project butwal-hacks-site; canonical https://www.butwalhacks.com, the apex
-# forwards to www at the registrar). Data pages (events, gallery, chapters,
+# forwards to www at the registrar). Data pages (events, gallery,
 # blog) are rendered at build time from Supabase, so this is how they update:
 #   - every push to main (code and copy changes),
 #   - on demand: Actions → Static site → Run workflow, after content edits

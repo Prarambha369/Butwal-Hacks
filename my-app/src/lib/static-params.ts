@@ -34,15 +34,6 @@ export function eventSlugParams() {
   });
 }
 
-/** Active chapters, matching app/(main)/chapters/[slug]. */
-export function chapterSlugParams() {
-  return exportOnly("slug", async () => {
-    const { data, error } = await createServiceClient().from("chapters").select("slug").eq("is_active", true);
-    if (error) throw new Error(`static export: chapters read failed: ${error.message}`);
-    return (data ?? []).map((r) => r.slug as string | null);
-  });
-}
-
 /** Approved photos, matching app/(main)/gallery/[id]. */
 export function galleryPhotoParams() {
   return exportOnly("id", async () => {

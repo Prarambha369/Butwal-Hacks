@@ -92,7 +92,6 @@ describe("CSP builders", () => {
   it.each([
     ["/dashboard", true],
     ["/dashboard/hacker", true],
-    ["/portal/sponsors", true],
     ["/claim/tok", true],
     // Not a real route: renders the prerendered 404, which has no nonce.
     ["/claim", false],

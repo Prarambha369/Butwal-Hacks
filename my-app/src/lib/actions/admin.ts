@@ -7,7 +7,6 @@ import { logger } from '@/lib/logger'
 import { createServiceClient } from '@/utils/supabase';
 import { revalidatePath } from 'next/cache';
 import { bustCache } from '@/lib/cache';
-import { uniqueSlug } from '@/lib/slug';
 import { accessSubjectFor, isMaintainer } from '@/lib/dashboard-access';
 
 export async function requireMaintainer() {
@@ -303,86 +302,5 @@ export async function getAllUsers() {
   }
 
   return data || [];
-}
-
-export async function dedicateSchool(formData: {
-  schoolName: string;
-  leadName: string;
-  leadBhId?: string;
-  city: string;
-  district?: string;
-}) {
-  await requireMaintainer();
-  const supabase = createServiceClient();
-
-  // Shared slug rules (lib/slug.ts) with the chapters-specific uniquifier.
-  // This inline version did not fold diacritics or cap length, so "Sainé
-  // Secondary School" and a 200-character name produced slugs that no other
-  // surface would have produced.
-  const slug = await uniqueSlug(formData.schoolName, async (candidate) => {
-    const { data: clash } = await supabase
-      .from('chapters')
-      .select('id')
-      .eq('slug', candidate)
-      .maybeSingle();
-    return clash !== null;
-  });
-
-  // Resolve lead profile UUID if BH-ID provided
-  let leadProfileId: string | null = null;
-  if (formData.leadBhId) {
-    const { data: leadProfile } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('bh_id', formData.leadBhId)
-      .maybeSingle();
-    leadProfileId = leadProfile?.id ?? null;
-  }
-
-  const { data, error } = await supabase
-    .from('chapters')
-    .insert({
-      slug,
-      name: formData.schoolName,
-      school: formData.schoolName,
-      lead_name: formData.leadName,
-      city: formData.city,
-      district: formData.district || formData.city,
-      province: 'Lumbini Province',
-      status: 'active',
-      established: new Date().getFullYear().toString(),
-      member_count: 1,
-      description: `${formData.schoolName} chapter, led by ${formData.leadName}.`,
-      highlights: [],
-      tags: ['school', formData.city.toLowerCase().replace(/\s+/g, ''), 'students'],
-      social_links: {},
-    })
-    .select()
-    .single();
-
-  if (error) {
-    logger.error('Error dedicating school:', error);
-    throw new Error(error.message || 'Failed to dedicate school');
-  }
-
-  // Create chapter_members record if lead profile was resolved
-  if (leadProfileId) {
-    const { error: memberError } = await supabase
-      .from('chapter_members')
-      .upsert({
-        chapter_id: data.id,
-        profile_id: leadProfileId,
-        org_role: 'admin',
-      }, { onConflict: 'chapter_id,profile_id' });
-
-    if (memberError) {
-      logger.error('Error creating chapter member for lead:', memberError);
-      // Non-fatal — chapter was created, lead just won't have dashboard access
-    }
-  }
-
-  revalidatePath('/dashboard/maintainer/dedicate-school');
-  revalidatePath('/chapters');
-  return { success: true, chapter: data };
 }
 

@@ -6,7 +6,6 @@ import {
   User,
   ShieldCheck,
   CalendarDays,
-  Building2,
   Sparkles,
   ArrowRight,
   CheckCircle2,
@@ -130,19 +129,6 @@ export function RoleSelector({ email, emailVerified }: RoleSelectorProps) {
       border: "border-status-yellow/20",
       access: "request",
       eligibilityLabel: "Approved by Maintainer",
-      eligibilityMet: false,
-    },
-    {
-      id: "sponsor",
-      title: "Sponsor",
-      description: "Event Funders",
-      icon: <Building2 className="w-6 h-6" />,
-      color: "text-status-blue",
-      dot: "bg-status-blue",
-      bg: "bg-status-blue/10",
-      border: "border-status-blue/20",
-      access: "request",
-      eligibilityLabel: "Approved by Organizer or Maintainer",
       eligibilityMet: false,
     },
   ];
@@ -357,7 +343,7 @@ export function RoleSelector({ email, emailVerified }: RoleSelectorProps) {
           Welcome to Butwal Hacks
         </h1>
         <p className="text-sm text-muted-foreground">
-          Pick who you are for now. Hacker builds, organizer runs events, sponsor funds them.
+          Pick who you are for now. Hackers build, organizers run events.
           You can change this anytime.
         </p>
       </div>

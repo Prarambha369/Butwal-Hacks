@@ -53,7 +53,6 @@ const PUBLIC_ROUTES = [
   '/events',
   '/projects',
   '/blog',
-  '/chapters',
   '/teams',
   '/about',
   '/support',
@@ -80,7 +79,6 @@ const PUBLIC_ROUTES = [
 const OPTIONAL_PUBLIC_ROUTES = [
   '/events/hackday-butwal',
   '/events/daydream-butwal',
-  '/chapters/bhawani-secondary-school',
   '/festivals/dashain-2082',
 ];
 
@@ -90,7 +88,6 @@ const AUTH_ROUTES = [
   '/dashboard/hacker/profile',
   '/dashboard/hacker/projects',
   '/dashboard/hacker/skills',
-  '/dashboard/hacker/work',
   '/dashboard/hacker/teams',
   '/dashboard/hacker/team-matching',
   '/dashboard/hacker/certificates',
@@ -98,16 +95,13 @@ const AUTH_ROUTES = [
   '/dashboard/blog',
   '/dashboard/onboarding',
   '/dashboard/projects/new',
-  '/dashboard/sponsor-onboarding',
   '/dashboard/organizer',
   '/dashboard/organizer/events',
   '/dashboard/organizer/events/new',
   '/dashboard/organizer/certificates/templates',
   '/dashboard/organizer/issue-marker',
-  '/dashboard/organizer/work',
   '/dashboard/maintainer',
   '/dashboard/maintainer/users',
-  '/dashboard/maintainer/chapters',
   '/dashboard/maintainer/partners',
   '/dashboard/maintainer/blog',
   '/dashboard/maintainer/photos',
@@ -116,13 +110,6 @@ const AUTH_ROUTES = [
   '/dashboard/maintainer/audit-log',
   '/dashboard/maintainer/trust-override',
   '/dashboard/maintainer/system-check',
-  '/dashboard/maintainer/dedicate-school',
-  '/portal/bounties',
-  '/portal/payouts',
-  '/portal/sponsors',
-  '/portal/sponsors/company',
-  '/portal/recruiters',
-  '/portal/bounties/new',
 ];
 
 const ALL_VIEWPORTS = [

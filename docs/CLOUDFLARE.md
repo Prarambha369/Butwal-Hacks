@@ -21,7 +21,7 @@
 
 | Host | Serves | Runs on |
 |------|--------|---------|
-| `www.butwalhacks.com` (canonical); `butwalhacks.com` forwards to it at the registrar | Marketing pages: home, events and event pages, gallery and photo pages, about, blog, chapters, policies, legal, learn, docs, explore, projects list, support | Cloudflare **Pages** project `butwal-hacks-site` (direct upload, `butwal-hacks-site.pages.dev`). Static files only: no per-request code and no CPU time |
+| `www.butwalhacks.com` (canonical); `butwalhacks.com` forwards to it at the registrar | Marketing pages: home, events and event pages, gallery and photo pages, about, blog, policies, legal, learn, docs, explore, projects list, support | Cloudflare **Pages** project `butwal-hacks-site` (direct upload, `butwal-hacks-site.pages.dev`). Static files only: no per-request code and no CPU time |
 | `app.butwalhacks.com` | Auth, dashboards, portal, every `/api/*` route, certificates and verification, profiles (`/p`), widgets, `/teams`, `/transparency`, project detail pages, sponsor pages, claim and sign-in | Vercel project `butwal-hacks` |
 
 The single source of truth is [`my-app/src/lib/static-site.ts`](../my-app/src/lib/static-site.ts):
@@ -43,7 +43,7 @@ The few things a marketing page does in the browser go to the app with `fetch(ap
 
 `app.butwalhacks.com` is paused on Vercel until **26 December 2026**. While `APP_MAINTENANCE` in [`my-app/src/lib/app-maintenance.ts`](../my-app/src/lib/app-maintenance.ts) is set:
 
-- every app path (`APP_PREFIXES` and `APP_DETAIL_PARENTS`, including `/sign-in`, `/dashboard`, `/portal`, `/p/*`, `/teams`, `/transparency`, `/api/*`) serves the "Under maintenance" page in place. It is a 200 rewrite in `_redirects`, so nothing redirects to the app;
+- every app path (`APP_PREFIXES` and `APP_DETAIL_PARENTS`, including `/sign-in`, `/dashboard`, `/p/*`, `/teams`, `/transparency`, `/api/*`) serves the "Under maintenance" page in place. It is a 200 rewrite in `_redirects`, so nothing redirects to the app;
 - every page shows a site-wide banner linking to `/maintenance`;
 - browser calls a marketing page makes to the app (session probe, search, chat, gallery paging past the first page, event registration, likes, feedback) fail quietly, and the page falls back to its signed-out or static state.
 
@@ -64,7 +64,7 @@ node scripts/build-static.mjs [--app-origin URL] [--site-url URL] [--noindex]
 
 1. Copies `my-app` to `<repo>/.static-build`, skipping `node_modules`, build output, tests and every `.env*` file.
 2. Deletes the app-only route directories and `src/proxy.ts`.
-3. Runs `next build` with `BUILD_TARGET=static`, which turns on `output: "export"` and the Cloudinary image loader in `next.config.ts`. Detail pages (events, chapters, gallery photos) list every public row in `generateStaticParams` ([`lib/static-params.ts`](../my-app/src/lib/static-params.ts)); on Vercel the same functions return `[]` and the pages stay ISR.
+3. Runs `next build` with `BUILD_TARGET=static`, which turns on `output: "export"` and the Cloudinary image loader in `next.config.ts`. Detail pages (events, gallery photos) list every public row in `generateStaticParams` ([`lib/static-params.ts`](../my-app/src/lib/static-params.ts)); on Vercel the same functions return `[]` and the pages stay ISR.
 4. Fails the build if a page reports that Supabase is not configured, and `degradeOnReadError()` is off for this target, so a failed read fails the build instead of publishing an empty page. The last good deploy keeps serving.
 5. Writes `_redirects` and `_headers` into `.static-build/out` and checks them against the Pages limits: 20,000 files, and 2,000 static plus 100 dynamic redirect rules (the site uses about 50).
 

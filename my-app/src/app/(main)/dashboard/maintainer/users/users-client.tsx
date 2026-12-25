@@ -49,7 +49,7 @@ const ALL_ROLES = [
   { value: "organizer", label: "Organizer", desc: "Event Manager" },
   { value: "maintainer", label: "Maintainer", desc: "Butwal Hacks Personnel" },
   { value: "sponsor", label: "Sponsor", desc: "Event Funders" },
-  { value: "lead", label: "Lead", desc: "Chapter Lead" },
+  { value: "lead", label: "Lead", desc: "Community Lead" },
 ];
 
 

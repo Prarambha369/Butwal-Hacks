@@ -34,7 +34,6 @@ const sections: SiteSection[] = [
     icon: <Users className="h-5 w-5" />,
     links: [
       { href: "/explore", label: "Explore", description: "Discover members, browse profiles, find collaborators" },
-      { href: "/chapters", label: "Chapters", description: "Local chapter network — launching soon across Nepal" },
       { href: "/events#initiatives", label: "Initiatives", description: "Active programs like Hackathon, GameJam, MiniHackathon" },
       { href: "/contact", label: "Contact", description: "Get in touch with the team" },
     ],
@@ -56,7 +55,6 @@ const sections: SiteSection[] = [
     icon: <Code className="h-5 w-5" />,
     links: [
       { href: "/projects", label: "Projects", description: "Community-built projects and open-source work" },
-      { href: "/dashboard/hacker/work", label: "Task Board", description: "Notion-style kanban for team projects" },
       { href: "/dashboard/hacker/team-matching", label: "Team Matching", description: "AI-powered teammate suggestions" },
     ],
   },

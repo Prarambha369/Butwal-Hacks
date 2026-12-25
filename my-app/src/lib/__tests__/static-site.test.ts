@@ -19,8 +19,6 @@ describe("isAppPath", () => {
       "/sign-in",
       "/dashboard",
       "/dashboard/hacker",
-      "/portal/sponsors",
-      "/orgs/pokhara",
       "/claim/abc",
       "/calendar",
       "/p/bh-123",
@@ -125,7 +123,7 @@ describe("staticHeadersFile", () => {
 
 describe("STATIC_EXCLUDED_ROUTE_DIRS", () => {
   it("leaves every app section out of the static export", () => {
-    for (const dir of ["api", "(main)/dashboard", "(main)/portal", "(auth)", "p", "verify", "widget"]) {
+    for (const dir of ["api", "(main)/dashboard", "(auth)", "p", "verify", "widget"]) {
       expect(STATIC_EXCLUDED_ROUTE_DIRS).toContain(dir);
     }
   });

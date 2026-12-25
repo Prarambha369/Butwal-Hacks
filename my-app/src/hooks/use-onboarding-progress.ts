@@ -36,14 +36,6 @@ const STEP_DEFINITIONS: Pick<
     cta: "Set up profile",
   },
   {
-    id: "chapter",
-    title: "Join a Chapter",
-    description:
-      "Find your local hackathon chapter and start collaborating with fellow builders.",
-    href: "/explore",
-    cta: "Browse chapters",
-  },
-  {
     id: "project",
     title: "Submit Your First Project",
     description:
@@ -69,7 +61,6 @@ const STEP_DEFINITIONS: Pick<
  */
 export function useOnboardingProgress(
   profile: Profile | null,
-  chapterCount: number,
   projectCount: number
 ) {
   const hasName = !!profile?.full_name && profile.full_name !== "New Hacker";
@@ -83,9 +74,6 @@ export function useOnboardingProgress(
     switch (def.id) {
       case "profile":
         isComplete = hasName && hasBio && hasSocial;
-        break;
-      case "chapter":
-        isComplete = chapterCount > 0;
         break;
       case "project":
         isComplete = projectCount > 0;

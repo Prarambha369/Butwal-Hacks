@@ -11,9 +11,9 @@ import { DashboardRoleSwitcher } from "@/components/dashboard/dashboard-role-swi
  * The role switcher's destinations.
  *
  * It derived each href as `/dashboard/${role.id}`, which silently assumed one
- * dashboard route per role. `/dashboard/sponsor` and `/dashboard/lead` were
- * never created, so those two entries were dead links -- picking "Sponsor" or
- * "Lead" from the switcher 404'd. Nothing caught it: no test rendered the
+ * dashboard route per role. `/dashboard/lead` was
+ * never created, so that entry was a dead link -- picking "Lead" from the
+ * switcher 404'd. Nothing caught it: no test rendered the
  * dropdown, and Next happily compiles a Link to a route that does not exist.
  *
  * So this asserts the hrefs resolve to real routes on disk. That is the one
@@ -53,7 +53,6 @@ describe("DashboardRoleSwitcher destinations", () => {
     { role: "hacker", href: "/dashboard/hacker" },
     { role: "organizer", href: "/dashboard/organizer" },
     { role: "maintainer", href: "/dashboard/maintainer" },
-    { role: "sponsor", href: "/dashboard/sponsor-onboarding" },
     // Documented in dashboard/hacker/layout.tsx: lead falls through to the
     // hacker dashboard until a dedicated /dashboard/lead layout exists.
     { role: "lead", href: "/dashboard/hacker" },
@@ -68,8 +67,8 @@ describe("DashboardRoleSwitcher destinations", () => {
     // interpolation, a role without a /dashboard/<id> route breaks again.
     for (const { role } of entries) {
       const assumed = `/dashboard/${role}`;
-      if (role === "sponsor" || role === "lead") {
-        // These two are exactly the roles with no /dashboard/<id> route.
+      if (role === "lead") {
+        // The one role with no /dashboard/<id> route.
         expect(routeExists(assumed)).toBe(false);
       }
     }

@@ -21,7 +21,7 @@ import { createServiceClient } from "@/utils/supabase";
 import { resolveProfileId, resolveProfileIdFromSub } from "@/lib/profile-resolver";
 import { requireMaintainer } from "@/lib/actions/admin";
 import { generatePitch } from "@/lib/ai/pitch-generator";
-import { createEvent, createChapterEvent } from "@/lib/actions/events";
+import { createEvent } from "@/lib/actions/events";
 import { linkProjectToTeam, submitProject } from "@/lib/actions/projects";
 import { acceptTeamInvite, denyTeamInvite, getUnassignedAttendees, requestToJoinTeam } from "@/lib/actions/teams";
 import { claimTrustMarker } from "@/lib/actions/issue-marker";
@@ -102,33 +102,6 @@ describe("createEvent", () => {
     signIn();
     queue = { profiles: [{ role: "organizer" }], events: [[], null, inserted] };
     await createEvent(event);
-    expect(writes).toHaveLength(1);
-  });
-});
-
-describe("createChapterEvent", () => {
-  const input = { ...event, chapterId: "c1" };
-
-  it("refuses signed out", async () => {
-    expect((await createChapterEvent(input, "c")).success).toBe(false);
-    expect(writes).toEqual([]);
-  });
-
-  it.each([
-    ["someone outside the chapter", null],
-    ["a member who is not an admin", { org_role: "member" }],
-  ])("refuses %s", async (_who, membership) => {
-    signIn();
-    queue = { chapter_members: [membership] };
-    expect((await createChapterEvent(input, "c")).success).toBe(false);
-    expect(writes).toEqual([]);
-  });
-
-  it("allows an admin of that chapter", async () => {
-    signIn();
-    queue = { chapter_members: [{ org_role: "admin" }], events: [null, inserted] };
-    await createChapterEvent(input, "c");
-    expect(filters).toContainEqual(["chapter_members", "chapter_id", "c1"]);
     expect(writes).toHaveLength(1);
   });
 });

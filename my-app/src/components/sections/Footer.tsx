@@ -26,11 +26,9 @@ const sitemapGroups = [
     labelKey: 'footer.community',
     links: [
       { nameKey: 'footer.explore_members', href: '/explore' },
-      { nameKey: 'footer.chapters', href: '/chapters' },
       { nameKey: 'footer.mentors', href: '/mentors' },
       { nameKey: 'footer.partners', href: '/partners' },
       { nameKey: 'footer.donors', href: '/partners#donors' },
-      { nameKey: 'footer.opportunities', href: '/support#opportunities' },
     ],
   },
   {

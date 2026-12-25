@@ -12,7 +12,6 @@ import {
   Code2,
   CalendarDays,
   MapPin,
-  KanbanSquare,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
@@ -75,14 +74,6 @@ const ORGANIZER_STEPS: StepConfig[] = [
     icon: <MapPin className="w-5 h-5" />,
     href: "/dashboard/organizer/issue-marker",
     cta: "Issue Marker",
-  },
-  {
-    title: "Manage Team Work",
-    description:
-      "Use the Kanban board to organize tasks across your organizing team. Track progress, assign work, and meet deadlines.",
-    icon: <KanbanSquare className="w-5 h-5" />,
-    href: "/dashboard/organizer/work",
-    cta: "Go to Work",
   },
 ];
 

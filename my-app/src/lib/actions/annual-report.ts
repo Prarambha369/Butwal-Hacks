@@ -28,10 +28,8 @@ export interface AnnualReportData {
   techUsage: { tech: string; count: number }[];
   skillTreeUnlocks: { month: number; count: number }[];
   communityMetrics: {
-    activeChapters: number;
     sponsorOrganizations: number;
     totalEventsHeld: number;
-    bountiesCompleted: number;
     totalProjects: number;
   };
 }
@@ -200,10 +198,8 @@ export async function generateAnnualReport(year: number): Promise<AnnualReportDa
       techUsage,
       skillTreeUnlocks,
       communityMetrics: {
-        activeChapters: 3,
         sponsorOrganizations: 0,
         totalEventsHeld: newEvents ?? 0,
-        bountiesCompleted: 0,
         totalProjects: newProjects ?? 0,
       },
     };

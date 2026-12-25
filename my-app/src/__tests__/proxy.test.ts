@@ -456,41 +456,7 @@ describe("proxy (main handler)", () => {
     expect(location).toContain("/dashboard/hacker");
   });
 
-  it("requires auth for /portal/ in local dev", async () => {
-    mockedGetSession.mockResolvedValue(null);
-    const { default: proxy } = await import("@/proxy");
-    const request = new NextRequest("http://localhost:3000/portal/sponsors");
 
-    const response = await proxy(request);
-
-    expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toContain("/auth/login");
-  });
-
-  it("allows sponsor role on /portal/ routes in local dev", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    setProfileRole(db, "sponsor");
-    const { default: proxy } = await import("@/proxy");
-    const request = new NextRequest("http://localhost:3000/portal/sponsors");
-
-    const response = await proxy(request);
-
-    expect(response.status).toBe(200);
-  });
-
-  it("rejects hacker role on /portal/ routes in local dev", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    setProfileRole(db, "hacker");
-    const { default: proxy } = await import("@/proxy");
-    const request = new NextRequest("http://localhost:3000/portal/sponsors");
-
-    const response = await proxy(request);
-
-    expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toContain("/dashboard/hacker");
-  });
 });
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -547,13 +513,13 @@ describe("/sign-in proxy redirect", () => {
 });
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// proxy — production host routing and chapter-subdomain rewrite
+// proxy — production host routing
 // ═══════════════════════════════════════════════════════════════════════════════
 //
 // Every branch below is unreachable from the e2e suite: Playwright drives
 // http://localhost, which the proxy short-circuits into handleLocalDev on its
 // first line. That left the whole production host router — cross-host
-// redirects, the app-host role gates, and the subdomain rewrite — with zero
+// redirects, and the app-host role gates — with zero
 // coverage until this block.
 //
 // A NextRequest built from a full URL carries that URL's hostname, so the
@@ -581,14 +547,7 @@ describe("proxy (production host routing)", () => {
     expect(response.status).toBe(200);
   });
 
-  // /orgs/ is a member of APP_PREFIXES, so on the marketing host it is
-  // *redirected*, not gated — the auth check happens on the second hop, pinned
-  // by the app-host /orgs test below. Two hops, but gated either way.
-  it.each([
-    "/dashboard/hacker",
-    "/portal/sponsors",
-    "/orgs/pokhara/dashboard",
-  ])("308s %s from the marketing host to the app host", async (path) => {
+  it.each(["/dashboard/hacker", "/teams/abc"])("308s %s from the marketing host to the app host", async (path) => {
     const response = await runProxy(`https://butwalhacks.com${path}`);
 
     expect(response.status).toBe(308);
@@ -633,16 +592,6 @@ describe("proxy (production host routing)", () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toContain("/dashboard/hacker");
-  });
-
-  it("requires auth for /orgs/* on the app host", async () => {
-    mockedGetSession.mockResolvedValue(null);
-    const response = await runProxy(
-      "https://app.butwalhacks.com/orgs/pokhara/dashboard",
-    );
-
-    expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toContain("/auth/login");
   });
 
   it("passes other APP_PREFIXES on the app host through without auth", async () => {
@@ -691,64 +640,11 @@ describe("proxy (production host routing)", () => {
     expect(response.status).toBe(200);
   });
 
-  // ── chapter subdomain rewrite ──────────────────────────────────────
-  it("rewrites a chapter subdomain root to that chapter's dashboard", async () => {
-    const response = await runProxy("https://pokhara.butwalhacks.com/");
-
-    expect(response.headers.get("x-middleware-rewrite")).toContain(
-      "/orgs/pokhara/dashboard",
-    );
-  });
-
-  it("rewrites a chapter subdomain path under /orgs/<slug>", async () => {
+  // Old chapter subdomains have no rewrite any more.
+  it("does not rewrite a former chapter subdomain", async () => {
     const response = await runProxy("https://pokhara.butwalhacks.com/members");
 
-    expect(response.headers.get("x-middleware-rewrite")).toContain(
-      "/orgs/pokhara/members",
-    );
-  });
-
-  it("rewrites every mapped chapter subdomain", async () => {
-    for (const slug of ["pokhara", "kathmandu", "chitwan"]) {
-      const response = await runProxy(`https://${slug}.butwalhacks.com/events`);
-      expect(response.headers.get("x-middleware-rewrite")).toContain(
-        `/orgs/${slug}/events`,
-      );
-    }
-  });
-
-  it("passes /api/ and /auth/ on a chapter subdomain straight through", async () => {
-    const api = await runProxy("https://pokhara.butwalhacks.com/api/health");
-    expect(api.headers.get("x-middleware-rewrite")).toBeNull();
-    expect(api.status).toBe(200);
-
-    const auth = await runProxy("https://pokhara.butwalhacks.com/auth/login");
-    expect(auth.headers.get("x-middleware-rewrite")).toBeNull();
-    expect(auth.status).toBe(200);
-  });
-
-  it("does not rewrite subdomains whose first label is not a mapped slug", async () => {
-    const response = await runProxy("https://dehradun.butwalhacks.com/members");
-
     expect(response.headers.get("x-middleware-rewrite")).toBeNull();
-    expect(response.status).toBe(200);
-  });
-
-  // The rewrite is terminal — Next does not re-enter the proxy for the
-  // rewritten path — so a chapter subdomain gets NO proxy-level auth gate.
-  // That is intentional: OrgLayout resolves chapter_members and redirects to
-  // /dashboard when the viewer is not a member, which is where Next's own
-  // guidance says authorization belongs. Pinned because it is the one place
-  // the router relies solely on the layout: on localhost the same /orgs/ path
-  // is gated by handleLocalDev, and on the marketing host it is redirected to
-  // the app host and gated there.
-  it("applies no proxy-level auth gate to the rewritten chapter path", async () => {
-    mockedGetSession.mockResolvedValue(null);
-    const response = await runProxy("https://pokhara.butwalhacks.com/dashboard");
-
-    expect(response.headers.get("x-middleware-rewrite")).toContain(
-      "/orgs/pokhara/dashboard",
-    );
     expect(response.status).toBe(200);
   });
 });
