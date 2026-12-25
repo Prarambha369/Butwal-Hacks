@@ -29,6 +29,8 @@ vi.mock("@/lib/analytics/server", () => ({
   captureServerEvent: vi.fn(),
 }));
 
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+
 import { createServiceClient } from "@/utils/supabase";
 import { auth0 } from "@/lib/auth0";
 

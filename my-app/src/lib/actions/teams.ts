@@ -5,6 +5,12 @@ import { revalidatePath } from "next/cache";
 import { resolveProfileId } from "@/lib/profile-resolver";
 import { hasTeamForEvent } from "@/lib/event-team";
 
+/** The public team pages are cached, so show a change to a team straight away. */
+function refreshTeamPages(teamId: string) {
+  revalidatePath("/teams");
+  revalidatePath(`/teams/${teamId}`);
+}
+
 export async function sendTeamInvite(teamId: string, profileId: string) {
   const supabase = createServiceClient();
   const senderId = await resolveProfileId();
@@ -54,7 +60,7 @@ export async function acceptTeamInvite(inviteId: string) {
     .from("team_invites").update({ status: "accepted" }).eq("id", inviteId);
   if (updateError) throw updateError;
 
-  revalidatePath("/teams");
+  refreshTeamPages(invite.team_id);
   return { success: true };
 }
 
@@ -276,6 +282,7 @@ export async function forceCreateTeam(
   }
 
   revalidatePath(`/dashboard/organizer/events/${eventId}/teams`);
+  refreshTeamPages(team.id);
   return { success: true, team_id: team.id };
 }
 
@@ -322,6 +329,7 @@ export async function forceAddTeamMember(
     return { success: false, error: "Failed to add member." };
   }
 
+  refreshTeamPages(teamId);
   return { success: true };
 }
 
@@ -379,6 +387,7 @@ export async function removeTeamMember(
     return { success: false, error: "Failed to remove member." };
   }
 
+  refreshTeamPages(teamId);
   return { success: true };
 }
 
@@ -418,8 +427,6 @@ export async function deleteTeam(
     return { success: false, error: "Failed to delete team." };
   }
 
-  revalidatePath("/teams");
-  revalidatePath(`/teams/${teamId}`);
-
+  refreshTeamPages(teamId);
   return { success: true };
 }

@@ -356,16 +356,17 @@ export function QrScannerClient({ eventId }: QrScannerClientProps) {
           <Search className="w-4 h-4 text-primary-red" />
           Manual Check-in
         </h2>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <input
             type="text"
+            aria-label="BH-ID or registration ID"
             value={manualId}
             onChange={(e) => setManualId(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") handleManualCheckin();
             }}
             placeholder="Paste registration UUID or BH-ID..."
-            className="flex-1 bg-background/50 border border-border/30 rounded-lg px-4 py-3 outline-none text-sm font-mono transition-all focus:border-primary-red/50 focus:ring-2 focus:ring-primary-red/20"
+            className="w-full min-w-0 sm:w-auto sm:flex-1 bg-background/50 border border-border/30 rounded-lg px-4 py-3 outline-none text-sm font-mono transition-all focus:border-primary-red/50 focus:ring-2 focus:ring-primary-red/20"
           />
           <button
             onClick={async () => {

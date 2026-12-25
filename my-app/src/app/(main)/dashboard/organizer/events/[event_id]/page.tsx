@@ -8,8 +8,12 @@ import {
   Users,
   Lock,
   Unlock,
+  CheckCircle2,
   AlertCircle,
+  GraduationCap,
   FileDown,
+  QrCode,
+  ScanQrCode,
   Image as ImageIcon,
   ChevronRight
 } from "lucide-react";
@@ -61,27 +65,73 @@ export default async function EventDetailsPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <nav aria-label="Breadcrumb" className="mb-1.5">
-          <ol className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <li>
-              <Link
-                href="/dashboard/organizer/events"
-                className="transition-colors hover:text-bh-red-action"
-              >
-                Events
-              </Link>
-            </li>
-            <li aria-hidden="true">
-              <ChevronRight className="h-3 w-3 opacity-40" />
-            </li>
-            <li>
-              <span aria-current="page">{event.title}</span>
-            </li>
-          </ol>
-        </nav>
-        <h1 className="text-3xl font-bold tracking-tight text-primary">{event.title}</h1>
-        <p className="text-sm text-muted-foreground">Organizer Command Center</p>
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <nav aria-label="Breadcrumb" className="mb-1.5">
+            <ol className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <li>
+                <Link
+                  href="/dashboard/organizer/events"
+                  className="transition-colors hover:text-bh-red-action"
+                >
+                  Events
+                </Link>
+              </li>
+              <li aria-hidden="true">
+                <ChevronRight className="h-3 w-3 opacity-40" />
+              </li>
+              <li>
+                <span aria-current="page">{event.title}</span>
+              </li>
+            </ol>
+          </nav>
+          <h1 className="text-3xl font-bold tracking-tight text-primary">{event.title}</h1>
+          <p className="text-sm text-muted-foreground">Organizer Command Center</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link 
+            href={`/dashboard/organizer/events/${event_id}/attendees`}
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
+          >
+            <Users className="w-4 h-4" />
+            Attendees
+          </Link>
+          <Link 
+            href={`/dashboard/organizer/events/${event_id}/teams`}
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
+          >
+            <GraduationCap className="w-4 h-4" />
+            Teams
+          </Link>
+          <Link 
+            href={`/dashboard/organizer/events/${event_id}/qr`}
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
+          >
+            <QrCode className="w-4 h-4" />
+            QR Codes
+          </Link>
+          <Link 
+            href={`/dashboard/organizer/events/${event_id}/scan`}
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
+          >
+            <ScanQrCode className="w-4 h-4" />
+            Scan
+          </Link>
+          <Link 
+            href={`/dashboard/organizer/events/${event_id}/photos`}
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
+          >
+            <ImageIcon className="w-4 h-4" />
+            Photos
+          </Link>
+          <Link 
+            href={`/dashboard/organizer/events/${event_id}/analytics`}
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
+          >
+            <CheckCircle2 className="w-4 h-4" />
+            Analytics
+          </Link>
+        </div>
       </div>
 
       <EventActions

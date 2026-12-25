@@ -22,6 +22,7 @@ vi.mock("@/lib/dashboard-access", async (importOriginal) => ({
   organizerRedirect: () => null,
 }));
 
+import { revalidatePath } from "next/cache";
 import { auth0 } from "@/lib/auth0";
 import { requireMaintainer } from "@/lib/actions/admin";
 import { deleteEvent, setEventPublished, updateEvent } from "@/lib/actions/event-management";
@@ -299,6 +300,7 @@ describe("team invites", () => {
     answers.team_members = { data: [] };
     expect((await acceptTeamInvite("i1")).success).toBe(true);
     expect(written()).toEqual(["insert team_members", "update team_invites"]);
+    expect(revalidatePath).toHaveBeenCalledWith("/teams/t2");
   });
 
   it("does not invite someone who is already on the team or already invited", async () => {

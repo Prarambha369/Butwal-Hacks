@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/utils/supabase';
 import { auth0 } from '@/lib/auth0';
@@ -68,6 +69,7 @@ export const POST = withRateLimit(async (request: Request) => {
       throw memberError;
     }
 
+    revalidatePath('/teams');
     logger.info('Team created', { team_id: team.id, event_id, auth0_user_id: userId });
 
     return NextResponse.json({ success: true, team }, { status: 201 });
