@@ -45,7 +45,8 @@ export default function RegistrationConsentModal({
     "mt-0.5 h-4 w-4 shrink-0 rounded border-border accent-primary-red";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
+    // Above the cookie banner (z-100), which would cover the Confirm button.
+    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
       <div
         role="dialog"
         aria-modal="true"
