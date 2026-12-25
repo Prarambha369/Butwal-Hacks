@@ -1,5 +1,4 @@
-"use server";
-
+// Plain server module, not "use server": nothing here is callable from the browser.
 import { createServiceClient } from "@/utils/supabase";
 
 export async function getImpactReport(reportId: string) {

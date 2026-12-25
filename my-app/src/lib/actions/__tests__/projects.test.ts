@@ -223,7 +223,7 @@ describe("getUserProjects", () => {
       error: null,
     });
 
-    const { getUserProjects } = await import("../projects");
+    const { getUserProjects } = await import("@/lib/project-reads");
     const result = await getUserProjects("user-id");
 
     expect(result).toHaveLength(2);
@@ -236,7 +236,7 @@ describe("getUserProjects", () => {
     db.eq.mockReturnValue(db);
     db.order.mockResolvedValue({ data: null, error: { message: "DB error" } });
 
-    const { getUserProjects } = await import("../projects");
+    const { getUserProjects } = await import("@/lib/project-reads");
     const result = await getUserProjects("user-id");
 
     expect(result).toEqual([]);
@@ -403,10 +403,22 @@ describe("generateImpactReport", () => {
     db.select.mockReturnValue(db);
     db.eq.mockReturnValue(db);
     primeCaller(db, "profile-maintainer", "maintainer");
+    mockedGetSession.mockResolvedValue({ user: { sub: "auth0|12345", email: "staff@butwalhacks.com", email_verified: true } });
     db.single.mockResolvedValue({ data: mockProject, error: null });
 
     const { generateImpactReport } = await import("../projects");
     expect((await generateImpactReport("project-1"))?.title).toBe("My Project");
+  });
+
+  it("gives a maintainer without a verified staff email no extra reach", async () => {
+    const db = mockSupabase();
+    db.select.mockReturnValue(db);
+    db.eq.mockReturnValue(db);
+    primeCaller(db, "profile-maintainer", "maintainer");
+    db.single.mockResolvedValue({ data: mockProject, error: null });
+
+    const { generateImpactReport } = await import("../projects");
+    expect(await generateImpactReport("project-1")).toBeNull();
   });
 
   it("throws when project not found", async () => {
@@ -665,7 +677,7 @@ describe("getFeaturedProjects", () => {
 // getPaginatedProjects
 // ═══════════════════════════════════════════════════════════════════════════════
 
-describe("getPaginatedProjects", () => {
+describe("queryProjects", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("returns paginated results with defaults", async () => {
@@ -685,8 +697,8 @@ describe("getPaginatedProjects", () => {
       error: null,
     });
 
-    const { getPaginatedProjects } = await import("../projects");
-    const result = await getPaginatedProjects({ profileId: "user-1", teamIds: [] });
+    const { queryProjects } = await import("@/lib/project-reads");
+    const result = await queryProjects({ profileId: "user-1", teamIds: [] });
 
     expect(result.data).toHaveLength(1);
     expect(result.totalCount).toBe(1);
@@ -704,8 +716,8 @@ describe("getPaginatedProjects", () => {
     db.order.mockReturnValue(db);
     db.range.mockResolvedValue({ data: null, count: null, error: { message: "DB error" } });
 
-    const { getPaginatedProjects } = await import("../projects");
-    const result = await getPaginatedProjects({ profileId: "user-1", teamIds: [] });
+    const { queryProjects } = await import("@/lib/project-reads");
+    const result = await queryProjects({ profileId: "user-1", teamIds: [] });
 
     expect(result.data).toEqual([]);
     expect(result.totalCount).toBe(0);
@@ -721,8 +733,8 @@ describe("getPaginatedProjects", () => {
     db.order.mockReturnValue(db);
     db.range.mockResolvedValue({ data: [], count: 0, error: null });
 
-    const { getPaginatedProjects } = await import("../projects");
-    await getPaginatedProjects({
+    const { queryProjects } = await import("@/lib/project-reads");
+    await queryProjects({
       profileId: "user-1",
       teamIds: [],
       search: "hackathon",
@@ -740,8 +752,8 @@ describe("getPaginatedProjects", () => {
     db.order.mockReturnValue(db);
     db.range.mockResolvedValue({ data: [], count: 0, error: null });
 
-    const { getPaginatedProjects } = await import("../projects");
-    await getPaginatedProjects({ profileId: "user-1", teamIds: [] });
+    const { queryProjects } = await import("@/lib/project-reads");
+    await queryProjects({ profileId: "user-1", teamIds: [] });
 
     // Should use eq instead of or when teamIds is empty
     expect(db.or).not.toHaveBeenCalled();
@@ -763,8 +775,8 @@ describe("getPaginatedProjects", () => {
       error: null,
     });
 
-    const { getPaginatedProjects } = await import("../projects");
-    const result = await getPaginatedProjects({ profileId: "user-1", teamIds: ["team-1"] });
+    const { queryProjects } = await import("@/lib/project-reads");
+    const result = await queryProjects({ profileId: "user-1", teamIds: ["team-1"] });
 
     expect(result.data[0].profile_name).toBe("Array User");
   });

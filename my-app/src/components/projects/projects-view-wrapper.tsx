@@ -5,7 +5,7 @@ import { Columns3, Table2, FolderKanban, Plus, Edit3, Eye } from "lucide-react"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
 import ProjectDatabaseTable from "./project-database-table"
-import type { ProjectListItem } from "@/lib/actions/projects"
+import type { ProjectListItem } from "@/lib/project-reads"
 import DeleteProjectButton from "@/components/projects/delete-project-button"
 import GitHubSyncButton from "@/components/dashboard/github-sync-button"
 import { EmptyState } from "@/components/ui/empty-state"
@@ -13,8 +13,6 @@ import { EmptyState } from "@/components/ui/empty-state"
 interface ProjectsViewWrapperProps {
   initialProjects: ProjectListItem[]
   initialTotalCount: number
-  profileId: string
-  teamIds: string[]
 }
 
 type ViewMode = "grid" | "table"
@@ -22,8 +20,6 @@ type ViewMode = "grid" | "table"
 export default function ProjectsViewWrapper({
   initialProjects,
   initialTotalCount,
-  profileId,
-  teamIds,
 }: ProjectsViewWrapperProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("table")
 
@@ -135,8 +131,6 @@ export default function ProjectsViewWrapper({
         <ProjectDatabaseTable
           initialProjects={initialProjects}
           initialTotalCount={initialTotalCount}
-          profileId={profileId}
-          teamIds={teamIds}
         />
       )}
     </>

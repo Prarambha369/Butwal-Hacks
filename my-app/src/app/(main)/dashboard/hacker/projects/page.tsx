@@ -24,17 +24,8 @@ export default async function HackerProjectsPage() {
   const profileId = profile?.id;
   if (!profileId) redirect('/dashboard/hacker');
 
-  const { data: memberships } = await db
-    .from('team_members')
-    .select('team_id')
-    .eq('profile_id', profileId);
-
-  const teamIds = memberships?.map(m => m.team_id) || [];
-
   // Fetch the first page server-side; client handles navigation after that
   const initial = await getPaginatedProjects({
-    profileId,
-    teamIds,
     page: 0,
     pageSize: 10,
   });
@@ -49,8 +40,6 @@ export default async function HackerProjectsPage() {
       <ProjectsViewWrapper
         initialProjects={initial.data}
         initialTotalCount={initial.totalCount}
-        profileId={profileId}
-        teamIds={teamIds}
       />
     </div>
   );

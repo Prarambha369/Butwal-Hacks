@@ -3,7 +3,7 @@ import { createServiceClient } from "@/utils/supabase";
 import { buildPageMetadata } from "@/lib/seo";
 import { Metadata } from "next";
 import ProfileClient from "@/components/hacker-id/profile-client";
-import { getUserProjects } from "@/lib/actions/projects";
+import { getUserProjects } from "@/lib/project-reads";
 import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld";
 
 // ISR: cache profile for 60s, revalidate on next request if stale.

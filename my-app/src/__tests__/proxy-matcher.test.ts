@@ -54,6 +54,25 @@ describe("proxy matcher", () => {
     }
   });
 
+  it.each(["butwalhacks.com", "www.butwalhacks.com", "app.butwalhacks.com", "localhost"])(
+    "guards a path on %s whatever its ending",
+    (host) => {
+      for (const path of [
+        "/dashboard/organizer/events/x.png",
+        "/dashboard/organizer/events/x.png/photos",
+        "/dashboard/projects/x.svg/edit",
+        "/portal/bounties/x.png/edit",
+        "/orgs/x.css/events/new",
+        "/teams/x.js",
+      ]) {
+        expect(matches(host, path), path).toBe(true);
+      }
+      expect(matches(host, "/mascot/hero.png")).toBe(false);
+      expect(matches(host, "/_next/static/chunk.js")).toBe(false);
+      expect(matches(host, "/_next/image?url=%2Fa.png")).toBe(false);
+    },
+  );
+
   it("does not treat look-alike hosts as the marketing host", () => {
     expect(matches("evilbutwalhacks.com", "/events")).toBe(true);
     expect(matches("www.butwalhacks.com.evil.test", "/events")).toBe(true);

@@ -225,7 +225,9 @@ const EVENT = { id: "evt-1", organizer_id: "org-1" };
 
 function signedInAs(profile: Row | null) {
   mockAuth0.getSession.mockResolvedValue(
-    profile ? { user: { sub: `auth0|${profile.id}` } } : null,
+    profile
+      ? { user: { sub: `auth0|${profile.id}`, ...(profile.role === "maintainer" && { email: "staff@butwalhacks.com", email_verified: true }) } }
+      : null,
   );
 }
 
@@ -375,6 +377,16 @@ describe("template management authorization", () => {
     profiles = [HACKER];
     const { deleteTemplate } = await loadActions();
     await expect(deleteTemplate("tpl-1")).rejects.toThrow(/Forbidden/);
+  });
+
+  it("holds a maintainer without a verified staff email to their own events", async () => {
+    signedInAs(MAINTAINER);
+    mockAuth0.getSession.mockResolvedValue({ user: { sub: `auth0|${MAINTAINER.id}` } });
+    profiles = [MAINTAINER];
+    events = [{ id: "evt-1", organizer_id: "someone-else" }];
+    const { saveTemplate } = await loadActions();
+    await expect(saveTemplate({ name: "Default" })).rejects.toThrow(/only a maintainer/);
+    await expect(saveTemplate({ name: "Theirs", eventId: "evt-1" })).rejects.toThrow(/do not organise/);
   });
 
   it("allows a maintainer to save a template", async () => {

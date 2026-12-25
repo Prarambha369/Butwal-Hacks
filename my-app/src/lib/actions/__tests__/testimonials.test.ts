@@ -20,7 +20,7 @@ vi.mock("@/lib/actions/admin", () => ({
   requireMaintainer: vi.fn(),
 }));
 
-import { submitTestimonial, submitEventFeedback } from "@/lib/actions/events";
+import { submitTestimonial } from "@/lib/actions/events";
 import {
   setTestimonialStatus,
   toggleTestimonialFeatured,
@@ -39,13 +39,6 @@ describe("submitTestimonial validation", () => {
 
   it("rejects out-of-range ratings without touching the DB", async () => {
     const res = await submitTestimonial({ quote: "A perfectly fine community story here.", rating: 6 });
-    expect(res.success).toBe(false);
-  });
-});
-
-describe("submitEventFeedback validation", () => {
-  it("rejects out-of-range ratings without touching the DB", async () => {
-    const res = await submitEventFeedback("event-1", 0, "Nice event");
     expect(res.success).toBe(false);
   });
 });

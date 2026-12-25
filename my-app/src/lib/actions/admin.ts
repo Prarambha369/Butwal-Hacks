@@ -1,5 +1,6 @@
 'use server';
 
+import { forgetSuspensions } from "@/lib/suspension";
 import { auth0 } from "@/lib/auth0";
 import { redirect } from "next/navigation";
 import { logger } from '@/lib/logger'
@@ -72,12 +73,22 @@ export async function updateUserRole(userId: string, newRole: string) {
  * Toggle a user's ban status. If banned, unbans them.
  */
 export async function toggleBanUser(userId: string, currentlyBanned: boolean) {
-  await requireMaintainer();
+  const actorSub = await requireMaintainer();
   const supabase = createServiceClient();
+
+  if (!currentlyBanned) {
+    const { data: target, error: targetError } = await supabase
+      .from('profiles')
+      .select('auth0_user_id')
+      .eq('id', userId)
+      .single();
+    if (targetError || !target) throw new Error('Failed to update user ban status');
+    if (target.auth0_user_id === actorSub) throw new Error('You cannot ban your own account');
+  }
 
   const { error } = await supabase
     .from('profiles')
-    .update({ is_banned: !currentlyBanned })
+    .update({ is_suspended: !currentlyBanned })
     .eq('id', userId);
 
   if (error) {
@@ -85,6 +96,7 @@ export async function toggleBanUser(userId: string, currentlyBanned: boolean) {
     throw new Error('Failed to update user ban status');
   }
 
+  forgetSuspensions();
   revalidatePath('/dashboard/maintainer/users');
   return { success: true };
 }
