@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ArrowLeft, Code2, Calendar, MapPin, Users } from "lucide-react";
 import { createServiceClient } from "@/utils/supabase";
 import { events as staticEvents, getEventBySlug } from "@/lib/content";
@@ -34,9 +35,11 @@ export default async function EventExpoPage({ params }: Props) {
   const supabase = createServiceClient();
   const { data: dbEvent } = await supabase
     .from("events")
-    .select("id, title, slug, start_date, end_date, location, organizer_id")
+    .select("id, title, slug, start_date, end_date, location, organizer_id, is_published")
     .eq("slug", slug)
     .single();
+
+  if (dbEvent ? !dbEvent.is_published : !staticEvent) notFound();
 
   let projects: ExpoProject[] = [];
   let organizerName: string | null = null;
