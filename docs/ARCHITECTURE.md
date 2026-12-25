@@ -209,7 +209,7 @@ e2e/                     # Playwright E2E tests
 Conventions:
 
 - Mock Supabase with `vi.mock("@/utils/supabase")`. Tests never touch a real database.
-- Auth-dependent E2E tests call `skipInCI()`, because Auth0 is not configured in CI.
+- No test signs in to a real account. Cover signed-in behaviour with unit tests and a mocked session.
 - The baseline is 1687 tests across 114 unit and integration files, plus 6 Playwright specs.
 
 ### Error handling
@@ -259,7 +259,7 @@ Return a structured `{ success: boolean; error?: string }`. Do not throw.
 |---------|--------------|-----|
 | A route is publicly writable | A `createServiceClient()` call with no auth check above it | Add the check; see [Access control](../AGENTS.md#access-control) |
 | New users loop after login | The Auth0 Post-Login Action is disabled | Enable it so the profile is created |
-| Tests fail only in CI | An E2E test touches Auth0 | Wrap it in `skipInCI()` |
+| Tests fail only in CI | An E2E test needs a session | Cover it with a unit test and a mocked session |
 | A mutation route is unthrottled | `withRateLimit()` was not applied | Wrap the handler; see [AGENTS.md](../AGENTS.md#api-routes) |
 | Every Supabase failure looks identical | An error was collapsed to one string | Use `src/lib/supabase-error.ts` for distinct messages |
 | Deploy fails at the migration step | `SUPABASE_DB_URL` cannot run DDL | Use a direct or session-pooler connection string |

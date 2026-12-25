@@ -148,7 +148,7 @@ refactor: extract rate limiter into lib/
 | `npm install` fails on peer dependencies | Do not add `--legacy-peer-deps`; CI will fail too. Resolve the actual conflict |
 | Port 3000 in use | `PORT=3001 npm run dev` |
 | Hooks do not run | `git config core.hooksPath .husky/` |
-| Tests fail only in CI | Auth-dependent E2E tests need `skipInCI()`; unit tests must not depend on env vars |
+| Tests fail only in CI | No test may sign in to a real account; unit tests must not depend on env vars |
 | Lint warns about an unused var | Prefix with `_` rather than deleting |
 
 ## Reporting issues

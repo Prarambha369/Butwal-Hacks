@@ -4,7 +4,7 @@ import { test, expect } from "./fixtures";
 /**
  * Canonical gallery photo pages.
  *
- * Public routes, so no skipInCI(): the point is that a shared link works for a
+ * Public routes, so no sign-in: the point is that a shared link works for a
  * signed-out visitor and for a crawler that never runs JavaScript.
  *
  * The two link assertions need at least one approved photo to exist. Uploads

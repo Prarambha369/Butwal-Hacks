@@ -49,6 +49,7 @@ describe("cloudinary-signature metadata field cache", () => {
 
     const first = await (await POST(sign({ entity_type: "avatar" }))).json();
     expect(first.metadata).toContain("uploader_auth0_id=");
+    expect(first.folder).toContain("butwal-hacks/");
 
     vi.advanceTimersByTime(31_000);
     const retried = await (await POST(sign({ entity_type: "avatar", refresh_metadata: true }))).json();
