@@ -84,15 +84,17 @@ interface VipQuoteInput {
  * event). VIPs usually have no platform account — and fake profile rows
  * would inflate member counts — so attribution lives on the review itself
  * (guest_name/guest_title), clearly marked author_type='maintainer'.
+ *
+ * Problems are returned: production hides the message of a thrown error.
  */
-export async function addVipQuote(input: VipQuoteInput) {
+export async function addVipQuote(input: VipQuoteInput): Promise<{ success: true } | { success: false; error: string }> {
   await requireMaintainer();
   const name = sanitizeString(input.name, 200).trim();
   const title = sanitizeString(input.title, 200).trim();
   const quote = sanitizeString(input.quote, 2000).trim();
   const source = sanitizeString(input.source ?? '', 300).trim();
   if (name.length < 2 || title.length < 2 || quote.length < 10) {
-    throw new Error('Name, title, and a quote of at least 10 characters are required');
+    return { success: false, error: 'Add a name, a title and a quote of at least 10 characters.' };
   }
 
   const supabase = createServiceClient();
@@ -110,7 +112,7 @@ export async function addVipQuote(input: VipQuoteInput) {
   });
   if (error) {
     logger.error('Error saving VIP quote:', error);
-    throw new Error('Failed to save VIP quote');
+    return { success: false, error: 'The quote was not saved. Please try again.' };
   }
   revalidateAll();
   return { success: true };
