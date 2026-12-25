@@ -88,12 +88,16 @@ function VipForm({
     setSaving(true);
     setError(null);
     try {
-      await addVipQuote({ name, title, quote, source });
+      const result = await addVipQuote({ name, title, quote, source });
+      if (!result.success) {
+        setError(result.error);
+        return;
+      }
       setName(""); setTitle(""); setQuote(""); setSource("");
       setOpen(false);
       onDone();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save");
+    } catch {
+      setError("The quote was not saved. Check your connection and try again.");
     } finally {
       setSaving(false);
     }

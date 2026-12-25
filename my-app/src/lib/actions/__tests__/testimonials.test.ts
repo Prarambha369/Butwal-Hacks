@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("@/lib/auth0", () => ({
@@ -28,6 +30,7 @@ import {
   addVipQuote,
 } from "@/lib/actions/testimonials";
 import { requireMaintainer } from "@/lib/actions/admin";
+import { createServiceClient } from "@/utils/supabase";
 
 const mockedRequireMaintainer = requireMaintainer as ReturnType<typeof vi.fn>;
 
@@ -67,10 +70,36 @@ describe("addVipQuote validation", () => {
   });
 
   it("rejects short names, titles, and quotes before any DB write", async () => {
-    await expect(addVipQuote({ name: "A", title: "Principal", quote: "Lovely event indeed." })).rejects.toThrow();
-    await expect(
-      addVipQuote({ name: "Sita Sharma", title: "P", quote: "Lovely event indeed." })
-    ).rejects.toThrow();
-    await expect(addVipQuote({ name: "Sita Sharma", title: "Principal", quote: "Short" })).rejects.toThrow();
+    for (const input of [
+      { name: "A", title: "Principal", quote: "Lovely event indeed." },
+      { name: "Sita Sharma", title: "P", quote: "Lovely event indeed." },
+      { name: "Sita Sharma", title: "Principal", quote: "Short" },
+    ]) {
+      expect(await addVipQuote(input)).toEqual({ success: false, error: expect.stringContaining("at least 10 characters") });
+    }
+    expect(createServiceClient).not.toHaveBeenCalled();
+  });
+
+  it("saves a guest quote without a profile, and returns a message when that fails", async () => {
+    const insert = vi.fn().mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ error: { code: "23502" } });
+    vi.mocked(createServiceClient).mockReturnValue({ from: () => ({ insert }) } as never);
+    const quote = { name: "Sita Sharma", title: "Principal", quote: "Lovely event indeed." };
+
+    expect(await addVipQuote(quote)).toEqual({ success: true });
+    expect(insert.mock.calls[0][0]).toMatchObject({ profile_id: null, guest_name: "Sita Sharma", author_type: "maintainer" });
+    expect(await addVipQuote(quote)).toEqual({ success: false, error: expect.stringContaining("not saved") });
+  });
+
+  it("does not run for anyone but a maintainer", async () => {
+    mockedRequireMaintainer.mockRejectedValue(new Error("redirect"));
+    vi.mocked(createServiceClient).mockClear();
+    await expect(addVipQuote({ name: "Sita Sharma", title: "Principal", quote: "Lovely event indeed." })).rejects.toThrow();
+    expect(createServiceClient).not.toHaveBeenCalled();
+  });
+
+  it("has a column that accepts it, once every migration has run", () => {
+    const dir = join(process.cwd(), "../supabase/migrations");
+    const all = readdirSync(dir).sort().map((f) => readFileSync(join(dir, f), "utf8")).join("\n");
+    expect(all).toMatch(/ALTER TABLE public\.event_reviews ALTER COLUMN profile_id DROP NOT NULL/);
   });
 });
