@@ -80,4 +80,4 @@ export const POST = withRateLimit(async (request: Request) => {
     logger.error('[api/teams]', err);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
-}, "user_action") // ponytail: Uses Auth0 session, removed dependency on Supabase Auth.
+}, "user_action", async () => (await auth0.getSession())?.user.sub) // Per account: a room shares one address.
