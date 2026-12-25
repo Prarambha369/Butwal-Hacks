@@ -63,7 +63,7 @@ function from(table: string) {
     select: (columns = "") => ((call.columns ||= columns), q),
     eq: (column: string, value: unknown) => ((call.eq[column] = value), q),
   };
-  for (const m of ["in", "or", "not", "order", "limit"]) q[m] = () => q;
+  for (const m of ["in", "or", "not", "neq", "order", "limit"]) q[m] = () => q;
   for (const op of ["insert", "update", "delete"] as const) {
     q[op] = (row?: Record<string, unknown>) => (Object.assign(call, { op, row }), writes.push(call), q);
   }
@@ -301,8 +301,8 @@ describe("removing the captain", () => {
 
   it("hands the team to the next member", async () => {
     expect((await removeCaptain({ id: "row2" })).success).toBe(true);
-    expect(written()).toEqual(["delete team_members", "update team_members"]);
-    expect(writes[1]).toMatchObject({ row: { is_captain: true }, eq: { id: "row2" } });
+    expect(written()).toEqual(["update team_members", "delete team_members"]);
+    expect(writes[0]).toMatchObject({ row: { is_captain: true }, eq: { id: "row2" } });
   });
 
   it("leaves it at that when nobody is left", async () => {
@@ -310,11 +310,18 @@ describe("removing the captain", () => {
     expect(written()).toEqual(["delete team_members"]);
   });
 
-  it("changes nothing more when the removal fails", async () => {
+  it.each([
+    ["the next member cannot be read", "select", []],
+    ["the next member cannot be promoted", "update", ["update team_members"]],
+    ["the removal fails", "delete", ["update team_members", "delete team_members"]],
+  ])("never leaves the team without a captain when %s", async (_what, failing, tried) => {
     team({ organizer_id: "me" });
-    answers.team_members = ({ op }) => (op === "delete" ? { error: { code: "500" } } : { data: { is_captain: true } });
+    answers.team_members = ({ op, eq }) => {
+      if ("profile_id" in eq && op === "select") return { data: { is_captain: eq.profile_id === "cap" } };
+      return op === failing ? { error: { code: "500" } } : { data: { id: "row2" } };
+    };
     expect(await removeTeamMember("t1", "cap")).toEqual({ success: false, error: "Failed to remove member." });
-    expect(written()).toEqual(["delete team_members"]);
+    expect(written()).toEqual(tried);
   });
 });
 

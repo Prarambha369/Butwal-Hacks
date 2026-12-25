@@ -378,6 +378,24 @@ export async function removeTeamMember(
     return { success: false, error: "Only the team captain or event organizer can remove members." };
   }
 
+  // Whoever joined first takes over from a removed captain, so the team can
+  // still manage itself. Promoted before the removal: a failure in between
+  // leaves two captains, never none.
+  if (removesCaptain) {
+    const { data: next, error: nextError } = await supabase
+      .from("team_members")
+      .select("id")
+      .eq("team_id", teamId)
+      .neq("profile_id", profileId)
+      .order("created_at")
+      .limit(1)
+      .maybeSingle();
+    const { error: promoteError } = next
+      ? await supabase.from("team_members").update({ is_captain: true }).eq("id", next.id)
+      : { error: nextError };
+    if (promoteError) return { success: false, error: "Failed to remove member." };
+  }
+
   const { error } = await supabase
     .from("team_members")
     .delete()
@@ -386,19 +404,6 @@ export async function removeTeamMember(
 
   if (error) {
     return { success: false, error: "Failed to remove member." };
-  }
-
-  // The organizer took the captain off: whoever joined first takes over, so
-  // the team can still manage itself.
-  if (removesCaptain) {
-    const { data: next } = await supabase
-      .from("team_members")
-      .select("id")
-      .eq("team_id", teamId)
-      .order("created_at")
-      .limit(1)
-      .maybeSingle();
-    if (next) await supabase.from("team_members").update({ is_captain: true }).eq("id", next.id);
   }
 
   refreshTeamPages(teamId);
