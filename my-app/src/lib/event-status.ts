@@ -32,8 +32,12 @@ export const EVENT_TIME_ZONE = "Asia/Kathmandu";
  * to. Null when it cannot be read.
  */
 export function nepalTimeToIso(value: string): string | null {
-  const date = new Date(/(Z|[+-]\d{2}:\d{2})$/i.test(value) ? value : `${value}+05:45`);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+  const hasZone = /(Z|[+-]\d{2}:\d{2})$/i.test(value);
+  const date = new Date(hasZone ? value : `${value}+05:45`);
+  if (Number.isNaN(date.getTime())) return null;
+  const iso = date.toISOString();
+  // JavaScript reads 29 February 2027 as 1 March; a date that moved does not exist.
+  return hasZone || isoToNepalTime(iso) === value.slice(0, 16) ? iso : null;
 }
 
 /** The reverse: a stored time as the value of a datetime-local input. */

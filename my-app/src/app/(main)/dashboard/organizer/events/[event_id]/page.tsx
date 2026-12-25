@@ -61,6 +61,7 @@ export default async function EventDetailsPage({
     .eq("event_id", event_id);
 
   // There is no "closed" column: closing an event unpublishes it and issues its certificates.
+  // An event closed early with nobody to certify looks like a draft, so the text below fits both.
   const closed = !event.is_published && ((certCount ?? 0) > 0 || hasEnded(event));
 
   return (
@@ -174,7 +175,7 @@ export default async function EventDetailsPage({
               {event.is_published ? (
                 <><Unlock className="w-4 h-4 text-status-green" /> <span>Status: Published</span></>
               ) : (
-                <><Lock className="w-4 h-4 text-primary-red" /> <span>Status: {closed ? "Closed" : "Draft, only you can see it"}</span></>
+                <><Lock className="w-4 h-4 text-primary-red" /> <span>Status: {closed ? "Closed" : "Not published, only you can see it"}</span></>
               )}
             </div>
           </div>
@@ -256,7 +257,7 @@ async function CloseEventButton({ eventId, isPublished, closed }: { eventId: str
   if (!isPublished) {
     return (
       <button disabled className="w-full rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-medium text-muted-foreground cursor-not-allowed">
-        {closed ? "Event Already Closed" : "Publish the event first"}
+        {closed ? "Event Already Closed" : "The event is not published"}
       </button>
     );
   }

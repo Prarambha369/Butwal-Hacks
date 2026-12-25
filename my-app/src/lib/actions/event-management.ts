@@ -71,6 +71,13 @@ export async function setEventPublished(eventId: string, published: boolean): Pr
   if (!managed) return REFUSED;
   const { db, event, callerName } = managed;
   const publish = published === true;
+  // Counted before it opens, so a quick first registration cannot hide it from Discord.
+  // Someone registered already means it was public before, and Discord has heard.
+  const announce =
+    publish &&
+    !event.is_published &&
+    Date.parse(event.start_date) > Date.now() &&
+    (await registrationsOf(db, event.id)).count === 0;
 
   const { error } = await db.from("events").update({ is_published: publish }).eq("id", event.id);
   if (error) {
@@ -78,18 +85,14 @@ export async function setEventPublished(eventId: string, published: boolean): Pr
     return FAILED;
   }
 
-  if (publish && !event.is_published && Date.parse(event.start_date) > Date.now()) {
-    // Someone registered means it was public before, so Discord has already heard.
-    const { count } = await registrationsOf(db, event.id);
-    if (count === 0) {
-      void notifyEventCreated({
-        title: event.title,
-        startDate: event.start_date,
-        location: event.location,
-        eventUrl: `${SITE_URL}/events`,
-        organizerName: callerName || "Butwal Hacks",
-      });
-    }
+  if (announce) {
+    void notifyEventCreated({
+      title: event.title,
+      startDate: event.start_date,
+      location: event.location,
+      eventUrl: `${SITE_URL}/events`,
+      organizerName: callerName || "Butwal Hacks",
+    });
   }
   refreshEventPages(event);
   return { success: true };

@@ -92,6 +92,9 @@ describe("query errors", () => {
     const request = { id: "i", team_id: "t1", profile_id: "p2", status: "pending_approval" };
     queue = { profiles: [me, new Error("down")], team_members: [{ id: "m" }], team_invites: [[request]] };
     await expect(reads.getTeamJoinRequests("t1")).rejects.toThrow("profiles");
+
+    queue = { profiles: [me], event_registrations: [new Error("down")] };
+    await expect(reads.getMyRegisteredEvents()).rejects.toThrow("registrations");
   });
 });
 

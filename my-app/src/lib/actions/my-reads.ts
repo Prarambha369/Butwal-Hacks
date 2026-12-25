@@ -148,13 +148,15 @@ export async function getMyRegisteredEvents(): Promise<RegisteredEvent[]> {
   const me = await getMyProfile();
   if (!me) return [];
   const db = createServiceClient();
-  const { data: registrations } = await db
+  const { data: registrations, error } = await db
     .from("event_registrations")
     .select("event_id")
     .eq("profile_id", me.id);
+  if (error) throw new Error("Could not load your registrations");
   const ids = (registrations ?? []).map((r) => r.event_id as string);
   if (ids.length === 0) return [];
-  const { data } = await db.from("events").select("id, title, end_date, is_published").in("id", ids);
+  const { data, error: eventsError } = await db.from("events").select("id, title, end_date, is_published").in("id", ids);
+  if (eventsError) throw new Error("Could not load your events");
   return (data ?? []) as RegisteredEvent[];
 }
 

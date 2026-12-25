@@ -369,8 +369,9 @@ export async function removeTeamMember(
   // Enforced here (not just client-side) because this runs with the service
   // role. A member may take themselves off a team; a captain would leave it
   // with nobody in charge.
+  const removesCaptain = await isCaptain(teamId, profileId);
   if (profileId === callerId) {
-    if (await isCaptain(teamId, callerId)) {
+    if (removesCaptain) {
       return { success: false, error: "You are the captain. Delete the team instead of leaving it." };
     }
   } else if (!(await canRunTeam(teamId, callerId))) {
@@ -385,6 +386,19 @@ export async function removeTeamMember(
 
   if (error) {
     return { success: false, error: "Failed to remove member." };
+  }
+
+  // The organizer took the captain off: whoever joined first takes over, so
+  // the team can still manage itself.
+  if (removesCaptain) {
+    const { data: next } = await supabase
+      .from("team_members")
+      .select("id")
+      .eq("team_id", teamId)
+      .order("created_at")
+      .limit(1)
+      .maybeSingle();
+    if (next) await supabase.from("team_members").update({ is_captain: true }).eq("id", next.id);
   }
 
   refreshTeamPages(teamId);

@@ -27,7 +27,7 @@ export default async function TeamPortfolioPage({ params }: { params: Promise<{ 
     notFound();
   }
 
-  const [{ data: memberRows }, { data: projects }] = await Promise.all([
+  const [{ data: memberRows, error: membersError }, { data: projects, error: projectsError }] = await Promise.all([
     supabase
       .from('team_members')
       .select('profiles!inner ( id, bh_id, full_name, avatar_url, is_listed )')
@@ -38,6 +38,8 @@ export default async function TeamPortfolioPage({ params }: { params: Promise<{ 
       .eq('team_id', team_id)
       .order('created_at', { ascending: false }),
   ]);
+  // This page is cached, so a failed read must not be kept as an empty team.
+  if (membersError || projectsError) throw new Error('Could not load this team');
   // Only members who chose to be listed are named on this public page.
   const everyone = (memberRows ?? []).map(
     (row) => row.profiles as unknown as Pick<Profile, 'id' | 'bh_id' | 'full_name' | 'avatar_url' | 'is_listed'>,

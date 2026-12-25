@@ -105,6 +105,7 @@ describe("event times", () => {
     ["an end at the start", times.start_date, times.start_date],
     ["no end", times.start_date, ""],
     ["a date that does not exist", "2027-13-40T09:00", times.end_date],
+    ["29 February in a year without one", "2027-02-29T09:00", "2027-03-03T17:00"],
   ])("refuses %s", (_what, start, end) => {
     expect(parseEventTimes(start, end).ok).toBe(false);
   });
@@ -289,6 +290,34 @@ describe("removeTeamMember", () => {
   });
 });
 
+describe("removing the captain", () => {
+  /** The organizer ("me") removes the captain "cap"; `rest` is who is left. */
+  async function removeCaptain(rest: { id: string } | null) {
+    team({ organizer_id: "me" });
+    answers.team_members = ({ op, eq }) =>
+      op !== "select" ? {} : { data: "profile_id" in eq ? { is_captain: eq.profile_id === "cap" } : rest };
+    return removeTeamMember("t1", "cap");
+  }
+
+  it("hands the team to the next member", async () => {
+    expect((await removeCaptain({ id: "row2" })).success).toBe(true);
+    expect(written()).toEqual(["delete team_members", "update team_members"]);
+    expect(writes[1]).toMatchObject({ row: { is_captain: true }, eq: { id: "row2" } });
+  });
+
+  it("leaves it at that when nobody is left", async () => {
+    expect((await removeCaptain(null)).success).toBe(true);
+    expect(written()).toEqual(["delete team_members"]);
+  });
+
+  it("changes nothing more when the removal fails", async () => {
+    team({ organizer_id: "me" });
+    answers.team_members = ({ op }) => (op === "delete" ? { error: { code: "500" } } : { data: { is_captain: true } });
+    expect(await removeTeamMember("t1", "cap")).toEqual({ success: false, error: "Failed to remove member." });
+    expect(written()).toEqual(["delete team_members"]);
+  });
+});
+
 describe("team invites", () => {
   it("does not let someone join a second team for the same event", async () => {
     answers.team_invites = { data: { profile_id: "me", team_id: "t2", status: "pending" } };
@@ -363,6 +392,13 @@ describe("public team pages", () => {
     expect(shown).toContain("Team Lumbini");
     expect(shown).toContain("Asha Rai +1");
     expect(shown).not.toContain("Private Person");
+  });
+
+  it("does not cache a team page whose members could not be read", async () => {
+    answers.teams = teamsTable({ id: "t1", name: "Team Lumbini", events: null });
+    answers.team_members = { error: { code: "500" } };
+    const params = Promise.resolve({ team_id: "123e4567-e89b-12d3-a456-426614174000" });
+    await expect(TeamPage({ params })).rejects.toThrow("Could not load this team");
   });
 
   it("gives the team page its members and projects from the server", async () => {
