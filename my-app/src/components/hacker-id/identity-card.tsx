@@ -93,10 +93,7 @@ export default function IdentityCard({ profile }: IdentityCardProps) {
                   {profile.name}
                 </h1>
                 <div className="flex items-center gap-2 flex-wrap justify-center md:justify-start">
-                  <div className={`
-                    px-3 py-1 rounded-full border text-[10px] font-black uppercase tracking-widest
-                    ${isOrganizer ? 'bg-bh-red-action text-white border-deep-red' : 'bg-surface-hover text-muted-foreground border-border'}
-                  `}>
+                  <div className={`text-xs font-bold capitalize ${isOrganizer ? 'text-primary-red' : 'text-muted-foreground'}`}>
                     {profile.role}
                   </div>
                 </div>

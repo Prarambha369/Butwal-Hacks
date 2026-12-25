@@ -36,12 +36,12 @@ function Attribution({ item }: { item: ModeratedTestimonial }) {
 
 function StatusPill({ status }: { status: string }) {
   const color = status === "approved"
-    ? "text-status-green bg-status-green/8"
+    ? "text-status-green"
     : status === "rejected"
-      ? "text-primary-red bg-primary-red/8"
-      : "text-status-yellow bg-status-yellow/8";
+      ? "text-primary-red"
+      : "text-status-yellow";
   return (
-    <span className={`inline-flex text-[11px] font-semibold px-2 py-0.5 rounded-md ${color}`}>
+    <span className={`text-xs font-semibold capitalize ${color}`}>
       {status}
     </span>
   );

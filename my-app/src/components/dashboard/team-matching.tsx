@@ -111,12 +111,12 @@ export default function TeamMatching() {
                       <p className="text-sm font-bold text-primary truncate">{candidate.full_name}</p>
                       <span className="text-[10px] font-mono text-muted-foreground">{candidate.bh_id}</span>
                       <span className={cn(
-                        "text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded",
+                        "text-xs font-bold",
                         candidate.matchScore >= 70
-                          ? "bg-status-green/10 text-status-green"
+                          ? "text-status-green"
                           : candidate.matchScore >= 40
-                            ? "bg-status-yellow/10 text-status-yellow"
-                            : "bg-secondary/10 text-muted-foreground"
+                            ? "text-status-yellow"
+                            : "text-muted-foreground"
                       )}>
                         {candidate.matchScore}% match
                       </span>
