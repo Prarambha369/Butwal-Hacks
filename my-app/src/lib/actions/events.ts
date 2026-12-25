@@ -8,6 +8,7 @@ import { resolveProfileId } from "@/lib/profile-resolver";
 import { notifyEventCreated } from "@/lib/discord";
 import { SITE_URL } from "@/lib/constants";
 import { slugify, uniqueSlug } from "@/lib/slug";
+import { parseEventTimes } from "@/lib/event-status";
 import { auth0 } from "@/lib/auth0";
 import { accessSubjectFor, canUploadEventBanner, isMaintainer, organizerRedirect } from "@/lib/dashboard-access";
 import { verifyBannerUpload } from "@/lib/event-banner-verify";
@@ -153,6 +154,9 @@ async function mayCreateEvent(supabase: ReturnType<typeof createServiceClient>, 
 // ponytail: Looks up profile UUID from Auth0 user ID to satisfy organizer_id FK
 export async function createEvent(input: CreateEventInput) {
   try {
+    const times = parseEventTimes(input.start_date, input.end_date)
+    if (!times.ok) return { success: false, error: times.error }
+
     const banner = await resolveBanner(input.banner_public_id)
     if (!banner.ok) return { success: false, error: banner.error }
 
@@ -177,8 +181,7 @@ export async function createEvent(input: CreateEventInput) {
         title: sanitizeString(input.title, 200),
         slug,
         description: sanitizeString(input.description, 2000),
-        start_date: input.start_date,
-        end_date: input.end_date,
+        ...times.value,
         location: input.location ?? null,
         ...banner.value,
         is_published: input.is_published ?? false,
@@ -193,7 +196,7 @@ export async function createEvent(input: CreateEventInput) {
 
     announceEvent({
       title: input.title,
-      start_date: input.start_date,
+      start_date: times.value.start_date,
       location: input.location,
       organizerId: profileId,
       isPublished: input.is_published,

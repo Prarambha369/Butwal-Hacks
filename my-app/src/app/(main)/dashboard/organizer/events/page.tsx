@@ -61,7 +61,9 @@ export default async function OrganizerEventsPage() {
               </div>
               
               <div className="space-y-2">
-                <h3 className="text-xl font-bold group-hover:text-primary-red transition-colors">{event.title}</h3>
+                <h3 className="text-xl font-bold group-hover:text-primary-red transition-colors">
+                  <Link href={`/dashboard/organizer/events/${event.id}`}>{event.title}</Link>
+                </h3>
                 <p className="text-sm text-muted-foreground line-clamp-2">
                   {event.description}
                 </p>

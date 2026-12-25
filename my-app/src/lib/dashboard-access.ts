@@ -236,3 +236,8 @@ export function organizerRedirect(
 export function canUploadEventBanner(subject: AccessSubject): boolean {
   return subject.role === "organizer" || isMaintainer(subject);
 }
+
+/** May this caller edit, publish or delete this event? Its own organizer, or a verified maintainer. */
+export function canManageEvent(subject: AccessSubject, ownsEvent: boolean): boolean {
+  return isMaintainer(subject) || (subject.role === "organizer" && ownsEvent);
+}

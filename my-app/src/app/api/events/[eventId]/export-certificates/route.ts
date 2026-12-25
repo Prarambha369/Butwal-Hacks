@@ -90,7 +90,7 @@ export const GET = withRateLimit(async (
       attendeeName: cert.profiles.full_name ?? "Unnamed Participant",
       bhId: cert.profiles.bh_id ?? cert.profiles.id.slice(0, 8),
       eventTitle: event.title,
-      eventDate: `${new Date(event.start_date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`,
+      eventDate: `${new Date(event.start_date).toLocaleDateString("en-US", { timeZone: "Asia/Kathmandu", month: "long", day: "numeric", year: "numeric" })}`,
       issueDate: new Date(cert.issue_date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
       certificateId: cert.id,
     }));

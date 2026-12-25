@@ -104,8 +104,8 @@ describe("createEvent", () => {
     const result = await createEvent({
       title: "Test Hackathon",
       description: "A test event",
-      start_date: "2026-06-01",
-      end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00",
+      end_date: "2026-06-02T17:00",
     });
 
     expect(result.success).toBe(false);
@@ -122,8 +122,8 @@ describe("createEvent", () => {
     const result = await createEvent({
       title: "Test Hackathon",
       description: "A test event",
-      start_date: "2026-06-01",
-      end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00",
+      end_date: "2026-06-02T17:00",
     });
 
     expect(result.success).toBe(true);
@@ -140,8 +140,8 @@ describe("createEvent", () => {
     await createEvent({
       title: '<script>alert("xss")</script>Hackathon',
       description: '<b>Bold</b> description with <script>evil</script>',
-      start_date: "2026-06-01",
-      end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00",
+      end_date: "2026-06-02T17:00",
     });
 
     const insertCall = db.insert.mock.calls[0];
@@ -160,7 +160,7 @@ describe("createEvent", () => {
 
     const { createEvent } = await import("../events");
     const result = await createEvent({
-      title: "Fail", description: "", start_date: "", end_date: "",
+      title: "Fail", description: "", start_date: "2026-06-01T10:00", end_date: "2026-06-02T17:00",
     });
 
     expect(result.success).toBe(false);
@@ -176,7 +176,7 @@ describe("createEvent", () => {
     const { createEvent } = await import("../events");
     await createEvent({
       title: "Draft", description: "Draft event",
-      start_date: "2026-06-01", end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00", end_date: "2026-06-02T17:00",
     });
 
     const insertData = db.insert.mock.calls[0][0];
@@ -198,7 +198,7 @@ describe("createEvent", () => {
     const { createEvent } = await import("../events");
     await createEvent({
       title: "Location Event", description: "With location",
-      start_date: "2026-06-01", end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00", end_date: "2026-06-02T17:00",
       location: "Kathmandu",
       banner_public_id: "butwal-hacks/auth0|12345/banner",
       is_published: true,
@@ -223,7 +223,7 @@ describe("createEvent", () => {
     const { createEvent } = await import("../events");
     const result = await createEvent({
       title: "Hostile Banner", description: "",
-      start_date: "2026-06-01", end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00", end_date: "2026-06-02T17:00",
       banner_public_id: "someone-else/banner",
     });
 
@@ -241,7 +241,7 @@ describe("createEvent", () => {
     const { createEvent } = await import("../events");
     const result = await createEvent({
       title: "Not mine", description: "",
-      start_date: "2026-06-01", end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00", end_date: "2026-06-02T17:00",
       banner_public_id: "butwal-hacks/auth0|12345/banner",
     });
 
@@ -259,7 +259,7 @@ describe("createEvent", () => {
     const { createEvent } = await import("../events");
     await createEvent({
       title: "No Banner", description: "",
-      start_date: "2026-06-01", end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00", end_date: "2026-06-02T17:00",
       banner_public_id: "",
     });
 
@@ -291,7 +291,7 @@ describe("createEvent", () => {
     const { createEvent } = await import("../events");
     const result = await createEvent({
       title: "Old DB", description: "",
-      start_date: "2026-06-01", end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00", end_date: "2026-06-02T17:00",
       banner_public_id: "butwal-hacks/auth0|12345/b",
     });
 

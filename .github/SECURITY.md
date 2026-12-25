@@ -58,6 +58,7 @@ The same contact is published at [/.well-known/security.txt](https://www.butwalh
 | `user_action` | 5 per 60s | Authenticated single actions |
 | `frequent` | 10 per 60s | Autosaving and polling |
 | `bulk` | 30 per 60s | Batch operations |
+| `checkin` | 120 per 60s, per signed-in account | Checking people in at the door |
 
 The limiter fails open when Redis is unreachable, so an Upstash outage degrades to no rate limiting rather than an outage.
 

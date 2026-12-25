@@ -1,56 +1,19 @@
-"use client";
-
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowLeft, Loader2, Plus, Users } from "lucide-react";
 import Link from "next/link";
-import { toast } from "sonner";
+import { redirect } from "next/navigation";
+import { ArrowLeft, CalendarDays, Users } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
+import { getMyRegisteredEvents } from "@/lib/actions/my-reads";
+import { auth0 } from "@/lib/auth0";
+import { hasEnded } from "@/lib/event-status";
+import { CreateTeamForm } from "./create-team-form";
 
+// Metadata lives in layout.tsx.
 
-// metadata disabled because this page is a client component (Next.js forbids exporting metadata from client components).
+export default async function CreateTeamPage() {
+  const session = await auth0.getSession();
+  if (!session?.user) redirect("/auth/login?returnTo=/teams/create");
 
-export default function CreateTeamPage() {
-  const router = useRouter();
-  const [name, setName] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-
-    const trimmed = name.trim();
-    if (!trimmed) {
-      setError("Team name is required.");
-      return;
-    }
-
-    setSubmitting(true);
-
-    try {
-      const res = await fetch("/api/teams", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: trimmed }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.error || "Failed to create team.");
-        setSubmitting(false);
-        return;
-      }
-
-      toast.success("Team created successfully!");
-      router.push(`/teams/${data.team.id}`);
-      router.refresh();
-    } catch {
-      setError("Network error. Please try again.");
-      toast.error("Network error. Please try again.");
-      setSubmitting(false);
-    }
-  };
+  const events = (await getMyRegisteredEvents()).filter((event) => event.is_published && !hasEnded(event));
 
   return (
     <main className="min-h-dvh bg-background">
@@ -77,49 +40,16 @@ export default function CreateTeamPage() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-primary">
-                Team Name
-              </label>
-              <input
-                id="name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Team Innovators"
-                className="w-full rounded-lg border border-border bg-surface px-4 py-2.5 text-sm text-primary placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary-red/30 transition-all"
-                autoFocus
-              />
-            </div>
-
-            {error && (
-              <p className="text-sm text-primary-red bg-primary-red/5 rounded-lg px-3 py-2 border border-primary-red/20">
-                {error}
-              </p>
-            )}
-
-            <div className="flex items-center gap-3 pt-2">
-              <button
-                type="submit"
-                disabled={submitting}
-                className={`inline-flex items-center gap-2 rounded-full bg-bh-red-action px-6 py-2.5 text-sm font-bold text-white hover:bg-deep-red transition-all active:scale-95 ${submitting ? 'bh-btn-disabled' : ''}`}
-              >
-                {submitting ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Plus className="w-4 h-4" />
-                )}
-                {submitting ? "Creating..." : "Create Team"}
-              </button>
-              <Link
-                href="/teams"
-                className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
-              >
-                Cancel
-              </Link>
-            </div>
-          </form>
+          {events.length > 0 ? (
+            <CreateTeamForm events={events.map(({ id, title }) => ({ id, title }))} />
+          ) : (
+            <EmptyState
+              icon={<CalendarDays className="w-12 h-12" />}
+              title="Register for an event first"
+              description="A team belongs to an event. Once you have registered for one, come back here and create your team."
+              actions={[{ label: "See events", href: "/events", variant: "primary" }]}
+            />
+          )}
         </div>
       </div>
     </main>

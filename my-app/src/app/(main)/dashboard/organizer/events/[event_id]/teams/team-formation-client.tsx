@@ -6,6 +6,7 @@ import { Plus, Trash2, UserPlus, Loader2, Users, Check, X } from "lucide-react";
 import { cn, getAvatarUrl } from "@/lib/utils";
 import { toast } from "sonner";
 import type { EventTeam, TeamFormationMember } from "@/lib/actions/teams";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FormField, focusFirstInvalidField } from "@/components/ui/form-field";
 import { AsyncStatus } from "@/components/ui/async-status";
@@ -28,6 +29,7 @@ export function TeamFormationClient({
   const [selectedMembers, setSelectedMembers] = useState<Set<string>>(new Set());
   const [creating, setCreating] = useState(false);
   const [addingTo, setAddingTo] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<EventTeam | null>(null);
   const [selectedTeamId, setSelectedTeamId] = useState<string>("");
   /** Field error on the team-name input; cleared once the name is valid again. */
   const [nameError, setNameError] = useState<string | null>(null);
@@ -312,9 +314,10 @@ export function TeamFormationClient({
                   </p>
                 </div>
                 <button
-                  onClick={() => handleDeleteTeam(team.id)}
-                  className="p-2 rounded-lg text-muted-foreground hover:text-primary-red transition-colors"
+                  onClick={() => setDeleting(team)}
+                  className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground hover:text-primary-red transition-colors"
                   title="Delete team"
+                  aria-label={`Delete ${team.name}`}
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -391,6 +394,18 @@ export function TeamFormationClient({
             </div>
           ))}
         </div>
+      )}
+
+      {deleting && (
+        <ConfirmDialog
+          title="Delete this team?"
+          entityName={deleting.name}
+          consequence="The team is deleted for good and its members go back to the list of people without a team."
+          confirmLabel="Delete team"
+          irreversible
+          onConfirm={() => handleDeleteTeam(deleting.id)}
+          onClose={() => setDeleting(null)}
+        />
       )}
     </div>
   );

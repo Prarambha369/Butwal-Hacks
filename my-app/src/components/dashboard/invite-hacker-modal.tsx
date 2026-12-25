@@ -47,15 +47,17 @@ export default function InviteHackerModal({ teamId, onClose, onSuccess }: Invite
     setInvitingId(profileId);
     try {
       const { sendTeamInvite } = await import('@/lib/actions/teams');
-      const result = await sendTeamInvite(profileId, teamId);
+      const result = await sendTeamInvite(teamId, profileId);
       
       if (result.success) {
         toast.success(`Invite sent to ${fullName}!`);
         onSuccess();
         onClose();
+      } else {
+        toast.error(result.error);
       }
-    } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'An unexpected error occurred');
+    } catch {
+      toast.error('Could not send the invite. Try again.');
     } finally {
       setInvitingId(null);
     }

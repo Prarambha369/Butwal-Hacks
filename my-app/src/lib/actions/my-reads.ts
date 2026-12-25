@@ -56,14 +56,42 @@ async function cardsFor(ids: string[]): Promise<ProfileCard[]> {
   return (data ?? []) as ProfileCard[];
 }
 
-/** Names and avatars of a team's members, for members of that team. */
-export async function getTeamMemberCards(teamId: string): Promise<ProfileCard[]> {
-  if (!(await isTeamMember(teamId))) return [];
-  const { data } = await createServiceClient()
-    .from("team_members")
-    .select("profile_id")
-    .eq("team_id", teamId);
-  return cardsFor((data ?? []).map((m) => m.profile_id as string));
+export interface MyTeam {
+  id: string;
+  name: string;
+  event: string | null;
+  members: (ProfileCard & { is_captain: boolean })[];
+}
+
+/** Every team the caller is on (one per event), newest first, with its members. */
+export async function getMyTeams(): Promise<{ profileId: string | null; teams: MyTeam[] }> {
+  const me = await getMyProfile();
+  if (!me) return { profileId: null, teams: [] };
+  const db = createServiceClient();
+  const { data: mine, error } = await db.from("team_members").select("team_id").eq("profile_id", me.id);
+  if (error) throw new Error("Could not load your teams");
+  if (!mine?.length) return { profileId: me.id, teams: [] };
+  const { data, error: teamsError } = await db
+    .from("teams")
+    .select(`id, name, events ( title ), team_members ( is_captain, profiles ( ${CARD_COLUMNS} ) )`)
+    .in("id", mine.map((m) => m.team_id as string))
+    .order("created_at", { ascending: false });
+  if (teamsError) throw new Error("Could not load your teams");
+  const rows = (data ?? []) as unknown as {
+    id: string;
+    name: string;
+    events: { title: string } | null;
+    team_members: { is_captain: boolean; profiles: ProfileCard }[];
+  }[];
+  return {
+    profileId: me.id,
+    teams: rows.map((t) => ({
+      id: t.id,
+      name: t.name,
+      event: t.events?.title ?? null,
+      members: t.team_members.map((m) => ({ ...m.profiles, is_captain: m.is_captain })),
+    })),
+  };
 }
 
 /** Join requests waiting on a team, for members of that team. */
@@ -108,19 +136,28 @@ export async function searchHackers(query: string): Promise<ProfileCard[]> {
   return (data ?? []) as ProfileCard[];
 }
 
+export interface RegisteredEvent {
+  id: string;
+  title: string;
+  end_date: string;
+  is_published: boolean;
+}
+
 /** Events the caller registered for. */
-export async function getMyRegisteredEvents(): Promise<{ id: string; title: string }[]> {
+export async function getMyRegisteredEvents(): Promise<RegisteredEvent[]> {
   const me = await getMyProfile();
   if (!me) return [];
   const db = createServiceClient();
-  const { data: registrations } = await db
+  const { data: registrations, error } = await db
     .from("event_registrations")
     .select("event_id")
     .eq("profile_id", me.id);
+  if (error) throw new Error("Could not load your registrations");
   const ids = (registrations ?? []).map((r) => r.event_id as string);
   if (ids.length === 0) return [];
-  const { data } = await db.from("events").select("id, title").in("id", ids);
-  return (data ?? []) as { id: string; title: string }[];
+  const { data, error: eventsError } = await db.from("events").select("id, title, end_date, is_published").in("id", ids);
+  if (eventsError) throw new Error("Could not load your events");
+  return (data ?? []) as RegisteredEvent[];
 }
 
 export async function getRecentAuditLogs() {

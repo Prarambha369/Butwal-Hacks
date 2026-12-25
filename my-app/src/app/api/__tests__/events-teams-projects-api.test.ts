@@ -29,6 +29,8 @@ vi.mock("@/lib/analytics/server", () => ({
   captureServerEvent: vi.fn(),
 }));
 
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+
 import { createServiceClient } from "@/utils/supabase";
 import { auth0 } from "@/lib/auth0";
 
@@ -228,7 +230,7 @@ describe("POST /api/teams", () => {
     mockedGetSession.mockResolvedValue({ user: { sub: "auth0|12345" } });
 
     const { POST } = await import("../teams/route");
-    await POST(mockRequest({ name: "Test Team" }));
+    await POST(mockRequest({ name: "Test Team", event_id: "event-uuid" }));
 
     const eqCalls = db.eq.mock.calls;
     const auth0Query = eqCalls.find(c => c[0] === "auth0_user_id");
@@ -240,6 +242,8 @@ describe("POST /api/teams", () => {
     const db = buildMockDb();
     db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null }); // profile
     db.single.mockResolvedValueOnce({ data: { id: "team-uuid", name: "Test Team" }, error: null }); // team inserted
+    db.maybeSingle.mockResolvedValueOnce({ data: { id: "registration" }, error: null });
+    db.maybeSingle.mockResolvedValueOnce({ data: { is_published: true, end_date: "2999-01-01T00:00:00Z" }, error: null });
     // Same reason as above — insert() must keep returning db for chaining
     mockedCreateServiceClient.mockReturnValue(db);
     mockedGetSession.mockResolvedValue({ user: { sub: "auth0|12345" } });
@@ -254,6 +258,47 @@ describe("POST /api/teams", () => {
 
     // Verify captain was added as team member (second insert call)
     expect(db.insert).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks for an event when none is chosen", async () => {
+    const db = buildMockDb();
+    db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null });
+    mockedCreateServiceClient.mockReturnValue(db);
+
+    const { POST } = await import("../teams/route");
+    const res = await POST(mockRequest({ name: "Test Team" }));
+
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toContain("choose an event");
+    expect(db.insert).not.toHaveBeenCalled();
+  });
+
+  it("refuses someone who has not registered for the event", async () => {
+    const db = buildMockDb();
+    db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null });
+    db.maybeSingle.mockResolvedValueOnce({ data: null, error: null }); // no registration
+    mockedCreateServiceClient.mockReturnValue(db);
+
+    const { POST } = await import("../teams/route");
+    const res = await POST(mockRequest({ name: "Test Team", event_id: "event-uuid" }));
+
+    expect(res.status).toBe(403);
+    expect(db.insert).not.toHaveBeenCalled();
+  });
+
+  it("refuses a second team for the same event", async () => {
+    const db = buildMockDb();
+    db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null });
+    db.maybeSingle.mockResolvedValueOnce({ data: { id: "registration" }, error: null });
+    db.maybeSingle.mockResolvedValueOnce({ data: { is_published: true, end_date: "2999-01-01T00:00:00Z" }, error: null });
+    db.limit.mockResolvedValueOnce({ data: [{ id: "member-row" }], error: null }); // already on a team
+    mockedCreateServiceClient.mockReturnValue(db);
+
+    const { POST } = await import("../teams/route");
+    const res = await POST(mockRequest({ name: "Test Team", event_id: "event-uuid" }));
+
+    expect(res.status).toBe(409);
+    expect(db.insert).not.toHaveBeenCalled();
   });
 });
 

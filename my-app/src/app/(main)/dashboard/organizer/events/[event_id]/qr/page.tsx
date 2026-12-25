@@ -1,8 +1,10 @@
 import { createServiceClient } from "@/utils/supabase";
 import { notFound } from "next/navigation";
-import { QrCode, Users, Printer } from "lucide-react";
+import { QrCode, Users } from "lucide-react";
 import Image from "next/image";
 import type { Metadata } from "next";
+import QRCode from "qrcode";
+import { PrintButton } from "./print-button";
 import { EmptyState } from "@/components/ui/empty-state";
 
 export const dynamic = "force-dynamic";
@@ -47,14 +49,20 @@ export default async function EventQrPage({
     `)
     .eq("event_id", event_id);
 
-  const rows = (registrations ?? []) as unknown as RegistrationRow[];
+  // Made here, not by a QR website: registration ids stay with us and the page needs no outside service.
+  const rows = await Promise.all(
+    ((registrations ?? []) as unknown as RegistrationRow[]).map(async (row) => ({
+      ...row,
+      qr: await QRCode.toDataURL(row.id, { width: 240, margin: 1 }),
+    })),
+  );
   const attendedCount = rows.filter((r) => r.attended).length;
 
   return (
     <main className="min-h-dvh bg-background pt-28 pb-16 px-6 md:px-20">
       <div className="max-w-6xl mx-auto space-y-8">
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-3 mt-1">
               <div className="w-10 h-10 rounded-xl bg-primary-red/10 flex items-center justify-center">
@@ -66,7 +74,7 @@ export default async function EventQrPage({
               </div>
             </div>
           </div>
-          <div className="hidden print:hidden md:flex items-center gap-3">
+          <div className="flex print:hidden items-center gap-3">
             <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
               <Users className="w-3.5 h-3.5" />
               {rows.length} registered
@@ -74,13 +82,7 @@ export default async function EventQrPage({
             <div className="flex items-center gap-2 text-xs text-status-green font-mono">
               {attendedCount} checked in
             </div>
-            <button
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs font-medium text-primary hover:bg-surface-hover transition-all"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              Print
-            </button>
+            <PrintButton />
           </div>
         </div>
 
@@ -110,14 +112,13 @@ export default async function EventQrPage({
                 >
                   {/* QR Code */}
                   <div className="flex justify-center">
-                    {/* qrserver.com generates QR codes via URL — free, no API key needed */}
                     <Image
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(row.id)}`}
+                      src={row.qr}
                       alt={`QR code for ${p?.full_name ?? "attendee"}`}
                       width={120}
                       height={120}
                       className="rounded-lg"
-                      crossOrigin="anonymous"
+                      unoptimized
                     />
                   </div>
                   {/* Name */}

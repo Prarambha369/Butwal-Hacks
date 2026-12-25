@@ -44,7 +44,11 @@ export default function TeamInviteList({ onUpdate }: TeamInviteListProps) {
     try {
       const { acceptTeamInvite } = await import('@/lib/actions/teams');
       if (accept) {
-        await acceptTeamInvite(inviteId);
+        const result = await acceptTeamInvite(inviteId);
+        if (!result.success) {
+          setError(result.error ?? 'Could not join the team. Try again.');
+          return;
+        }
         toast.success('Welcome to the team!');
       } else {
         const { denyTeamInvite } = await import('@/lib/actions/teams');
@@ -57,9 +61,9 @@ export default function TeamInviteList({ onUpdate }: TeamInviteListProps) {
       }
       await fetchInvites();
       onUpdate();
-    } catch (err: unknown) {
-      // ponytail: inline error so user sees it in context, not as a fleeting toast
-      setError(err instanceof Error ? err.message : 'Operation failed. Try again.');
+    } catch {
+      // The server's own message never reaches the browser in production.
+      setError('Could not answer this invitation. Reload the page and try again.');
     }
   };
 
@@ -97,21 +101,20 @@ export default function TeamInviteList({ onUpdate }: TeamInviteListProps) {
               </div>
               <div>
                 <p className="text-sm font-bold">{invite.teams?.name || 'Unnamed Team'}</p>
-                <p className="text-[10px] font-mono text-muted-foreground">Team ID: {invite.team_id}</p>
               </div>
             </div>
             <div className="flex gap-2">
               <button 
                 onClick={() => handleRespond(invite.id, false)}
-                className="p-2 rounded-lg bg-surface-hover text-muted-foreground hover:text-primary-red transition-colors"
-                title="Decline"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-surface-hover text-muted-foreground hover:text-primary-red transition-colors"
+                aria-label={`Decline the invitation from ${invite.teams?.name || 'this team'}`}
               >
                 <X className="w-4 h-4" />
               </button>
               <button 
                 onClick={() => handleRespond(invite.id, true)}
-                className="p-2 rounded-lg bg-bh-red-action text-white hover:bg-deep-red transition-colors"
-                title="Accept"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-bh-red-action text-white hover:bg-deep-red transition-colors"
+                aria-label={`Accept the invitation from ${invite.teams?.name || 'this team'}`}
               >
                 <Check className="w-4 h-4" />
               </button>

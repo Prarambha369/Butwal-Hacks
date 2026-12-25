@@ -26,7 +26,20 @@ interface CheckinResult {
   message: string;
 }
 
-export function QrScannerClient({ eventId: _eventId }: QrScannerClientProps) {
+/** Asks the server to check someone in. `value` is a scanned registration id or a typed BH-ID. */
+function requestCheckin(eventId: string, value: string) {
+  return fetch("/api/events/checkin", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ...(/^bh-/i.test(value) ? { bh_id: value } : { registration_id: value }),
+      event_id: eventId,
+      attended: true,
+    }),
+  });
+}
+
+export function QrScannerClient({ eventId }: QrScannerClientProps) {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -95,21 +108,18 @@ export function QrScannerClient({ eventId: _eventId }: QrScannerClientProps) {
   const performCheckin = useCallback(
     async (registrationId: string) => {
       try {
-        const res = await fetch("/api/events/checkin", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ registration_id: registrationId, attended: true }),
-        });
-
+        const res = await requestCheckin(eventId, registrationId);
         const data = await res.json();
 
         if (!res.ok) {
+          // Too many requests or a server fault: let the same code be scanned again.
+          if (res.status === 429 || res.status >= 500) lastScannedRef.current.delete(registrationId);
           playBeep(false);
           vibrate(false);
           setResults((prev) => [
             {
               id: registrationId,
-              name: "Unknown",
+              name: "Not checked in",
               avatar: null,
               success: false,
               message: data.error ?? "Check-in failed",
@@ -124,7 +134,7 @@ export function QrScannerClient({ eventId: _eventId }: QrScannerClientProps) {
         setResults((prev) => [
           {
             id: registrationId,
-            name: data.attended ? "Checked in" : "Check-in removed",
+            name: data.name ?? (data.attended ? "Checked in" : "Check-in removed"),
             avatar: null,
             success: true,
             message: data.attended ? "Welcome! ✓" : "Check-in undone",
@@ -134,6 +144,7 @@ export function QrScannerClient({ eventId: _eventId }: QrScannerClientProps) {
         setSuccessCount((c) => c + 1);
         router.refresh();
       } catch {
+        lastScannedRef.current.delete(registrationId);
         playBeep(false);
         vibrate(false);
         setResults((prev) => [
@@ -148,7 +159,7 @@ export function QrScannerClient({ eventId: _eventId }: QrScannerClientProps) {
         ]);
       }
     },
-    [router],
+    [eventId, playBeep, router, vibrate],
   );
 
   const processFrame = useCallback(async () => {
@@ -195,10 +206,6 @@ export function QrScannerClient({ eventId: _eventId }: QrScannerClientProps) {
         video: { facingMode: "environment", width: { ideal: 640 }, height: { ideal: 480 } },
       });
       streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
       setCameraActive(true);
       startScanLoop();
     } catch (err) {
@@ -224,6 +231,14 @@ export function QrScannerClient({ eventId: _eventId }: QrScannerClientProps) {
     setScanning(false);
   }, []);
 
+  // The <video> only exists once the camera is active, so the stream is attached here.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!cameraActive || !video) return;
+    video.srcObject = streamRef.current;
+    video.play().catch(() => {});
+  }, [cameraActive]);
+
   // Cleanup on unmount
   useEffect(() => {
     return () => {
@@ -238,26 +253,20 @@ export function QrScannerClient({ eventId: _eventId }: QrScannerClientProps) {
   const handleManualCheckin = useCallback(async () => {
     const id = manualId.trim();
     if (!id) {
-      toast.error("Enter a valid registration UUID.");
+      toast.error("Type a BH-ID first.");
       return;
     }
 
     setManualLoading(true);
     try {
-      // First, try to find the registration by scanning for BH-ID or registration ID
-      const res = await fetch("/api/events/checkin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ registration_id: id, attended: true }),
-      });
-
+      const res = await requestCheckin(eventId, id);
       const data = await res.json();
       if (!res.ok) {
         toast.error(data.error ?? "Check-in failed");
         return;
       }
 
-      toast.success("Checked in!");
+      toast.success(data.name ? `${data.name} is checked in.` : "Checked in!");
       setManualId("");
       setSuccessCount((c) => c + 1);
       router.refresh();
@@ -266,7 +275,7 @@ export function QrScannerClient({ eventId: _eventId }: QrScannerClientProps) {
     } finally {
       setManualLoading(false);
     }
-  }, [manualId, router]);
+  }, [eventId, manualId, router]);
 
   return (
     <div className="space-y-6">
@@ -347,16 +356,17 @@ export function QrScannerClient({ eventId: _eventId }: QrScannerClientProps) {
           <Search className="w-4 h-4 text-primary-red" />
           Manual Check-in
         </h2>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <input
             type="text"
+            aria-label="BH-ID or registration ID"
             value={manualId}
             onChange={(e) => setManualId(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") handleManualCheckin();
             }}
-            placeholder="Paste registration UUID or BH-ID..."
-            className="flex-1 bg-background/50 border border-border/30 rounded-lg px-4 py-3 outline-none text-sm font-mono transition-all focus:border-primary-red/50 focus:ring-2 focus:ring-primary-red/20"
+            placeholder="BH-ID, like BH-26-012"
+            className="w-full min-w-0 sm:w-auto sm:flex-1 bg-background/50 border border-border/30 rounded-lg px-4 py-3 outline-none text-sm font-mono transition-all focus:border-primary-red/50 focus:ring-2 focus:ring-primary-red/20"
           />
           <button
             onClick={async () => {
