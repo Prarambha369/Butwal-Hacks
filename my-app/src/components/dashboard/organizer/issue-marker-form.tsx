@@ -2,38 +2,64 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Save, AlertCircle, CheckCircle, Loader2, Mail, ShieldCheck } from "lucide-react";
+import { Save, AlertCircle, CalendarDays, CheckCircle, Copy, Loader2, Mail, ShieldCheck } from "lucide-react";
 
 import { toast } from "sonner";
-import { issueTrustMarker } from "@/lib/actions/issue-marker";
 
-export function IssueMarkerForm() {
+interface IssueMarkerFormProps {
+  /** Events this person may issue for. */
+  events: { id: string; title: string }[];
+  /** Maintainers may issue a marker that belongs to no event. */
+  eventOptional: boolean;
+}
+
+export function IssueMarkerForm({ events, eventOptional }: IssueMarkerFormProps) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [result, setResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [result, setResult] = useState<{ success: boolean; message: string; claimUrl?: string } | null>(null);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setIsSubmitting(true);
     setResult(null);
 
-    const formData = new FormData(e.currentTarget);
-    const email = formData.get("email") as string;
-    const title = formData.get("title") as string;
-    const description = formData.get("description") as string;
-    const type = formData.get("type") as string;
+    const { eventId, ...fields } = Object.fromEntries(new FormData(e.currentTarget));
 
-    const res = await issueTrustMarker({ email, title, description, type });
-
-    if (res.success) {
-      setResult({ success: true, message: res.message || "Marker issued successfully!" });
-      toast.success(res.message || "Marker issued successfully!");
-      router.refresh();
-    } else {
-      setResult({ success: false, message: res.error || "Failed to issue marker." });
+    try {
+      const res = await fetch("/api/v1/issue-marker", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(eventId ? { ...fields, eventId } : fields),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setResult({
+          success: true,
+          claimUrl: data.claim_url,
+          message: !data.ghost
+            ? "Done. The marker is on their profile now."
+            : data.emailed
+              ? "They have no account yet, so we emailed them a link to claim it. You can also send it yourself:"
+              : "They have no account yet, and our email did not go out. Send them this link to claim it:",
+        });
+        toast.success("Marker issued");
+        router.refresh();
+      } else {
+        setResult({ success: false, message: data.error || "The marker was not issued. Please try again." });
+      }
+    } catch {
+      setResult({ success: false, message: "The marker was not issued. Check your connection and try again." });
     }
 
     setIsSubmitting(false);
+  }
+
+  if (events.length === 0 && !eventOptional) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        You can issue markers for events you organize. Create your first event, then come back here.
+      </p>
+    );
   }
 
   return (
@@ -54,6 +80,23 @@ export function IssueMarkerForm() {
         <p className="text-[10px] text-muted-foreground">
           If this email doesn&apos;t have an account yet, a claim link will be sent.
         </p>
+      </div>
+
+      <div className="space-y-2">
+        <label
+          htmlFor="marker-event"
+          className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2"
+        >
+          <CalendarDays size={14} /> Event
+        </label>
+        <select id="marker-event" name="eventId" required={!eventOptional} className="bh-select" disabled={isSubmitting}>
+          <option value="">{eventOptional ? "Not for an event" : "Choose an event"}</option>
+          {events.map((event) => (
+            <option key={event.id} value={event.id}>
+              {event.title}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Marker Type */}
@@ -115,7 +158,27 @@ export function IssueMarkerForm() {
           }`}
         >
           {result.success ? <CheckCircle size={18} className="mt-0.5 shrink-0" /> : <AlertCircle size={18} className="mt-0.5 shrink-0" />}
-          <span>{result.message}</span>
+          <div className="min-w-0 space-y-2">
+            <p>{result.message}</p>
+            {result.claimUrl && (
+              // Text to copy, not a link: opening it signed in claims the marker for yourself.
+              <div className="flex flex-wrap items-center gap-2">
+                <code className="break-all text-xs text-foreground">{result.claimUrl}</code>
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigator.clipboard.writeText(result.claimUrl!).then(
+                      () => toast.success("Link copied"),
+                      () => toast.error("Could not copy. Select the link and copy it."),
+                    )
+                  }
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-bold text-primary hover:bg-surface-hover"
+                >
+                  <Copy size={14} /> Copy link
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       )}
 
