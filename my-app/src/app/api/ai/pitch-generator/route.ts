@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logger } from "@/lib/logger";
 import { withRateLimit } from "@/lib/rate-limiter";
-import { generatePitch, PitchInput } from "@/lib/ai/pitch-generator";
+import { generatePitch } from "@/lib/ai/pitch-generator";
+import { auth0 } from "@/lib/auth0";
+import { z } from "zod";
 
 /**
  * POST /api/ai/pitch-generator
@@ -12,26 +14,35 @@ import { generatePitch, PitchInput } from "@/lib/ai/pitch-generator";
  * Request body: { title, description, techStack, teamSize?, category?, githubUrl?, demoUrl? }
  * Response: { pitch: string, model: string }
  */
+const text = (max: number) => z.string().trim().max(max);
+
+// Every field goes into a paid model prompt, so each one is capped.
+const PitchSchema = z.object({
+  title: text(200).min(2),
+  description: text(5000).min(10),
+  techStack: z.array(text(60)).max(30).default([]),
+  teamSize: z.number().int().min(1).max(100).optional(),
+  category: text(100).optional(),
+  githubUrl: text(500).optional(),
+  demoUrl: text(500).optional(),
+});
+
 export const POST = withRateLimit(async (req: NextRequest) => {
   try {
-    const body = await req.json() as PitchInput;
-
-    if (!body.title || typeof body.title !== "string" || body.title.trim().length < 2) {
-      return NextResponse.json({ error: "title is required (min 2 chars)" }, { status: 400 });
+    const session = await auth0.getSession();
+    if (!session?.user) {
+      return NextResponse.json({ error: "Sign in to generate a pitch" }, { status: 401 });
     }
-    if (!body.description || typeof body.description !== "string" || body.description.trim().length < 10) {
-      return NextResponse.json({ error: "description is required (min 10 chars)" }, { status: 400 });
+    const parsed = PitchSchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "title (2 to 200 characters) and description (10 to 5000 characters) are required" },
+        { status: 400 },
+      );
     }
+    const body = parsed.data;
 
-    const result = await generatePitch({
-      title: body.title.trim(),
-      description: body.description.trim(),
-      techStack: Array.isArray(body.techStack) ? body.techStack.map((t: string) => t.trim()).filter(Boolean) : [],
-      teamSize: typeof body.teamSize === "number" ? body.teamSize : undefined,
-      category: typeof body.category === "string" ? body.category.trim() : undefined,
-      githubUrl: typeof body.githubUrl === "string" ? body.githubUrl.trim() : undefined,
-      demoUrl: typeof body.demoUrl === "string" ? body.demoUrl.trim() : undefined,
-    });
+    const result = await generatePitch({ ...body, techStack: body.techStack.filter(Boolean) });
 
     logger.info("[pitch-generator] Pitch generated", {
       title: body.title,

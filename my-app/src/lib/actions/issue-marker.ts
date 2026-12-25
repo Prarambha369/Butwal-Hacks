@@ -145,14 +145,26 @@ export async function claimTrustMarker(token: string) {
       .eq("token", token)
       .maybeSingle();
 
-    if (!claimRecord) throw new Error("Invalid or expired claim token");
+    if (!claimRecord || claimRecord.is_claimed || !(new Date(claimRecord.expires_at) > new Date())) {
+      throw new Error("Invalid or expired claim token");
+    }
 
-    const { error } = await supabase
+    // One conditional write, so two requests cannot both claim the marker.
+    const { data: claimed, error } = await supabase
       .from("trust_markers")
       .update({ is_claimed: true, profile_id: profileId })
-      .eq("id", claimRecord.trust_markers.id);
+      .eq("id", claimRecord.trust_markers.id)
+      .not("is_claimed", "is", true)
+      .select("id");
 
     if (error) throw error;
+    if (!claimed?.length) throw new Error("This marker has already been claimed");
+
+    const { error: tokenError } = await supabase
+      .from("claim_tokens")
+      .update({ is_claimed: true, claimed_by: profileId, claimed_at: new Date().toISOString() })
+      .eq("token", token);
+    if (tokenError) logger.error("Error marking claim token used:", tokenError);
 
     // Bust Redis cache for the claiming user's profile
   const { data: p } = await supabase.from("profiles").select("bh_id").eq("id", profileId).single();

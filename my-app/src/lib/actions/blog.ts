@@ -57,6 +57,7 @@ export async function savePost(input: {
     throw new Error('Failed to save post');
   }
   revalidatePath('/blog');
+  revalidatePath('/(main)/blog/[slug]', 'page'); // route group included, or a removed post stays cached
   return { success: true };
 }
 
@@ -69,5 +70,6 @@ export async function deletePost(id: string) {
     throw new Error('Failed to delete post');
   }
   revalidatePath('/blog');
+  revalidatePath('/(main)/blog/[slug]', 'page'); // route group included, or a removed post stays cached
   return { success: true };
 }
