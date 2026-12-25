@@ -60,6 +60,8 @@ The same contact is published at [/.well-known/security.txt](https://www.butwalh
 | `bulk` | 30 per 60s | Batch operations |
 | `checkin` | 120 per 60s, per signed-in account | Checking people in at the door |
 
+Limits count the network address, except where a route passes its own key to `withRateLimit()`. Creating a team, registering for an event and issuing a trust marker count the signed-in account, because everyone at an event shares one address.
+
 The limiter fails open when Redis is unreachable, so an Upstash outage degrades to no rate limiting rather than an outage.
 
 ### Dependency security

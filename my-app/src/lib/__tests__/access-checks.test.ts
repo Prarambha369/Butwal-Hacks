@@ -11,7 +11,7 @@ vi.mock("@/lib/profile-resolver", () => ({ resolveProfileId: vi.fn(), resolvePro
 vi.mock("@/lib/actions/admin", () => ({ requireMaintainer: vi.fn() }));
 vi.mock("@/lib/rate-limiter", () => ({ withRateLimit: <T>(h: T) => h }));
 vi.mock("@/lib/cache", () => ({ withCache: (_k: string, f: () => unknown) => f(), bustCache: vi.fn() }));
-vi.mock("@/lib/discord", () => ({ notifyEventCreated: vi.fn(), notifyMarkerIssued: vi.fn() }));
+vi.mock("@/lib/discord", () => ({ notifyEventCreated: vi.fn() }));
 vi.mock("@/lib/ai/pitch-generator", () => ({ generatePitch: vi.fn() }));
 vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));

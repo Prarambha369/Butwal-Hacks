@@ -185,20 +185,6 @@ export function cssFontFor(field: Pick<TemplateField, "fontFamily" | "bold" | "i
 }
 
 /**
- * pdf-lib's standard fonts are WinAnsi-encoded: Latin-1 only. Devanagari
- * needs OpenType shaping (conjuncts, matra reordering) that pdf-lib does not
- * implement, so a Nepali name would render as garbage rather than fail loudly.
- * This helper exists so the renderer can substitute a transliteration and
- * report the substitution instead of shipping mojibake.
- */
-export function isLatinEncodable(text: string): boolean {
-  for (const ch of text) {
-    if (!isWinAnsi(ch.codePointAt(0)!)) return false;
-  }
-  return true;
-}
-
-/**
  * Whether pdf-lib's standard fonts can encode a code point as WinAnsi.
  *
  * "32..255" is NOT the answer, which this function originally assumed. The C1

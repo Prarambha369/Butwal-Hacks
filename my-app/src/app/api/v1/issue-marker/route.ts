@@ -202,16 +202,23 @@ export const POST = withRateLimit(async (req: NextRequest) => {
       }
 
       // Track the claim token
-    await supabase.from("claim_tokens").insert({
+    const { error: tokenError } = await supabase.from("claim_tokens").insert({
       token: claimToken,
       email: normalizedEmail,
       trust_marker_id: marker.id,
       expires_at: expiresAt,
     })
+    if (tokenError) {
+      // Without its token the marker could never be claimed.
+      logger.error("[issue-marker] claim token insert error:", tokenError)
+      await supabase.from("trust_markers").delete().eq("id", marker.id)
+      return NextResponse.json({ error: "Failed to create the claim link" }, { status: 500 })
+    }
 
     // Send email notification if Resend is configured
+    const claimUrl = `${SITE_URL}/claim/${claimToken}`
+    let emailed = false
     if (process.env.RESEND_API_KEY) {
-      const claimUrl = `${SITE_URL}/claim/${claimToken}`
       // Get issuer name for the email
       const { data: issuer } = await supabase
         .from("profiles")
@@ -235,6 +242,7 @@ export const POST = withRateLimit(async (req: NextRequest) => {
         { timeoutMs: 10_000, label: "issue-marker" },
       )
 
+      emailed = res.ok
       if (!res.ok) {
         logger.warn("[issue-marker] email send failed:", `http_${res.status}`)
       }
@@ -285,6 +293,9 @@ export const POST = withRateLimit(async (req: NextRequest) => {
       marker_id: marker.id,
       expires_at: expiresAt,
       signed: !!signature,
+      emailed,
+      // The issuer can pass it on when the email does not arrive.
+      claim_url: claimUrl,
     })
   } catch (err) {
     logger.error('Issue marker failed', {
@@ -293,4 +304,4 @@ export const POST = withRateLimit(async (req: NextRequest) => {
     logger.error("[issue-marker] unexpected error:", err)
     return NextResponse.json({ error: "Internal error" }, { status: 500 })
   }
-}, "sensitive")
+}, "frequent", async () => (await auth0.getSession())?.user.sub)

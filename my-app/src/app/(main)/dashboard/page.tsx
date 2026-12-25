@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth0 } from "@/lib/auth0";
+import { roleHome } from "@/lib/role-gate";
 import { createServiceClient } from "@/utils/supabase";
 import { BHIDClaimCard } from "@/components/dashboard/bhid-claim-card";
 import { ToolGuideSection } from "@/components/dashboard/tool-guide-section";
@@ -47,7 +48,7 @@ export default async function DashboardHubPage() {
   // picker (which also targets /dashboard) does not re-render this page and
   // loop the redirect.
   if (profile?.role) {
-    redirect(`/dashboard/${profile.role}`);
+    redirect(roleHome(profile.role));
   }
 
   const profileId = profile?.id;

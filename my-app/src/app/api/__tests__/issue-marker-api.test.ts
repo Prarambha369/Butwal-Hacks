@@ -288,6 +288,10 @@ describe("POST /api/v1/issue-marker", () => {
     expect(tokenInsert).toBeDefined()
     expect(tokenInsert![0].token).toBeDefined()
     expect(tokenInsert![0].trust_marker_id).toBe("ghost-marker-id")
+
+    // No email was sent, so the issuer gets the link to pass on.
+    expect(body.emailed).toBe(false)
+    expect(body.claim_url).toMatch(new RegExp(`/claim/${tokenInsert![0].token}$`))
   })
 
   it("handles ghost marker insert failure", async () => {
@@ -305,6 +309,24 @@ describe("POST /api/v1/issue-marker", () => {
     expect(res.status).toBe(500)
     const body = await res.json()
     expect(body.error).toBe("Failed to create ghost marker")
+  })
+
+  it("removes the marker again when its claim token cannot be saved", async () => {
+    const db = buildMockDb()
+    db.single
+      .mockResolvedValueOnce({ data: { role: "organizer" }, error: null })
+      .mockResolvedValueOnce({ data: { id: "issuer-uuid" }, error: null })
+      .mockResolvedValueOnce({ data: { id: "ghost-marker-id", created_at: "2025-01-01T00:00:00Z" }, error: null })
+    db.maybeSingle.mockResolvedValue({ data: null, error: null })
+    db.insert.mockReturnValueOnce(db).mockResolvedValueOnce({ error: { message: "no token" } } as never)
+    mockedCreateServiceClient.mockReturnValue(db)
+
+    const { POST } = await import("../v1/issue-marker/route")
+    const res = await POST(mockRequest({ email: "ghost@test.com", title: "Badge" }))
+
+    expect(res.status).toBe(500)
+    expect(db.delete).toHaveBeenCalled()
+    expect(db.eq).toHaveBeenLastCalledWith("id", "ghost-marker-id")
   })
 
   it("uses default type when type field is omitted", async () => {
@@ -361,6 +383,7 @@ describe("POST /api/v1/issue-marker", () => {
   })
 
   it.each([
+    ["a sponsor", "sponsor", true, "issuer-uuid", undefined],
     ["an organizer of another event", "organizer", true, "someone-else", undefined],
     ["an organizer naming no event", "organizer", true, "issuer-uuid", null],
     ["a maintainer without a verified staff email", "maintainer", false, "someone-else", undefined],

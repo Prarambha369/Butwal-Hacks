@@ -379,6 +379,16 @@ describe("roster panel — issue is gated behind a preview", () => {
     });
   });
 
+  it("explains a roster with no header line instead of a masked server error", async () => {
+    render(<CertificateRosterPanel eventId="evt-1" />);
+    type("Asha Sharma,asha@example.com");
+    fireEvent.click(screen.getByRole("button", { name: /check roster/i }));
+    await waitFor(() => {
+      expect(screen.getByRole("alert").textContent).toMatch(/first line has to name the columns/i);
+    });
+    expect(h.previewRosterCsv).not.toHaveBeenCalled();
+  });
+
   it("surfaces a server-side authorization error instead of a blank screen", async () => {
     h.issueCertificatesFromRoster.mockRejectedValue(new Error("Forbidden — not the organiser of this event"));
     render(<CertificateRosterPanel eventId="evt-1" />);

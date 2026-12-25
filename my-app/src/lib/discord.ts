@@ -38,34 +38,6 @@ async function sendEmbed(embed: Record<string, unknown>) {
   }
 }
 
-/** Notify when a trust marker is issued (pings the recipient). */
-export function notifyMarkerIssued(opts: {
-  title: string;
-  type: string;
-  recipientEmail: string;
-  recipientName?: string;
-  issuerName: string;
-  issuerBhId: string;
-  markerId: string;
-}) {
-  // ponytail: Discord mention requires numeric ID, not email.
-  // Without a linked Discord account, we just show the name.
-  const recipient = opts.recipientName
-    ? `**${opts.recipientName}** (${opts.recipientEmail})`
-    : `\`${opts.recipientEmail}\``;
-
-  return sendEmbed({
-    title: "🏅 Trust Marker Issued",
-    description: `**${opts.title}**\nIssued to ${recipient} by ${opts.issuerName} (${opts.issuerBhId})`,
-    color: 0xfe0000,
-    fields: [
-      { name: "Type", value: opts.type, inline: true },
-      { name: "Marker ID", value: opts.markerId.slice(0, 8), inline: true },
-    ],
-    timestamp: new Date().toISOString(),
-  });
-}
-
 /** Notify when a new event is created. */
 export function notifyEventCreated(opts: {
   title: string;

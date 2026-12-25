@@ -16,11 +16,7 @@ export function ClaimPageClient({
   markerDescription,
   markerType,
 }: ClaimPageClientProps) {
-  const claimUrl = typeof window !== "undefined"
-    ? `${window.location.origin}/claim/${token}`
-    : `/claim/${token}`;
-
-  const signInUrl = `/auth/login?redirect_url=${encodeURIComponent(claimUrl)}`;
+  const signInUrl = `/auth/login?returnTo=${encodeURIComponent(`/claim/${token}`)}`;
 
   return (
     <div className="bh-card w-full max-w-sm mx-auto p-8 rounded-xl" style={{ maxWidth: "24rem" }}>

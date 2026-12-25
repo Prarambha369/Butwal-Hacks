@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { createServiceClient } from "@/utils/supabase";
 import { Metadata } from "next";
@@ -9,6 +10,9 @@ type Props = {
   params: Promise<{ markerId: string }>;
 };
 
+/** One lookup for the title and the page. */
+const findCredential = cache((id: string) => resolveVerifiable(createServiceClient(), id));
+
 /**
  * Public verification for any credential we print an id for.
  *
@@ -19,7 +23,7 @@ type Props = {
  */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { markerId } = await params;
-  const found = await resolveVerifiable(createServiceClient(), markerId);
+  const found = await findCredential(markerId);
 
   if (!found) return { title: "Credential Not Found" };
 
@@ -42,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function VerifyCredentialPage({ params }: Props) {
   const { markerId } = await params;
-  const found = await resolveVerifiable(createServiceClient(), markerId);
+  const found = await findCredential(markerId);
 
   if (!found) notFound();
 
@@ -53,12 +57,6 @@ export default async function VerifyCredentialPage({ params }: Props) {
   );
 }
 
-// ISR: rendered on first request, then served from the CDN and refreshed
-// in the background at most every 60 seconds. Nothing here depends on the
-// visitor, so a per-request render was pure server CPU.
-export const revalidate = 60;
-// An empty list makes this dynamic segment ISR instead of per-request:
-// pages are rendered on demand, never at build time.
-export async function generateStaticParams(): Promise<{ markerId: string }[]> {
-  return [];
-}
+// Never cached: a certificate revoked in the database would keep showing as
+// active to the next person who checks it, however much later that is.
+export const dynamic = "force-dynamic";

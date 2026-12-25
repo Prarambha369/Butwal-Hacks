@@ -14,53 +14,68 @@ const mockedCreateServiceClient = createServiceClient as any;
 
 function buildMockDb() {
   const db: Record<string, any> = {};
-  const methods = ["from", "select", "eq", "single", "order", "limit"];
+  const methods = ["from", "select", "eq", "maybeSingle", "order", "limit"];
   for (const m of methods) db[m] = vi.fn(() => db);
   return db;
 }
 
+const alice = { id: "p1", full_name: "Alice", avatar_url: null, bh_id: "BH-1", is_listed: true };
+const hidden = { id: "p2", full_name: "Hidden Person", avatar_url: null, bh_id: "BH-2", is_listed: false };
+
+async function load(answer: { data: unknown; error: unknown }) {
+  const db = buildMockDb();
+  mockedCreateServiceClient.mockReturnValue(db);
+  db.maybeSingle.mockResolvedValue(answer);
+  const { getProjectDetails } = await import("../project-details");
+  return { db, result: await getProjectDetails("proj-1") };
+}
+
+const row = {
+  id: "proj-1",
+  title: "My Project",
+  profiles: alice,
+  teams: null,
+  events: { title: "Hack", slug: "hack", is_published: true },
+};
+
 describe("getProjectDetails", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("returns project with related data", async () => {
-    const db = buildMockDb();
-    mockedCreateServiceClient.mockReturnValue(db);
-
-    const mockProject = {
-      id: "proj-1",
-      title: "My Project",
-      profiles: { id: "prof-1", full_name: "Alice", avatar_url: null, bh_id: "BH-24-001" },
-      teams: null,
-      project_likes: [{ count: 5 }],
-    };
-    db.single.mockResolvedValue({ data: mockProject, error: null });
-
-    const { getProjectDetails } = await import("../project-details");
-    const result = await getProjectDetails("proj-1");
-
-    expect(result).toEqual(mockProject);
+  it("asks for team members by the name the database uses", async () => {
+    const { db } = await load({ data: row, error: null });
+    // "members" does not exist, so the whole query failed and every page was a 404.
+    expect(db.select.mock.calls[0][0]).toMatch(/team_members \( profiles/);
     expect(db.eq).toHaveBeenCalledWith("id", "proj-1");
   });
 
-  it("returns null when project not found", async () => {
-    const db = buildMockDb();
-    mockedCreateServiceClient.mockReturnValue(db);
-    db.single.mockResolvedValue({ data: null, error: null });
-
-    const { getProjectDetails } = await import("../project-details");
-    const result = await getProjectDetails("proj-1");
-
-    expect(result).toBeNull();
+  it("names listed team members only and counts the rest", async () => {
+    const teams = { id: "t1", name: "Team", team_members: [{ profiles: alice }, { profiles: hidden }] };
+    const { result } = await load({ data: { ...row, teams }, error: null });
+    expect(result?.team).toEqual({ id: "t1", name: "Team" });
+    expect(result?.contributors.map((c) => c.full_name)).toEqual(["Alice"]);
+    expect(result?.contributorCount).toBe(2);
+    expect(JSON.stringify(result)).not.toContain("Hidden Person");
   });
 
-  it("returns null on Supabase error", async () => {
-    const db = buildMockDb();
-    mockedCreateServiceClient.mockReturnValue(db);
-    db.single.mockResolvedValue({ data: null, error: { message: "DB error" } });
+  it("shows the submitter when there is no team", async () => {
+    const { result } = await load({ data: row, error: null });
+    expect(result?.contributors.map((c) => c.full_name)).toEqual(["Alice"]);
+    expect(result?.event).toEqual({ title: "Hack", slug: "hack" });
+  });
 
-    const { getProjectDetails } = await import("../project-details");
-    const result = await getProjectDetails("proj-1");
+  it("does not name an unpublished event", async () => {
+    const { result } = await load({ data: { ...row, events: { title: "Secret", slug: "secret", is_published: false } }, error: null });
+    expect(result?.event).toBeNull();
+    expect(JSON.stringify(result)).not.toContain("Secret");
+  });
 
-    expect(result).toBeNull();
+  it("returns null for an unknown project and for an address that is not an id", async () => {
+    expect((await load({ data: null, error: null })).result).toBeNull();
+    expect((await load({ data: null, error: { code: "22P02" } })).result).toBeNull();
+    expect((await load({ data: null, error: { code: "SUPABASE_NOT_CONFIGURED" } })).result).toBeNull();
+  });
+
+  it("throws on any other database error, so a 404 is not cached", async () => {
+    await expect(load({ data: null, error: { code: "57014", message: "timeout" } })).rejects.toMatchObject({ code: "57014" });
   });
 });

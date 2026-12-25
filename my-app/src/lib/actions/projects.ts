@@ -161,6 +161,7 @@ export async function linkProjectToTeam(projectId: string, teamId: string) {
   if (error) throw error;
 
   revalidatePath('/projects');
+  revalidatePath(`/projects/${projectId}`);
   revalidatePath('/dashboard/projects');
 
   return { success: true };
@@ -394,6 +395,7 @@ export async function updateProject(projectId: string, formData: {
   }
 
   revalidatePath('/projects');
+  revalidatePath(`/projects/${projectId}`);
   revalidatePath('/dashboard/projects');
   revalidatePath(`/dashboard/hacker/projects`);
 
@@ -431,6 +433,7 @@ export async function deleteProject(projectId: string) {
   }
 
   revalidatePath('/projects');
+  revalidatePath(`/projects/${projectId}`);
   revalidatePath('/dashboard/projects');
   revalidatePath('/dashboard/hacker/projects');
 

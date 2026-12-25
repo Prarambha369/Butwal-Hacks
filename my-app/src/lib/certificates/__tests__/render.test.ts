@@ -24,6 +24,12 @@ function pdfHeader(bytes: Uint8Array) {
   return String.fromCharCode(...bytes.slice(0, 8));
 }
 
+/** Pictures in the file: the QR code, the artwork, and each run of Nepali. */
+function pictures(bytes: Uint8Array) {
+  const widths = Buffer.from(bytes).toString("latin1").match(/\/Subtype \/Image[^>]*\/SMask/g);
+  return widths?.length ?? 0;
+}
+
 describe("renderCertificate", () => {
   it("produces a real PDF", async () => {
     const { bytes } = await renderCertificate({ template: template(), values: VALUES, verifyUrl: URL });
@@ -106,26 +112,30 @@ describe("renderCertificate", () => {
     expect(withQr.bytes.length).toBeGreaterThan(withoutQr.bytes.length);
   });
 
-  // ── The Devanagari decision ──────────────────────────────────────────────
-  it("prints ? and warns rather than emitting mojibake for Devanagari", async () => {
-    const { drawn, warnings } = await renderCertificate({
+  // ── Nepali ───────────────────────────────────────────────────────────────
+  it("prints a Nepali name as shaped letters, with nothing to warn about", async () => {
+    const plain = await renderCertificate({ template: template(), values: VALUES, verifyUrl: URL });
+    const nepali = await renderCertificate({
       template: template(),
-      values: { ...VALUES, name: "आशा शर्मा" },
+      values: { ...VALUES, name: "क्षितिज श्रेष्ठ" },
       verifyUrl: URL,
     });
-    expect(drawn.name).toContain("?");
-    expect(drawn.name).not.toContain("श");
-    expect(warnings.join(" ")).toMatch(/cannot render/);
-    // The warning must NOT carry the recipient's text. It reaches
-    // logger.warn on the unauthenticated PDF route alongside the certificate
-    // id, and every Nepali-named participant trips this path, so the name in
-    // the log is both routine and directly re-identifying. The count is what a
-    // developer needs to diagnose a font problem.
-    expect(warnings.join(" ")).not.toContain("आशा");
-    expect(warnings.join(" ")).not.toContain("शर्मा");
-    expect(warnings.join(" ")).toMatch(/: \d+ character\(s\)/);
-    // Devanagari is 7 code points once you count the space: आ श ा   श र ् म ा
-    expect(warnings.join(" ")).toMatch(/: 8 character\(s\)/);
+    expect(nepali.drawn.name).toBe("क्षितिज श्रेष्ठ");
+    expect(nepali.warnings).toEqual([]);
+    expect(pictures(nepali.bytes)).toBe(pictures(plain.bytes) + 1);
+  });
+
+  it("warns about a character no font has, without repeating the name", async () => {
+    const { drawn, warnings } = await renderCertificate({
+      template: template(),
+      values: { ...VALUES, name: "आशा 山 Sharma" },
+      verifyUrl: URL,
+    });
+    expect(drawn.name).toBe("आशा ? Sharma");
+    // This reaches the log of a route anyone can call, next to the certificate
+    // id, so it may count the characters but not name the person.
+    expect(warnings.join(" ")).toMatch(/: 1 character\(s\)/);
+    expect(warnings.join(" ")).not.toMatch(/आशा|山|Sharma/);
   });
 
   it("renders Latin-1 accents unchanged", async () => {

@@ -5,13 +5,15 @@ import {
   BUILTIN_TOKENS,
   defaultFields,
   FONT_FAMILIES,
-  isLatinEncodable,
+  isWinAnsi,
   normaliseField,
   normaliseTemplate,
   resolveFieldValue,
 } from "@/lib/certificates/template";
 
-describe("isLatinEncodable", () => {
+const isLatinEncodable = (text: string) => [...text].every((ch) => isWinAnsi(ch.codePointAt(0)!));
+
+describe("isWinAnsi", () => {
   it("accepts plain Latin and Latin-1 accents", () => {
     expect(isLatinEncodable("Asha Sharma")).toBe(true);
     expect(isLatinEncodable("Zoë Müller-Ñuñez")).toBe(true);

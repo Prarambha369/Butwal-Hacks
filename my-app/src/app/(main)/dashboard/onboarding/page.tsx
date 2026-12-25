@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth0 } from "@/lib/auth0";
+import { roleHome } from "@/lib/role-gate";
 import { createServiceClient } from "@/utils/supabase";
 import { RoleSelector } from "@/components/dashboard/role-selector";
 import AssistantPanel from "@/components/assistant-panel";
@@ -50,7 +51,7 @@ export default async function OnboardingPage() {
 
   // Non-hacker roles already have a destination — skip the picker
   if (currentRole !== "hacker") {
-    redirect(`/dashboard/${currentRole}`);
+    redirect(roleHome(currentRole));
   }
 
   // When the user already picked a role in a previous session, the client

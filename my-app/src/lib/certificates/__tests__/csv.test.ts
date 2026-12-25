@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchRoster, parseCsvLine, parseRosterCsv, toCsv } from "@/lib/certificates/csv";
+import { ROSTER_TOO_BIG, matchRoster, parseCsvLine, parseRosterCsv, rosterProblem, toCsv } from "@/lib/certificates/csv";
 
 describe("parseCsvLine", () => {
   it("splits plain fields", () => {
@@ -222,5 +222,25 @@ describe("toCsv", () => {
 
   it("returns an empty string for no rows", () => {
     expect(toCsv([])).toBe("");
+  });
+});
+
+describe("rosterProblem", () => {
+  it("accepts any header the parser accepts", () => {
+    for (const header of ["name,email", "Full Name,Email Address", "\uFEFFName,Email", "\n\nemail,name"]) {
+      expect(rosterProblem(`${header}\nAsha,a@b.com`)).toBeNull();
+    }
+  });
+
+  it("explains a missing header line", () => {
+    for (const csv of ["", "Asha,a@b.com", "name\nAsha", "email\na@b.com"]) {
+      expect(rosterProblem(csv)).toMatch(/first line has to name the columns/);
+    }
+  });
+
+  it("counts bytes as they are sent, so Nepali text and line breaks are not undercounted", () => {
+    expect(rosterProblem("name,email\n" + "a".repeat(900_000))).toBeNull();
+    expect(rosterProblem("name,email\n" + "अ".repeat(400_000))).toBe(ROSTER_TOO_BIG);
+    expect(rosterProblem("name,email" + "\n".repeat(600_000))).toBe(ROSTER_TOO_BIG);
   });
 });

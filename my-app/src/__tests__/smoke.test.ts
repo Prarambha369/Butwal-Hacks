@@ -209,7 +209,6 @@ const apiRoutes = [
   { name: "POST /api/webhooks/opencollective", path: "@/app/api/webhooks/opencollective/route", method: "POST" },
   { name: "POST /api/webhooks/proxy", path: "@/app/api/webhooks/proxy/route", method: "POST" },
   { name: "POST /api/profile/complete", path: "@/app/api/profile/complete/route", method: "POST" },
-  { name: "POST /api/profile/update", path: "@/app/api/profile/update/route", method: "POST" },
   { name: "GET /api/certificates", path: "@/app/api/certificates/route", method: "GET" },
   { name: "POST /api/certificates/extract", path: "@/app/api/certificates/extract/route", method: "POST" },
   { name: "POST /api/github/sync", path: "@/app/api/github/sync/route", method: "POST" },
