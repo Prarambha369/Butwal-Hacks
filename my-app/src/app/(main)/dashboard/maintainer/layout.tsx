@@ -4,15 +4,6 @@ import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from "@/utils/supabase";
 import { maintainerNav } from "@/lib/dashboard-nav";
 import { getDashboardChoices } from "@/lib/dashboard-choices";
-// Imported directly, not through next/dynamic. This layout is a server
-// component and the element below is a prop, so React renders the component
-// into the slot before serialization. The dynamic wrapper renders a Fragment
-// whose children are [PreloadChunks, Lazy] -- an array -- so the client
-// received an array where DashboardShell expects one element, and
-// cloneElement threw. A direct import is a client reference, which
-// serializes as a single element.
-import MaintainerSidebar from "@/components/maintainer-sidebar";
-
 export const dynamic = "force-dynamic";
 
 // ponytail: Command palette uses native dialog with no extra deps (no cmdk/kbar).
@@ -69,11 +60,6 @@ export default async function MaintainerDashboardLayout({
         slugId={slugId}
         links={maintainerNav}
         choices={choices}
-        // An element, not a function: this layout is a server component and
-        // DashboardShell is a client component, so a function prop cannot
-        // cross the boundary. DashboardShell clones the element with the
-        // drawer state before rendering it.
-        sidebar={<MaintainerSidebar slugId={slugId} links={maintainerNav} choices={choices} />}
       >
         {children}
       </DashboardShell>
