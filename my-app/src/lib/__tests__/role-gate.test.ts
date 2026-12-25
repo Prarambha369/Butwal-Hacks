@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { roleRedirect } from "@/lib/role-gate";
+import { roleHome, roleRedirect } from "@/lib/role-gate";
 
 /**
  * Every privileged dashboard layout guards with `roleRedirect`.
@@ -29,6 +29,12 @@ describe("roleRedirect", () => {
     it("sends a wrong role to its own dashboard", () => {
       expect(roleRedirect("hacker", ["maintainer"])).toBe("/dashboard/hacker");
       expect(roleRedirect("organizer", ["maintainer"])).toBe("/dashboard/organizer");
+    });
+
+    it("sends a lead to the hacker dashboard, because leads have none of their own", () => {
+      expect(roleRedirect("lead", ["maintainer"])).toBe("/dashboard/hacker");
+      expect(roleHome("lead")).toBe("/dashboard/hacker");
+      expect(roleHome("organizer")).toBe("/dashboard/organizer");
     });
 
     it("sends a wrong role to its own dashboard on a multi-role list", () => {

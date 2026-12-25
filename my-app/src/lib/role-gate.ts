@@ -27,5 +27,10 @@ export function roleRedirect(
   allowed: readonly string[],
 ): string | null {
   if (role && allowed.includes(role)) return null;
-  return role ? `/dashboard/${role}` : "/dashboard/hacker";
+  return roleHome(role);
+}
+
+/** The dashboard a role lands on. Leads have none of their own and use the hacker one. */
+export function roleHome(role: string | undefined | null): string {
+  return role && role !== "lead" ? `/dashboard/${role}` : "/dashboard/hacker";
 }
