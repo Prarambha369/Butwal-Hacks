@@ -68,6 +68,8 @@ export default async function OrganizerDashboardPage() {
       id: ev.id,
       name: ev.title,
       date: formatDualDate(new Date(ev.start_date)),
+      startDate: ev.start_date,
+      endDate: ev.end_date,
       status,
     };
   });
