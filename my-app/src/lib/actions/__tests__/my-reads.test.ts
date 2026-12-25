@@ -38,7 +38,7 @@ describe("signed out", () => {
   it("returns nothing and reads nothing", async () => {
     getSession.mockResolvedValue(null);
     expect(await reads.getMyProfile()).toBeNull();
-    expect(await reads.getTeamMemberCards("t1")).toEqual([]);
+    expect(await reads.getMyTeams()).toEqual({ profileId: null, teams: [] });
     expect(await reads.getTeamJoinRequests("t1")).toEqual([]);
     expect(await reads.getMyPendingInvites()).toEqual([]);
     expect(await reads.searchHackers("abc")).toEqual([]);
@@ -49,15 +49,32 @@ describe("signed out", () => {
 
 describe("team reads", () => {
   it("refuses someone who is not on the team", async () => {
-    queue = { profiles: [me, me], team_members: [null, null] };
-    expect(await reads.getTeamMemberCards("other")).toEqual([]);
+    queue = { profiles: [me], team_members: [null] };
     expect(await reads.getTeamJoinRequests("other")).toEqual([]);
     expect(from).not.toHaveBeenCalledWith("team_invites");
   });
 
-  it("gives a team member the member cards", async () => {
-    queue = { profiles: [me, [card]], team_members: [{ id: "m" }, [{ profile_id: "p2" }]] };
-    expect(await reads.getTeamMemberCards("t1")).toEqual([card]);
+  it("gives someone on two teams both, with who the captain is", async () => {
+    const rows = ["t1", "t2"].map((id) => ({
+      id,
+      name: id,
+      events: { title: "Demo Day" },
+      team_members: [{ is_captain: true, profiles: card }],
+    }));
+    queue = { profiles: [me], team_members: [[{ team_id: "t1" }, { team_id: "t2" }]], teams: [rows] };
+    const member = { ...card, is_captain: true };
+    expect(await reads.getMyTeams()).toEqual({
+      profileId: "p1",
+      teams: [
+        { id: "t1", name: "t1", event: "Demo Day", members: [member] },
+        { id: "t2", name: "t2", event: "Demo Day", members: [member] },
+      ],
+    });
+  });
+
+  it("tells someone with no team that they have none", async () => {
+    queue = { profiles: [me], team_members: [[]] };
+    expect(await reads.getMyTeams()).toEqual({ profileId: "p1", teams: [] });
   });
 
   it("gives a team member the join requests with a profile card", async () => {

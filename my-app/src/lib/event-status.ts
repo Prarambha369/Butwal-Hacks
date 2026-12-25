@@ -26,6 +26,33 @@ export const CLOSING_SOON_MS = 72 * 60 * 60 * 1000;
 /** Nepal Standard Time. Every event is run from Butwal. */
 export const EVENT_TIME_ZONE = "Asia/Kathmandu";
 
+/**
+ * What an event form's date and time field holds ("2027-01-10T10:00") names no
+ * zone. It is Nepal time, whatever the organizer's laptop or the server is set
+ * to. Null when it cannot be read.
+ */
+export function nepalTimeToIso(value: string): string | null {
+  const date = new Date(/(Z|[+-]\d{2}:\d{2})$/i.test(value) ? value : `${value}+05:45`);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+/** The reverse: a stored time as the value of a datetime-local input. */
+export function isoToNepalTime(iso: string): string {
+  return new Date(Date.parse(iso) + 345 * 60_000).toISOString().slice(0, 16);
+}
+
+/** Form times as stored times, or the reason they cannot be saved. */
+export function parseEventTimes(
+  start: string,
+  end: string,
+): { ok: true; value: Timed } | { ok: false; error: string } {
+  const start_date = nepalTimeToIso(start);
+  const end_date = nepalTimeToIso(end);
+  if (!start_date || !end_date) return { ok: false, error: "Add a start time and an end time." };
+  if (end_date <= start_date) return { ok: false, error: "The event has to end after it starts." };
+  return { ok: true, value: { start_date, end_date } };
+}
+
 interface Timed {
   start_date: string;
   end_date: string;
@@ -41,6 +68,10 @@ export function eventPhase(event: Timed, now: number): EventPhase {
   if (now >= start) return "live";
   if (start - now <= CLOSING_SOON_MS) return "closing-soon";
   return "open";
+}
+
+export function hasEnded(event: Pick<Timed, "end_date">): boolean {
+  return Date.parse(event.end_date) < Date.now();
 }
 
 /** Registration is offered on the public pages until the event starts. */
