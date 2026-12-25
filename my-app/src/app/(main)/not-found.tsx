@@ -2,6 +2,7 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import { ArrowLeft, Home } from "lucide-react"
 import { Ballu } from "@/components/mascot/ballu"
+import { ReportProblemLink } from "@/components/report-problem"
 
 export const metadata: Metadata = {
   title: "Page Not Found — Butwal Hacks",
@@ -49,6 +50,7 @@ export default function MainNotFound() {
             Explore
           </Link>
         </div>
+        <ReportProblemLink />
       </div>
     </div>
   )

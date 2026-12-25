@@ -8,7 +8,7 @@
 
 ## Summary
 
-- **The public website (www.butwalhacks.com) collects very little.** It is a static site with no sign-in while the app is paused. If you use the contact form, your message is emailed to us.
+- **The public website (www.butwalhacks.com) collects very little.** It is a static site with no sign-in while the app is paused. If you use the contact form, your message is emailed to us. If you report a problem, or a page crashes, a short report is posted to our team's Slack.
 - **Analytics only run if you say yes.** We use PostHog for analytics. It loads only after you press "Accept" on the cookie banner.
 - **Accounts and event registration are paused.** The Butwal Hacks app (app.butwalhacks.com) is under maintenance until 26 December 2026. This policy explains what it collects when it returns, so nothing changes without notice.
 - **We never sell your data**, never use it for advertising, and never build advertising profiles.
@@ -48,12 +48,15 @@ Mapping each commitment here onto Nepali law is an open item for a Nepal-qualifi
 | Technical data | IP address, browser and device type, the page you asked for, the time of the request | Your browser sends it to our hosting provider, Cloudflare, with every request |
 | Analytics data, **only if you accept** | Pages viewed, time on page, referring site, approximate location from your IP address, device and browser details, page performance | PostHog, after you press "Accept" on the cookie banner |
 | Preferences | Your theme, language and cookie choice | Stored in your own browser. It is not sent to us (see the [Cookie Notice](COOKIE_POLICY.md)) |
-| What you type into website features that use our app | A search, a question to the assistant, a feedback message | Search, the assistant, the feedback button, live statistics and the sign-in check call app.butwalhacks.com from your browser. While the app is paused these requests fail and nothing is stored, though our app host (Vercel) receives the request and your IP address |
+| What you type into website features that use our app | A search, a question to the assistant | Search, the assistant, live statistics and the sign-in check call app.butwalhacks.com from your browser. While the app is paused these requests fail and nothing is stored, though our app host (Vercel) receives the request and your IP address |
 | Contact form messages | Your name, email address, topic, subject and message | When you send the form on /contact. It is emailed to contact@butwalhacks.com and a copy is posted to our team's Slack. The message itself is not stored in our database |
 | A scrambled version of your IP address, from the contact form | A salted SHA-256 hash of your IP address (never the address itself) and a hit count | Used only to limit how many messages one address can send. Deleted once it is more than a day old |
+| Problem reports | What you write, your email address only if you choose to give it, the address of the page without anything after `?` or `#`, your browser and device details, screen size and the time | When you press "Report a problem" and send the form. It is posted to our team's Slack. It is not stored in our database, and your member account is not attached to it |
+| Crash reports | The error message, the page address without anything after `?` or `#`, your browser and device details, screen size and the time | Sent automatically when a page shows our error screen. Email addresses and anything that looks like a secret link or token are removed before it reaches Slack |
+| A scrambled version of your IP address, from problem and crash reports | A salted SHA-256 hash of your IP address (never the address itself) and a hit count | Used only to limit how many reports one address can send. Deleted once it is more than a day old |
 | Messages you send us | Your name, email address, and what you write | When you email us or message us on social media |
 
-While the app is under maintenance, the website has no sign-in. Apart from the contact form, it stores nothing you type into it.
+While the app is under maintenance, the website has no sign-in. Apart from the contact form and problem reports, it stores nothing you type into it.
 
 ### When accounts and event registration return
 
@@ -104,11 +107,11 @@ We do not use automated decision-making that has legal or similarly significant 
 |---|---|---|
 | **Cloudflare** (Cloudflare Pages) | Hosts the website. Processes every request, including your IP address, for delivery and security | Global network |
 | **PostHog**, only if you accept analytics | Analytics data | European Union (eu.posthog.com) |
-| **Supabase** | Runs the contact form (an Edge Function) and holds the hashed-IP rate-limit counter | United States |
-| **Resend** | Delivers contact form messages to us by email, sent from mail.butwalhacks.com | United States |
-| **Slack** | Receives a copy of each contact form message so the team sees it quickly | United States |
+| **Supabase** | Runs the contact form and problem reports (Edge Functions) and holds the hashed-IP rate-limit counter | United States |
+| **Resend** | Delivers contact form messages to us by email, sent from mail.butwalhacks.com, and problem and crash reports to Slack when Slack's direct link fails | United States |
+| **Slack** | Receives a copy of each contact form message, and each problem and crash report, so the team sees it quickly | United States |
 | **Cloudinary** and other image hosts | Some images on the site load from Cloudinary or another image host, which receives your IP address and browser details when your browser fetches the image | United States / global |
-| **Vercel** | Hosts app.butwalhacks.com. Website features such as search, the assistant, feedback and live statistics call it from your browser, so it receives the request and your IP address. While the app is paused, these requests fail | United States / global |
+| **Vercel** | Hosts app.butwalhacks.com. Website features such as search, the assistant and live statistics call it from your browser, so it receives the request and your IP address. While the app is paused, these requests fail | United States / global |
 
 ### Additional providers when the app returns
 
@@ -148,7 +151,8 @@ Some of these countries do not have data-protection laws that Nepal or the EU re
 | Hosting request logs | Cloudflare's default retention |
 | Emails you send us | 24 months |
 | Contact form messages | 24 months |
-| Hashed IP address from the contact form | Deleted once more than a day old (removed the next time anyone uses the form) |
+| Problem and crash reports | 24 months |
+| Hashed IP address from the contact form and reports | Deleted once more than a day old (removed the next time anyone uses either) |
 | Event registrations | 24 months after the event |
 
 **When the app returns**, we intend to keep:
@@ -189,7 +193,7 @@ You can ask us to:
 
 Many Butwal Hacks members are school and college students, and some are under 18.
 
-- **The public website** collects no personal data from visitors apart from the technical data every website receives, analytics only with consent, and what you send through the contact form. We ask anyone under 18 to involve a parent or guardian before accepting analytics or using the contact form.
+- **The public website** collects no personal data from visitors apart from the technical data every website receives, analytics only with consent, and what you send through the contact form or a problem report. We ask anyone under 18 to involve a parent or guardian before accepting analytics, using the contact form or giving an email address in a report.
 - **Participants must be 13 or older.** Anyone under 18 needs a parent's or guardian's approval to take part and to have an account.
 - **Ages 13 to 15:** a signed parent or guardian consent form.
 - **Ages 16 and 17:** approval from a parent or guardian by phone call or message. No form is needed.

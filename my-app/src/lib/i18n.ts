@@ -80,6 +80,7 @@ const translations: Record<string, { en: string; ne: string }> = {
   'footer.featured_projects': { en: 'Featured Projects', ne: 'विशेष परियोजनाहरू' },
   'footer.initiatives': { en: 'Initiatives', ne: 'पहलहरू' },
   'footer.community_hub': { en: 'Community Hub', ne: 'समुदाय केन्द्र' },
+  'footer.report_problem': { en: 'Report a problem', ne: 'समस्या रिपोर्ट गर्नुहोस्' },
   'footer.explore_members': { en: 'Explore Members', ne: 'सदस्यहरू अन्वेषण गर्नुहोस्' },
   'footer.blog_insights': { en: 'Blog & Insights', ne: 'ब्लग र अन्तरदृष्टि' },
   'footer.resources_page': { en: 'Resources', ne: 'स्रोतहरू' },
