@@ -163,7 +163,7 @@ export const ORG_DOCS: readonly OrgDoc[] = [
       "Every event and online space follows the Code of Conduct: https://butwalhacks.com/policies/code-of-conduct",
       "Report harassment, bad behaviour or suspected cheating to conduct@butwalhacks.com. Reports are handled discreetly and you can ask to stay anonymous. Please do not accuse anyone publicly.",
       "Participants aged 13 to 17 need a parent or guardian's consent.",
-      "Report security problems to tech@butwalhacks.com.",
+      "Report website security problems to tech@butwalhacks.com.",
     ].join("\n"),
   },
   {
