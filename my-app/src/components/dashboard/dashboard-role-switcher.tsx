@@ -79,7 +79,7 @@ export function DashboardRoleSwitcher({
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls={listId}
-          className="flex min-h-[64px] w-full items-center gap-2 px-4 py-3 hover:bg-surface-hover"
+          className="flex min-h-[64px] w-full items-center gap-2 px-4 py-3 hover:bg-surface-hover [[role=dialog]_&]:pr-14"
         >
           {identity}
           <ChevronDown

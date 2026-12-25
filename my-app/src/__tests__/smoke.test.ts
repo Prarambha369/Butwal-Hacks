@@ -97,7 +97,7 @@ const routes = [
 
   // Special Pages
   { name: "/offline", path: "@/app/offline/page" },
-  { name: "/dashboard", path: "@/app/(main)/dashboard/page" },
+  { name: "/dashboard", path: "@/app/(main)/dashboard/(hub)/page" },
 ];
 
 /**

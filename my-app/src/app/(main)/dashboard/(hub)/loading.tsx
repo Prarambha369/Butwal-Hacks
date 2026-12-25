@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
  * fallback for every /dashboard child route that lacks its own loading.tsx,
  * so it must stay an uncommitted shell shape rather than mirror any single
  * page. Its proportions follow `/dashboard/page.tsx` only as a neutral
- * template: a PageHeader (eyebrow / title / description), the BH-ID
+ * template: a PageHeader (title / description), the BH-ID
  * identity card, a row of stat tiles, the onboarding steps list, and the
  * closing CTA card. Server component only — the pulse animates via
  * `motion-safe:` utilities, so no client JS ships with it.
@@ -25,7 +25,6 @@ function StatTile({ valueWidth }: { valueWidth: string }) {
     <div className="rounded-xl border border-border bg-surface p-4">
       <div className="flex items-start justify-between gap-3">
         <Bar className="h-3 w-20" />
-        <Bar className="h-8 w-8 rounded-lg shrink-0" />
       </div>
       <Bar className={cn("mt-3 h-6", valueWidth)} />
       <Bar className="mt-2 h-3 w-1/2" />
@@ -41,9 +40,8 @@ export default function DashboardLoading() {
       </div>
 
       <div className="mx-auto max-w-5xl space-y-8">
-        {/* PageHeader: eyebrow, title, description */}
+        {/* PageHeader: title, description */}
         <div className="space-y-2">
-          <Bar className="h-3 w-24" />
           <Bar className="h-8 w-72" />
           <Bar className="h-4 w-full max-w-xl" />
         </div>
@@ -89,7 +87,6 @@ export default function DashboardLoading() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="bh-card p-5 space-y-3">
-              <Bar className="h-8 w-8 rounded-lg" />
               <Bar className="h-4 w-3/4" />
               <Bar className="h-3 w-full" />
               <Bar className="h-3 w-2/3" />
