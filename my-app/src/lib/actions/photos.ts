@@ -104,9 +104,12 @@ export async function addEventPhotos(
   eventId: string,
   items: { url: string; publicId?: string }[],
 ) {
+  const ownUploads = `https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/`;
   const clean = items
     .map((item) => ({ url: item.url.trim(), publicId: item.publicId?.trim() || null }))
-    .filter((item) => item.url.startsWith('https://'))
+    // Only files in our own Cloudinary account, the one the uploader writes to.
+    // Parsed first so `..` segments cannot step out of it.
+    .filter((item) => URL.canParse(item.url) && new URL(item.url).href.startsWith(ownUploads))
     // Renderers only play Cloudinary /video/upload/ URLs (isVideoUrl). A video
     // file hosted elsewhere would be stored as an image and render broken, so
     // refuse it here rather than half-support it downstream.

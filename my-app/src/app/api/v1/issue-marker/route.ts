@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { SITE_URL } from "@/lib/constants"
 import { auth0 } from "@/lib/auth0"
+import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access"
 import { createServiceClient } from "@/utils/supabase"
 import { logger } from "@/lib/logger"
 import { withRateLimit } from "@/lib/rate-limiter"
@@ -20,6 +21,7 @@ const IssueMarkerSchema = z.object({
   title: z.string().min(1).max(200).transform((v) => v.trim()),
   description: z.string().max(2000).transform((v) => v.trim()).nullable().default(null),
   type: z.string().default("achievement"),
+  eventId: z.string().uuid().optional(),
 });
 
 export const POST = withRateLimit(async (req: NextRequest) => {
@@ -49,13 +51,23 @@ export const POST = withRateLimit(async (req: NextRequest) => {
       return NextResponse.json({ error: "Invalid request: email and title are required" }, { status: 400 })
     }
 
-    const { email: normalizedEmail, title: safeTitle, description: safeDescription, type } = parsed.data
+    const { email: normalizedEmail, title: safeTitle, description: safeDescription, type, eventId } = parsed.data
     // ponytail: Resolve profile UUID for issuer_id FK
     const { data: issuer } = await supabase
       .from("profiles")
       .select("id")
       .eq("auth0_user_id", userId)
       .single();
+
+    // Organizers issue only for an event they organize; maintainers for any.
+    if (!isMaintainer(accessSubjectFor(session.user, issuerProfile))) {
+      const { data: event } = eventId
+        ? await supabase.from("events").select("organizer_id").eq("id", eventId).maybeSingle()
+        : { data: null }
+      if (!event || event.organizer_id !== issuer?.id) {
+        return NextResponse.json({ error: "Forbidden — send the eventId of an event you organize" }, { status: 403 })
+      }
+    }
 
     // Check if the target email already has a profile
     const { data: targetProfile } = await supabase
@@ -71,6 +83,7 @@ export const POST = withRateLimit(async (req: NextRequest) => {
         .insert({
           profile_id: targetProfile.id,
           issuer_id: issuer?.id ?? userId,
+          event_id: eventId ?? null,
           title: safeTitle,
           description: safeDescription,
           type: type || "achievement",
@@ -155,6 +168,7 @@ export const POST = withRateLimit(async (req: NextRequest) => {
       .from("trust_markers")
       .insert({
         issuer_id: issuer?.id ?? userId,
+        event_id: eventId ?? null,
         claimant_email: normalizedEmail,
         title: safeTitle,
         description: safeDescription,

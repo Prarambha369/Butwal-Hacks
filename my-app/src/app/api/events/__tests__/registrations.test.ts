@@ -133,6 +133,7 @@ describe("GET /api/events/[eventId]/registrations", () => {
   });
 
   it("returns 200 with registrations when caller is maintainer", async () => {
+    mockedGetSession.mockResolvedValue({ user: { sub: "auth0|m", email: "staff@butwalhacks.com", email_verified: true } });
     const db = buildMockDb();
     db.single
       .mockResolvedValueOnce({ data: { id: "maintainer-id", role: "maintainer" }, error: null }) // caller profile
@@ -147,6 +148,23 @@ describe("GET /api/events/[eventId]/registrations", () => {
 
     expect(res.status).toBe(200);
     expect(body.registrations).toEqual([]);
+  });
+
+  it("refuses a maintainer without a verified staff email", async () => {
+    const db = buildMockDb();
+    db.single
+      .mockResolvedValueOnce({ data: { id: "maintainer-id", role: "maintainer" }, error: null }) // caller profile
+      .mockResolvedValueOnce({ data: { organizer_id: "other-organizer-id" }, error: null }); // event query
+    db.range.mockResolvedValueOnce({ data: [], error: null });
+
+    mockedCreateServiceClient.mockReturnValue(db);
+
+    const { GET } = await import("../[eventId]/registrations/route");
+    const res = await GET(mockRequest(), { params: Promise.resolve({ eventId: "event-123" }) });
+    const body = await res.json();
+
+    expect(res.status).toBe(403);
+    expect(body.registrations).toBeUndefined();
   });
 
   it("returns 500 when database operation throws", async () => {

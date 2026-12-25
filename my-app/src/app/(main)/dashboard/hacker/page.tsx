@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createServiceClient } from "@/utils/supabase";
-import { getUserProjects } from "@/lib/actions/projects";
+import { getUserProjects } from "@/lib/project-reads";
 import { auth0 } from "@/lib/auth0";
 import { DEV_USER_ID, isDevAuthBypassEnabled } from "@/lib/dev-auth-bypass";
 import { formatDualDate } from "@/lib/nepali-date";

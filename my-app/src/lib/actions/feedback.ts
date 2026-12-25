@@ -1,5 +1,4 @@
-"use server";
-
+// Plain server module, not "use server": nothing here is callable from the browser.
 import { logger } from "@/lib/logger"
 import { isProduction } from "@/lib/utils"
 import { createServiceClient } from "@/utils/supabase";

@@ -176,47 +176,6 @@ describe("createEvent", () => {
   });
 });
 
-describe("submitEventFeedback", () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  it("returns error when not authenticated", async () => {
-    mockedGetSession.mockResolvedValue(null);
-    const { submitEventFeedback } = await import("../events");
-
-    const result = await submitEventFeedback("event-1", 5, "Great event!");
-    expect(result.success).toBe(false);
-    expect(result.error).toBe("Unauthorized");
-  });
-
-  it("auto-creates profile when none exists and submits feedback", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    setProfileNotFound(db);
-    // Profile auto-creates, then feedback upsert succeeds
-    db.upsert.mockResolvedValue({ error: null });
-
-    const { submitEventFeedback } = await import("../events");
-    const result = await submitEventFeedback("event-1", 5, "Great!");
-    expect(result.success).toBe(true);
-  });
-
-  it("submits feedback successfully", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    setProfileFound(db);
-    db.upsert.mockResolvedValue({ error: null });
-
-    const { submitEventFeedback } = await import("../events");
-    const result = await submitEventFeedback("event-1", 5, "Amazing hackathon!");
-
-    expect(result.success).toBe(true);
-    expect(db.upsert).toHaveBeenCalledTimes(1);
-    const upsertData = db.upsert.mock.calls[0][0];
-    expect(upsertData.event_id).toBe("event-1");
-    expect(upsertData.rating).toBe(5);
-  });
-});
-
 // ═══════════════════════════════════════════════════════════════════════════════
 // TEAMS
 // ═══════════════════════════════════════════════════════════════════════════════

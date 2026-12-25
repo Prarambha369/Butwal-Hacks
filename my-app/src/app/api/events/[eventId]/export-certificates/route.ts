@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/utils/supabase";
 import { auth0 } from "@/lib/auth0";
+import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access";
 import { withRateLimit } from "@/lib/rate-limiter";
 import { logger } from "@/lib/logger";
 import { generateCertificatesPdf } from "@/lib/pdf/certificate-export";
@@ -55,8 +56,8 @@ export const GET = withRateLimit(async (
 
     // Check authorization — organizer of this event or maintainer
     const isOrganizer = event.organizer_id === caller.id;
-    const isMaintainer = caller.role === "maintainer";
-    if (!isOrganizer && !isMaintainer) {
+    const maintainer = isMaintainer(accessSubjectFor(session.user, caller));
+    if (!isOrganizer && !maintainer) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

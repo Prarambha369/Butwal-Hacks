@@ -37,6 +37,9 @@ const mockedGetSession = auth0.getSession as ReturnType<typeof vi.fn>;
 
 // ─── Mock Database Builder ───────────────────────────────────────────────────
 
+/** A published event that has not ended. */
+const eventQuery = { select: () => eventQuery, eq: () => eventQuery, maybeSingle: async () => ({ data: { is_published: true, end_date: "2999-01-01T00:00:00Z" }, error: null }) };
+
 function buildMockDb() {
   const db: Record<string, ReturnType<typeof vi.fn>> = {};
   const methods = [
@@ -49,6 +52,7 @@ function buildMockDb() {
     db[m] = vi.fn(() => db);
   }
 
+  db.from = vi.fn((table: string) => (table === "events" ? eventQuery : db));
   return db as unknown as ReturnType<typeof createServiceClient> & {
     from: ReturnType<typeof vi.fn>;
     select: ReturnType<typeof vi.fn>;

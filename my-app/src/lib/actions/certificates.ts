@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { auth0 } from "@/lib/auth0";
+import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access";
 import { logger } from "@/lib/logger";
 import { isCertificateActive } from "@/lib/verify/resolve";
 import { createServiceClient } from "@/utils/supabase";
@@ -22,6 +23,11 @@ import { dedupeEmails, domainsIn, filterByDomain } from "@/lib/certificates/emai
  */
 
 const ISSUER_ROLES = new Set(["organizer", "maintainer"]);
+
+/** role='maintainer' without a verified staff email gets an organizer's reach: own events only. */
+function issuerRole(sessionUser: Parameters<typeof accessSubjectFor>[0], role: string): string {
+  return role === "maintainer" && !isMaintainer(accessSubjectFor(sessionUser, { role })) ? "organizer" : role;
+}
 
 /**
  * Hard ceiling on one bulk-send invocation.
@@ -169,7 +175,8 @@ async function requireIssuer(eventId: string): Promise<{ profileId: string; role
     throw new Error("Forbidden — organizer or maintainer role required");
   }
 
-  if (caller.role === "organizer") {
+  const role = issuerRole(session.user, caller.role);
+  if (role === "organizer") {
     const { data: event } = await supabase
       .from("events")
       .select("organizer_id")
@@ -181,7 +188,7 @@ async function requireIssuer(eventId: string): Promise<{ profileId: string; role
     }
   }
 
-  return { profileId: caller.id, role: caller.role };
+  return { profileId: caller.id, role };
 }
 
 /**
@@ -264,7 +271,7 @@ async function requireTemplateEditor(): Promise<{ profileId: string; role: strin
   if (!ISSUER_ROLES.has(caller.role)) {
     throw new Error("Forbidden — organizer or maintainer role required");
   }
-  return { profileId: caller.id, role: caller.role };
+  return { profileId: caller.id, role: issuerRole(session.user, caller.role) };
 }
 
 // ─── Templates ──────────────────────────────────────────────────────────────

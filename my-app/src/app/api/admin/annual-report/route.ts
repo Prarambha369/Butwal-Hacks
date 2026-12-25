@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/utils/supabase";
 import { auth0 } from "@/lib/auth0";
+import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access";
 import { logger } from "@/lib/logger";
 import { z } from "zod";
 import { generateAnnualReport } from "@/lib/actions/annual-report";
@@ -33,7 +34,7 @@ export const GET = withRateLimit(async (request: Request) => {
       .eq("auth0_user_id", session.user.sub)
       .single();
 
-    if (profile?.role !== "maintainer") {
+    if (!isMaintainer(accessSubjectFor(session.user, profile))) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

@@ -6,15 +6,13 @@ import { cn } from "@/lib/utils"
 import { formatBsDate } from "@/lib/nepali-date"
 import Link from "next/link"
 import ProjectQuickView from "./project-quick-view"
-import type { ProjectListItem } from "@/lib/actions/projects"
+import type { ProjectListItem } from "@/lib/project-reads"
 
 export type { ProjectListItem as ProjectRow }
 
 interface ProjectDatabaseTableProps {
   initialProjects: ProjectListItem[]
   initialTotalCount: number
-  profileId: string
-  teamIds: string[]
 }
 
 type SortKey = "title" | "category" | "created_at"
@@ -57,8 +55,6 @@ function SortIcon({
 export default function ProjectDatabaseTable({
   initialProjects,
   initialTotalCount,
-  profileId,
-  teamIds,
 }: ProjectDatabaseTableProps) {
   const [projects, setProjects] = useState<ProjectListItem[]>(initialProjects)
   const [totalCount, setTotalCount] = useState(initialTotalCount)
@@ -72,10 +68,6 @@ export default function ProjectDatabaseTable({
   const [pageSize, setPageSize] = useState<number>(10)
   const searchRef = useRef<HTMLInputElement>(null)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  // Memoize teamIds to avoid re-fetch on every render
-  const teamIdsStr = teamIds.join(",")
-  const stableTeamIds = useMemo(() => teamIds, [teamIdsStr])  
 
   // Fetch from server when params change
   const fetchPage = useCallback(async (
@@ -91,8 +83,6 @@ export default function ProjectDatabaseTable({
       // Dynamic import so the server action is loaded only when needed
       const { getPaginatedProjects } = await import("@/lib/actions/projects")
       const result = await getPaginatedProjects({
-        profileId,
-        teamIds: stableTeamIds,
         page: p,
         pageSize: ps,
         search,
@@ -109,7 +99,7 @@ export default function ProjectDatabaseTable({
     } finally {
       setLoading(false)
     }
-  }, [profileId, stableTeamIds])
+  }, [])
 
   // Debounced fetch for search
   const debouncedFetch = useCallback((

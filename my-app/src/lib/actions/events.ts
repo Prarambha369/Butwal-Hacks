@@ -521,38 +521,6 @@ export async function updateEventBanner(eventId: string, bannerPublicId: string)
   }
 }
 
-export async function submitEventFeedback(eventId: string, rating: number, comment: string) {
-  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-    return { success: false, error: "Rating must be between 1 and 5" }
-  }
-  try {
-    const supabase = createServiceClient();
-    const profileId = await resolveProfileId()
-    const sanitizedComment = sanitizeString(comment, 2000)
-
-    const { error } = await supabase
-      .from("event_reviews")
-      .upsert({
-        event_id: eventId,
-        profile_id: profileId,
-        rating,
-        comment: sanitizedComment,
-        created_at: new Date().toISOString(),
-      });
-
-    if (error) throw error;
-
-    revalidatePath(`/events/${eventId}`);
-    return { success: true };
-  } catch (error) {
-    logger.error("Error submitting feedback:", error);
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "An unexpected error occurred"
-    };
-  }
-}
-
 /**
  * submitTestimonial — community testimonial without an event.
  * Lands as `pending`: invisible until a maintainer approves it.

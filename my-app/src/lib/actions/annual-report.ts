@@ -64,7 +64,9 @@ export async function generateAnnualReport(year: number): Promise<AnnualReportDa
       supabase.from("event_registrations").select("*", { count: "exact", head: true }).gte("created_at", startDate).lt("created_at", endDate),
       // Recently verified members (chronological record, not a ranking).
       supabase.from("trust_markers")
-        .select("created_at, profiles!trust_markers_profile_id_fkey ( bh_id, full_name ), title")
+        .select("created_at, profiles!trust_markers_profile_id_fkey!inner ( bh_id, full_name ), title")
+        // Callable by anyone: unlisted members are never named.
+        .eq("profiles.is_listed", true)
         .gte("created_at", startDate).lt("created_at", endDate)
         .not("is_revoked", "is", true)
         .order("created_at", { ascending: false }).limit(10),

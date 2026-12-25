@@ -275,6 +275,8 @@ async function route(request: NextRequest): Promise<NextResponse> {
  *  - /dashboard, /portal, /portal/*, /teams/*, /orgs/* → app host redirect or
  *    nonce CSP (usesNonceCsp covers bare /dashboard and /portal)
  *  - /claim/*                        → per-request nonce CSP (usesNonceCsp)
+ * These match on every host and whatever the ending: the first matcher skips
+ * file extensions, which must not switch off a guard on /dashboard/…/x.png.
  * Everything else on the marketing host (home, events, gallery, blog, …) is
  * served straight from the CDN with next.config's static headers, exactly
  * what the proxy's pass-through returned before.
@@ -295,7 +297,6 @@ export const config = {
     },
     {
       source: "/(sign-in|auth/.*|dashboard|dashboard/.*|portal|portal/.*|teams/.*|orgs/.*|claim/.*)",
-      has: [{ type: "header", key: "host", value: "(?:www\\.)?butwalhacks\\.com" }],
     },
   ],
 };
