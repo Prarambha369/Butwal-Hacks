@@ -146,12 +146,12 @@ export default async function FestivalPage({
         </Link>
 
         <div className="mt-8 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-[10px] font-semibold text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
             <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} aria-hidden="true" />
             {meta.en} / {meta.ne}
           </span>
           {f.publicHoliday && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-red/8 px-3 py-1 font-mono text-[10px] font-semibold text-primary-red">
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-primary-red">
               <PartyPopper className="h-3 w-3" aria-hidden="true" />
               Public holiday / सार्वजनिक बिदा
             </span>

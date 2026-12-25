@@ -6,9 +6,7 @@ import OnboardingTour from "@/components/dashboard/onboarding-tour";
 import { PageHeader } from "@/components/dashboard/shell/page-header";
 import { StatCard, StatGrid } from "@/components/dashboard/shell/stat-card";
 import AssistantPanel from "@/components/assistant-panel";
-import { CalendarDays, Users, Rocket, Bell, CheckCircle2,
-  Plus, ChevronLeft, ChevronRight, Calendar, ListTodo, ArrowRight,
-} from "lucide-react";
+import { Bell, CheckCircle2, Plus, ChevronLeft, ChevronRight, Calendar, ListTodo, ArrowRight } from "lucide-react";
 import { adToBs, BS_MONTH_NAMES } from "@/lib/nepali-date"
 
 // ─── Types ───────────────────────────────────────────────────────────
@@ -121,13 +119,13 @@ function CalendarGrid({ events }: { events: EventItem[] }) {
 
 function StatusBadge({ status }: { status: EventItem["status"] }) {
   const styles = {
-    upcoming: "bg-status-blue/10 text-status-blue border-status-blue/20",
-    live: "bg-status-green/10 text-status-green border-status-green/20",
-    completed: "bg-muted/10 text-muted-foreground border-border",
+    upcoming: "text-status-blue",
+    live: "text-status-green",
+    completed: "text-muted-foreground",
   };
   const labels = { upcoming: "Upcoming", live: "Live", completed: "Completed" };
   return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${styles[status]}`}>
+    <span className={`inline-flex items-center gap-1 text-xs font-mono font-bold ${styles[status]}`}>
       {status === "live" && <span className="w-1.5 h-1.5 rounded-full bg-status-green animate-pulse" />}
       {labels[status]}
     </span>
@@ -158,11 +156,6 @@ export default function OrganizerDashboardClient({ events, notices, totalEvents,
       <OnboardingTour role="organizer" />
       <div className="flex-1 space-y-8">
         <PageHeader
-          eyebrow={
-            <span className="px-2.5 py-0.5 rounded-full bg-primary-red/10 text-primary-red text-[10px] font-mono font-bold border border-primary-red/20">
-              Organizer
-            </span>
-          }
           title="Organizer Dashboard"
           description="Manage your events, track registrations, and oversee operations."
           actions={
@@ -183,22 +176,16 @@ export default function OrganizerDashboardClient({ events, notices, totalEvents,
               <StatCard
                 label="Events Organized"
                 value={totalEvents}
-                icon={CalendarDays}
-                tone="blue"
                 hint="All time"
               />
               <StatCard
                 label="Active Events"
                 value={activeEvents}
-                icon={Users}
-                tone="green"
                 hint="Currently live"
               />
               <StatCard
                 label="Recent Activity"
                 value={notices.length > 0 ? notices.length : "\u2014"}
-                icon={Rocket}
-                tone="yellow"
                 hint="Registrations &amp; projects"
               />
             </StatGrid>
@@ -342,7 +329,6 @@ export default function OrganizerDashboardClient({ events, notices, totalEvents,
   );
 }
 
-
 /**
  * FirstEventGate — empty-dashboard interstitial for new organizers.
  *
@@ -356,9 +342,6 @@ function FirstEventGate() {
       <div className="w-full max-w-xl">
         {/* Compact top: one-line intent + primary CTA near the top */}
         <div className="flex items-center gap-3 mb-5">
-          <div className="inline-flex w-12 h-12 rounded-full bg-status-orange/10 items-center justify-center shrink-0">
-            <CalendarDays className="w-6 h-6 text-status-orange" />
-          </div>
           <div className="text-center sm:text-left">
             <h1 className="text-xl font-bold text-primary">
               Run your first event.

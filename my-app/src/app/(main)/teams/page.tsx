@@ -3,7 +3,7 @@ import Image from "next/image";
 import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from "@/utils/supabase";
 import { getAvatarUrl } from "@/lib/utils";
-import { Users, Plus, ChevronRight, UserPlus, CalendarDays, Camera } from "lucide-react";
+import { Plus, ChevronRight, UserPlus, CalendarDays, Camera } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -163,7 +163,6 @@ export default async function TeamsPage() {
 
       {showcase.length === 0 ? (
         <EmptyState
-          icon={<Users className="w-12 h-12" />}
           mascot="thinking-puzzled"
           title="No event teams yet"
           description="Teams appear here once organizers attach them to a published event. Create your own or find teammates."

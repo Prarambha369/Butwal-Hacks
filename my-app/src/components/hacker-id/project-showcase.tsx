@@ -1,7 +1,7 @@
 "use client";
 
 import { Project } from '@/lib/supabase-types';
-import { Code2 } from 'lucide-react';
+
 import ContributionCard from './contribution-card';
 
 interface ProjectShowcaseProps {
@@ -13,9 +13,6 @@ export default function ProjectShowcase({ projects, isProfileView = false }: Pro
   if (projects.length === 0) {
     return (
       <div className="bh-card p-12 text-center space-y-4">
-        <div className="w-16 h-16 bg-surface-hover rounded-full flex items-center justify-center mx-auto">
-          <Code2 className="w-8 h-8 text-muted-foreground opacity-20" />
-        </div>
         <p className="text-muted-foreground font-mono text-sm">
           No projects yet. Ship your first one at a build night and it will show up here.
         </p>

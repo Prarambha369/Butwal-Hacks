@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { X, Image as ImageIcon } from 'lucide-react';
+import { X } from 'lucide-react';
 import { DisplayPhoto as Photo } from '@/lib/supabase-types';
 import { getDiceBearPlaceholder } from '@/lib/utils';
 
@@ -16,9 +16,6 @@ export default function PhotoGallery({ photos }: PhotoGalleryProps) {
   if (photos.length === 0) {
     return (
       <div className="bh-card p-12 text-center space-y-4">
-        <div className="w-16 h-16 bg-surface-hover rounded-full flex items-center justify-center mx-auto">
-          <ImageIcon className="w-8 h-8 text-muted-foreground opacity-20" />
-        </div>
         <p className="text-muted-foreground font-mono text-sm">
           No photos yet. Come to an event and bring your camera.
         </p>
@@ -102,7 +99,7 @@ export default function PhotoGallery({ photos }: PhotoGalleryProps) {
                     <h4 className="text-xl font-bold">{selectedPhoto.event}</h4>
                     <p className="text-muted-foreground font-mono text-sm">{selectedPhoto.date}</p>
                   </div>
-                  <div className="px-3 py-1 rounded-full bg-surface-hover border border-border text-[10px] font-black uppercase tracking-widest">
+                  <div className="text-xs font-semibold">
                     Hacker ID Memory
                   </div>
                 </div>

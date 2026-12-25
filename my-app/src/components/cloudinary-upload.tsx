@@ -484,9 +484,6 @@ export function CloudinaryUpload({
               </div>
             ) : uploadError ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6">
-                <div className="w-8 h-8 rounded-full bg-primary-red/20 flex items-center justify-center">
-                  <X className="w-4 h-4 text-primary-red" />
-                </div>
                 <span className="text-xs text-primary-red font-medium text-center max-w-[200px]">
                   {uploadError}
                 </span>
@@ -518,7 +515,7 @@ export function CloudinaryUpload({
               >
                 <Upload className="w-6 h-6" />
                 <span className="text-xs font-medium">{label}</span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface/10 border border-border text-[10px] text-secondary font-mono">
+                <span className="inline-flex items-center gap-1 text-xs text-secondary font-mono">
                   <CropIcon className="w-3 h-3" />{" "}
                   {hint ?? `${entityType === "avatar" || entityType === "sponsor_logo" ? "1:1" : "16:9"} — crop after select`}
                 </span>

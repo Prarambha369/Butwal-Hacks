@@ -70,7 +70,7 @@ export function PrimaryEventAction({
         id={id}
         tabIndex={-1}
         className={cn(
-          "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-status-green/40 bg-status-green/10 px-6 text-sm font-semibold text-status-green",
+          "inline-flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-status-green",
           size,
         )}
       >

@@ -87,9 +87,6 @@ export default function EventCreationForm({ event, onSaved }: { event?: Editable
   return (
     <div className="bh-card p-8 space-y-8">
       <div className="flex items-center gap-3 mb-6">
-        <div className="p-2 rounded-lg bg-accent-teal/10 text-accent-teal">
-          <Calendar className="w-6 h-6" />
-        </div>
         <h2 className="text-2xl font-black tracking-tight">{event ? 'Edit Event' : 'Create New Event'}</h2>
       </div>
 

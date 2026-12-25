@@ -2,20 +2,13 @@ import { cn } from "@/lib/utils";
 
 /**
  * The page header the reference layout puts at the top of every screen:
- * an eyebrow, a title, a short description, and a slot for actions.
+ * a title, a short description, and a slot for actions.
  *
  * Replaces the ad-hoc `h1` block each role page was rolling for itself, which
  * is why spacing and type size drifted between dashboards.
  */
 
 export interface PageHeaderProps {
-  /**
-   * Small uppercase label above the title, e.g. "ORGANIZER". Typed as a node
-   * because the dashboards pass a role pill here rather than plain text, and
-   * the organizer/maintainer pages all want a status or role chip in that
-   * slot.
-   */
-  eyebrow?: React.ReactNode;
   title: React.ReactNode;
   description?: React.ReactNode;
   actions?: React.ReactNode;
@@ -23,7 +16,6 @@ export interface PageHeaderProps {
 }
 
 export function PageHeader({
-  eyebrow,
   title,
   description,
   actions,
@@ -37,16 +29,6 @@ export function PageHeader({
       )}
     >
       <div className="min-w-0 space-y-2">
-        {eyebrow ? (
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary-red">
-            {eyebrow}
-          </p>
-        ) : null}
-        {/* `break-words`, not `truncate`. The maintainer header passes a title
-            containing a flex span with its health badge, and `truncate` is
-            overflow:hidden + white-space:nowrap -- so on a narrow screen the
-            badge was clipped and the status it reports simply vanished. Long
-            single-word titles still wrap rather than overflowing. */}
         <h1 className="break-words text-3xl font-bold tracking-tight text-primary sm:text-4xl">
           {title}
         </h1>

@@ -76,7 +76,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
             </span>
           )}
           <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
+            <p className="text-sm font-semibold text-muted-foreground">
               {collaborator ? "Collaborator" : "Partner"}
             </p>
             <h1 className="mt-1 text-3xl font-bold tracking-tight text-primary sm:text-4xl">
@@ -92,13 +92,13 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
             {p.types.map((t) => (
               <li
                 key={t}
-                className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-muted-foreground"
+                className="text-xs font-semibold text-muted-foreground"
               >
                 {CONTRIBUTION_LABELS[t]}
               </li>
             ))}
             {p.years.map((y) => (
-              <li key={y} className="rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs text-muted-foreground">
+              <li key={y} className="font-mono text-xs text-muted-foreground">
                 {y}
               </li>
             ))}

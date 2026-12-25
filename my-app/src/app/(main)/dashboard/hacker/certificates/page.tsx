@@ -1,6 +1,6 @@
 import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from '@/utils/supabase';
-import { Trophy, Star, Zap, Lock, Award } from 'lucide-react';
+;
 import { EmptyState } from '@/components/ui/empty-state';
 import { buildPageMetadata } from "@/lib/seo"
 
@@ -31,10 +31,10 @@ export default async function AchievementsPage() {
   const anyUnlocked = unlockedBadgeIds.size > 0;
 
   const achievementList = [
-    { id: 'first-project', title: 'First Ship', desc: 'Submit your first project', icon: <Zap />, unlocked: unlockedBadgeIds.has('First Ship') },
-    { id: 'team-lead', title: 'Squad Leader', desc: 'Form a team of 3+ members', icon: <Star />, unlocked: unlockedBadgeIds.has('Squad Leader') },
-    { id: 'verified', title: 'Trust Verified', desc: 'Get GitHub verification', icon: <Trophy />, unlocked: unlockedBadgeIds.has('Verified Build') },
-    { id: 'impact', title: 'Community Pillar', desc: 'Reach 100 project likes', icon: <Star />, unlocked: unlockedBadgeIds.has('Community Pillar') },
+    { id: 'first-project', title: 'First Ship', desc: 'Submit your first project', unlocked: unlockedBadgeIds.has('First Ship') },
+    { id: 'team-lead', title: 'Squad Leader', desc: 'Form a team of 3+ members', unlocked: unlockedBadgeIds.has('Squad Leader') },
+    { id: 'verified', title: 'Trust Verified', desc: 'Get GitHub verification', unlocked: unlockedBadgeIds.has('Verified Build') },
+    { id: 'impact', title: 'Community Pillar', desc: 'Reach 100 project likes', unlocked: unlockedBadgeIds.has('Community Pillar') },
   ];
 
   return (
@@ -62,26 +62,16 @@ export default async function AchievementsPage() {
                 ach.unlocked ? 'border-bh-red-500/30 bg-primary-red/5' : 'grayscale text-muted-foreground'
               }`}
             >
-              <div className="flex items-start justify-between mb-6">
-                <div className={`p-3 rounded-lg ${ach.unlocked ? 'bg-bh-red-action text-white' : 'bg-surface-hover text-muted-foreground'}`}>
-                  {ach.icon}
-                </div>
-                {!ach.unlocked && <Lock size={16} className="text-muted-foreground" />}
-              </div>
               <h3 className="text-xl font-bold mb-2">{ach.title}</h3>
               <p className="text-sm text-muted-foreground mb-6">{ach.desc}</p>
               <div className="flex items-center justify-between pt-4 border-t border-border">
                 <span className="text-[10px] font-mono text-muted-foreground">{ach.unlocked ? "✓ Earned" : "Locked"}</span>
-                {ach.unlocked && (
-                  <span className="text-[10px] font-bold text-primary-red">✓ Unlocked</span>
-                )}
               </div>
             </div>
           ))}
         </div>
       ) : (
         <EmptyState
-          icon={<Award className="w-12 h-12" />}
           mascot="calm-neutral"
           title="No achievements yet"
           description="Start building to unlock achievements. Submit your first project, join a team, and earn trust markers."

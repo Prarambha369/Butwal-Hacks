@@ -218,3 +218,27 @@ export function canUploadEventBanner(subject: AccessSubject): boolean {
 export function canManageEvent(subject: AccessSubject, ownsEvent: boolean): boolean {
   return isMaintainer(subject) || (subject.role === "organizer" && ownsEvent);
 }
+
+export type DashboardId = "hacker" | "organizer" | "maintainer";
+
+/** The dashboards this person can really open, by the same rules the layouts apply. */
+export function openDashboards(
+  subject: AccessSubject,
+  events: readonly TimelineEvent[],
+  now?: Date,
+): DashboardId[] {
+  const open: DashboardId[] = ["hacker"];
+  if (organizerRedirect(subject, events, now) === null) open.push("organizer");
+  if (maintainerRedirect(subject) === null) open.push("maintainer");
+  return open;
+}
+
+/** Why someone was turned away, as the key the notice on their dashboard reads. */
+export type DeniedReason = "organizer" | "organizer-ended" | "maintainer";
+
+export function deniedPath(to: string, dashboard: "organizer" | "maintainer", role: string | null | undefined): string {
+  // A maintainer is only ever refused for the address check, whichever door they used.
+  const reason: DeniedReason =
+    role === "maintainer" ? "maintainer" : dashboard === "organizer" && role === "organizer" ? "organizer-ended" : dashboard;
+  return `${to}?denied=${reason}`;
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Fingerprint, UsersRound, Github, ArrowRight } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import Link from "next/link"
 import { useLanguage } from "@/components/language-provider"
 import { t } from "@/lib/i18n"
@@ -9,24 +9,18 @@ const features = [
   {
     titleKey: "home.features.hacker_id.title",
     descKey: "home.features.hacker_id.desc",
-    icon: Fingerprint,
-    color: "text-primary-red bg-primary-red/8",
     href: "/explore",
     span: "md:col-span-1 md:row-span-1",
   },
   {
     titleKey: "home.features.team_matching.title",
     descKey: "home.features.team_matching.desc",
-    icon: UsersRound,
-    color: "text-status-blue bg-status-blue/8",
     href: "/explore",
     span: "md:col-span-1 md:row-span-1",
   },
   {
     titleKey: "home.features.github.title",
     descKey: "home.features.github.desc",
-    icon: Github,
-    color: "text-primary bg-surface-hover",
     href: "/explore",
     span: "md:col-span-1 md:row-span-1",
   },
@@ -57,7 +51,6 @@ export default function StaggeredFeatures() {
         {/* Mixed layout grid — not all cards are the same */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 auto-rows-[minmax(180px,auto)]">
           {features.map((feature, i) => {
-            const Icon = feature.icon
             return (
               <Link
                 prefetch={false}
@@ -68,10 +61,7 @@ export default function StaggeredFeatures() {
                 <span aria-hidden="true" className="pointer-events-none absolute right-4 top-3 font-mono text-4xl font-black text-secondary/80 transition-colors group-hover:text-primary-red/20">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <div className={`bh-play-target inline-flex h-9 w-9 items-center justify-center rounded-lg ${feature.color} mb-4`}>
-                  <Icon className="h-[18px] w-[18px]" />
-                </div>
-                <h3 className="text-base font-semibold text-primary mb-1.5 group-hover:text-primary-red transition-colors">
+                <h3 className="pr-14 text-base font-semibold text-primary mb-1.5 group-hover:text-primary-red transition-colors">
                   {t(feature.titleKey, locale)}
                 </h3>
                 <p className="text-sm text-text-secondary leading-relaxed">

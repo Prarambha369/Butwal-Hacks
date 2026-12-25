@@ -51,7 +51,7 @@ export default function ProjectsPage() {
             </p>
             <ul className="mt-4 flex flex-wrap gap-2">
               {PROJECT_CATEGORIES.map((c) => (
-                <li key={c} className="rounded-full border border-border bg-surface px-3 py-1 text-sm text-primary">
+                <li key={c} className="text-sm text-primary">
                   {c}
                 </li>
               ))}

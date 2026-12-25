@@ -5,9 +5,7 @@ import Link from "next/link";
 import { useAuthUser } from "@/components/auth-user-provider";
 import {
   GitBranch,
-
   Mail,
-  User,
   Users,
   AlertTriangle,
   CheckCircle,
@@ -156,9 +154,6 @@ export function AccountConsolidation() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-start gap-3">
-        <div className="p-2 rounded-lg bg-primary-red/10">
-          <Shield className="w-5 h-5 text-primary-red" />
-        </div>
         <div>
           <h2 className="text-lg font-bold text-primary">
             Account Connections
@@ -240,9 +235,6 @@ export function AccountConsolidation() {
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-start gap-3">
-                    <div className="p-2 rounded-lg bg-gray-100">
-                      <User className="w-4 h-4 text-gray-600" />
-                    </div>
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-primary">
@@ -270,7 +262,7 @@ export function AccountConsolidation() {
                         )}
                       </div>
                       {candidate.match_reason !== "manual" && (
-                        <span className="inline-flex items-center gap-1 mt-2 text-xs font-medium text-primary-red bg-primary-red/10 px-2 py-0.5 rounded-full">
+                        <span className="inline-flex items-center gap-1 mt-2 text-xs font-medium text-primary-red">
                           <AlertTriangle className="w-3 h-3" />
                           Matches: {candidate.match_reason.replace("-", " ")}
                         </span>

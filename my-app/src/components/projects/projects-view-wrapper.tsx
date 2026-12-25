@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Columns3, Table2, FolderKanban, Plus, Edit3, Eye } from "lucide-react"
+import { Columns3, Table2, Plus, Edit3, Eye } from "lucide-react"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
 import ProjectDatabaseTable from "./project-database-table"
@@ -26,7 +26,6 @@ export default function ProjectsViewWrapper({
   if (initialProjects.length === 0 && initialTotalCount === 0) {
     return (
       <EmptyState
-        icon={<FolderKanban className="w-12 h-12" />}
         mascot="calm-neutral"
         title="No projects yet"
         description="You haven&apos;t submitted any projects yet. Your first project starts your portfolio and unlocks the First Ship achievement."
@@ -87,9 +86,6 @@ export default function ProjectsViewWrapper({
           {initialProjects.map((project) => (
             <div key={project.id} className="bh-card p-6 space-y-4 group hover:border-primary-red/30 transition-all">
               <div className="flex items-start justify-between">
-                <div className="p-3 rounded-lg bg-primary-red/10 text-primary-red">
-                  <FolderKanban size={20} />
-                </div>
                 <div className="flex gap-2">
                   <Link
                     prefetch={false}
@@ -118,7 +114,7 @@ export default function ProjectsViewWrapper({
                 {project.tech_stack?.map((tech: string) => (
                   <span
                     key={tech}
-                    className="text-[10px] font-mono px-2 py-1 rounded-full bg-surface-hover border border-border"
+                    className="text-xs font-mono"
                   >
                     {tech}
                   </span>

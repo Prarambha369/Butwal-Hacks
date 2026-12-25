@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { getRecentAuditLogs } from "@/lib/actions/my-reads";
-import { Activity, Clock, ScrollText, ArrowUp } from "lucide-react";
+import { Clock, ScrollText, ArrowUp } from "lucide-react";
 
 interface AuditLogEntry {
   id: string;
@@ -104,9 +104,6 @@ export default function AuditLogFeed({ initialLogs }: AuditLogFeedProps) {
             key={log.id}
             className="flex items-start gap-3 py-2.5 border-b border-border last:border-0"
           >
-            <div className="p-1 rounded-md bg-surface-hover shrink-0">
-              <Activity className="w-3 h-3 text-muted-foreground" />
-            </div>
             <div className="flex-1 min-w-0">
               <p className="text-[11px] text-primary leading-relaxed truncate">
                 <span className="font-bold">{log.action}</span>

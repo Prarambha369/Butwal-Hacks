@@ -29,6 +29,8 @@ export const SITE_REDIRECTS: SiteRedirect[] = [
   { source: "/initiatives", destination: "/events#initiatives", permanent: true },
   // /donors folded into /partners#donors (single recognition wall).
   { source: "/donors", destination: "/partners#donors", permanent: true },
+  // The component preview page went with the component it showed.
+  { source: "/docs/components/section-heading", destination: "/learn", permanent: true },
   // Sponsorship listings are gone; the sponsor page is the closest home.
   { source: "/opportunities", destination: "/support", permanent: true },
   // Chapters and chapter organizations were removed; joining is the next step.

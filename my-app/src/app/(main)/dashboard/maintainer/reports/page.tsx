@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { REPO_URL } from "@/lib/policy-registry";
 import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from "@/utils/supabase";
-import { ShieldAlert } from "lucide-react";
+
 import type { Metadata } from "next";
 
 import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access";
@@ -49,12 +49,6 @@ export default async function MaintainerReportsPage() {
   return (
     <div className="flex-1 space-y-8">
       <div className="space-y-1">
-        <div className="flex items-center gap-2.5 mb-1">
-          <ShieldAlert className="w-5 h-5 text-primary-red" />
-          <span className="text-[11px] font-bold uppercase tracking-widest text-primary-red">
-            Conduct
-          </span>
-        </div>
         <h1 className="text-3xl font-bold tracking-tight text-primary">Reports</h1>
         <p className="text-sm text-muted-foreground">
           Code of conduct and suspected cheating reports. Handling follows{" "}

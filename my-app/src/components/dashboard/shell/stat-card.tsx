@@ -1,31 +1,15 @@
 import { cn } from "@/lib/utils";
-import type { LucideIcon } from "lucide-react";
 
 /**
  * The KPI tile used across every dashboard overview.
  *
- * Matches the reference layout's stat row: an icon chip, a label, a large
- * value, and an optional trend line. Colours come from existing theme tokens
- * rather than the hardcoded hex the old chart components used, so the tiles
- * survive dark mode.
+ * A label, a large value, and an optional trend line. No icon chip: the label
+ * already says what the number is.
  */
-
-const TONES = {
-  red: "bg-primary-red/10 text-primary-red",
-  green: "bg-status-green/10 text-status-green",
-  blue: "bg-status-blue/10 text-status-blue",
-  yellow: "bg-status-yellow/10 text-status-yellow",
-  teal: "bg-status-teal/10 text-status-teal",
-  neutral: "bg-surface-hover text-secondary",
-} as const;
-
-export type StatTone = keyof typeof TONES;
 
 export interface StatCardProps {
   label: string;
   value: React.ReactNode;
-  icon?: LucideIcon;
-  tone?: StatTone;
   hint?: React.ReactNode;
   /** Rendered under the value. Use for a trend, not a second metric. */
   trend?: React.ReactNode;
@@ -36,8 +20,6 @@ export interface StatCardProps {
 export function StatCard({
   label,
   value,
-  icon: Icon,
-  tone = "neutral",
   hint,
   trend,
   href,
@@ -45,22 +27,9 @@ export function StatCard({
 }: StatCardProps) {
   const body = (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          {label}
-        </p>
-        {Icon ? (
-          <span
-            className={cn(
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
-              TONES[tone],
-            )}
-            aria-hidden="true"
-          >
-            <Icon className="h-4 w-4" />
-          </span>
-        ) : null}
-      </div>
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        {label}
+      </p>
       <p className="mt-4 font-mono text-3xl font-bold leading-none text-primary tabular-nums">
         {value}
       </p>

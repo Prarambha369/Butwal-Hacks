@@ -96,9 +96,6 @@ export default function TeamInviteList({ onUpdate }: TeamInviteListProps) {
         {invites.map(invite => (
           <div key={invite.id} className="flex items-center justify-between p-3 rounded-lg bg-background border border-border">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-primary-red/20 flex items-center justify-center text-primary-red">
-                <Users className="w-4 h-4" />
-              </div>
               <div>
                 <p className="text-sm font-bold">{invite.teams?.name || 'Unnamed Team'}</p>
               </div>
@@ -127,4 +124,4 @@ export default function TeamInviteList({ onUpdate }: TeamInviteListProps) {
 }
 
 // Necessary to import Users since I used it in the JSX
-import { Users } from 'lucide-react';
+

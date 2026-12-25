@@ -52,10 +52,7 @@ export default async function OrganizerEventsPage() {
           events.map((event) => (
             <div key={event.id} className="bh-card p-6 space-y-6 hover:border-primary-red/30 transition-all group">
               <div className="flex items-start justify-between">
-                <div className="p-3 rounded-lg bg-primary-red/10 text-primary-red">
-                  <Calendar size={20} />
-                </div>
-                <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${event.is_published ? 'bg-primary-red/10 text-primary-red border border-primary-red/20' : 'bg-surface-hover text-muted-foreground border border-border'}`}>
+                <span className={`text-xs font-bold ${event.is_published ? 'text-primary-red' : 'text-muted-foreground'}`}>
                   {event.is_published ? 'Published' : 'Draft'}
                 </span>
               </div>
@@ -88,7 +85,6 @@ export default async function OrganizerEventsPage() {
         ) : (
           <div className="col-span-full">
             <EmptyState
-              icon={<Calendar className="w-12 h-12" />}
               mascot="calm-neutral"
               title="You haven't created any events yet"
               description="Set up your first event to start collecting registrations, teams, and check-ins."

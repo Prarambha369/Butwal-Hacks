@@ -1,6 +1,6 @@
 "use client";
 
-import { Medal, Code2, Trophy } from "lucide-react";
+
 import { StatCard, StatGrid } from "@/components/dashboard/shell/stat-card";
 
 /**
@@ -26,22 +26,16 @@ export default function DashboardHubStats({
         <StatCard
           label="Trust Markers"
           value={trustMarkerCount}
-          icon={Medal}
-          tone={trustMarkerCount > 0 ? "yellow" : "neutral"}
           hint={trustMarkerCount > 0 ? "Verified achievements" : "Ship a project to earn one"}
         />
         <StatCard
           label="Projects"
           value={projectCount}
-          icon={Code2}
-          tone={projectCount > 0 ? "blue" : "neutral"}
           hint={projectCount > 0 ? "Submitted" : "Submit your first build"}
         />
         <StatCard
           label="Hackathons"
           value={hackathonCount}
-          icon={Trophy}
-          tone={hackathonCount > 0 ? "green" : "neutral"}
           hint={hackathonCount > 0 ? "Registered" : "Find one to join"}
         />
       </StatGrid>

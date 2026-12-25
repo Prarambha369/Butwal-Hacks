@@ -4,9 +4,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
-  X, ChevronLeft, ChevronRight, Users, Play, Pause,
-  Camera, Video, ImageIcon, Loader2,
-  ExternalLink, Download, LogIn, Share2, Check, AlertCircle, RotateCw,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Users,
+  Play,
+  Pause,
+  Camera,
+  Video,
+  Loader2,
+  ExternalLink,
+  Download,
+  LogIn,
+  Share2,
+  Check,
+  AlertCircle,
+  RotateCw,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -638,7 +651,7 @@ function Lightbox({
           </span>
           {isVideo && (
             <>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
                 <Video className="h-3.5 w-3.5" aria-hidden="true" />
                 Video
               </span>
@@ -838,7 +851,7 @@ function GalleryCard({
         )}
 
         {isVideo && (
-          <span className="pointer-events-none absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm sm:text-[11px]">
+          <span className="pointer-events-none absolute left-2 top-2 inline-flex items-center gap-1 rounded-md bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm sm:text-[11px]">
             <Video className="h-3 w-3" aria-hidden="true" />
             {photo.duration ? `${Math.round(photo.duration)}s` : "Video"}
           </span>
@@ -1293,9 +1306,6 @@ export default function GalleryGrid({
         </div>
       ) : photos.length === 0 && !loadError ? (
         <div className="rounded-xl border border-border bg-surface p-16 text-center space-y-4">
-          <div className="mx-auto w-14 h-14 rounded-full bg-surface-hover flex items-center justify-center">
-            <ImageIcon className="w-7 h-7 text-muted-foreground" />
-          </div>
           {/* An empty page with more to come is not "no media": say so, and
               let the Load more button below fetch the next page. */}
           <p className="text-lg font-bold text-primary">

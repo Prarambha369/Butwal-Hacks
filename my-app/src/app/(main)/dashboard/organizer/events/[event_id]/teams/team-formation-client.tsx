@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useRef } from "react";
 import Image from "next/image";
-import { Plus, Trash2, UserPlus, Loader2, Users, Check, X } from "lucide-react";
+import { Plus, Trash2, UserPlus, Loader2, Check, X } from "lucide-react";
 import { cn, getAvatarUrl } from "@/lib/utils";
 import { toast } from "sonner";
 import type { EventTeam, TeamFormationMember } from "@/lib/actions/teams";
@@ -290,7 +290,6 @@ export function TeamFormationClient({
       {/* Teams List */}
       {teams.length === 0 && !showCreateForm ? (
         <EmptyState
-          icon={<Users className="w-12 h-12" />}
           mascot="thinking-puzzled"
           title="No teams yet"
           description="Create teams and assign attendees to organize participants for this event."

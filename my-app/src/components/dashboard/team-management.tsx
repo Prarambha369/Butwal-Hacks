@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
-import { Trophy, Link as LinkIcon, LogOut, Trash2, ShieldCheck, UserPlus, Users } from 'lucide-react';
+import { Trophy, Link as LinkIcon, LogOut, Trash2, ShieldCheck, UserPlus } from 'lucide-react';
 import TeamRequestList from '@/components/dashboard/team-request-list';
 import TeamInviteList from '@/components/dashboard/team-invite-list';
 import InviteHackerModal from '@/components/dashboard/invite-hacker-modal';
@@ -133,7 +133,6 @@ export default function TeamManagement() {
       <TeamInviteList onUpdate={refresh} />
       {!team ? !error && (
         <EmptyState
-          icon={<Users className="w-12 h-12" />}
           mascot="thinking-puzzled"
           title="You are not on a team yet"
           description="Create a team for an event you registered for, or ask a friend to invite you."
@@ -250,7 +249,7 @@ export default function TeamManagement() {
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
                     {member.is_captain && (
-                      <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-primary-red/10 text-primary-red text-[10px] font-bold uppercase">
+                      <div className="flex items-center gap-1 text-primary-red text-xs font-bold">
                         <ShieldCheck className="w-3 h-3" /> Captain
                       </div>
                     )}

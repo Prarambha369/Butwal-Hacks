@@ -4,10 +4,9 @@ import { roleHome } from "@/lib/role-gate";
 import { createServiceClient } from "@/utils/supabase";
 import { RoleSelector } from "@/components/dashboard/role-selector";
 import AssistantPanel from "@/components/assistant-panel";
-import { Sparkles, User, CalendarDays } from "lucide-react";
+;
 import { Ballu } from "@/components/mascot/ballu";
 import { buildPageMetadata } from "@/lib/seo"
-
 
 export const metadata = { ...buildPageMetadata({title: "Onboarding", description: "Complete your onboarding", path: "/dashboard/onboarding", keywords: []}) };
 
@@ -63,8 +62,7 @@ export default async function OnboardingPage() {
       {/* Navbar-style top bar (light, matches marketing shell) */}
       <header className="flex items-center justify-between px-6 py-4 border-b border-border bg-white">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-primary-red" />
-          <span className="text-sm font-bold uppercase tracking-widest text-primary-red">
+                    <span className="text-sm font-bold uppercase tracking-widest text-primary-red">
             Butwal Hacks
           </span>
         </div>
@@ -91,7 +89,7 @@ export default async function OnboardingPage() {
 function WelcomeSection() {
   return (
     <div className="text-center space-y-6 mb-10">
-      <div className="inline-flex p-3 rounded-xl bg-primary-red/10">
+      <div className="inline-flex">
         <Ballu emotion="waving" size={64} />
       </div>
 
@@ -111,7 +109,6 @@ function WelcomeSection() {
       {/* Two destination cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg mx-auto text-left">
         <TrackCard
-          icon={<User className="w-5 h-5" />}
           title="Hacker"
           color="text-status-green"
           bg="bg-status-green/10"
@@ -119,7 +116,6 @@ function WelcomeSection() {
           description="Get your BH-ID (your Hacker ID), finish your profile, find teammates, and ship your first project."
         />
         <TrackCard
-          icon={<CalendarDays className="w-5 h-5" />}
           title="Organizer"
           color="text-status-yellow"
           bg="bg-status-yellow/10"
@@ -136,14 +132,12 @@ function WelcomeSection() {
 }
 
 function TrackCard({
-  icon,
   title,
   color,
   bg,
   border,
   description,
 }: {
-  icon: React.ReactNode;
   title: string;
   color: string;
   bg: string;
@@ -154,9 +148,6 @@ function TrackCard({
     <div
       className={`bh-card p-4 border ${border} ${bg} rounded-xl`}
     >
-      <div className={`w-10 h-10 rounded-lg flex items-center justify-center mb-3 ${bg} ${color}`}>
-        {icon}
-      </div>
       <h3 className={`text-sm font-bold ${color} mb-1`}>{title}</h3>
       <p className="text-[11px] text-muted-foreground leading-relaxed">
         {description}

@@ -7,7 +7,6 @@ import {
   User,
   Code2,
   Award,
-  Sparkles,
   ChevronRight,
   CheckCircle2,
   ArrowRight,
@@ -139,9 +138,6 @@ export function OnboardingSteps({
       <div className="bh-card border border-status-green/20 overflow-hidden">
         <div className="p-5 md:p-6">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-full bg-status-green/20 flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-6 h-6 text-status-green" />
-            </div>
             <div className="flex-1 min-w-0">
               <h3 className="text-lg font-bold text-primary">
                 All done!
@@ -183,9 +179,6 @@ export function OnboardingSteps({
       <div className="p-5 md:p-6 border-b border-border">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-lg bg-primary-red/10">
-              <Sparkles className="w-5 h-5 text-primary-red" />
-            </div>
             <div>
               <h3 className="text-lg font-bold text-primary">
                 Get Started — {completedCount} of {totalCount} done
@@ -275,12 +268,12 @@ export function OnboardingSteps({
                       {step.title}
                     </span>
                     {isComplete && (
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-status-green bg-status-green/10 px-1.5 py-0.5 rounded-full">
+                      <span className="text-xs font-bold text-status-green">
                         Done
                       </span>
                     )}
                     {isCurrent && (
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-primary-red bg-primary-red/10 px-1.5 py-0.5 rounded-full">
+                      <span className="text-xs font-bold text-primary-red">
                         Next
                       </span>
                     )}
@@ -360,11 +353,7 @@ export function OnboardingSteps({
 
                 {/* CTA */}
                 <div className="shrink-0">
-                  {isComplete ? (
-                    <div className="w-8 h-8 rounded-lg bg-status-green/10 flex items-center justify-center">
-                      <CheckCircle2 className="w-4 h-4 text-status-green" />
-                    </div>
-                  ) : !currentSubsteps && (
+                  {!isComplete && !currentSubsteps && (
                     <Link
                       href={step.href}
                       className={cn(

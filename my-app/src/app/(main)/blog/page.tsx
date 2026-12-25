@@ -34,9 +34,6 @@ export default async function BlogPage() {
 
       <section className="px-4 py-10">
         <div className="mx-auto mb-8 flex max-w-6xl flex-wrap items-center justify-between gap-3">
-          <p className="text-xs font-mono uppercase tracking-[0.14em] text-muted-foreground">
-            Stories from the community
-          </p>
           <Link
             href="/dashboard/blog"
             className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-xs font-bold text-primary transition-colors hover:border-primary-red/40"
@@ -51,7 +48,6 @@ export default async function BlogPage() {
           <div className="mx-auto max-w-3xl">
             <h1 className="mb-8 text-5xl font-black tracking-tight text-primary sm:text-6xl">Blog</h1>
             <EmptyState
-              icon={<PenLine className="h-10 w-10" aria-hidden="true" />}
               title="No posts yet"
               description="Write-ups from our events and from members will appear here once they are published."
               actions={[

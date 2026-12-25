@@ -21,7 +21,6 @@ function StatTile({ valueWidth }: { valueWidth: string }) {
     <div className="rounded-xl border border-border bg-surface p-4">
       <div className="flex items-start justify-between gap-3">
         <Bar className="h-3 w-20" />
-        <Bar className="h-8 w-8 rounded-lg shrink-0" />
       </div>
       <Bar className={cn("mt-3 h-6", valueWidth)} />
       <Bar className="mt-2 h-3 w-1/2" />
@@ -38,7 +37,6 @@ export default function HackerDashboardLoading() {
 
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
         <div className="space-y-2">
-          <Bar className="h-3 w-24" />
           <Bar className="h-8 w-64" />
           <Bar className="h-4 w-full max-w-md" />
         </div>

@@ -24,7 +24,6 @@ export default function GovernancePage() {
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Governance" }]} />
         <div className="mt-8">
           <ComingSoon
-            eyebrow="Governance"
             title="Governance is being written down"
             description="We are turning how Butwal Hacks actually runs into a published charter: who holds which decision, what a maintainer can approve alone, and how a member can challenge a call. Until that is ratified there is nothing official to show."
             planned={[

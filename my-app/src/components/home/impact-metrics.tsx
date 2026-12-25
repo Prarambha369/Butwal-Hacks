@@ -1,7 +1,5 @@
 "use client";
 
-import { HandHeart, GraduationCap, UsersRound } from "lucide-react";
-import { type ComponentType } from "react";
 import { useLanguage } from "@/components/language-provider";
 import { t } from "@/lib/i18n";
 
@@ -29,13 +27,7 @@ const values: ValueCard[] = [
   },
 ];
 
-const visibleIcons = [
-  { icon: HandHeart, color: "text-primary-red", bg: "bg-primary-red/10" },
-  { icon: GraduationCap, color: "text-status-blue", bg: "bg-status-blue/10" },
-  { icon: UsersRound, color: "text-status-green", bg: "bg-status-green/10" },
-];
-
-function ValueCard({ item, icon: Icon, color, bg, index, locale }: { item: ValueCard; icon: ComponentType<{ className?: string }>; color: string; bg: string; index: number; locale: "en" | "ne" }) {
+function ValueCard({ item, index, locale }: { item: ValueCard; index: number; locale: "en" | "ne" }) {
   return (
     <div
       className="bh-card bh-play-hover bh-dashed-hover p-6 text-center space-y-3 hover:-translate-y-0.5 transition-all duration-300"
@@ -43,9 +35,6 @@ function ValueCard({ item, icon: Icon, color, bg, index, locale }: { item: Value
         transitionDelay: `${index * 100}ms`,
       }}
     >
-      <div className={`bh-play-spin mx-auto flex h-10 w-10 items-center justify-center rounded-lg ${bg} ${color}`}>
-        <Icon className="h-5 w-5" />
-      </div>
       <div>
         <p className="text-lg font-extrabold text-primary">
           {t(item.labelKey, locale)}
@@ -66,10 +55,9 @@ export default function ImpactMetrics() {
 
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-          {values.map((item, i) => {
-            const entry = visibleIcons[i] ?? visibleIcons[0];
-            return <ValueCard key={item.id} item={item} icon={entry.icon} color={entry.color} bg={entry.bg} index={i} locale={locale} />;
-          })}
+          {values.map((item, i) => (
+            <ValueCard key={item.id} item={item} index={i} locale={locale} />
+          ))}
         </div>
       </div>
     </section>

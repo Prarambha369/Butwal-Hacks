@@ -126,7 +126,7 @@ export default async function GalleryPhotoPage({ params }: Props) {
 
         <article className="space-y-6">
           <header className="space-y-3">
-            <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary-red">
+            <p className="text-sm font-semibold text-muted-foreground">
               {kind}
             </p>
             <h1 className="text-3xl font-bold leading-tight text-primary md:text-4xl">

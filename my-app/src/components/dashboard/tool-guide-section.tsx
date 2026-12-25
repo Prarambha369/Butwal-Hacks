@@ -200,12 +200,6 @@ export function ToolGuideSection() {
     <div className="space-y-6">
       {/* Section header */}
       <div className="space-y-1">
-        <div className="flex items-center gap-2">
-          <Zap className="w-4 h-4 text-primary-red" />
-          <span className="text-[11px] font-bold uppercase tracking-widest text-primary-red">
-            Tool Guide
-          </span>
-        </div>
         <h2 className="text-2xl font-black tracking-tight text-primary">
           Everything at your fingertips
         </h2>
@@ -254,9 +248,6 @@ export function ToolGuideSection() {
                         className="w-full flex items-center justify-between p-4 pl-6 md:pl-8 hover:bg-surface-hover transition-colors text-left group"
                       >
                         <div className="flex items-center gap-3 min-w-0 flex-1">
-                          <div className="p-2 rounded-lg bg-surface-hover text-muted-foreground group-hover:text-primary transition-colors shrink-0">
-                            {tool.icon}
-                          </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
                               <span className="text-sm font-bold text-primary truncate">
@@ -264,14 +255,14 @@ export function ToolGuideSection() {
                               </span>
                               {tool.badge && (
                                 <span className={cn(
-                                  "text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full shrink-0",
+                                  "text-xs font-bold shrink-0",
                                   tool.badge === "New"
-                                    ? "bg-primary-red/10 text-primary-red"
+                                    ? "text-primary-red"
                                     : tool.badge === "AI"
-                                    ? "bg-status-blue/10 text-status-blue"
+                                    ? "text-status-blue"
                                     : tool.badge === "Verified"
-                                    ? "bg-status-green/10 text-status-green"
-                                    : "bg-surface-hover text-muted-foreground"
+                                    ? "text-status-green"
+                                    : "text-muted-foreground"
                                 )}>
                                   {tool.badge}
                                 </span>

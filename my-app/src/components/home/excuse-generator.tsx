@@ -5,7 +5,6 @@ import { Dices } from "lucide-react";
 import { useLanguage } from "@/components/language-provider";
 import { Ballu } from "@/components/mascot/ballu";
 import { t } from "@/lib/i18n";
-import SectionEyebrow from "@/components/section-eyebrow";
 
 /** Number of excuses. Kept in sync with home.excuses.1..N keys + the test. */
 export const EXCUSE_COUNT = 10;
@@ -34,9 +33,6 @@ export default function ExcuseGenerator() {
   return (
     <section className="border-b border-border bg-surface py-16 md:py-24">
       <div className="mx-auto max-w-3xl px-4 text-center">
-        <div className="mb-4">
-          <SectionEyebrow text={t("home.excuses.badge", locale)} />
-        </div>
         <h2 className="text-3xl font-bold text-primary md:text-5xl tracking-tight leading-[1.05] text-balance">
           {t("home.excuses.title", locale)}
         </h2>
