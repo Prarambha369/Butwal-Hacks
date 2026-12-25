@@ -31,6 +31,7 @@ export async function acceptTeamInvite(inviteId: string) {
 
   // Only the intended recipient can accept
   if (invite.profile_id !== profileId) throw new Error("This invite is not for you");
+  if (invite.status !== "pending") throw new Error("This invite is no longer open");
 
   const { error: memberError } = await supabase
     .from("team_members").insert({ team_id: invite.team_id, profile_id: invite.profile_id });
@@ -49,11 +50,12 @@ export async function denyTeamInvite(inviteId: string) {
   const profileId = await resolveProfileId();
 
   const { data: invite } = await supabase
-    .from("team_invites").select("profile_id").eq("id", inviteId).single();
+    .from("team_invites").select("profile_id, status").eq("id", inviteId).single();
   if (!invite) throw new Error("Invite not found");
 
   // Only the intended recipient can deny
   if (invite.profile_id !== profileId) throw new Error("This invite is not for you");
+  if (invite.status !== "pending") throw new Error("This invite is no longer open");
 
   const { error } = await supabase
     .from("team_invites").update({ status: "denied" }).eq("id", inviteId);
@@ -68,7 +70,7 @@ export async function requestToJoinTeam(teamId: string) {
   const profileId = await resolveProfileId();
 
   const { error } = await supabase
-    .from("team_invites").insert({ team_id: teamId, profile_id: profileId, status: "pending" });
+    .from("team_invites").insert({ team_id: teamId, profile_id: profileId, status: "pending_approval" });
   if (error) throw error;
 
   revalidatePath("/teams");
@@ -97,6 +99,7 @@ export interface EventTeam {
  * Only returns attendees who have not yet been assigned to a team for this event.
  */
 export async function getUnassignedAttendees(eventId: string): Promise<TeamFormationMember[]> {
+  await requireEventOrganizer(eventId);
   const supabase = createServiceClient();
 
   // Get all registered attendees for the event

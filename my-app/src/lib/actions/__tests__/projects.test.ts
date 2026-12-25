@@ -164,6 +164,10 @@ describe("submitProject", () => {
     setProfileFound(db);
     db.single.mockResolvedValue({ data: { id: "project-1" }, error: null });
 
+    db.maybeSingle.mockResolvedValueOnce({ data: { id: "membership" }, error: null }); // on the team
+
+    db.maybeSingle.mockResolvedValueOnce({ data: { id: "registration" }, error: null }); // registered
+
     const { submitProject } = await import("../projects");
     await submitProject({
       title: "Team Project",
@@ -248,8 +252,13 @@ describe("linkProjectToTeam", () => {
 
   it("links project to a team", async () => {
     const db = mockSupabase();
+    setAuthenticated();
+    setProfileFound(db);
+    db.maybeSingle.mockResolvedValueOnce({ data: { profile_id: "profile-uuid" }, error: null });
+    db.maybeSingle.mockResolvedValueOnce({ data: { id: "membership" }, error: null }); // on the team
+
     db.update.mockReturnValue(db);
-    db.eq.mockResolvedValue({ error: null });
+    db.eq.mockImplementation(() => db);
 
     const { linkProjectToTeam } = await import("../projects");
     const result = await linkProjectToTeam("project-1", "team-1");
@@ -260,11 +269,17 @@ describe("linkProjectToTeam", () => {
 
   it("throws on error", async () => {
     const db = mockSupabase();
+    setAuthenticated();
+    setProfileFound(db);
+    db.maybeSingle.mockResolvedValueOnce({ data: { profile_id: "profile-uuid" }, error: null });
+    db.maybeSingle.mockResolvedValueOnce({ data: { id: "membership" }, error: null }); // on the team
+
     db.update.mockReturnValue(db);
-    db.eq.mockResolvedValue({ error: { message: "Project not found" } });
+    db.eq.mockImplementationOnce(() => db).mockImplementationOnce(() => db).mockImplementationOnce(() => db).mockImplementationOnce(() => db)
+      .mockResolvedValue({ error: { message: "Update failed" } });
 
     const { linkProjectToTeam } = await import("../projects");
-    await expect(linkProjectToTeam("bad-id", "team-1")).rejects.toThrow();
+    await expect(linkProjectToTeam("bad-id", "team-1")).rejects.toThrow("Update failed");
   });
 });
 

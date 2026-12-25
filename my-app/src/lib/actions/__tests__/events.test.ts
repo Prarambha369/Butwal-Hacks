@@ -18,6 +18,12 @@ vi.mock("@/lib/analytics/server", () => ({
   captureServerEvent: vi.fn(),
 }));
 
+// Who may create an event is covered in lib/__tests__/access-checks.test.ts.
+vi.mock("@/lib/dashboard-access", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/dashboard-access")>()),
+  organizerRedirect: () => null,
+}));
+
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
 }));
@@ -326,6 +332,8 @@ describe("createChapterEvent", () => {
     setProfileFound(db);
     db.single.mockResolvedValue({ data: { id: "chapter-event-id" }, error: null });
 
+    db.maybeSingle.mockResolvedValueOnce({ data: { org_role: "admin" }, error: null }); // chapter admin
+
     const { createChapterEvent } = await import("../events");
     const result = await createChapterEvent({
       chapterId: "chapter-1",
@@ -349,6 +357,8 @@ describe("createChapterEvent", () => {
     setProfileFound(db);
     // Supabase SDK errors are plain objects, not Error instances
     db.single.mockResolvedValue({ data: null, error: { message: "Insert failed" } });
+
+    db.maybeSingle.mockResolvedValueOnce({ data: { org_role: "admin" }, error: null }); // chapter admin
 
     const { createChapterEvent } = await import("../events");
     const result = await createChapterEvent({

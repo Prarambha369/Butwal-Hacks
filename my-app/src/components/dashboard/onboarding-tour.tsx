@@ -4,7 +4,7 @@ import { PROFILE_SETTINGS_PATH } from "@/lib/routes";
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useAuthUser } from "@/components/auth-user-provider";
-import { createClient } from "@/utils/supabase";
+import { getMyProfile } from "@/lib/actions/my-reads";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import {
   User,
@@ -22,8 +22,6 @@ import { useAnalytics } from "@/hooks/use-analytics";
 // ponytail: CSS transitions replace framer-motion (removed dep). Simple opacity/transform animations.
 
 const ONBOARDING_TOUR_KEY = "bh-onboarding-tour-done";
-const supabase = createClient();
-
 type Role = "hacker" | "organizer";
 
 interface StepConfig {
@@ -185,11 +183,7 @@ export default function OnboardingTour({ role = "hacker" }: OnboardingTourProps)
 
       if (sub) {
         try {
-          const { data } = await supabase
-            .from("profiles")
-            .select("has_completed_onboarding")
-            .eq("auth0_user_id", sub)
-            .single();
+          const data = await getMyProfile();
 
           if (data?.has_completed_onboarding) {
             localStorage.setItem(ONBOARDING_TOUR_KEY, "true");

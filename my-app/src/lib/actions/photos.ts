@@ -193,7 +193,7 @@ export async function setPhotoStatus(photoId: string, status: 'approved' | 'reje
   // ISR pages that show this photo: its own page and the event pages' photo
   // strip (the event slug is not loaded here; moderation is rare).
   revalidatePath(`/gallery/${photoId}`);
-  revalidatePath('/events/[slug]', 'page');
+  revalidatePath('/(main)/events/[slug]', 'page');
   return { success: true };
 }
 
@@ -230,7 +230,7 @@ export async function setPhotoCover(photoId: string) {
   // ISR pages that show this photo: its own page and the event pages' photo
   // strip (the event slug is not loaded here; moderation is rare).
   revalidatePath(`/gallery/${photoId}`);
-  revalidatePath('/events/[slug]', 'page');
+  revalidatePath('/(main)/events/[slug]', 'page');
   return { success: true };
 }
 
@@ -254,6 +254,6 @@ export async function deletePhoto(photoId: string) {
   // ISR pages that show this photo: its own page and the event pages' photo
   // strip (the event slug is not loaded here; moderation is rare).
   revalidatePath(`/gallery/${photoId}`);
-  revalidatePath('/events/[slug]', 'page');
+  revalidatePath('/(main)/events/[slug]', 'page');
   return { success: true };
 }

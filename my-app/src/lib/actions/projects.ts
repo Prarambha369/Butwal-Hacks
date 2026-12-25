@@ -2,6 +2,7 @@
 
 import { logger } from "@/lib/logger"
 import { createServiceClient } from "@/utils/supabase";
+import { isRegistered, isTeamMember } from "@/lib/team-membership";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth0 } from "@/lib/auth0";
@@ -96,6 +97,14 @@ export async function submitProject(formData: {
   const profileId = await resolveProfileIdFromSub(session.user.sub);
   const now = new Date().toISOString();
 
+  if (payload.teamId && !(await isTeamMember(supabase, payload.teamId, profileId))) {
+    throw new Error("You are not a member of this team");
+  }
+
+  if (payload.eventId && !(await isRegistered(supabase, payload.eventId, profileId))) {
+    throw new Error("Register for this event before submitting a project to it");
+  }
+
   const { data, error } = await supabase
     .from('projects')
     .insert({
@@ -151,7 +160,16 @@ export async function getUserProjects(userId: string) {
 }
 
 export async function linkProjectToTeam(projectId: string, teamId: string) {
+  const profileId = await resolveProfileId();
   const supabase = createServiceClient();
+
+  // The caller's own project, into a team the caller is on.
+  const { data: project } = await supabase
+    .from('projects').select('profile_id').eq('id', projectId).maybeSingle();
+  if (project?.profile_id !== profileId) throw new Error("You can only link your own projects");
+  if (!(await isTeamMember(supabase, teamId, profileId))) {
+    throw new Error("You are not a member of this team");
+  }
 
   const { error } = await supabase
     .from('projects')
@@ -362,6 +380,10 @@ export async function updateProject(projectId: string, formData: {
 
   if (project.profile_id !== profileId) {
     throw new Error("You can only edit your own projects");
+  }
+
+  if (data.eventId && !(await isRegistered(supabase, data.eventId, profileId))) {
+    throw new Error("Register for this event before submitting a project to it");
   }
 
   const updates: Record<string, unknown> = {};
