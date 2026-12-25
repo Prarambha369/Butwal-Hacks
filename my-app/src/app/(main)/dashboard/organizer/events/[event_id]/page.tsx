@@ -1,5 +1,6 @@
 import { createServiceClient } from "@/utils/supabase";
 import { notFound } from "next/navigation";
+import { formatEventTimeRange, hasEnded } from "@/lib/event-status";
 import { formatDualDate } from "@/lib/nepali-date";
 import {
   Calendar,
@@ -7,12 +8,8 @@ import {
   Users,
   Lock,
   Unlock,
-  CheckCircle2,
   AlertCircle,
-  GraduationCap,
   FileDown,
-  QrCode,
-  ScanQrCode,
   Image as ImageIcon,
   ChevronRight
 } from "lucide-react";
@@ -20,6 +17,7 @@ import Link from "next/link";
 
 import { CloseEventClientButton } from "./close-event-button";
 import { EventSlugEditor } from "./slug-editor";
+import { DeleteEventButton, EventActions } from "./event-actions";
 import { CertificateExportButton } from "./certificate-export-button";
 import { BannerUploadButton } from "@/components/organizer/banner-upload-button";
 import { buildPageMetadata } from "@/lib/seo"
@@ -58,76 +56,46 @@ export default async function EventDetailsPage({
     .select("id", { count: "exact", head: true })
     .eq("event_id", event_id);
 
+  // There is no "closed" column: closing an event unpublishes it and issues its certificates.
+  const closed = !event.is_published && ((certCount ?? 0) > 0 || hasEnded(event));
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <nav aria-label="Breadcrumb" className="mb-1.5">
-            <ol className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted-foreground">
-              <li>
-                <Link
-                  href="/dashboard/organizer/events"
-                  className="transition-colors hover:text-bh-red-action"
-                >
-                  Events
-                </Link>
-              </li>
-              <li aria-hidden="true">
-                <ChevronRight className="h-3 w-3 opacity-40" />
-              </li>
-              <li>
-                <span aria-current="page">{event.title}</span>
-              </li>
-            </ol>
-          </nav>
-          <h1 className="text-3xl font-bold tracking-tight text-primary">{event.title}</h1>
-          <p className="text-sm text-muted-foreground">Organizer Command Center</p>
-        </div>
-        <div className="flex gap-2">
-          <Link 
-            href={`/dashboard/organizer/events/${event_id}/attendees`}
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
-          >
-            <Users className="w-4 h-4" />
-            Attendees
-          </Link>
-          <Link 
-            href={`/dashboard/organizer/events/${event_id}/teams`}
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
-          >
-            <GraduationCap className="w-4 h-4" />
-            Teams
-          </Link>
-          <Link 
-            href={`/dashboard/organizer/events/${event_id}/qr`}
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
-          >
-            <QrCode className="w-4 h-4" />
-            QR Codes
-          </Link>
-          <Link 
-            href={`/dashboard/organizer/events/${event_id}/scan`}
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
-          >
-            <ScanQrCode className="w-4 h-4" />
-            Scan
-          </Link>
-          <Link 
-            href={`/dashboard/organizer/events/${event_id}/photos`}
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
-          >
-            <ImageIcon className="w-4 h-4" />
-            Photos
-          </Link>
-          <Link 
-            href={`/dashboard/organizer/events/${event_id}/analytics`}
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
-          >
-            <CheckCircle2 className="w-4 h-4" />
-            Analytics
-          </Link>
-        </div>
+      <div>
+        <nav aria-label="Breadcrumb" className="mb-1.5">
+          <ol className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <li>
+              <Link
+                href="/dashboard/organizer/events"
+                className="transition-colors hover:text-bh-red-action"
+              >
+                Events
+              </Link>
+            </li>
+            <li aria-hidden="true">
+              <ChevronRight className="h-3 w-3 opacity-40" />
+            </li>
+            <li>
+              <span aria-current="page">{event.title}</span>
+            </li>
+          </ol>
+        </nav>
+        <h1 className="text-3xl font-bold tracking-tight text-primary">{event.title}</h1>
+        <p className="text-sm text-muted-foreground">Organizer Command Center</p>
       </div>
+
+      <EventActions
+        event={{
+          id: event.id,
+          title: event.title,
+          description: event.description,
+          start_date: event.start_date,
+          end_date: event.end_date,
+          location: event.location,
+        }}
+        isPublished={event.is_published}
+        registrationCount={registrationCount ?? 0}
+      />
 
       <div className="grid gap-6 md:grid-cols-3">
         <div className="bh-card p-6 md:col-span-2 space-y-5">
@@ -138,7 +106,11 @@ export default async function EventDetailsPage({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
               <Calendar className="w-4 h-4" />
-              <span>{formatDualDate(new Date(event.start_date))} — {formatDualDate(new Date(event.end_date))}</span>
+              <span>
+                {formatDualDate(new Date(event.start_date))} — {formatDualDate(new Date(event.end_date))}
+                <br />
+                {formatEventTimeRange(event)}
+              </span>
             </div>
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
               <MapPin className="w-4 h-4" />
@@ -152,7 +124,7 @@ export default async function EventDetailsPage({
               {event.is_published ? (
                 <><Unlock className="w-4 h-4 text-status-green" /> <span>Status: Published</span></>
               ) : (
-                <><Lock className="w-4 h-4 text-primary-red" /> <span>Status: Closed/Draft</span></>
+                <><Lock className="w-4 h-4 text-primary-red" /> <span>Status: {closed ? "Closed" : "Draft, only you can see it"}</span></>
               )}
             </div>
           </div>
@@ -174,7 +146,7 @@ export default async function EventDetailsPage({
             <p className="text-xs text-muted-foreground">
               Closing an event will stop registrations and automatically issue certificates to attended participants.
             </p>
-            <CloseEventButton eventId={event_id} isPublished={event.is_published} />
+            <CloseEventButton eventId={event_id} isPublished={event.is_published} closed={closed} />
             <p className="text-[11px] text-center text-muted-foreground">
               This action is irreversible.
             </p>
@@ -214,17 +186,27 @@ export default async function EventDetailsPage({
               currentBannerUrl={event.banner_url}
             />
           </div>
+
+          <div className="bh-card p-6 space-y-4">
+            <h2 className="text-base font-bold text-primary">Delete event</h2>
+            <p className="text-xs text-muted-foreground">
+              {registrationCount
+                ? "People have registered, so this event cannot be deleted. You can unpublish it instead."
+                : "For an event made by mistake. You can only delete it while nobody has registered."}
+            </p>
+            <DeleteEventButton eventId={event_id} title={event.title} blocked={Boolean(registrationCount)} />
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-async function CloseEventButton({ eventId, isPublished }: { eventId: string, isPublished: boolean }) {
+async function CloseEventButton({ eventId, isPublished, closed }: { eventId: string, isPublished: boolean, closed: boolean }) {
   if (!isPublished) {
     return (
       <button disabled className="w-full rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-medium text-muted-foreground cursor-not-allowed">
-        Event Already Closed
+        {closed ? "Event Already Closed" : "Publish the event first"}
       </button>
     );
   }

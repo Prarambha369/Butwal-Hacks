@@ -336,7 +336,7 @@ export function formatBsDate(date: Date): string {
 
 /** Format as "Mon DD, YYYY (BS Month DD, YYYY BS)" */
 export function formatDualDate(date: Date): string {
-  const ad = date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+  const ad = date.toLocaleDateString("en-US", { timeZone: "Asia/Kathmandu", month: "short", day: "numeric", year: "numeric" })
   const bs = adToBs(date)
   const bsMonth = BS_MONTH_NAMES[bs.month - 1]
   return `${ad} (${bsMonth} ${bs.day}, ${bs.year} BS)`

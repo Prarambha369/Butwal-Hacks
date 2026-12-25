@@ -109,8 +109,8 @@ describe("createEvent", () => {
     const result = await createEvent({
       title: "Test Hackathon",
       description: "A test event",
-      start_date: "2026-06-01",
-      end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00",
+      end_date: "2026-06-02T17:00",
     });
 
     expect(result.success).toBe(false);
@@ -130,8 +130,8 @@ describe("createEvent", () => {
     const result = await createEvent({
       title: "Test Hackathon",
       description: "A test event",
-      start_date: "2026-06-01",
-      end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00",
+      end_date: "2026-06-02T17:00",
     });
 
     expect(result.success).toBe(true);
@@ -148,8 +148,8 @@ describe("createEvent", () => {
     const result = await createEvent({
       title: "Test Hackathon",
       description: "A test event",
-      start_date: "2026-06-01",
-      end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00",
+      end_date: "2026-06-02T17:00",
     });
 
     expect(result.success).toBe(true);
@@ -170,8 +170,8 @@ describe("createEvent", () => {
     await createEvent({
       title: '<script>alert("xss")</script>Hackathon',
       description: '<b>Bold</b> description with <script>evil</script>',
-      start_date: "2026-06-01",
-      end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00",
+      end_date: "2026-06-02T17:00",
     });
 
     const insertCall = db.insert.mock.calls[0];

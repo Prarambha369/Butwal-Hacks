@@ -119,7 +119,7 @@ export const POST = withCors(withRateLimit(async (req: NextRequest) => {
         id: e.id,
         title: e.title,
         subtitle: e.start_date
-          ? new Date(e.start_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+          ? new Date(e.start_date).toLocaleDateString("en-US", { timeZone: "Asia/Kathmandu", month: "short", day: "numeric" })
           : "Event",
         href: `/events/${e.slug}`,
         score: scoreText(q, e.title, 6),

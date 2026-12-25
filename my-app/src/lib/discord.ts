@@ -75,6 +75,7 @@ export function notifyEventCreated(opts: {
   organizerName: string;
 }) {
   const dateStr = new Date(opts.startDate).toLocaleDateString("en-US", {
+    timeZone: "Asia/Kathmandu",
     weekday: "long",
     year: "numeric",
     month: "long",

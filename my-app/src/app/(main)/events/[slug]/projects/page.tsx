@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, Code2, Calendar, MapPin, Users } from "lucide-react";
 import { createServiceClient } from "@/utils/supabase";
 import { events as staticEvents, getEventBySlug } from "@/lib/content";
+import { formatEventDateRange } from "@/lib/event-status";
 import { buildPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import ExpoProjectGrid, { type ExpoProject } from "./expo-grid";
@@ -81,13 +82,6 @@ export default async function EventExpoPage({ params }: Props) {
     if (p.profiles?.id) uniqueParticipants.add(p.profiles.id);
   });
 
-  const formatDate = (d: string) =>
-    new Date(d).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-
   return (
     <main className="min-h-dvh bg-background">
       <BreadcrumbJsonLd
@@ -127,10 +121,7 @@ export default async function EventExpoPage({ params }: Props) {
                   <Calendar className="w-4 h-4 text-primary-red mt-0.5 shrink-0" />
                   <div className="text-sm">
                     <span className="text-primary font-medium">
-                      {formatDate(dbEvent.start_date)}
-                      {dbEvent.end_date && !dbEvent.end_date.startsWith(dbEvent.start_date.split("T")[0])
-                        ? ` — ${formatDate(dbEvent.end_date)}`
-                        : ""}
+                      {formatEventDateRange(dbEvent)}
                     </span>
                   </div>
                 </div>
