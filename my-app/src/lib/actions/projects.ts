@@ -421,10 +421,12 @@ export async function deleteProject(projectId: string) {
  */
 export async function getPaginatedProjects(params: Omit<ProjectQuery, "profileId" | "teamIds">) {
   const profileId = await resolveProfileId();
-  const { data: memberships } = await createServiceClient()
+  const { data: memberships, error } = await createServiceClient()
     .from("team_members")
     .select("team_id")
     .eq("profile_id", profileId);
+  // Throw, so the table keeps what it shows instead of dropping team projects.
+  if (error) throw error;
 
   return queryProjects({ ...params, profileId, teamIds: (memberships ?? []).map((m) => m.team_id) });
 }

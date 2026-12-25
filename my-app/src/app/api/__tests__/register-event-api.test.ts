@@ -420,7 +420,7 @@ describe("GET /api/events/register", () => {
 
   it.each([
     ["unpublished", { is_published: false, end_date: "2999-01-01T00:00:00Z" }, 404],
-    ["ended", { is_published: true, end_date: "2020-01-01T00:00:00Z" }, 409],
+    ["ended", { is_published: true, end_date: "2020-01-01T00:00:00Z" }, 410],
     ["missing", null, 404],
   ])("writes no registration for an %s event", async (_label, row, status) => {
     const db = buildMockDb()

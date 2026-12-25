@@ -145,14 +145,15 @@ export const POST = withCors(withSentrySpan("POST /api/events/register", withRat
       }
     }
 
-    const { data: event } = await supabase
+    const { data: event, error: eventError } = await supabase
       .from('events')
       .select('is_published, end_date')
       .eq('id', event_id)
       .maybeSingle();
+    if (eventError) throw eventError;
     if (!event?.is_published) return NextResponse.json({ error: 'Event not found' }, { status: 404 });
     if (Date.parse(event.end_date) < Date.now()) {
-      return NextResponse.json({ error: 'Registration for this event has closed' }, { status: 409 });
+      return NextResponse.json({ error: 'Registration for this event has closed' }, { status: 410 });
     }
 
     const now = new Date().toISOString();

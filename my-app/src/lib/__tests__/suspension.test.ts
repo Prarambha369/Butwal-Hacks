@@ -60,6 +60,21 @@ describe("suspended members", () => {
     expect(await auth0.getSession()).toBeNull();
   });
 
+  it("does not let a read started before a ban restore the old list", async () => {
+    let finishOldRead: (value: Read) => void = () => {};
+    read.mockReturnValueOnce(new Promise<Read>((resolve) => (finishOldRead = resolve)));
+    read.mockResolvedValue(suspendedList("auth0|a"));
+    const { auth0, forgetSuspensions } = await load();
+    const early = auth0.getSession();
+    await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(1));
+
+    forgetSuspensions();
+    expect(await auth0.getSession()).toBeNull();
+    finishOldRead(suspendedList());
+    await early;
+    expect(await auth0.getSession()).toBeNull();
+  });
+
   it("answers sign-in with a suspended page instead of looping", async () => {
     read.mockResolvedValue(suspendedList("auth0|a"));
     const { auth0 } = await load();
