@@ -46,29 +46,29 @@ export function TemplateList({
             <li
               key={t.id}
               className={`flex flex-wrap items-center gap-2 rounded px-2 py-1.5 ${
-                isSelected ? "bg-bh-red-50" : "bg-stone-50"
+                isSelected ? "bg-primary-red/10" : "bg-surface-hover"
               }`}
             >
               <Link
                 href={`/dashboard/organizer/certificates/templates?template=${t.id}`}
                 aria-current={isSelected ? "true" : undefined}
-                className="flex-1 text-sm font-medium text-stone-800 underline-offset-2 hover:underline"
+                className="flex-1 text-sm font-medium text-primary underline-offset-2 hover:underline"
               >
                 {t.name ?? "Untitled"}
               </Link>
 
               {t.is_default === true && (
-                <span className="rounded bg-stone-900 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-white">
+                <span className="rounded bg-surface-inverse px-1.5 py-0.5 text-[10px] font-semibold uppercase text-white">
                   Default
                 </span>
               )}
-              <span className="text-xs text-stone-500">
+              <span className="text-xs text-muted-foreground">
                 {t.event_id ? "This event" : "All events"}
               </span>
 
               {isPendingDelete ? (
                 <>
-                  <span className="text-xs text-stone-600">Delete?</span>
+                  <span className="text-xs text-secondary">Delete?</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -88,7 +88,7 @@ export function TemplateList({
                   <button
                     type="button"
                     onClick={() => setPendingDelete(null)}
-                    className="rounded border border-stone-300 px-2 py-0.5 text-xs"
+                    className="rounded border border-border px-2 py-0.5 text-xs"
                   >
                     No
                   </button>
@@ -97,7 +97,7 @@ export function TemplateList({
                 <button
                   type="button"
                   onClick={() => setPendingDelete(t.id as string)}
-                  className="inline-flex min-h-6 items-center rounded px-2 text-xs text-stone-600 hover:bg-stone-200 hover:text-bh-red-600"
+                  className="inline-flex min-h-6 items-center rounded px-2 text-xs text-secondary hover:bg-surface-hover hover:text-primary-red"
                 >
                   Delete
                 </button>

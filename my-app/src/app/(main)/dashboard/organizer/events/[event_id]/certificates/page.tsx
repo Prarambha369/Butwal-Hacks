@@ -69,7 +69,7 @@ export default async function EventCertificatesPage({
         </p>
         <Link
           href={`/dashboard/organizer/certificates/templates?event=${eventId}`}
-          className="inline-block rounded bg-stone-900 px-3 py-1.5 text-sm font-medium text-white"
+          className="inline-block rounded bg-action-ink px-3 py-1.5 text-sm font-medium text-action-ink-fg"
         >
           Edit the template
         </Link>
