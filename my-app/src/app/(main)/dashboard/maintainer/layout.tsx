@@ -3,6 +3,7 @@ import NextDynamic from "next/dynamic";
 import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from "@/utils/supabase";
 import { maintainerNav } from "@/lib/dashboard-nav";
+import { getDashboardChoices } from "@/lib/dashboard-choices";
 // Imported directly, not through next/dynamic. This layout is a server
 // component and the element below is a prop, so React renders the component
 // into the slot before serialization. The dynamic wrapper renders a Fragment
@@ -24,7 +25,7 @@ const DashboardShell = NextDynamic(() =>
     default: m.DashboardShell,
   })),
 );
-import { maintainerRedirect } from "@/lib/dashboard-access";
+import { deniedPath, maintainerRedirect } from "@/lib/dashboard-access";
 
 export default async function MaintainerDashboardLayout({
   children,
@@ -54,10 +55,12 @@ export default async function MaintainerDashboardLayout({
     emailVerified: session?.user?.email_verified === true,
   });
   if (blocked) {
-    redirect(blocked);
+    redirect(deniedPath(blocked, "maintainer", profile?.role));
   }
 
   const slugId = profile?.slug_id ?? userId.slice(0, 8).toUpperCase();
+
+  const choices = await getDashboardChoices();
 
   return (
     <DashboardNavProvider links={maintainerNav}>
@@ -65,11 +68,12 @@ export default async function MaintainerDashboardLayout({
         role="maintainer"
         slugId={slugId}
         links={maintainerNav}
+        choices={choices}
         // An element, not a function: this layout is a server component and
         // DashboardShell is a client component, so a function prop cannot
         // cross the boundary. DashboardShell clones the element with the
         // drawer state before rendering it.
-        sidebar={<MaintainerSidebar slugId={slugId} links={maintainerNav} />}
+        sidebar={<MaintainerSidebar slugId={slugId} links={maintainerNav} choices={choices} />}
       >
         {children}
       </DashboardShell>

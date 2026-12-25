@@ -65,7 +65,7 @@ describe("dashboard layout role guards", () => {
     // dead code that reads as protection. The predicate name varies per layout
     // (roleRedirect / organizerRedirect / maintainerRedirect / portalRedirect)
     // but the shape must not.
-    expect(src).toMatch(/const blocked = \w+Redirect\([\s\S]{0,200}redirect\(blocked\)/);
+    expect(src).toMatch(/const blocked = \w+Redirect\([\s\S]{0,200}redirect\((deniedPath\()?blocked\b/);
   });
 
   it.each(LAYOUTS)("$role layout imports its guard from the shared module", ({ file, guard }) => {

@@ -50,6 +50,7 @@ vi.mock("@/components/org-switcher", async () => {
 // reads usePathname() for its active-link state.
 vi.mock("next/navigation", () => ({
   usePathname: () => "/dashboard/hacker",
+  useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -61,7 +62,7 @@ const links = [
 
 function renderShell() {
   return render(
-    <DashboardShell role="hacker" slugId="BH-1234" title="Hacker" links={links}>
+    <DashboardShell choices={{ open: ["hacker"], organizerRequest: null }} role="hacker" slugId="BH-1234" title="Hacker" links={links}>
       <p>page content</p>
     </DashboardShell>,
   );
@@ -104,6 +105,7 @@ describe("DashboardShell sidebar mounting", () => {
 
     render(
       <DashboardShell
+        choices={{ open: ["hacker"], organizerRequest: null }}
         role="maintainer"
         slugId="BH-9999"
         title="Maintainer"

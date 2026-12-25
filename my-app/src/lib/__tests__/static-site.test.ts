@@ -51,6 +51,11 @@ describe("staticRedirectsFile", () => {
     for (const r of SITE_REDIRECTS) expect(rules).toContain(`${r.source} ${r.destination} 308`);
   });
 
+  it("redirects every old address with a trailing slash too", () => {
+    for (const r of SITE_REDIRECTS) expect(rules).toContain(`${r.source}/ ${r.destination} 308`);
+    expect(rules).toContain("/chapters/ /join 308");
+  });
+
   it("sends app paths to the app origin, keeping the method for /api", () => {
     expect(rules).toContain(`/api/* ${APP}/api/:splat 307`);
     expect(rules).toContain(`/sign-in ${APP}/sign-in 302`);

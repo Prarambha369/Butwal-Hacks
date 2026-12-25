@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, cloneElement } from "react";
+import { Suspense, useEffect, useRef, useState, cloneElement } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
@@ -8,6 +8,8 @@ import DashboardSidebar from "@/components/dashboard-sidebar";
 import { DashboardTopbar } from "@/components/dashboard/shell/dashboard-topbar";
 import { roleConfig, type NavLink } from "@/components/sidebar-config";
 import type { Role } from "@/lib/supabase-types";
+import type { DashboardChoices } from "@/lib/dashboard-choices";
+import { DeniedNotice } from "@/components/dashboard/shell/denied-notice";
 import type { SlimProfile } from "@/components/sidebar-config";
 
 /**
@@ -40,8 +42,10 @@ export function DashboardShell({
   sidebar,
   onboardingProfile,
   onboardingProjectCount,
+  choices,
   children,
 }: {
+  choices: DashboardChoices;
   role: Role;
   slugId: string;
   links: NavLink[];
@@ -101,6 +105,7 @@ export function DashboardShell({
         links={links}
         onboardingProfile={onboardingProfile}
         onboardingProjectCount={onboardingProjectCount}
+        choices={choices}
         mobileOpen={open}
         onNavigate={() => setNavOpen(false)}
       />
@@ -159,7 +164,12 @@ export function DashboardShell({
             "bh-overscroll-none pb-20 md:pb-10",
           )}
         >
-          <div className="mx-auto w-full max-w-7xl">{children}</div>
+          <div className="mx-auto w-full max-w-7xl">
+            <Suspense>
+              <DeniedNotice />
+            </Suspense>
+            {children}
+          </div>
         </main>
       </div>
 

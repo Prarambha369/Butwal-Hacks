@@ -5,6 +5,7 @@ import { createServiceClient } from "@/utils/supabase";
 import { roleRedirect } from "@/lib/role-gate";
 import { DEV_USER_ID } from "@/lib/dev-auth-bypass";
 import { hackerNav } from "@/lib/dashboard-nav";
+import { getDashboardChoices } from "@/lib/dashboard-choices";
 
 // ponytail: Command palette uses native dialog with no extra deps (no cmdk/kbar).
 // g+key shortcuts work via a simple useEffect keydown listener.
@@ -86,6 +87,8 @@ export default async function HackerDashboardLayout({
       }
     : null;
 
+  const choices = await getDashboardChoices();
+
   // Top 5 links for the mobile bottom nav
   const topNavLinks = hackerNav.slice(0, 5);
 
@@ -94,6 +97,7 @@ export default async function HackerDashboardLayout({
       <DashboardShell
         role="hacker"
         slugId={slugId}
+        choices={choices}
         links={hackerNav}
         onboardingProfile={onboardingProfile}
         onboardingProjectCount={projectCount}

@@ -34,6 +34,8 @@ interface RoleOption {
 interface RoleSelectorProps {
   email: string;
   emailVerified: boolean;
+  /** Show only this role's request form, for someone already on a dashboard. */
+  requestOnly?: "organizer";
 }
 
 export const ROLE_SELECTED_KEY = "bh:role-selected";
@@ -44,11 +46,11 @@ export const ROLE_SELECTED_KEY = "bh:role-selected";
  * The verification banner renders independently of the role gate so an
  * established but unverified user is still told to check their inbox.
  */
-export function RoleSelector({ email, emailVerified }: RoleSelectorProps) {
+export function RoleSelector({ email, emailVerified, requestOnly }: RoleSelectorProps) {
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showRequestForm, setShowRequestForm] = useState<string | null>(null);
+  const [showRequestForm, setShowRequestForm] = useState<string | null>(requestOnly ?? null);
   const [requestMessage, setRequestMessage] = useState("");
   const [requestSent, setRequestSent] = useState(false);
   const [requestError, setRequestError] = useState<string | null>(null);
@@ -236,15 +238,17 @@ export function RoleSelector({ email, emailVerified }: RoleSelectorProps) {
               onClick={handleSkip}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-bh-red-action text-white text-sm font-bold hover:bg-deep-red transition-all"
             >
-              Proceed as Hacker <ArrowRight className="w-4 h-4" />
+              {requestOnly ? "Back to your dashboard" : "Proceed as Hacker"} <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         ) : (
           <div className="space-y-6">
             <div className="flex items-center gap-3">
-              <button onClick={handleBackToRoles} className="p-1.5 rounded-lg hover:bg-surface-hover text-muted-foreground hover:text-primary transition-colors">
+              {!requestOnly && (
+              <button aria-label="Back" onClick={handleBackToRoles} className="p-1.5 rounded-lg hover:bg-surface-hover text-muted-foreground hover:text-primary transition-colors">
                 <ArrowRight className="w-4 h-4 rotate-180" />
               </button>
+              )}
               <div>
                 <h2 className="text-lg font-bold text-primary">Request {role.title} Access</h2>
                 <p className="text-xs text-muted-foreground">{role.description}</p>
@@ -293,7 +297,7 @@ export function RoleSelector({ email, emailVerified }: RoleSelectorProps) {
                   onClick={handleSkip}
                   className="text-xs text-muted-foreground hover:text-primary transition-colors"
                 >
-                  Skip, I&apos;ll join as Hacker
+                  {requestOnly ? "Back to your dashboard" : "Skip, I'll join as Hacker"}
                 </button>
               </div>
             </form>

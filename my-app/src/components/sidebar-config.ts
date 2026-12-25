@@ -1,3 +1,4 @@
+import type { DashboardChoices } from "@/lib/dashboard-choices"
 import type { Role } from "@/lib/supabase-types";
 
 export interface NavLink {
@@ -16,6 +17,7 @@ export type SlimProfile = {
 }
 
 export interface DashboardSidebarProps {
+  choices: DashboardChoices
   role: Role
   slugId: string
   links: NavLink[]

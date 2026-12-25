@@ -1,195 +1,130 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useEffect, useId, useRef, useState } from "react";
+import Link, { useLinkStatus } from "next/link";
+import { Check, ChevronDown, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  User,
-  ShieldCheck,
-  CalendarDays,
-  Users,
-  ChevronDown,
-  ExternalLink,
-  Lock,
-  CheckCircle2,
-} from "lucide-react";
+import type { DashboardId } from "@/lib/dashboard-access";
+import type { DashboardChoices } from "@/lib/dashboard-choices";
 
-interface RoleEntry {
-  /**
-   * Where "switch dashboard" goes for this role.
-   *
-   * This was derived as `/dashboard/${id}`, which assumed one route per role.
-   * Two roles do not have one: `/dashboard/sponsor` and `/dashboard/lead` were
-   * never created, so both entries 404'd. Lead is documented in
-   * dashboard/hacker/layout.tsx as falling through to the hacker dashboard
-   * "until a dedicated /dashboard/lead layout is created", and sponsor's only
-   * dashboard route is its onboarding flow. So the mapping is explicit here
-   * rather than interpolated, and role-switcher.test.tsx asserts every href
-   * resolves to a real route -- so adding a role without a destination is a
-   * test failure, not a 404.
-   */
-  href: string;
-  id: string;
-  label: string;
-  icon: React.ReactNode;
-  dot: string;
-  badge: string;
-  badgeText: string;
-  description: string;
+const NAMES: Record<DashboardId, string> = {
+  hacker: "Hacker",
+  organizer: "Organizer",
+  maintainer: "Maintainer",
+};
+
+/** Shows, in the menu itself, that the chosen dashboard is on its way. */
+function Opening() {
+  const { pending } = useLinkStatus();
+  return pending ? (
+    <span role="status">
+      <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden="true" />
+      <span className="sr-only">Opening</span>
+    </span>
+  ) : null;
 }
 
-const ALL_DASHBOARDS: RoleEntry[] = [
-  {
-    id: "hacker",
-      href: "/dashboard/hacker",
-    label: "Hacker",
-    icon: <User className="w-4 h-4" />,
-    dot: "bg-status-green",
-    badge: "bg-status-green/10 text-status-green border-status-green/20",
-    badgeText: "Hacker",
-    description: "Normal User",
-  },
-  {
-    id: "organizer",
-      href: "/dashboard/organizer",
-    label: "Organizer",
-    icon: <CalendarDays className="w-4 h-4" />,
-    dot: "bg-status-yellow",
-    badge: "bg-status-yellow/10 text-status-yellow border-status-yellow/20",
-    badgeText: "Organizer",
-    description: "Event Manager",
-  },
-  {
-    id: "maintainer",
-      href: "/dashboard/maintainer",
-    label: "Maintainer",
-    icon: <ShieldCheck className="w-4 h-4" />,
-    dot: "bg-primary-red",
-    badge: "bg-primary-red/10 text-primary-red border-primary-red/20",
-    badgeText: "Maintainer",
-    description: "Butwal Hacks Personnel",
-  },
-  {
-    id: "lead",
-      href: "/dashboard/hacker",
-    label: "Lead",
-    icon: <Users className="w-4 h-4" />,
-    dot: "bg-status-orange",
-    badge: "bg-status-orange/10 text-status-orange border-status-orange/20",
-    badgeText: "Lead",
-    description: "Community Lead",
-  },
-];
-
-interface DashboardRoleSwitcherProps {
-  currentRole: string;
+/**
+ * The dashboard switch at the top of every dashboard sidebar. `current` is the
+ * dashboard that is open; `choices` comes from the server, so it only ever
+ * lists dashboards this person can open.
+ */
+export function DashboardRoleSwitcher({
+  current,
+  slugId,
+  choices,
+}: {
+  current: DashboardId;
   slugId: string;
-}
-
-export function DashboardRoleSwitcher({ currentRole, slugId }: DashboardRoleSwitcherProps) {
+  choices: DashboardChoices;
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const pathname = usePathname();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const listId = useId();
 
   useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    }
-    if (open) document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    if (!open) return;
+    const outside = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      // Only the menu closes, not the phone drawer around it.
+      e.stopPropagation();
+      setOpen(false);
+      trigger.current?.focus();
+    };
+    document.addEventListener("mousedown", outside);
+    document.addEventListener("keydown", escape, true);
+    return () => {
+      document.removeEventListener("mousedown", outside);
+      document.removeEventListener("keydown", escape, true);
+    };
   }, [open]);
 
-  const current = ALL_DASHBOARDS.find((r) => r.id === currentRole) ?? ALL_DASHBOARDS[0];
+  const identity = (
+    <span className="min-w-0 flex-1 text-left">
+      <span className="block text-sm font-bold text-primary">{NAMES[current]} dashboard</span>
+      <span className="block truncate font-mono text-xs text-muted-foreground">{slugId}</span>
+    </span>
+  );
 
   return (
     <div ref={ref} className="relative">
-      {/* Trigger button */}
-      <button
-        onClick={() => setOpen(!open)}
-        className="w-full flex items-center gap-2 px-4 py-3 rounded-lg hover:bg-surface-hover transition-colors group"
-        aria-expanded={open}
-        aria-haspopup="listbox"
-      >
-        <span className={cn("w-2 h-2 rounded-full shrink-0", current.dot)} />
-        <div className="flex-1 text-left min-w-0">
-          <p className="text-xs font-bold text-primary">{current.label}</p>
-          <p className="text-[10px] font-mono text-muted-foreground truncate">
-            {slugId}
-          </p>
-        </div>
-        <ChevronDown
-          className={cn(
-            "w-3.5 h-3.5 text-muted-foreground transition-transform shrink-0",
-            open && "rotate-180",
-          )}
-        />
-      </button>
+      {choices.open.length > 1 ? (
+        <button
+          ref={trigger}
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls={listId}
+          className="flex min-h-[64px] w-full items-center gap-2 px-4 py-3 hover:bg-surface-hover"
+        >
+          {identity}
+          <ChevronDown
+            className={cn("h-4 w-4 shrink-0 text-muted-foreground", open && "rotate-180")}
+            aria-hidden="true"
+          />
+        </button>
+      ) : (
+        <div className="flex min-h-[64px] items-center px-4 py-3">{identity}</div>
+      )}
 
-      {/* Dropdown */}
       {open && (
-        <div className="absolute left-0 right-0 top-full mt-1 z-50 bh-card p-1.5 shadow-xl border-border rounded-xl" role="listbox">
-          <div className="px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
-            Switch dashboard
-          </div>
-          {ALL_DASHBOARDS.map((role) => {
-            const isCurrent = role.id === currentRole;
-            const dashboardPath = role.href;
-
-            return (
+        <ul
+          id={listId}
+          aria-label="Switch dashboard"
+          className="bh-card absolute left-2 right-2 top-full z-50 mt-1 rounded-xl border-border p-1.5 shadow-xl"
+        >
+          {choices.open.map((id) => (
+            <li key={id}>
               <Link
-                key={role.id}
-                href={dashboardPath}
-                role="option"
-                aria-selected={isCurrent}
+                href={`/dashboard/${id}`}
+                aria-current={id === current ? "page" : undefined}
+                onClick={() => {
+                  if (id === current) setOpen(false);
+                }}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all",
-                  isCurrent
-                    ? "bg-primary-red/10 border border-primary-red/20"
-                    : "hover:bg-surface-hover border border-transparent",
+                  "flex min-h-[44px] items-center justify-between gap-2 rounded-lg px-3 text-sm font-medium text-primary hover:bg-surface-hover",
+                  id === current && "bg-primary-red/10 font-bold",
                 )}
-                onClick={() => setOpen(false)}
               >
-                <div className={cn(
-                  "w-7 h-7 rounded-lg flex items-center justify-center",
-                  role.badge,
-                )}>
-                  {role.icon}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-primary">{role.label}</span>
-                    {isCurrent && (
-                      <CheckCircle2 className="w-3 h-3 text-primary-red" />
-                    )}
-                  </div>
-                  <p className="text-[10px] text-muted-foreground truncate">{role.description}</p>
-                </div>
-                {!isCurrent && (
-                  <ExternalLink className="w-3 h-3 text-muted-foreground group-hover:text-primary-red/50 transition-colors shrink-0" />
-                )}
+                {NAMES[id]}
+                {id === current ? <Check className="h-4 w-4" aria-hidden="true" /> : <Opening />}
               </Link>
-            );
-          })}
+            </li>
+          ))}
+        </ul>
+      )}
 
-          {/* Divider + role management link */}
-          <div className="mt-1 pt-1.5 border-t border-border">
-            <Link
-              href="/dashboard"
-              className="flex items-center gap-2 px-3 py-2 rounded-lg text-[11px] text-muted-foreground hover:text-primary hover:bg-surface-hover transition-colors"
-              onClick={() => setOpen(false)}
-            >
-              <Lock className="w-3 h-3" />
-              Request role upgrade
-            </Link>
-          </div>
-        </div>
+      {choices.organizerRequest && (
+        <Link
+          href="/dashboard/hacker/organizer-request"
+          className="flex min-h-[44px] items-center px-4 text-sm text-muted-foreground underline underline-offset-4 hover:text-primary"
+        >
+          {choices.organizerRequest === "pending" ? "Organizer request waiting" : "Request organizer access"}
+        </Link>
       )}
     </div>
   );

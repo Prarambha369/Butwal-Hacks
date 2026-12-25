@@ -1,3 +1,4 @@
+import { deniedPath } from "@/lib/dashboard-access";
 import { NextRequest, NextResponse } from "next/server";
 import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from "@/utils/supabase";
@@ -56,7 +57,9 @@ export async function requireRole(
     const userRole = profile.role as string;
 
     if (!allowedRoles.includes(userRole)) {
-      return NextResponse.redirect(new URL("/dashboard/hacker", request.url));
+      // Say why, on the dashboard they land on.
+      const dashboard = pathname.startsWith("/dashboard/maintainer") ? "maintainer" : "organizer";
+      return NextResponse.redirect(new URL(deniedPath("/dashboard/hacker", dashboard, userRole), request.url));
     }
 
     return NextResponse.next();

@@ -99,7 +99,7 @@ https://:version.:project.pages.dev/*
 `,
 );
 // A /festivals path typed or pasted from the main site lands on the same page here.
-fs.writeFileSync(path.join(outDir, "_redirects"), "/festivals / 301\n/festivals/:slug /:slug 301\n");
+fs.writeFileSync(path.join(outDir, "_redirects"), "/festivals / 301\n/festivals/ / 301\n/festivals/:slug /:slug 301\n/festivals/:slug/ /:slug 301\n");
 
 // ── 6. IndexNow key and manifest (scripts/indexnow.mjs --site calendar) ──
 if (!fs.existsSync(path.join(outDir, `${SITES.calendar.key}.txt`))) fail("the export has no IndexNow key file");

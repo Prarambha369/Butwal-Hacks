@@ -3,6 +3,7 @@ import NextDynamic from "next/dynamic";
 import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from "@/utils/supabase";
 import { organizerNav } from "@/lib/dashboard-nav";
+import { getDashboardChoices } from "@/lib/dashboard-choices";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ const DashboardNavProvider = NextDynamic(() =>
 const DashboardShell = NextDynamic(() =>
   import("@/components/dashboard/shell/dashboard-shell").then((m) => ({ default: m.DashboardShell })),
 );
-import { organizerRedirect } from "@/lib/dashboard-access";
+import { deniedPath, organizerRedirect } from "@/lib/dashboard-access";
 
 export default async function OrganizerDashboardLayout({
   children,
@@ -49,14 +50,16 @@ export default async function OrganizerDashboardLayout({
 
   const blocked = organizerRedirect(subject, timelineEvents);
   if (blocked) {
-    redirect(blocked);
+    redirect(deniedPath(blocked, "organizer", subject.role));
   }
 
   const slugId = profile?.slug_id ?? userId.slice(0, 8).toUpperCase();
 
+  const choices = await getDashboardChoices();
+
   return (
     <DashboardNavProvider links={organizerNav}>
-      <DashboardShell role="organizer" slugId={slugId} links={organizerNav}>
+      <DashboardShell role="organizer" slugId={slugId} links={organizerNav} choices={choices}>
         {children}
       </DashboardShell>
     </DashboardNavProvider>

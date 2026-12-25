@@ -1,93 +1,86 @@
 // @vitest-environment happy-dom
 
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import "@testing-library/jest-dom/vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { cleanup, render, screen, fireEvent } from "@testing-library/react";
 import { DashboardRoleSwitcher } from "@/components/dashboard/dashboard-role-switcher";
+import { openDashboards } from "@/lib/dashboard-access";
 
-/**
- * The role switcher's destinations.
- *
- * It derived each href as `/dashboard/${role.id}`, which silently assumed one
- * dashboard route per role. `/dashboard/lead` was
- * never created, so that entry was a dead link -- picking "Lead" from the
- * switcher 404'd. Nothing caught it: no test rendered the
- * dropdown, and Next happily compiles a Link to a route that does not exist.
- *
- * So this asserts the hrefs resolve to real routes on disk. That is the one
- * check a compile-time pass cannot do.
- */
-
-const APP = process.cwd();
-
-/**
- * Does some page.tsx serve this href?
- *
- * Checked across route groups because the dashboard lives in `src/app/(main)`,
- * and a group segment is not part of the URL -- so a naive join of the href
- * against `src/app` misses every dashboard route.
- */
-function routeExists(href: string): boolean {
-  const rel = href.replace(/^\//, "");
-  const candidates = [
-    resolve(APP, "src/app", rel, "page.tsx"),
-    resolve(APP, "src/app", "(main)", rel, "page.tsx"),
-  ];
-  return candidates.some((p) => existsSync(p));
-}
-
-vi.mock("next/navigation", () => ({
-  usePathname: () => "/dashboard/hacker",
-  useRouter: () => ({ push: vi.fn() }),
-}));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...rest}>{children}</a>
   ),
+  useLinkStatus: () => ({ pending: false }),
 }));
 
-describe("DashboardRoleSwitcher destinations", () => {
-  const entries = [
-    { role: "hacker", href: "/dashboard/hacker" },
-    { role: "organizer", href: "/dashboard/organizer" },
-    { role: "maintainer", href: "/dashboard/maintainer" },
-    // Documented in dashboard/hacker/layout.tsx: lead falls through to the
-    // hacker dashboard until a dedicated /dashboard/lead layout exists.
-    { role: "lead", href: "/dashboard/hacker" },
-  ];
+afterEach(cleanup);
 
-  it.each(entries)("$role links to a route that exists", ({ href }) => {
-    expect(routeExists(href)).toBe(true);
+const staff = { role: "maintainer", email: "a@butwalhacks.com", emailVerified: true };
+const person = (role: string) => ({ role, email: "a@example.com", emailVerified: true });
+const ended = [{ created_at: "2020-01-01", end_date: "2020-01-02" }];
+
+describe("openDashboards", () => {
+  it.each([
+    ["a hacker", person("hacker"), [], ["hacker"]],
+    ["a lead", person("lead"), [], ["hacker"]],
+    ["a sponsor", person("sponsor"), [], ["hacker"]],
+    ["an organizer", person("organizer"), [], ["hacker", "organizer"]],
+    ["an organizer whose window closed", person("organizer"), ended, ["hacker"]],
+    ["a verified maintainer", staff, [], ["hacker", "organizer", "maintainer"]],
+    ["a maintainer on an unverified address", { ...staff, emailVerified: false }, [], ["hacker"]],
+    ["a maintainer on another domain", person("maintainer"), [], ["hacker"]],
+  ])("%s", (_name, subject, events, expected) => {
+    expect(openDashboards(subject, events)).toEqual(expected);
   });
+});
 
-  it("does not derive hrefs from role ids any more", () => {
-    // Guards the original defect directly: if someone reintroduces the
-    // interpolation, a role without a /dashboard/<id> route breaks again.
-    for (const { role } of entries) {
-      const assumed = `/dashboard/${role}`;
-      if (role === "lead") {
-        // The one role with no /dashboard/<id> route.
-        expect(routeExists(assumed)).toBe(false);
-      }
+describe("DashboardRoleSwitcher", () => {
+  const all = { open: ["hacker", "organizer", "maintainer"] as const, organizerRequest: null };
+  const show = (props: Partial<React.ComponentProps<typeof DashboardRoleSwitcher>> = {}) =>
+    render(
+      <DashboardRoleSwitcher
+        current="organizer"
+        slugId="BH-1234"
+        choices={{ ...all, open: [...all.open] }}
+        {...props}
+      />,
+    );
+
+  it("marks the dashboard that is open and links only to real routes", () => {
+    show();
+    fireEvent.click(screen.getByRole("button", { name: /Organizer dashboard/ }));
+    const links = screen.getAllByRole("link");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual([
+      "/dashboard/hacker",
+      "/dashboard/organizer",
+      "/dashboard/maintainer",
+    ]);
+    expect(screen.getByRole("link", { name: "Organizer" })).toHaveAttribute("aria-current", "page");
+    for (const a of links) {
+      expect(existsSync(resolve("src/app/(main)", `.${a.getAttribute("href")}`, "page.tsx"))).toBe(true);
     }
   });
 
-  it("renders every role as a link to its destination", () => {
-    render(<DashboardRoleSwitcher currentRole="hacker" slugId="BH-1234" />);
-    // fireEvent wraps in act; a raw .click() does not flush the state update
-    // that opens the dropdown.
-    fireEvent.click(screen.getByRole("button"));
+  it("closes on Escape and returns focus to the button", () => {
+    show();
+    const button = screen.getByRole("button");
+    fireEvent.click(button);
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
+  });
 
-    for (const { href } of entries) {
-      // Sponsors and leads share the other hrefs, so assert by membership
-      // rather than count.
-      // role="option" on each <Link> overrides the implicit link role, so
-      // these are options in the listbox, not links.
-      expect(screen.getAllByRole("option").map((a) => a.getAttribute("href"))).toContain(
-        href,
-      );
-    }
+  it("shows no switch with a single dashboard, and offers the request form", () => {
+    show({ current: "hacker", choices: { open: ["hacker"], organizerRequest: "available" } });
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    const link = screen.getByRole("link", { name: "Request organizer access" });
+    expect(existsSync(resolve("src/app/(main)", `.${link.getAttribute("href")}`, "page.tsx"))).toBe(true);
+  });
+
+  it("says when a request is already waiting", () => {
+    show({ current: "hacker", choices: { open: ["hacker"], organizerRequest: "pending" } });
+    expect(screen.getByRole("link", { name: "Organizer request waiting" })).toBeInTheDocument();
   });
 });
