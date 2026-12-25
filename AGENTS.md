@@ -64,9 +64,8 @@ Do not open a PR until all five pass. If a gate cannot run locally, say so
 explicitly rather than reporting success.
 
 `audit:ui` needs the built app serving: `npm run build && npm run start`, then
-`npm run audit:ui`. It loads 30 public routes (plus the signed-in dashboard
-routes when `AUTH0_TEST_EMAIL`/`AUTH0_TEST_PASSWORD` are set) at 390/768/1440px
-in light and dark, and fails on axe violations of impact serious/critical,
+`npm run audit:ui`. It loads 30 public routes at 390/768/1440px
+in light and dark (signed-in pages are not audited), and fails on axe violations of impact serious/critical,
 horizontal overflow, uncaught page errors, or a 5xx. Screenshots and the JSON
 report land in `/tmp/bh-ui-audit`. In CI the same script runs as the **UI Audit**
 job — it builds, serves on :3000 and audits `mobile,dark` — so a regression
@@ -199,7 +198,7 @@ Rate limit tiers: `public_form` 5/60s, `sensitive` 3/60s, `user_action` 5/60s, `
 | Accessibility and responsive layout | axe-core + Playwright | `my-app/scripts/audit-ui.mjs` (`npm run audit:ui`) |
 
 - Mock Supabase with `vi.mock("@/utils/supabase")`. Tests never touch a real database.
-- Auth-dependent E2E tests use `skipInCI()`.
+- No test signs in to a real account. Cover signed-in behaviour with unit tests and a mocked session.
 - Current baseline: 2142 tests across 140 unit and integration files, plus 6 Playwright specs.
 
 ### Commits

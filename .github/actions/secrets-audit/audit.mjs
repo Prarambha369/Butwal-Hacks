@@ -120,7 +120,6 @@ function audit() {
             line: lineNum,
             rule: rule.name,
             severity: rule.severity,
-            snippet: line.slice(0, 80),
           });
         }
       }
@@ -143,8 +142,8 @@ function audit() {
   for (const f of findings) {
     const icon = f.severity === "CRITICAL" ? "🚨" : "⚠️";
     console.log(`${icon} [${f.severity}] ${f.rule}`);
-    console.log(`   ${f.file}:${f.line}`);
-    console.log(`   ${f.snippet}\n`);
+    // Location only: this log is public, so never repeat the matched line.
+    console.log(`   ${f.file}:${f.line}\n`);
   }
 
   console.log(`\n📊 Summary: ${critical.length} critical, ${warnings.length} warnings\n`);
