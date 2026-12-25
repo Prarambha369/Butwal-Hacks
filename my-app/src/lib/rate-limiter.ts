@@ -11,9 +11,13 @@ const TIERS = {
   user_action: { requests: 5, window: "60 s" },
   frequent: { requests: 10, window: "60 s" },
   bulk: { requests: 30, window: "60 s" },
+  // The door at an event: a few phones signed in as one organizer, scanning a queue.
+  checkin: { requests: 120, window: "60 s" },
 } as const;
 
 type Tier = keyof typeof TIERS;
+
+type KeyFor = () => Promise<string | undefined>;
 
 type RateLimitResult = { allowed: boolean; remaining: number; reset: number };
 
@@ -53,9 +57,10 @@ function getLimiter(tier: Tier) {
  *
  * @param request - The request whose client IP is evaluated.
  * @param tier - The rate-limit tier to apply.
+ * @param keyFor - Names who is counted instead of the client IP; the IP is used when it returns nothing.
  * @returns The request's allowance status, remaining requests, and reset time.
  */
-async function checkRateLimit(request: Request, tier: Tier = "user_action"): Promise<RateLimitResult> {
+async function checkRateLimit(request: Request, tier: Tier = "user_action", keyFor?: KeyFor): Promise<RateLimitResult> {
   const limiter = getLimiter(tier);
   // Fail open, but never silently.
   //
@@ -80,7 +85,7 @@ async function checkRateLimit(request: Request, tier: Tier = "user_action"): Pro
     request.headers.get("x-vercel-forwarded-for") ??
     "127.0.0.1";
   try {
-    const { success, remaining, reset } = await limiter.limit(ip);
+    const { success, remaining, reset } = await limiter.limit((await keyFor?.()) || ip);
     return { allowed: success, remaining, reset };
   } catch {
     console.error(`[rate-limit] tier=${tier} Redis unreachable - FAILING OPEN`);
@@ -112,13 +117,14 @@ function rateLimitResponse(reset: number): NextResponse {
  *
  * @param handler - The route handler to protect.
  * @param tier - The rate-limit tier to apply.
+ * @param keyFor - Counts requests per this key (for example the signed-in account) instead of per IP.
  * @returns A route handler that returns a rate-limit response when the request is denied, or delegates to `handler` when allowed.
  */
 export function withRateLimit<
   T extends (request: NextRequest, ...rest: any[]) => Promise<NextResponse>,
->(handler: T, tier: Tier = "user_action"): T {
+>(handler: T, tier: Tier = "user_action", keyFor?: KeyFor): T {
   return (async (request: NextRequest, ...rest: any[]) => {
-    const rl = await checkRateLimit(request, tier);
+    const rl = await checkRateLimit(request, tier, keyFor);
     if (!rl.allowed) return rateLimitResponse(rl.reset);
     return handler(request, ...rest);
   }) as T;

@@ -64,10 +64,6 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "res.cloudinary.com",
       },
-      {
-        protocol: "https",
-        hostname: "api.qrserver.com",
-      },
       // Auth0 profile pictures (Google, GitHub, LinkedIn, Auth0 default, Gravatar)
       {
         protocol: "https",

@@ -173,7 +173,7 @@ export const POST = withRateLimit(handler);                  // user_action: 5/6
 export const POST = withRateLimit(handler, "sensitive");     // 3/60s
 ```
 
-Rate limit tiers: `public_form` 5/60s, `sensitive` 3/60s, `user_action` 5/60s, `frequent` 10/60s, `bulk` 30/60s. The limiter fails open when Redis is unreachable.
+Rate limit tiers: `public_form` 5/60s, `sensitive` 3/60s, `user_action` 5/60s, `frequent` 10/60s, `bulk` 30/60s, `checkin` 120/60s (counted per signed-in account, not per IP). The limiter fails open when Redis is unreachable.
 
 ### Policies and consent
 

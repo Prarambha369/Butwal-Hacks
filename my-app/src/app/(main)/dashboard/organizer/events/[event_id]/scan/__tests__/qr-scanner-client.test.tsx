@@ -189,9 +189,31 @@ describe("QrScannerClient", () => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             registration_id: "123e4567-e89b-12d3-a456-426614174000",
+            event_id: "test-event-123",
             attended: true,
           }),
         });
+      });
+    });
+
+    it("sends a typed BH-ID as a BH-ID, with the event", async () => {
+      const mockFetch = globalThis.fetch as ReturnType<typeof vi.fn>;
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ success: true, attended: true, name: "Asha Rai" }),
+      });
+      render(<QrScannerClient eventId="test-event-123" />);
+
+      fireEvent.change(screen.getByPlaceholderText("Paste registration UUID or BH-ID..."), {
+        target: { value: "bh-26-012" },
+      });
+      fireEvent.click(screen.getByText("Check In"));
+
+      await waitFor(() => expect(mockFetch).toHaveBeenCalled());
+      expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toEqual({
+        bh_id: "bh-26-012",
+        event_id: "test-event-123",
+        attended: true,
       });
     });
 
@@ -249,6 +271,32 @@ describe("QrScannerClient", () => {
         expect(toast.success).toHaveBeenCalled();
       });
     });
+  });
+
+  describe("camera", () => {
+    it("shows the camera picture, and scans the same code again after a 429", async () => {
+      const stream = { getTracks: () => [] };
+      (navigator.mediaDevices.getUserMedia as ReturnType<typeof vi.fn>).mockResolvedValue(stream);
+      const srcObject = vi.fn();
+      Object.defineProperty(HTMLMediaElement.prototype, "srcObject", { set: srcObject, configurable: true });
+      vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+      vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage: vi.fn() } as never);
+      vi.stubGlobal("BarcodeDetector", vi.fn(function () {
+        return mockBarcodeDetector;
+      }));
+      mockBarcodeDetector.detect.mockResolvedValue([{ rawValue: "123e4567-e89b-12d3-a456-426614174000" }]);
+      const mockFetch = globalThis.fetch as ReturnType<typeof vi.fn>;
+      mockFetch
+        .mockResolvedValueOnce({ ok: false, status: 429, json: async () => ({ error: "Too many requests." }) })
+        .mockResolvedValue({ ok: true, status: 200, json: async () => ({ attended: true, name: "Asha Rai" }) });
+
+      render(<QrScannerClient eventId="test-event-123" />);
+      fireEvent.click(screen.getByText("Start Camera"));
+
+      await waitFor(() => expect(srcObject).toHaveBeenCalledWith(stream));
+      await waitFor(() => expect(screen.getByText("Asha Rai")).toBeDefined(), { timeout: 4500 });
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+    }, 6000);
   });
 
   describe("camera error state", () => {

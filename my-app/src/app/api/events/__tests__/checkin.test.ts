@@ -103,7 +103,7 @@ describe("POST /api/events/checkin", () => {
     const body = await res.json();
 
     expect(res.status).toBe(400);
-    expect(body.error).toBe("Invalid request");
+    expect(body.error).toContain("BH-26-012");
   });
 
   it("returns 400 for missing registration_id", async () => {
@@ -112,7 +112,7 @@ describe("POST /api/events/checkin", () => {
     const body = await res.json();
 
     expect(res.status).toBe(400);
-    expect(body.error).toBe("Invalid request");
+    expect(body.error).toContain("BH-26-012");
   });
 
   it("returns 400 for empty registration_id", async () => {
@@ -121,7 +121,7 @@ describe("POST /api/events/checkin", () => {
     const body = await res.json();
 
     expect(res.status).toBe(400);
-    expect(body.error).toBe("Invalid request");
+    expect(body.error).toContain("BH-26-012");
   });
 
   // ── Authorization ──────────────────────────────────────────────────
@@ -348,5 +348,65 @@ describe("POST /api/events/checkin", () => {
 
     expect(res.status).toBe(404);
     expect(body.error).toBe("Registration not found");
+  });
+
+  // ── At the door: BH-ID and the event being scanned for ────────────
+
+  const EVENT = "223e4567-e89b-12d3-a456-426614174000";
+  const registration = {
+    id: VALID_UUID,
+    event_id: EVENT,
+    attended: false,
+    profiles: { full_name: "Asha Rai" },
+    events: { organizer_id: "organizer-id" },
+  };
+
+  async function post(callerRow: unknown, reg: unknown, body: unknown) {
+    const db = buildMockDb();
+    db.single
+      .mockResolvedValueOnce({ data: callerRow, error: null })
+      .mockResolvedValueOnce({ data: reg, error: null });
+    mockedCreateServiceClient.mockReturnValue(db);
+    const { POST } = await import("../checkin/route");
+    const res = await POST(mockRequest(body));
+    return { db, status: res.status, body: await res.json() };
+  }
+
+  it("checks someone in by the BH-ID they read out, however it is typed", async () => {
+    const { db, status, body } = await post({ id: "organizer-id", role: "organizer" }, registration, {
+      bh_id: " bh-26-012 ",
+      event_id: EVENT,
+      attended: true,
+    });
+
+    expect(status).toBe(200);
+    expect(body).toMatchObject({ attended: true, name: "Asha Rai" });
+    expect(db.eq.mock.calls).toContainEqual(["profiles.bh_id", "BH-26-012"]);
+    expect(db.eq.mock.calls).toContainEqual(["event_id", EVENT]);
+    expect(db.eq.mock.calls.at(-1)).toEqual(["id", VALID_UUID]);
+  });
+
+  it("does not tell a stranger whether a BH-ID is registered", async () => {
+    const stranger = { id: "someone", role: "organizer" };
+    const ask = { bh_id: "BH-26-012", event_id: EVENT };
+    const registered = await post(stranger, registration, ask);
+    const notRegistered = await post(stranger, null, ask);
+
+    expect(registered.status).toBe(404);
+    expect([registered.status, registered.body]).toEqual([notRegistered.status, notRegistered.body]);
+    expect(registered.db.update).not.toHaveBeenCalled();
+  });
+
+  it("refuses a BH-ID without the event, and a code for another event", async () => {
+    const organizer = { id: "organizer-id", role: "organizer" };
+    expect((await post(organizer, registration, { bh_id: "BH-26-012" })).status).toBe(400);
+
+    const other = await post(organizer, { ...registration, event_id: "other" }, {
+      registration_id: VALID_UUID,
+      event_id: EVENT,
+      attended: true,
+    });
+    expect(other.status).toBe(409);
+    expect(other.db.update).not.toHaveBeenCalled();
   });
 });
