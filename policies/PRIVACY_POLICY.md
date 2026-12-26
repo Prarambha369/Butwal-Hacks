@@ -123,7 +123,7 @@ We do not use automated decision-making that has legal or similarly significant 
 | **Resend** | Your email address and the emails we send you | United States |
 | **Groq** | Questions you type into the AI assistant, plus excerpts of our own public content. If you use the button that writes your profile summary, your name, bio, skills, GitHub username, achievements and projects are sent to Groq to write it. | United States |
 | **Google (Gemini)**, if enabled | The text of an assistant question, to find the most relevant pages on our site | United States |
-| **Sentry** | Error reports and sampled session replays, with all text masked | United States |
+| **Sentry** | Error reports and sampled session replays, with all text masked | European Union (Germany) |
 | **Upstash** | Your IP address, or your account identifier for actions counted by account, with a count of your recent requests, to limit repeated requests. Deleted automatically within about two minutes of your last request | United States |
 | **Google**, only if you connect it | Calendar access tokens and the events we add to your calendar | United States |
 | **Open Collective** | Sponsorship and bounty payout records | United States |
