@@ -89,6 +89,10 @@ export default function ContactPage() {
             <a href="mailto:legal@butwalhacks.com" className="font-semibold text-primary-red hover:underline">legal@butwalhacks.com</a>
           </li>
         </ul>
+        <p className="mt-4 max-w-3xl text-secondary">
+          Rather chat?{" "}
+          <a href="https://discord.butwalhacks.com" className="font-semibold text-primary-red hover:underline">Join our Discord</a>.
+        </p>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-8" aria-labelledby="contact-faq">

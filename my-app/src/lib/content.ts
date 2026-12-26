@@ -241,6 +241,13 @@ interface CommunityLink {
 
 export const communityLinks: CommunityLink[] = [
   {
+    name: "Discord",
+    description: "Chat with other members and ask questions.",
+    href: "https://discord.butwalhacks.com",
+    available: true,
+    icon: "MessageSquare",
+  },
+  {
     name: "Telegram",
     description: "Quick updates, announcements, and community conversations.",
     href: "#",
