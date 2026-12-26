@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { X, ExternalLink } from "lucide-react"
-import Image from "next/image"
+import { PersonAvatar } from "@/components/ui/person-avatar"
 import { getAvatarUrl } from "@/lib/utils"
 
 interface AvatarPreviewModalProps {
@@ -63,22 +63,13 @@ export default function AvatarPreviewModal({
 
         {/* Avatar image */}
         <div className="relative w-64 h-64 md:w-80 md:h-80 rounded-full overflow-hidden ring-4 ring-white/20 shadow-2xl bg-white/5">
-          {imgSrc.includes("dicebear") ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={imgSrc}
-              alt={`${fullName || "User"}\u2019s avatar`}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <Image
-              src={imgSrc}
-              alt={`${fullName || "User"}\u2019s avatar`}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 256px, 320px"
-            />
-          )}
+          <PersonAvatar
+            src={imgSrc}
+            name={fullName}
+            alt={`${fullName || "User"}\u2019s avatar`}
+            size={320}
+            initialsClassName="text-7xl"
+          />
         </div>
 
         {/* Label */}

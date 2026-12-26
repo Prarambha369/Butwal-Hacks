@@ -29,7 +29,6 @@ function member(overrides: Partial<ExplorerMember> = {}): ExplorerMember {
     bhId: "BH-000",
     name: "Test Member",
     role: "Builder",
-    avatar: "TM",
     bio: "",
     skills: [],
     projects: 0,

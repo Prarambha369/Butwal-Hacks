@@ -60,7 +60,7 @@ const routes = [
   { name: "/dashboard/hacker/teams", path: "@/app/(main)/dashboard/hacker/teams/page" },
   { name: "/dashboard/hacker/team-matching", path: "@/app/(main)/dashboard/hacker/team-matching/page" },
   { name: "/dashboard/hacker/profile", path: "@/app/(main)/dashboard/hacker/profile/page" },
-  { name: "/dashboard/profile", path: "@/app/(main)/dashboard/profile/page" },
+  { name: "/dashboard/profile", path: "@/app/(main)/dashboard/(member)/profile/page" },
 
   // Organizer Dashboard Pages
   { name: "/dashboard/organizer", path: "@/app/(main)/dashboard/organizer/page" },

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   APP_PREFIXES,
   isAppPath,
@@ -131,5 +131,16 @@ describe("STATIC_EXCLUDED_ROUTE_DIRS", () => {
     for (const dir of ["api", "(main)/dashboard", "(auth)", "p", "verify", "widget"]) {
       expect(STATIC_EXCLUDED_ROUTE_DIRS).toContain(dir);
     }
+  });
+
+  it.each([
+    ["leaves the maintenance page out, so its address is a real 404", null, true],
+    ["keeps the maintenance page while maintenance is on", { backBy: "1 January" }, false],
+  ])("%s", async (_name, APP_MAINTENANCE, excluded) => {
+    vi.resetModules();
+    vi.doMock("../app-maintenance", () => ({ APP_MAINTENANCE, MAINTENANCE_PATH: "/maintenance", isAppMaintenance: () => APP_MAINTENANCE !== null }));
+    const { STATIC_EXCLUDED_ROUTE_DIRS: dirs } = await import("../static-site");
+    expect(dirs.includes("(main)/maintenance")).toBe(excluded);
+    vi.doUnmock("../app-maintenance");
   });
 });

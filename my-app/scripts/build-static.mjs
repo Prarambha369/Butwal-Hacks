@@ -129,8 +129,8 @@ fs.writeFileSync(path.join(outDir, "_headers"), headers);
 // exactly as it did to the pages (banner and maintenance page).
 process.env.BUILD_TARGET = "static";
 fs.writeFileSync(path.join(outDir, "_redirects"), site.staticRedirectsFile(appOrigin));
-if (site.isAppMaintenance() && !fs.existsSync(path.join(outDir, "maintenance.html"))) {
-  fail("app maintenance is on but the export has no maintenance.html");
+if (site.isAppMaintenance() !== fs.existsSync(path.join(outDir, "maintenance.html"))) {
+  fail(`app maintenance is ${site.isAppMaintenance() ? "on but the export has no" : "off but the export still has"} maintenance.html`);
 }
 
 // ── 4b. IndexNow ────────────────────────────────────────────────────────

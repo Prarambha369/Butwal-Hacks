@@ -2,12 +2,12 @@
 
 import React, { useState } from 'react';
 import { Save, Globe, Github, Linkedin, AlertCircle, Loader2, ZoomIn, GraduationCap, Calendar } from 'lucide-react';
-import Image from 'next/image';
 import { updateProfile, fetchProviderSocials } from '@/lib/actions/profile';
 import { toast } from 'sonner';
 import { CloudinaryUpload } from '@/components/cloudinary-upload';
 import CameraCapture from '@/components/camera-capture';
 import { useAuthUser } from '@/components/auth-user-provider';
+import { PersonAvatar } from '@/components/ui/person-avatar';
 import { cn, getAvatarUrl } from '@/lib/utils';
 import { getSocialLinkError } from '@/lib/validation';
 import { importSocialAvatar } from '@/lib/actions/social-avatar';
@@ -22,12 +22,12 @@ const SOCIAL_PROVIDER_LABEL: Record<SocialProvider, string> = {
   linkedin: 'LinkedIn',
 };
 
-const inputClass = "w-full bg-background/50 border border-border/30 rounded-lg px-4 py-3 outline-none transition-all duration-200 placeholder:text-muted/50 focus:border-bh-red-500/50 focus:ring-2 focus:ring-bh-red-500/20 hover:border-border/60";
+const inputClass = "w-full scroll-mt-24 bg-background/50 border border-border/30 rounded-lg px-4 py-3 outline-none transition-all duration-200 placeholder:text-muted/50 focus:border-bh-red-500/50 focus:ring-2 focus:ring-bh-red-500/20 hover:border-border/60";
 const inputErrorClass = "border-bh-red-500 focus:ring-2 ring-bh-red-500/50";
 const labelClass = "text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground";
 
 export default function ProfileSettingsForm({ initialProfile }: { initialProfile: Record<string, unknown> }) {
-  const { user } = useAuthUser();
+  const { user, setMemberProfile } = useAuthUser();
   const [formData, setFormData] = useState({
     full_name: (initialProfile?.full_name as string) || '',
     bio: (initialProfile?.bio as string) || '',
@@ -85,6 +85,7 @@ export default function ProfileSettingsForm({ initialProfile }: { initialProfile
         return;
       }
       setAvatarUrl(result.url);
+      setMemberProfile({ avatar_url: result.url });
       toast.success('Imported your social photo.');
     } catch {
       setPictureError('Could not import that photo. Try uploading one instead.');
@@ -120,6 +121,7 @@ export default function ProfileSettingsForm({ initialProfile }: { initialProfile
       await updateProfile({
         avatar_url: url === '' ? null : url,
       });
+      setMemberProfile({ avatar_url: url || null });
       setAvatarSaved(true);
       toast.success(url ? 'Avatar uploaded!' : 'Avatar removed.');
       setTimeout(() => setAvatarSaved(false), 2000);
@@ -159,6 +161,7 @@ export default function ProfileSettingsForm({ initialProfile }: { initialProfile
         },
       };
       await updateProfile(kept);
+      setMemberProfile({ full_name: formData.full_name });
       toast.success("Profile updated successfully!")
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to update profile';
@@ -203,7 +206,7 @@ export default function ProfileSettingsForm({ initialProfile }: { initialProfile
   return (
     <form onSubmit={handleSubmit} className="space-y-6" noValidate>
       {/* Avatar upload */}
-      <div className="flex items-center gap-6">
+      <div id="profile-avatar" tabIndex={-1} className="flex items-center gap-6 scroll-mt-24">
         {/* Clickable avatar preview with DiceBear fallback */}
         <button
           type="button"
@@ -211,13 +214,12 @@ export default function ProfileSettingsForm({ initialProfile }: { initialProfile
           className="relative w-24 h-24 rounded-full overflow-hidden ring-4 ring-bh-red-500/20 shrink-0 group cursor-pointer transition-transform hover:scale-105 active:scale-95"
           aria-label="Preview avatar"
         >
-          <Image
+          <PersonAvatar
             src={getAvatarUrl(avatarUrl, avatarSeed)}
-            alt="Avatar"
-            fill
-            className="object-cover transition-all group-hover:brightness-75"
-            sizes="96px"
-            unoptimized={!avatarUrl} // Only optimize uploaded Cloudinary images; DiceBear serves ready-to-use images
+            name={fullName}
+            size={96}
+            className="transition-all group-hover:brightness-75"
+            initialsClassName="text-2xl"
           />
           {/* Hover overlay */}
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">

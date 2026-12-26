@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useMemo, useCallback } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { cn } from "@/lib/utils"
 import { CheckCircle2, Upload, User, AlignLeft, Link2, ChevronRight, X, ArrowRight } from "lucide-react"
 import Link from "next/link"
@@ -12,37 +12,36 @@ interface ProfileOnboardingGuideProps {
   bio: string | null | undefined
   avatarUrl: string | null | undefined
   socials: Record<string, string> | null | undefined
+  /** Providers this person can sign in with, for example "github". */
+  connectedProviders: string[]
   bhId: string | null | undefined
-}
-
-interface Substeps {
-  avatar: boolean
-  name: boolean
-  bio: boolean
-  socials: boolean
 }
 
 const subStepConfig = [
   {
     id: "avatar" as const,
+    href: "#profile-avatar",
     label: "Upload avatar",
     icon: <Upload className="w-4 h-4" />,
     description: "Add a profile picture so people can recognize you.",
   },
   {
     id: "name" as const,
+    href: "#profile-full-name",
     label: "Set your name",
     icon: <User className="w-4 h-4" />,
     description: "Use your real name or a consistent handle.",
   },
   {
     id: "bio" as const,
+    href: "#profile-bio",
     label: "Write a bio",
     icon: <AlignLeft className="w-4 h-4" />,
     description: "Tell the community what you build and what you're passionate about.",
   },
   {
     id: "socials" as const,
+    href: "#linked-accounts",
     label: "Link accounts",
     icon: <Link2 className="w-4 h-4" />,
     description: "Connect GitHub, LinkedIn, or your portfolio.",
@@ -54,16 +53,21 @@ export default function ProfileOnboardingGuide({
   bio,
   avatarUrl,
   socials,
+  connectedProviders,
   bhId,
 }: ProfileOnboardingGuideProps) {
   const [isDismissed, setIsDismissed] = useState(false)
   const [isMounted, setIsMounted] = useState(false)
-  const [completed, setCompleted] = useState<Substeps>(() => ({
+  const completed = {
     avatar: !!avatarUrl,
     name: !!fullName && fullName !== "New Hacker",
     bio: !!bio,
-    socials: !!socials && Object.values(socials).some(Boolean),
-  }))
+    // The step names GitHub, LinkedIn and a portfolio, so exactly those count:
+    // as a link on the profile, or as an account the person has connected.
+    socials:
+      !!(socials?.github || socials?.linkedin || socials?.website) ||
+      connectedProviders.some((provider) => provider === "github" || provider === "linkedin"),
+  }
 
   // Hydration-safe mount + check dismissal
   useEffect(() => {
@@ -72,20 +76,7 @@ export default function ProfileOnboardingGuide({
     if (stored === "true") setIsDismissed(true)
   }, [])
 
-  // Live-track substep completion
-  useEffect(() => {
-    setCompleted({
-      avatar: !!avatarUrl,
-      name: !!fullName && fullName !== "New Hacker",
-      bio: !!bio,
-      socials: !!socials && Object.values(socials).some(Boolean),
-    })
-  }, [avatarUrl, fullName, bio, socials])
-
-  const completedCount = useMemo(
-    () => Object.values(completed).filter(Boolean).length,
-    [completed]
-  )
+  const completedCount = Object.values(completed).filter(Boolean).length
   const totalCount = subStepConfig.length
   const allComplete = completedCount === totalCount
   const progress = Math.round((completedCount / totalCount) * 100)
@@ -174,12 +165,16 @@ export default function ProfileOnboardingGuide({
       <div className="divide-y divide-border">
         {subStepConfig.map((step) => {
           const isComplete = completed[step.id]
+          // An unfinished step is a link to the place on this page that finishes it.
+          const Row = isComplete ? "div" : "a"
 
           return (
-            <div
+            <Row
               key={step.id}
+              href={isComplete ? undefined : step.href}
               className={cn(
-                "flex items-center gap-3 px-4 md:px-5 py-3 transition-all"
+                "flex items-center gap-3 px-4 md:px-5 py-3 transition-all",
+                !isComplete && "hover:bg-surface-hover"
               )}
             >
               {/* Status icon */}
@@ -228,7 +223,7 @@ export default function ProfileOnboardingGuide({
               {!isComplete && (
                 <ChevronRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
               )}
-            </div>
+            </Row>
           )
         })}
       </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from 'react';
-import Image from 'next/image';
 import { Trophy, Link as LinkIcon, LogOut, Trash2, ShieldCheck, UserPlus } from 'lucide-react';
 import TeamRequestList from '@/components/dashboard/team-request-list';
 import TeamInviteList from '@/components/dashboard/team-invite-list';
@@ -16,6 +15,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
+import { PersonAvatar } from '@/components/ui/person-avatar';
 
 export default function TeamManagement() {
   const [teams, setTeams] = useState<MyTeam[]>([]);
@@ -234,13 +234,7 @@ export default function TeamManagement() {
                 <div key={member.id} className="flex items-center justify-between p-4 rounded-lg bg-surface-hover border border-border hover:bg-background/[0.07] transition-all">
                   <div className="flex items-center gap-4 min-w-0">
                     <div className="relative w-10 h-10 shrink-0 rounded-full overflow-hidden ring-2 ring-white/10">
-                      <Image
-                        src={getAvatarUrl(member.avatar_url, member.full_name)}
-                        alt=""
-                        fill
-                        className="object-cover"
-                        unoptimized={!member.avatar_url}
-                      />
+                      <PersonAvatar src={getAvatarUrl(member.avatar_url, member.full_name)} name={member.full_name} size={40} />
                     </div>
                     <div className="min-w-0">
                       <p className="font-bold text-sm break-words">{member.full_name}</p>

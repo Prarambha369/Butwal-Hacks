@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { ChevronLeft, ChevronRight, Star, Quote } from "lucide-react"
+import { PersonAvatar } from "@/components/ui/person-avatar"
 
 export interface CarouselTestimonial {
   quote: string
@@ -11,10 +12,6 @@ export interface CarouselTestimonial {
   rating: number | null
   vip: boolean
   source: string | null
-}
-
-function initialsOf(name: string) {
-  return name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()
 }
 
 export default function TestimonialCarousel({ items }: { items: CarouselTestimonial[] }) {
@@ -37,19 +34,7 @@ export default function TestimonialCarousel({ items }: { items: CarouselTestimon
         </blockquote>
 
         <div className="flex items-center gap-4">
-          {t.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={t.avatarUrl}
-              alt={t.name}
-              className="h-12 w-12 rounded-full object-cover border border-border"
-              loading="lazy"
-            />
-          ) : (
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-red/20 text-sm font-bold text-primary-red">
-              {initialsOf(t.name)}
-            </div>
-          )}
+          <PersonAvatar src={t.avatarUrl} name={t.name} size={48} className="h-12 w-12 border border-border" initialsClassName="border-0 bg-primary-red/20 text-sm text-primary-red" />
           <div className="text-left">
             <p className="font-bold text-primary">{t.name}</p>
             {t.sub && <p className="text-sm text-secondary">{t.sub}</p>}

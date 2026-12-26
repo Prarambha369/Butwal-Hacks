@@ -548,6 +548,7 @@ export function CloudinaryUpload({
           onConfirm={handleCropConfirm}
           onCancel={handleCropCancel}
           aspectRatio={entityType === "avatar" || entityType === "sponsor_logo" ? 1 : 16 / 9}
+          round={entityType === "avatar"}
         />
       )}
     </div>

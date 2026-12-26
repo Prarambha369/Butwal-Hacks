@@ -4,6 +4,7 @@ import type { Profile, Project } from '@/lib/supabase-types';
 
 import { cloudinaryUrl, getAvatarUrl } from '@/lib/utils';
 import Link from 'next/link';
+import { PersonAvatar } from '@/components/ui/person-avatar';
 
 interface TeamPortfolioProps {
   name: string;
@@ -53,13 +54,7 @@ export default function TeamPortfolio({ name, members, memberCount, projects }: 
                 className="flex items-center gap-4 p-4 rounded-lg bg-surface-hover border border-border hover:bg-surface-hover transition-all group"
               >
                 <div className="relative w-10 h-10 rounded-full overflow-hidden ring-2 ring-white/10 group-hover:ring-bh-red-500/50 transition-all">
-                  <Image 
-                    src={getAvatarUrl(member.avatar_url, member.full_name)}
-                    alt={member.full_name ?? 'Team member'}
-                    fill
-                    className="object-cover"
-                    unoptimized={!member.avatar_url}
-                  />
+                  <PersonAvatar src={getAvatarUrl(member.avatar_url, member.full_name)} name={member.full_name} size={40} />
                 </div>
                 <div>
                   <p className="font-bold text-sm group-hover:text-primary-red transition-colors">{member.full_name}</p>

@@ -4,7 +4,6 @@ export interface ExplorerMember {
   bhId: string
   name: string
   role: "Builder" | "Mentor" | "Organizer" | "Sponsor"
-  avatar: string
   avatarUrl?: string | null
   bio: string
   skills: string[]
@@ -112,13 +111,6 @@ export async function fetchExplorerMembers(
 
   return (profiles as ProfileRow[]).map((p) => {
     const name = p.full_name || "Unnamed";
-    const initials = name
-      .split(" ")
-      .map((n: string) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
-
     const socials = p.socials ?? {};
     const githubRaw = socials.github;
     const websiteRaw = socials.website;
@@ -131,7 +123,6 @@ export async function fetchExplorerMembers(
       bhId: p.bh_id || "",
       name,
       role: toDisplayRole(p.role),
-      avatar: initials,
       avatarUrl: p.avatar_url || null,
       bio: p.bio || "",
       skills: p.skills || [],

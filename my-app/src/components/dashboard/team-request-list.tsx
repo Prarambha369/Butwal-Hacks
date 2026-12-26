@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
 import { Check, X, UserPlus } from 'lucide-react';
 import { getTeamJoinRequests } from '@/lib/actions/my-reads';
 import { getAvatarUrl } from '@/lib/utils';
@@ -9,6 +8,7 @@ import { getAvatarUrl } from '@/lib/utils';
 
 import { RoseSpinner } from '@/components/ui/rose-loader';
 import { toast } from 'sonner';
+import { PersonAvatar } from '@/components/ui/person-avatar';
 
 interface TeamRequestListProps {
   teamId: string;
@@ -91,13 +91,7 @@ export default function TeamRequestList({ teamId, onUpdate }: TeamRequestListPro
           <div key={req.id} className="flex items-center justify-between p-3 rounded-lg bg-background border border-border">
             <div className="flex items-center gap-3">
               <div className="relative w-8 h-8 rounded-full overflow-hidden ring-1 ring-white/10">
-                <Image 
-                  src={getAvatarUrl(req.profiles?.avatar_url, req.profiles?.full_name)}
-                  alt={req.profiles?.full_name || 'Hacker'}
-                  fill
-                  className="object-cover"
-                  unoptimized={!req.profiles?.avatar_url}
-                />
+                <PersonAvatar src={getAvatarUrl(req.profiles?.avatar_url, req.profiles?.full_name)} name={req.profiles?.full_name} size={32} />
               </div>
               <div>
                 <p className="text-sm font-bold">{req.profiles?.full_name}</p>

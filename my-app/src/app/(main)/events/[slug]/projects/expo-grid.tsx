@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Search, Filter, Code2, Github, ExternalLink, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 
 export interface ExpoProject {
   id: string;
@@ -192,13 +193,7 @@ function ProjectCard({ project }: { project: ExpoProject }) {
         <div className="flex items-center justify-between pt-4 border-t border-border">
           <div className="flex items-center gap-2">
             <div className="relative w-7 h-7 rounded-full overflow-hidden bg-surface-hover">
-              {p?.avatar_url ? (
-                <Image src={p.avatar_url} alt={p.full_name || ""} fill className="object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-[10px] font-bold text-muted-foreground">
-                  {(p?.full_name || "?")[0]}
-                </div>
-              )}
+              <PersonAvatar src={p?.avatar_url} name={p?.full_name} size={28} className="text-[10px]" />
             </div>
             <span className="text-xs font-medium text-muted-foreground">{p?.full_name || "Unknown"}</span>
           </div>

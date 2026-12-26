@@ -97,6 +97,30 @@ export function subjectToUserId(subject: string): string {
 }
 
 /**
+ * A provider-side user id as text, or "" when there is none we can trust.
+ *
+ * The Management API returns some ids (GitHub's) as JSON numbers, although
+ * every route and comparison here works on text. A number too large to be
+ * exact would name a different account, so it counts as unknown.
+ */
+export function identityId(value: unknown): string {
+  if (typeof value === "string") return value.trim();
+  return Number.isSafeInteger(value) ? String(value) : "";
+}
+
+/**
+ * Reads the saved `profiles.linked_accounts` list. Saved entries can hold a
+ * numeric `user_id` or none at all, and the column itself can hold `{}`. An
+ * entry whose id is unknown gets `user_id: ""`: it can be shown, not disconnected.
+ */
+export function readLinkedAccounts(value: unknown): LinkedAccount[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((entry) => typeof entry?.provider === "string" && entry.provider)
+    .map((entry) => ({ ...entry, user_id: identityId(entry.user_id) }));
+}
+
+/**
  * Convert Auth0 identities to the `LinkedAccount` shape stored in
  * `profiles.linked_accounts`, excluding the primary identity.
  */

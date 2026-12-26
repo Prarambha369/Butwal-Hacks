@@ -1,13 +1,12 @@
 import Link from "next/link";
-import Image from "next/image";
 import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from "@/utils/supabase";
-import { getAvatarUrl } from "@/lib/utils";
 import { Plus, ChevronRight, UserPlus, CalendarDays, Camera } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buildPageMetadata } from "@/lib/seo"
+import { PersonAvatar } from "@/components/ui/person-avatar"
 
 
 export const metadata = buildPageMetadata({title: "Teams", description: "The teams behind Butwal Hacks events. See who built what, with whom.", path: "/teams", keywords: []});
@@ -216,13 +215,7 @@ export default async function TeamsPage() {
                         <div className="flex -space-x-2">
                           {team.members.slice(0, 5).map((m, i) => (
                             <span key={i} className="relative h-7 w-7 rounded-full overflow-hidden border-2 border-surface bg-surface-hover">
-                              {m.avatar_url ? (
-                                <Image src={getAvatarUrl(m.avatar_url, m.full_name)} alt={m.full_name ?? "Member"} fill className="object-cover" sizes="28px" />
-                              ) : (
-                                <span className="flex h-full w-full items-center justify-center text-[10px] font-bold text-muted-foreground">
-                                  {(m.full_name ?? "?").charAt(0).toUpperCase()}
-                                </span>
-                              )}
+                              <PersonAvatar src={m.avatar_url} name={m.full_name} size={28} alt={m.full_name ?? "Member"} className="text-[10px]" />
                             </span>
                           ))}
                         </div>

@@ -7,6 +7,7 @@ import { logger } from '@/lib/logger';
 import { cloudinaryUrl, getAvatarUrl } from '@/lib/utils';
 import { HackerProfile } from '@/lib/supabase-types';
 import AvatarPreviewModal from '@/components/dashboard/hacker/avatar-preview-modal';
+import { PersonAvatar } from '@/components/ui/person-avatar';
 
 interface IdentityCardProps {
   profile: HackerProfile;
@@ -72,14 +73,7 @@ export default function IdentityCard({ profile }: IdentityCardProps) {
                 ${isOrganizer || hasGoldBorder ? 'bg-primary-red ring-4 ring-primary-red/20 shadow-[0_0_20px_rgba(254,0,0,0.2)]' : 'bg-background/20 ring-4 ring-glass'}
               `}>
                 <div className="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-4 border-background shadow-inner bg-background transition-transform group-hover:scale-105">
-                  <Image 
-                    src={getAvatarUrl(profile.avatar, profile.name)}
-                    alt={profile.name} 
-                    width={160} 
-                    height={160} 
-                    className="w-full h-full object-cover"
-                    unoptimized={!profile.avatar}
-                  />
+                  <PersonAvatar src={getAvatarUrl(profile.avatar, profile.name)} name={profile.name} alt={profile.name} size={160} initialsClassName="text-4xl" />
                 </div>
               </div>
             </button>

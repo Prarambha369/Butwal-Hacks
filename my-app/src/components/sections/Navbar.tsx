@@ -4,7 +4,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Menu, X, LogIn, LogOut, Search, LayoutDashboard, Settings, ChevronDown } from 'lucide-react';
-import { useAuthUser } from '@/components/auth-user-provider';
+import { memberIdentity, useAuthUser } from '@/components/auth-user-provider';
+import { PersonAvatar } from '@/components/ui/person-avatar';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/components/language-provider';
 import { t } from '@/lib/i18n';
@@ -57,7 +58,6 @@ const navLinks = [
 function UserMenu({ name, email, picture, locale }: { name?: string; email?: string; picture?: string; locale: Locale }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const initial = (name || email || "?").charAt(0).toUpperCase();
 
   useEffect(() => {
     if (!open) return;
@@ -83,26 +83,14 @@ function UserMenu({ name, email, picture, locale }: { name?: string; email?: str
         aria-label="Account menu"
         aria-expanded={open}
       >
-        {picture ? (
-          <Image src={picture} alt={name || "Profile"} width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
-        ) : (
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-bh-red-action text-sm font-bold text-white">
-            {initial}
-          </span>
-        )}
+        <PersonAvatar src={picture} name={name || email} size={32} className="h-8 w-8" initialsClassName="bg-bh-red-action text-white" />
         <ChevronDown className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform", open && "rotate-180")} />
       </button>
 
       {open && (
         <div className="absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-xl border border-border bg-surface shadow-lg">
           <div className="flex items-center gap-3 border-b border-border px-4 py-3">
-            {picture ? (
-              <Image src={picture} alt="" width={36} height={36} className="h-9 w-9 rounded-full object-cover" />
-            ) : (
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-bh-red-action text-sm font-bold text-white">
-                {initial}
-              </span>
-            )}
+            <PersonAvatar src={picture} name={name || email} size={36} className="h-9 w-9 shrink-0" initialsClassName="bg-bh-red-action text-sm text-white" />
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-primary">{name || "Hacker"}</p>
               {email && <p className="truncate text-xs text-muted-foreground">{email}</p>}
@@ -148,6 +136,7 @@ export default function Navbar() {
   // reason to hide the buttons (see the auth slot below).
   const { user } = useAuthUser();
   const isSignedIn = !!user;
+  const { name, picture } = user ? memberIdentity(user) : {};
   const { locale } = useLanguage();
 
   useEffect(() => {
@@ -249,9 +238,9 @@ export default function Navbar() {
               {isSignedIn && (
                 <div className="col-start-1 row-start-1 flex items-center">
                   <UserMenu
-                    name={user?.name}
+                    name={name}
                     email={user?.email}
-                    picture={user?.picture}
+                    picture={picture}
                     locale={locale}
                   />
                 </div>
@@ -314,15 +303,9 @@ export default function Navbar() {
           {isSignedIn ? (
             <>
               <div className="flex items-center gap-3 px-4 py-3">
-                {user?.picture ? (
-                  <Image src={user.picture} alt={user?.name || "Profile"} width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
-                ) : (
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-bh-red-action text-base font-bold text-white">
-                    {(user?.name || user?.email || "?").charAt(0).toUpperCase()}
-                  </span>
-                )}
+                <PersonAvatar src={picture} name={name || user?.email} size={40} className="h-10 w-10 shrink-0" initialsClassName="bg-bh-red-action text-base text-white" />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-primary">{user?.name || "Hacker"}</p>
+                  <p className="truncate text-sm font-bold text-primary">{name || "Hacker"}</p>
                   {user?.email && <p className="truncate text-xs text-muted-foreground">{user.email}</p>}
                 </div>
               </div>

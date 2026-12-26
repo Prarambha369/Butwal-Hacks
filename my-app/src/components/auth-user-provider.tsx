@@ -1,13 +1,22 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import type { User } from "@auth0/nextjs-auth0/types";
 import { APP_CREDENTIALS, appUrl } from "@/lib/app-origin";
 import { SIGNED_IN_HINT } from "@/lib/cookie-domain";
 
-type AuthUser = { user: User | null | undefined; isLoading: boolean };
+type MemberProfile = { full_name?: string | null; avatar_url?: string | null };
 
-const AuthUserContext = createContext<AuthUser>({ user: undefined, isLoading: true });
+/** The signed-in user, with the profile name and photo that lib/auth0.ts adds. */
+export type SessionUser = User & { member?: MemberProfile };
+
+type AuthState = { user: SessionUser | null | undefined; isLoading: boolean };
+type AuthUser = AuthState & {
+  /** Shows a name or photo that was just saved, without asking the server again. */
+  setMemberProfile: (changes: MemberProfile) => void;
+};
+
+const AuthUserContext = createContext<AuthUser>({ user: undefined, isLoading: true, setMemberProfile: () => {} });
 
 /** Same route the Auth0 SDK's `useUser` reads. */
 const PROFILE_ROUTE = process.env.NEXT_PUBLIC_PROFILE_ROUTE || "/auth/profile";
@@ -22,7 +31,7 @@ export const PROFILE_RETRY_DELAYS_MS = [2000, 4000];
  */
 export const PROFILE_TIMEOUT_MS = 3000;
 
-type Probe = { kind: "user"; user: User } | { kind: "signed-out" } | { kind: "failed" };
+type Probe = { kind: "user"; user: SessionUser } | { kind: "signed-out" } | { kind: "failed" };
 
 /**
  * On butwalhacks.com hosts the app sets SIGNED_IN_HINT next to the session, so
@@ -46,7 +55,7 @@ async function probeProfile(): Promise<Probe> {
     // 401 (and 204 on newer SDKs) is the route's answer for "no session".
     if (res.status === 401 || res.status === 204) return { kind: "signed-out" };
     if (!res.ok) return { kind: "failed" };
-    return { kind: "user", user: (await res.json()) as User };
+    return { kind: "user", user: (await res.json()) as SessionUser };
   } catch {
     // Network error, timeout, or a body that is not JSON: we do not know yet.
     return { kind: "failed" };
@@ -75,7 +84,7 @@ async function probeProfile(): Promise<Probe> {
  * UI in. Signing in or out reloads the page.
  */
 export function AuthUserProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AuthUser>({ user: undefined, isLoading: true });
+  const [state, setState] = useState<AuthState>({ user: undefined, isLoading: true });
 
   useEffect(() => {
     let cancelled = false;
@@ -97,9 +106,33 @@ export function AuthUserProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return <AuthUserContext.Provider value={state}>{children}</AuthUserContext.Provider>;
+  const setMemberProfile = useCallback((changes: MemberProfile) => {
+    setState((prev) => (prev.user ? { ...prev, user: { ...prev.user, member: { ...prev.user.member, ...changes } } } : prev));
+  }, []);
+
+  return <AuthUserContext.Provider value={{ ...state, setMemberProfile }}>{children}</AuthUserContext.Provider>;
 }
 
 export function useAuthUser(): AuthUser {
   return useContext(AuthUserContext);
+}
+
+/** The name and photo to show for the signed-in person: their profile first, then the sign-in provider. */
+export function memberIdentity(user: SessionUser): { name: string | undefined; picture: string | undefined } {
+  return {
+    name: user.member?.full_name || user.name,
+    picture: user.member?.avatar_url || withoutLetterPicture(user.picture),
+  };
+}
+
+/**
+ * Auth0's default picture is a Gravatar address that redirects to a drawing of
+ * two letters, on a host our content security policy blocks. Asking Gravatar
+ * for a 404 instead keeps a real Gravatar and otherwise lets our own initials show.
+ */
+function withoutLetterPicture(picture: string | undefined): string | undefined {
+  if (!picture?.startsWith("https://s.gravatar.com/")) return picture;
+  const url = new URL(picture);
+  url.searchParams.set("d", "404");
+  return url.toString();
 }

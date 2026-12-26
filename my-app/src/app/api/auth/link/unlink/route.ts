@@ -11,7 +11,7 @@ import {
   identitySubject,
 } from "@/lib/auth0-management";
 import { withRateLimit } from "@/lib/rate-limiter";
-import type { LinkedAccount } from "@/lib/auth0-providers";
+import { identityId, readLinkedAccounts } from "@/lib/auth0-providers";
 
 /**
  * POST /api/auth/link/unlink
@@ -36,16 +36,14 @@ export const POST = withRateLimit(async (request: Request) => {
       return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
     }
 
-    const { provider, user_id: identityUserId } = (body ?? {}) as {
-      provider?: unknown;
-      user_id?: unknown;
-    };
+    const { provider, user_id } = (body ?? {}) as { provider?: unknown; user_id?: unknown };
+    const identityUserId = identityId(user_id);
 
-    if (typeof provider !== "string" || !provider) {
-      return NextResponse.json({ error: "provider is required" }, { status: 400 });
-    }
-    if (typeof identityUserId !== "string" || !identityUserId) {
-      return NextResponse.json({ error: "user_id is required" }, { status: 400 });
+    if (typeof provider !== "string" || !provider || !identityUserId) {
+      return NextResponse.json(
+        { error: "We could not tell which account to disconnect. Reload the page and try again." },
+        { status: 400 }
+      );
     }
 
     // Never let a caller unlink the identity they actually sign in with. The
@@ -69,8 +67,7 @@ export const POST = withRateLimit(async (request: Request) => {
       .eq("auth0_user_id", userId)
       .maybeSingle();
 
-    const linkedAccounts: LinkedAccount[] =
-      (profile?.linked_accounts as LinkedAccount[]) ?? [];
+    const linkedAccounts = readLinkedAccounts(profile?.linked_accounts);
 
     // ── Last-identity guard ────────────────────────────────────────
     // The previous guard compared `linkedAccounts.length <= 1` against the
