@@ -3,7 +3,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
+import { readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { DashboardShell } from "@/components/dashboard/shell/dashboard-shell";
+import { hackerNav, maintainerNav, organizerNav } from "@/lib/dashboard-nav";
+import { SITE_URL } from "@/lib/constants";
 
 /**
  * The dashboard shell's mobile drawer.
@@ -99,6 +103,45 @@ describe("DashboardShell chrome", () => {
     expect(menuRow).toHaveTextContent("BH-1234");
     expect(menuRow).toHaveClass("md:hidden");
     expect(within(screen.getByRole("complementary")).getByText("BH-1234")).toBeInTheDocument();
+  });
+});
+
+describe("side menu links", () => {
+  // Every address with its own page.tsx, without the (group) folders. The
+  // dashboard's catch-all keeps its [...missing] name here, so it matches nothing.
+  const pages = new Set(
+    readdirSync(join(process.cwd(), "src/app"), { recursive: true, encoding: "utf8" })
+      .filter((file) => file.endsWith("/page.tsx"))
+      .map((file) => `/${dirname(file).split("/").filter((part) => !part.startsWith("(")).join("/")}`),
+  );
+
+  it.each([
+    ["hacker", hackerNav],
+    ["organizer", organizerNav],
+    ["maintainer", maintainerNav],
+  ] as const)("every link in the %s menu has a page", (role, nav) => {
+    render(
+      <DashboardShell
+        choices={{ open: ["hacker"], organizerRequest: "available" }}
+        role={role}
+        slugId="BH-1234"
+        links={nav}
+        onboardingProfile={role === "hacker" ? { full_name: null, bio: null, socials: null } : undefined}
+      >
+        <p>page content</p>
+      </DashboardShell>,
+    );
+    const menuLinks = screen.getAllByRole<HTMLAnchorElement>("link");
+    expect(menuLinks.length).toBeGreaterThan(nav.length);
+    const dead = menuLinks
+      .map((link) => new URL(link.getAttribute("href")!, SITE_URL).pathname)
+      .filter((path) => !pages.has(path));
+    expect(dead).toEqual([]);
+
+    const help = screen.getByRole("link", { name: /Help & Docs/ });
+    expect(help).toHaveAttribute("href", `${SITE_URL}/learn`);
+    expect(help).toHaveAttribute("target", "_blank");
+    expect(help).toHaveAttribute("rel", "noopener");
   });
 });
 
