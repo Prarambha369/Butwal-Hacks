@@ -169,13 +169,9 @@ export function BlogContent({ posts: initialPosts }: { posts?: BlogPost[] } = {}
 
       {/* Main Content */}
       <div className="min-w-0">
-        {/* Header */}
-        <div>
-          <h1 className="text-5xl font-black tracking-tight text-primary sm:text-6xl">Blog</h1>
-          <p className="mt-5 max-w-3xl text-lg sm:text-xl text-muted-foreground leading-relaxed">
-            Project breakdowns, community stories, and updates from Butwal Hacks.
-          </p>
-        </div>
+        <p className="max-w-3xl text-lg sm:text-xl text-muted-foreground leading-relaxed">
+          Project breakdowns, community stories, and updates from Butwal Hacks.
+        </p>
 
         {/* Search Bar */}
         <div className="mt-10 relative">

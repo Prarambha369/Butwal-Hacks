@@ -20,7 +20,7 @@ export const metadata: Metadata = buildPageMetadata({
 export default function GovernancePage() {
   return (
     <main className="min-h-dvh bg-background text-primary">
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:py-16">
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:py-16">
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Governance" }]} />
         <div className="mt-8">
           <ComingSoon
@@ -34,9 +34,18 @@ export default function GovernancePage() {
             ]}
             status="No board, officer list, or charter is in force on this page."
             mascot="reading"
-            primary={{ label: "Financial transparency", href: "/transparency" }}
-            secondary={{ label: "Privacy policy", href: "/policies/privacy" }}
           />
+          <div className="mx-auto mt-8 flex max-w-3xl flex-wrap items-center gap-2">
+            <Link href="/policies" prefetch={false} className="bh-btn-primary text-sm">
+              All policies
+            </Link>
+            <Link href="/transparency" prefetch={false} className="bh-btn-secondary text-sm">
+              Financial transparency
+            </Link>
+            <Link href="/contact" prefetch={false} className="bh-btn-ghost text-sm">
+              Contact us
+            </Link>
+          </div>
         </div>
 
         <p className="mx-auto mt-10 max-w-3xl text-sm leading-relaxed text-muted-foreground">

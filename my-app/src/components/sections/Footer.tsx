@@ -8,7 +8,8 @@ import { useLanguage } from '@/components/language-provider';
 import { ReportProblemLink } from '@/components/report-problem';
 import { t } from '@/lib/i18n';
 
-// Five groups, each link listed once. App paths (portal, transparency) are
+// Five groups, each link listed once. scripts/build-static.mjs sets
+// NEXT_PUBLIC_BLOG_EMPTY while no post is published; the app always shows Blog. App paths (portal, transparency) are
 // left out while the app is under maintenance: on www they only show the
 // maintenance page. Legal names match the page titles and the sitemap.
 const sitemapGroups = [
@@ -39,7 +40,7 @@ const sitemapGroups = [
     links: [
       { nameKey: 'footer.learn', href: '/learn' },
       { nameKey: 'footer.first_hackathon_guide', href: '/guides/how-to-join-a-hackathon-in-nepal' },
-      { nameKey: 'footer.blog', href: '/blog' },
+      ...(process.env.NEXT_PUBLIC_BLOG_EMPTY ? [] : [{ nameKey: 'footer.blog', href: '/blog' }]),
       { nameKey: 'footer.sitemap', href: '/sitemap' },
     ],
   },

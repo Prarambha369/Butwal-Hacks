@@ -7,10 +7,10 @@ import Link from "next/link"
 import { SPONSOR_EMAIL } from "@/lib/constants"
 
 const TOPICS = [
-  { value: "general", label: "General question", hint: "What do you want to ask or tell us? Anything is fine." },
-  { value: "volunteer", label: "Volunteering", hint: "Tell us your skills and how much time you can give." },
-  { value: "sponsor", label: "Sponsorship", hint: "Tell us about your organization and what you want to support." },
-  { value: "press", label: "Press", hint: "Outlet, deadline, and what you need from us." },
+  { value: "general", label: "General question", help: "Anything about Butwal Hacks, our events or this site. Ask what you want to ask; there is no wrong question." },
+  { value: "volunteer", label: "Volunteering", help: "Give your time and skills to a student-run nonprofit. Tell us what you are good at and how much time you can give." },
+  { value: "sponsor", label: "Sponsorship", help: "Back a free hackathon for students in Lumbini. Tell us about your organization and what you want to support." },
+  { value: "press", label: "Press", help: "Writing about student tech in Nepal? Include your outlet, your deadline and what you need from us." },
 ] as const;
 
 /**
@@ -123,12 +123,14 @@ export function EnhancedContactForm() {
           name="topic"
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
-          className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-foreground focus:outline-none focus:ring-2 focus:ring-primary-red"
+          aria-describedby="topic-help"
+          className="min-h-[44px] w-full rounded-lg border border-border bg-background px-4 py-2.5 text-foreground focus:outline-none focus:ring-2 focus:ring-primary-red"
         >
           {TOPICS.map((t) => (
             <option key={t.value} value={t.value}>{t.label}</option>
           ))}
         </select>
+        <p id="topic-help" className="mt-2 text-sm text-secondary">{active.help}</p>
         {topic === "sponsor" && (
           <p className="mt-2 text-sm text-secondary">
             Sponsors usually start at the <Link href="/support" className="font-semibold text-primary underline underline-offset-4 hover:text-primary-red">sponsor page</Link>. For the CyberUtsav 3.0 Lumbini proposal, send this form or email {SPONSOR_EMAIL}.
@@ -203,7 +205,7 @@ export function EnhancedContactForm() {
           required
           rows={5}
           className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary-red"
-          placeholder={active.hint}
+          placeholder="Your message"
         />
       </div>
       </fieldset>
@@ -213,7 +215,7 @@ export function EnhancedContactForm() {
       <button
         type="submit"
         disabled={sending}
-        className="rounded-full bg-deep-red px-8 py-3 font-semibold text-white transition-colors hover:bg-dark-red disabled:cursor-not-allowed disabled:opacity-60"
+        className="bh-btn-primary disabled:cursor-not-allowed disabled:opacity-60"
       >
         {sending ? "Sending…" : "Send Message"}
       </button>

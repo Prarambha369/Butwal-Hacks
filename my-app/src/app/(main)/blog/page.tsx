@@ -3,11 +3,10 @@ export const revalidate = 3600;
 
 import type { Metadata } from "next"
 import Link from "next/link"
-import { PenLine } from "lucide-react"
 import { BlogContent } from "@/components/blog/blog-content"
-import { EmptyState } from "@/components/ui/empty-state"
 import { getPublishedPosts } from "@/lib/public-reads/blog"
 import { buildPageMetadata } from "@/lib/seo"
+import { cn } from "@/lib/utils"
 
 const DESCRIPTION = "Stories from Butwal Hacks: events, student builds, and learning to code in Nepal."
 
@@ -31,35 +30,29 @@ export default async function BlogPage() {
   const posts = await getPublishedPosts();
   return (
     <main className="min-h-dvh bg-background text-primary">
-
-      <section className="px-4 py-10">
-        <div className="mx-auto mb-8 flex max-w-6xl flex-wrap items-center justify-between gap-3">
-          <Link
-            href="/dashboard/blog"
-            prefetch={false}
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-xs font-bold text-primary transition-colors hover:border-primary-red/40"
-          >
-            <PenLine className="h-3.5 w-3.5 text-primary-red" aria-hidden="true" />
-            Write a post
-          </Link>
-        </div>
-        {posts.length > 0 ? (
-          <BlogContent posts={posts} />
-        ) : (
-          <div className="mx-auto max-w-3xl">
-            <h1 className="mb-8 text-5xl font-black tracking-tight text-primary sm:text-6xl">Blog</h1>
-            <EmptyState
-              title="No posts yet"
-              description="Write-ups from our events and from members will appear here once they are published."
-              actions={[
-                { label: "See past events", href: "/events", variant: "primary" },
-                { label: "Write a post", href: "/dashboard/blog", variant: "secondary" },
-              ]}
-            />
+      <section className="px-4 py-8 sm:py-16">
+        <div className={cn("mx-auto", posts.length > 0 ? "max-w-7xl" : "max-w-4xl")}>
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-4xl sm:text-5xl font-bold font-heading tracking-tight text-primary">Blog</h1>
+            <Link href="/dashboard/blog" prefetch={false} className="bh-btn-secondary text-sm">
+              Write a post
+            </Link>
           </div>
-        )}
+          {posts.length > 0 ? (
+            <BlogContent posts={posts} />
+          ) : (
+            <div className="bh-card p-8 sm:p-12">
+              <h2 className="text-lg font-bold text-primary">No posts yet</h2>
+              <p className="mt-2 text-secondary">
+                Write-ups from our events and from members will appear here once they are published.
+              </p>
+              <Link href="/events#past-heading" prefetch={false} className="bh-btn-primary mt-5 text-sm">
+                See past events
+              </Link>
+            </div>
+          )}
+        </div>
       </section>
-
     </main>
   )
 }
