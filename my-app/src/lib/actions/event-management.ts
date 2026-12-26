@@ -22,12 +22,12 @@ async function eventToManage(eventId: string) {
   if (!session?.user) return null;
   const db = createServiceClient();
   const [{ data: profile }, { data: event }] = await Promise.all([
-    db.from("profiles").select("id, role, full_name").eq("auth0_user_id", session.user.sub).maybeSingle(),
-    db.from("events").select("id, organizer_id, title, slug, start_date, location, is_published").eq("id", eventId).maybeSingle(),
+    db.from("profiles").select("id, role").eq("auth0_user_id", session.user.sub).maybeSingle(),
+    db.from("events").select("id, organizer_id, title, slug, start_date, is_published").eq("id", eventId).maybeSingle(),
   ]);
   if (!profile || !event) return null;
   if (!canManageEvent(accessSubjectFor(session.user, profile), event.organizer_id === profile.id)) return null;
-  return { db, event, callerName: profile.full_name as string | null };
+  return { db, event };
 }
 
 /** The organizer's screens and the cached public pages. */
@@ -69,7 +69,7 @@ export async function updateEvent(eventId: string, input: z.input<typeof details
 export async function setEventPublished(eventId: string, published: boolean): Promise<Result> {
   const managed = await eventToManage(eventId);
   if (!managed) return REFUSED;
-  const { db, event, callerName } = managed;
+  const { db, event } = managed;
   const publish = published === true;
   // Counted before it opens, so a quick first registration cannot hide it from Discord.
   // Someone registered already means it was public before, and Discord has heard.
@@ -89,9 +89,7 @@ export async function setEventPublished(eventId: string, published: boolean): Pr
     void notifyEventCreated({
       title: event.title,
       startDate: event.start_date,
-      location: event.location,
       eventUrl: `${SITE_URL}/events`,
-      organizerName: callerName || "Butwal Hacks",
     });
   }
   refreshEventPages(event);

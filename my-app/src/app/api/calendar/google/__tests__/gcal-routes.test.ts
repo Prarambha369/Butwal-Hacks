@@ -402,3 +402,14 @@ describe("GET /api/calendar/google/cron", () => {
     expect(res.status).toBe(503);
   });
 });
+
+// ── The profile page leaves the connect button out until both Google values exist ──
+
+describe("isGoogleCalendarConfigured", () => {
+  it("needs both Google values", async () => {
+    const { isGoogleCalendarConfigured } = await import("@/lib/google-calendar/config");
+    expect(isGoogleCalendarConfigured()).toBe(true);
+    vi.stubEnv("GOOGLE_CLIENT_SECRET", "");
+    expect(isGoogleCalendarConfigured()).toBe(false);
+  });
+});
