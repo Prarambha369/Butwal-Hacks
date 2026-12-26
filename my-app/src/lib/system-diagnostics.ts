@@ -25,7 +25,8 @@ import {
 } from "@/lib/health-checks";
 import { SITE_URL } from "@/lib/constants";
 
-export type DiagnosticStatus = "pass" | "warn" | "fail";
+/** "off" is an optional service that is not set up: neither healthy nor a problem. */
+export type DiagnosticStatus = "pass" | "warn" | "fail" | "off";
 
 export interface DiagnosticResult {
   group: "Services" | "Configuration" | "Data";
@@ -83,23 +84,41 @@ export const REQUIRED_ENV_VARS = [
  ] as const;
 
 /**
- * Optional integrations. Absent is not a fault — a maintainer needs to see
- * which capabilities are actually live in this environment, because "the
- * Discord integration is not posting" and "it was never configured" look
- * identical from outside.
+ * Optional services. Not set up is not a fault, so it reads "Off" with one
+ * sentence on what does not happen, and never counts as a warning.
  */
-const OPTIONAL_ENV: readonly { key: string; label: string }[] = [
-  { key: "SENTRY_DSN", label: "Error monitoring (Sentry)" },
-  { key: "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN", label: "Analytics (PostHog)" },
-  { key: "SLACK_WEBHOOK_URL", label: "Slack notifications" },
-  { key: "DISCORD_WEBHOOK_URL", label: "Discord notifications" },
-  { key: "OC_WEBHOOK_SECRET", label: "Open Collective webhook" },
-  { key: "VERCEL_DEPLOY_HOOK_URL", label: "Deploy hook" },
-  { key: "CRON_SECRET", label: "Cron authorisation" },
-  { key: "GOOGLE_CLIENT_ID", label: "Google sign-in" },
-  { key: "GOOGLE_CLIENT_SECRET", label: "Google sign-in (secret)" },
-  { key: "CALENDAR_BASE_URL", label: "Calendar sync" },
+const OPTIONAL_ENV: readonly { key: string; label: string; off: string }[] = [
+  { key: "SENTRY_DSN", label: "Error monitoring (Sentry)", off: "Errors are not sent to Sentry." },
+  {
+    key: "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN",
+    label: "Analytics (PostHog)",
+    off: "No visitor statistics are collected.",
+  },
+  {
+    key: "DISCORD_WEBHOOK_URL",
+    label: "Discord notifications",
+    off: "New events and trust markers are not announced on Discord. The contact form and problem reports are separate.",
+  },
 ];
+
+/** Members connect their own Google Calendar. Signing in goes through Auth0 and needs none of these. */
+const GOOGLE_CALENDAR_ENV = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "CRON_SECRET"] as const;
+
+function checkGoogleCalendar(): DiagnosticResult {
+  const missing = GOOGLE_CALENDAR_ENV.filter((k) => !process.env[k]);
+  const off = missing.length === GOOGLE_CALENDAR_ENV.length;
+  return {
+    group: "Configuration",
+    label: "Google Calendar connection",
+    status: off ? "off" : missing.length > 0 ? "warn" : "pass",
+    detail: off
+      ? "Members cannot connect their Google Calendar."
+      : missing.length > 0
+        ? `Partly set up. Missing: ${missing.join(", ")}`
+        : "Configured",
+    latency_ms: null,
+  };
+}
 
 async function checkResend(): Promise<DiagnosticResult> {
   const start = performance.now();
@@ -195,7 +214,7 @@ function checkConfiguration(): DiagnosticResult[] {
     },
   ];
 
-  for (const { key, label } of OPTIONAL_ENV) {
+  for (const { key, label, off } of OPTIONAL_ENV) {
     const set = Boolean(process.env[key]);
     // Only ever reports whether the variable is present, never its value --
     // this renders in a maintainer page, and the point is to confirm wiring
@@ -203,11 +222,12 @@ function checkConfiguration(): DiagnosticResult[] {
     out.push({
       group: "Configuration",
       label,
-      status: set ? "pass" : "warn",
-      detail: set ? "Configured" : "Not configured",
+      status: set ? "pass" : "off",
+      detail: set ? "Configured" : off,
       latency_ms: null,
     });
   }
+  out.push(checkGoogleCalendar());
   return out;
 }
 
@@ -243,8 +263,13 @@ async function checkData(): Promise<DiagnosticResult[]> {
         });
         return;
       }
-      // Zero rows in a core table is not an outage, but it is worth stating:
-      // it is indistinguishable from a broken query at a glance.
+      // Members add projects themselves, so none yet is normal.
+      if (table === "projects" && count === 0) {
+        out.push({ group: "Data", label: `Table: ${table}`, status: "pass", detail: "No projects added yet", latency_ms: null });
+        return;
+      }
+      // Zero rows in another core table is not an outage, but it is worth
+      // stating: it is indistinguishable from a broken query at a glance.
       out.push({
         group: "Data",
         label: `Table: ${table}`,
@@ -279,6 +304,14 @@ async function checkData(): Promise<DiagnosticResult[]> {
     });
   }
   return out;
+}
+
+/** The line at the top of the page. Counts only what needs action, so a healthy system reads as healthy. */
+export function summarise(results: Pick<DiagnosticResult, "status">[]): string {
+  const failing = results.filter((r) => r.status === "fail").length;
+  const warning = results.filter((r) => r.status === "warn").length;
+  const parts = [failing > 0 && `${failing} failing`, warning > 0 && `${warning} to check`].filter(Boolean);
+  return parts.length > 0 ? `Needs action: ${parts.join(", ")}.` : "All systems working. Nothing needs action.";
 }
 
 /**

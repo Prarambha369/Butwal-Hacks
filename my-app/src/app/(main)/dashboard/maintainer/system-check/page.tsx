@@ -3,13 +3,13 @@ import { redirect } from "next/navigation";
 import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from "@/utils/supabase";
 import { roleRedirect } from "@/lib/role-gate";
-import { runDiagnostics, type DiagnosticResult } from "@/lib/system-diagnostics";
+import { runDiagnostics, summarise, type DiagnosticResult } from "@/lib/system-diagnostics";
 import {
   PageHeader,
   SectionCard,
 } from "@/components/dashboard/shell/page-header";
 import { cn } from "@/lib/utils";
-import { AlertTriangle, CheckCircle2, XCircle, RefreshCw } from "lucide-react";
+import { AlertTriangle, CheckCircle2, MinusCircle, XCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
@@ -46,6 +46,11 @@ const STATUS_STYLE: Record<
     icon: XCircle,
     className: "text-primary-red",
     word: "Failing",
+  },
+  off: {
+    icon: MinusCircle,
+    className: "text-muted-foreground",
+    word: "Off",
   },
 };
 
@@ -99,11 +104,7 @@ export default async function SystemCheckPage() {
         )}
       >
         <p className="text-sm font-semibold text-primary">
-          {failing.length > 0
-            ? `${failing.length} of ${results.length} check${results.length === 1 ? "" : "s"} failing`
-            : warning.length > 0
-              ? `All systems responding, ${warning.length} worth a look`
-              : `All ${results.length} checks passing`}
+          {summarise(results)}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
           Checks run live on every load. Nothing here is cached, so a stale
@@ -115,12 +116,13 @@ export default async function SystemCheckPage() {
         {GROUPS.map((group) => {
           const rows = results.filter((r) => r.group === group);
           if (rows.length === 0) return null;
+          const off = rows.filter((r) => r.status === "off").length;
 
           return (
             <SectionCard
               key={group}
               title={group}
-              description={`${rows.filter((r) => r.status === "pass").length} of ${rows.length} healthy`}
+              description={`${rows.filter((r) => r.status === "pass").length} of ${rows.length - off} healthy${off > 0 ? `, ${off} off` : ""}`}
             >
               {/* A table, not cards: this is reference data a maintainer
                   scans column-wise looking for the single failing row, and

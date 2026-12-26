@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
 
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { readFileSync, globSync } from "node:fs";
 import { resolve } from "node:path";
 import {
+  runDiagnostics,
+  summarise,
   toDiagnosticStatus,
   REQUIRED_ENV_VARS,
 } from "@/lib/system-diagnostics";
@@ -101,8 +103,6 @@ describe("required environment contract", () => {
       "SENTRY_DSN",
       "SLACK_WEBHOOK_URL",
       "DISCORD_WEBHOOK_URL",
-      "OC_WEBHOOK_SECRET",
-      "VERCEL_DEPLOY_HOOK_URL",
       "CRON_SECRET",
     ]) {
       expect(REQUIRED_ENV_VARS).not.toContain(key);
@@ -131,7 +131,6 @@ describe("required environment contract", () => {
 
 describe("runDiagnostics", () => {
   it("returns grouped rows and never passes a down service", async () => {
-    const { runDiagnostics } = await import("@/lib/system-diagnostics");
     const rows = await runDiagnostics();
     const groups = [...new Set(rows.map((r) => r.group))];
     expect(groups).toContain("Services");
@@ -144,7 +143,7 @@ describe("runDiagnostics", () => {
 
     // every row must be renderable: label + a status the page can style
     for (const r of rows) expect(r.label.length).toBeGreaterThan(0);
-    for (const r of rows) expect(["pass","warn","fail"]).toContain(r.status);
+    for (const r of rows) expect(["pass", "warn", "fail", "off"]).toContain(r.status);
 
     // zero rows in a core table is a warning, not a pass and not a fail
     const events = rows.find((r) => r.label === "Table: events");
@@ -152,4 +151,63 @@ describe("runDiagnostics", () => {
     const profiles = rows.find((r) => r.label === "Table: profiles");
     expect(profiles?.status).toBe("pass");
   }, 20000);
+});
+
+describe("optional services", () => {
+  const row = async (label: string) => (await runDiagnostics()).find((r) => r.label === label);
+  const setAll = (value: string, ...keys: string[]) => keys.forEach((k) => vi.stubEnv(k, value));
+  const GOOGLE = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "CRON_SECRET"];
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("reads Off, not a warning, when a service is not set up", async () => {
+    setAll("", "SENTRY_DSN", "DISCORD_WEBHOOK_URL");
+    expect(await row("Error monitoring (Sentry)")).toMatchObject({ status: "off", detail: "Errors are not sent to Sentry." });
+    expect((await row("Discord notifications"))?.status).toBe("off");
+  });
+
+  it("reads OK when it is set up, without showing the value", async () => {
+    setAll("https://secret-value", "SENTRY_DSN");
+    expect(await row("Error monitoring (Sentry)")).toMatchObject({ status: "pass", detail: "Configured" });
+  });
+
+  it("shows Google Calendar as one row: off, partly set up, or working", async () => {
+    setAll("", ...GOOGLE);
+    expect((await row("Google Calendar connection"))?.status).toBe("off");
+
+    setAll("secret-value", "CRON_SECRET");
+    expect(await row("Google Calendar connection")).toMatchObject({
+      status: "warn",
+      detail: "Partly set up. Missing: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET",
+    });
+
+    setAll("secret-value", ...GOOGLE);
+    expect(await row("Google Calendar connection")).toMatchObject({ status: "pass", detail: "Configured" });
+  });
+
+  it("lists nothing the running app never reads", async () => {
+    const labels = (await runDiagnostics()).map((r) => r.label);
+    for (const gone of ["Open Collective webhook", "Deploy hook", "Slack notifications", "Calendar sync", "Google sign-in", "Cron authorisation"]) {
+      expect(labels).not.toContain(gone);
+    }
+  });
+
+  it("does not warn about an empty projects table", async () => {
+    counts.projects = 0;
+    expect(await row("Table: projects")).toMatchObject({ status: "pass", detail: "No projects added yet" });
+    counts.projects = 4;
+  });
+});
+
+describe("summarise", () => {
+  const rows = (...s: ("pass" | "warn" | "fail" | "off")[]) => s.map((status) => ({ status }));
+
+  it("reads as healthy when only optional services are off", () => {
+    expect(summarise(rows("pass", "off", "off"))).toBe("All systems working. Nothing needs action.");
+  });
+
+  it("counts only what needs action", () => {
+    expect(summarise(rows("pass", "off", "warn"))).toBe("Needs action: 1 to check.");
+    expect(summarise(rows("fail", "off", "warn", "warn"))).toBe("Needs action: 1 failing, 2 to check.");
+  });
 });

@@ -376,7 +376,7 @@ export default function AssistantPanel({
                     {chatLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                   </button>
                 </div>
-                <p className="text-[9px] text-muted-foreground text-center mt-1.5">Powered by Groq Llama 3.3</p>
+                <p className="text-[9px] text-muted-foreground text-center mt-1.5">Powered by Groq</p>
               </div>
             </>
           )}
