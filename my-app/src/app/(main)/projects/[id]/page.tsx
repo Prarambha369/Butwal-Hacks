@@ -24,14 +24,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
   const impact = await getLatestImpactReport(id);
 
-  const event = (project as {
-    events?: { title: string; slug: string | null } | Array<{ title: string; slug: string | null }> | null;
-  }).events;
-  const eventLink = Array.isArray(event) ? event[0] ?? null : event;
-  const team = (project as {
-    teams?: { id: string; name: string } | Array<{ id: string; name: string }> | null;
-  }).teams;
-  const teamLink = Array.isArray(team) ? team[0] ?? null : team;
+  const { event: eventLink, team: teamLink } = project;
 
   return (
     <div className="min-h-dvh bg-background pt-24 px-4 md:px-6 lg:px-12">

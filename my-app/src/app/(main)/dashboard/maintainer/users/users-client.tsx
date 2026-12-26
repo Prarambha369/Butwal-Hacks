@@ -13,7 +13,7 @@ interface User {
   bh_id: string | null;
   email: string | null;
   role: string | null;
-  is_banned: boolean | null;
+  is_suspended: boolean | null;
   created_at: string | null;
   [key: string]: unknown;
 }
@@ -49,7 +49,7 @@ const ALL_ROLES = [
   { value: "organizer", label: "Organizer", desc: "Event Manager" },
   { value: "maintainer", label: "Maintainer", desc: "Butwal Hacks Personnel" },
   { value: "sponsor", label: "Sponsor", desc: "Event Funders" },
-  { value: "lead", label: "Lead", desc: "Chapter Lead" },
+  { value: "lead", label: "Lead", desc: "Community Lead" },
 ];
 
 
@@ -79,8 +79,8 @@ export default function UsersClient({
     );
   }, [users, searchQuery]);
 
-  const activeCount = users.filter((u) => !u.is_banned).length;
-  const bannedCount = users.filter((u) => u.is_banned).length;
+  const activeCount = users.filter((u) => !u.is_suspended).length;
+  const bannedCount = users.filter((u) => u.is_suspended).length;
 
   const handleRoleChange = async (userId: string, newRole: string) => {
     setRoleModal((prev) => (prev ? { ...prev, loading: true } : null));
@@ -146,7 +146,7 @@ export default function UsersClient({
       const result = await toggleBanUser(userId, currentlyBanned);
       if (result.success) {
         setUsers((prev) =>
-          prev.map((u) => (u.id === userId ? { ...u, is_banned: !currentlyBanned } : u)),
+          prev.map((u) => (u.id === userId ? { ...u, is_suspended: !currentlyBanned } : u)),
         );
         toast.success(currentlyBanned ? "User unbanned" : "User banned");
       }
@@ -285,12 +285,12 @@ export default function UsersClient({
                   <tr key={user.id} className="hover:bg-surface-hover/50 transition-colors">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
-                        {user.is_banned && (
+                        {user.is_suspended && (
                           <span title="Banned">
                             <Ban className="w-3 h-3 text-primary-red shrink-0" />
                           </span>
                         )}
-                        <span className={`font-medium text-primary ${user.is_banned ? "line-through text-muted-foreground" : ""}`}>
+                        <span className={`font-medium text-primary ${user.is_suspended ? "line-through text-muted-foreground" : ""}`}>
                           {user.full_name ?? "—"}
                         </span>
                       </div>
@@ -315,13 +315,13 @@ export default function UsersClient({
                       <button
                         onClick={() => setBanModal({ user, loading: false })}
                         className={`p-1.5 rounded-lg transition-colors ${
-                          user.is_banned
+                          user.is_suspended
                             ? "text-status-green hover:bg-status-green/10"
                             : "text-muted-foreground hover:text-primary-red hover:bg-primary-red/10"
                         }`}
-                        title={user.is_banned ? "Unban user" : "Ban user"}
+                        title={user.is_suspended ? "Unban user" : "Ban user"}
                       >
-                        {user.is_banned ? <UserCheck className="w-4 h-4" /> : <Ban className="w-4 h-4" />}
+                        {user.is_suspended ? <UserCheck className="w-4 h-4" /> : <Ban className="w-4 h-4" />}
                       </button>
                     </td>
                   </tr>
@@ -386,14 +386,14 @@ export default function UsersClient({
           <div className="bh-card p-6 w-full max-w-sm space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-primary">
-                {banModal.user.is_banned ? "Unban User" : "Ban User"}
+                {banModal.user.is_suspended ? "Unban User" : "Ban User"}
               </h3>
               <button onClick={() => setBanModal(null)} className="p-1 rounded-md hover:bg-surface-hover text-muted-foreground hover:text-primary transition-colors">
                 <X className="w-4 h-4" />
               </button>
             </div>
             <p className="text-xs text-muted-foreground">
-              {banModal.user.is_banned
+              {banModal.user.is_suspended
                 ? "Restore full access for this user. They will be able to log in and use the platform normally."
                 : "Revoke access for this user. They will not be able to log in or use the platform until unbanned."}
             </p>
@@ -413,17 +413,17 @@ export default function UsersClient({
                 Cancel
               </button>
               <button
-                onClick={() => handleToggleBan(banModal.user.id, banModal.user.is_banned ?? false)}
+                onClick={() => handleToggleBan(banModal.user.id, banModal.user.is_suspended ?? false)}
                 disabled={banModal.loading}
                 className={`flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold text-white transition-all ${
-                  banModal.user.is_banned
+                  banModal.user.is_suspended
                     ? "bg-status-green hover:bg-status-green/80"
                     : "bg-primary-red hover:bg-deep-red"
                 } disabled:opacity-50`}
               >
                 {banModal.loading ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : banModal.user.is_banned ? (
+                ) : banModal.user.is_suspended ? (
                   <>
                     <UserCheck className="w-3.5 h-3.5" /> Unban
                   </>

@@ -47,28 +47,29 @@ function TerminalTyper({ locale }: { locale: "en" | "ne" }) {
   const onLineOne = count <= line1.length;
 
   return (
+    // The box is dark in both themes, so `dark` gives its text the dark palette.
     <div
       aria-hidden="true"
-      className="mx-auto w-full max-w-md overflow-hidden rounded-xl border border-border bg-surface-inverse shadow-sm"
+      className="dark mx-auto w-full max-w-md overflow-hidden rounded-xl border border-border bg-surface-inverse text-[var(--bh-text-body)] shadow-sm"
     >
       {/* Terminal title bar */}
       <div className="flex items-center gap-1.5 border-b border-border/60 px-4 py-2">
         <span className="h-2.5 w-2.5 rounded-full bg-primary-red/80" />
         <span className="h-2.5 w-2.5 rounded-full bg-status-yellow/80" />
         <span className="h-2.5 w-2.5 rounded-full bg-status-green/80" />
-        <span className="ml-2 font-mono text-[10px] text-text-secondary">butwal-hacks — zsh</span>
+        <span className="ml-2 font-mono text-[10px]">butwal-hacks — zsh</span>
       </div>
       <div className="px-4 py-3 text-left font-mono text-xs sm:text-sm">
-        <p className="text-text-secondary break-all">
-          <span className="text-status-green">$</span> {typedFirst}
+        <p className="break-all">
+          <span className="text-[var(--bh-status-green)]">$</span> {typedFirst}
           {onLineOne && !done && <span className="bh-caret text-primary-red">▍</span>}
         </p>
-        <p className="text-status-green break-words">
+        <p className="text-[var(--bh-status-green)] break-words">
           {typedSecond || <span className="invisible">{fullLines[1]}</span>}
           {!onLineOne && !done && <span className="bh-caret text-primary-red">▍</span>}
         </p>
         <p aria-hidden="true" className={done ? undefined : "invisible"}>
-          <span className="text-status-green">$</span> <span className="bh-caret text-primary-red">▍</span>
+          <span className="text-[var(--bh-status-green)]">$</span> <span className="bh-caret text-primary-red">▍</span>
         </p>
       </div>
     </div>
@@ -86,26 +87,6 @@ export default function Hero() {
       <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-primary-red/8 blur-3xl" />
       <div className="bh-container relative">
         {/* Floating stickers — desktop only, clearly jokes, honestly free */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block">
-          <span
-            className="animate-bh-float absolute left-[2%] top-[8%] rounded-full border border-border bg-background px-3 py-1 font-mono text-xs font-semibold text-primary-red shadow-sm"
-            style={{ ["--bh-float-rot" as string]: "-6deg", animationDelay: "0s" }}
-          >
-            {t("home.hero.sticker1", locale)}
-          </span>
-          <span
-            className="animate-bh-float absolute right-[3%] top-[22%] rounded-full border border-border bg-background px-3 py-1 font-mono text-xs font-semibold text-status-blue shadow-sm"
-            style={{ ["--bh-float-rot" as string]: "5deg", animationDelay: "1.2s" }}
-          >
-            {t("home.hero.sticker2", locale)}
-          </span>
-          <span
-            className="animate-bh-float absolute bottom-[10%] left-[8%] rounded-full border border-border bg-background px-3 py-1 font-mono text-xs font-semibold text-status-green shadow-sm"
-            style={{ ["--bh-float-rot" as string]: "3deg", animationDelay: "2.4s" }}
-          >
-            {t("home.hero.sticker3", locale)}
-          </span>
-        </div>
         {/* Mr. Ballu — desktop-only floating sticker, bottom-right. Its own
             `hidden lg:block` layer (not the aria-hidden sticker layer above) so
             the alt text reaches assistive tech; mobile renders nothing and the

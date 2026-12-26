@@ -44,6 +44,11 @@ const mockedGetSession = auth0.getSession as ReturnType<typeof vi.fn>
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
+const EVENT_ID = "550e8400-e29b-41d4-a716-446655440000"
+/** Who the events table says organizes EVENT_ID. */
+let eventOrganizer = "issuer-uuid"
+const eventQuery = { select: () => eventQuery, eq: () => eventQuery, maybeSingle: async () => ({ data: { organizer_id: eventOrganizer }, error: null }) }
+
 function buildMockDb() {
   const db: Record<string, ReturnType<typeof vi.fn>> = {}
   const methods = [
@@ -54,6 +59,7 @@ function buildMockDb() {
   for (const m of methods) {
     db[m] = vi.fn(() => db)
   }
+  db.from = vi.fn((table: string) => (table === "events" ? eventQuery : db))
   return db as unknown as Record<string, ReturnType<typeof vi.fn>>
 }
 
@@ -61,7 +67,7 @@ function mockRequest(body: unknown): NextRequest {
   return new Request("http://localhost:3000", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    body: JSON.stringify({ eventId: EVENT_ID, ...(body as object) }),
   }) as unknown as NextRequest
 }
 
@@ -73,7 +79,8 @@ function mockRequest(body: unknown): NextRequest {
 describe("POST /api/v1/issue-marker", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockedGetSession.mockResolvedValue({ user: { sub: "auth0|issuer-123" } })
+    eventOrganizer = "issuer-uuid"
+    mockedGetSession.mockResolvedValue({ user: { sub: "auth0|issuer-123", email: "staff@butwalhacks.com", email_verified: true } })
     // Suppress external email by default
     process.env.RESEND_API_KEY = ""
   })
@@ -114,7 +121,6 @@ describe("POST /api/v1/issue-marker", () => {
     db.maybeSingle.mockResolvedValue({ data: null, error: null }) // no target profile
     db.single.mockResolvedValueOnce({ data: { id: "marker-id", created_at: new Date().toISOString() }, error: null }) // marker insert
     // claim_tokens insert, then email fetch, then sign update
-    db.from.mockReturnValue(db)
     // Need to handle the third single() for issuer name in email path
     // RESEND_API_KEY is empty so email is skipped
     mockedCreateServiceClient.mockReturnValue(db)
@@ -282,6 +288,10 @@ describe("POST /api/v1/issue-marker", () => {
     expect(tokenInsert).toBeDefined()
     expect(tokenInsert![0].token).toBeDefined()
     expect(tokenInsert![0].trust_marker_id).toBe("ghost-marker-id")
+
+    // No email was sent, so the issuer gets the link to pass on.
+    expect(body.emailed).toBe(false)
+    expect(body.claim_url).toMatch(new RegExp(`/claim/${tokenInsert![0].token}$`))
   })
 
   it("handles ghost marker insert failure", async () => {
@@ -299,6 +309,24 @@ describe("POST /api/v1/issue-marker", () => {
     expect(res.status).toBe(500)
     const body = await res.json()
     expect(body.error).toBe("Failed to create ghost marker")
+  })
+
+  it("removes the marker again when its claim token cannot be saved", async () => {
+    const db = buildMockDb()
+    db.single
+      .mockResolvedValueOnce({ data: { role: "organizer" }, error: null })
+      .mockResolvedValueOnce({ data: { id: "issuer-uuid" }, error: null })
+      .mockResolvedValueOnce({ data: { id: "ghost-marker-id", created_at: "2025-01-01T00:00:00Z" }, error: null })
+    db.maybeSingle.mockResolvedValue({ data: null, error: null })
+    db.insert.mockReturnValueOnce(db).mockResolvedValueOnce({ error: { message: "no token" } } as never)
+    mockedCreateServiceClient.mockReturnValue(db)
+
+    const { POST } = await import("../v1/issue-marker/route")
+    const res = await POST(mockRequest({ email: "ghost@test.com", title: "Badge" }))
+
+    expect(res.status).toBe(500)
+    expect(db.delete).toHaveBeenCalled()
+    expect(db.eq).toHaveBeenLastCalledWith("id", "ghost-marker-id")
   })
 
   it("uses default type when type field is omitted", async () => {
@@ -352,5 +380,25 @@ describe("POST /api/v1/issue-marker", () => {
     const res = await POST(mockRequest({ email: "ghost@test.com", title: longTitle }))
 
     expect(res.status).toBe(400)
+  })
+
+  it.each([
+    ["a sponsor", "sponsor", true, "issuer-uuid", undefined],
+    ["an organizer of another event", "organizer", true, "someone-else", undefined],
+    ["an organizer naming no event", "organizer", true, "issuer-uuid", null],
+    ["a maintainer without a verified staff email", "maintainer", false, "someone-else", undefined],
+  ])("refuses %s", async (_label, role, verified, organizer, eventId) => {
+    eventOrganizer = organizer
+    mockedGetSession.mockResolvedValue({ user: { sub: "auth0|issuer-123", email: "staff@butwalhacks.com", email_verified: verified } })
+    const db = buildMockDb()
+    db.single.mockResolvedValueOnce({ data: { role }, error: null })
+    db.single.mockResolvedValueOnce({ data: { id: "issuer-uuid" }, error: null })
+    mockedCreateServiceClient.mockReturnValue(db)
+
+    const { POST } = await import("../v1/issue-marker/route")
+    const res = await POST(mockRequest({ email: "a@test.com", title: "Badge", ...(eventId === null && { eventId: undefined }) }))
+
+    expect(res.status).toBe(403)
+    expect(db.insert).not.toHaveBeenCalled()
   })
 })

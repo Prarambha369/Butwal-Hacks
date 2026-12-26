@@ -50,7 +50,6 @@ describe("ExcuseGenerator", () => {
   it("has full Nepali coverage for every excuse", () => {
     expect(EXCUSE_COUNT).toBe(10);
     const uiKeys = [
-      "home.excuses.badge",
       "home.excuses.title",
       "home.excuses.subtitle",
       "home.excuses.button",

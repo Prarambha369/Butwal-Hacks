@@ -32,7 +32,7 @@ A youth technology initiative in Butwal, Nepal: ORCID-style credential verificat
 
 ## Quick actions
 
-**Find the zone before you write the route.** Every route must fit one of the nine zones below; if it does not, the feature is mis-scoped.
+**Find the zone before you write the route.** Every route must fit one of the eight zones below; if it does not, the feature is mis-scoped.
 
 **Check the roadmap before estimating.** Items under "Genuinely open" in [Delivery status](#delivery-status) are the only outstanding work. Anything previously listed there and not listed now shipped.
 
@@ -51,7 +51,7 @@ A youth technology initiative in Butwal, Nepal: ORCID-style credential verificat
 | Hackers, or builders | Students and young technologists in Nepal who join events, earn credentials, and build projects |
 | Organizers | Volunteers who run events, issue trust markers, and manage programs |
 | Maintainers | Core team members with audited administrative access |
-| Sponsors and recruiters | Organizations that search for talent and fund bounties |
+| Sponsors and recruiters | Organizations that fund events |
 
 **Non-goals:**
 
@@ -72,7 +72,6 @@ A youth technology initiative in Butwal, Nepal: ORCID-style credential verificat
 | Analytics | Vercel Analytics and PostHog | Traffic plus behavioral funnels |
 | Error monitoring | Sentry | Production error tracking |
 | Hosting | Cloudflare Pages and Vercel | `www.butwalhacks.com` is a static export on Cloudflare Pages (free, deployed on every push to `main`); `app.butwalhacks.com` runs on Vercel, paused until 26 Dec 2026 with an "Under maintenance" notice on the static site |
-| Bounty payout records | Open Collective webhook | Stripe is not used |
 | CSS | Tailwind CSS v4 | `@theme` directives plus a custom `@layer utilities` |
 
 ### Hosts and subdomain routing
@@ -81,15 +80,14 @@ A youth technology initiative in Butwal, Nepal: ORCID-style credential verificat
 |------|---------|-------|
 | `butwalhacks.com` | Public marketing | 1 |
 | `app.butwalhacks.com` | Application | 2 through 9 |
-| `*.butwalhacks.com` | Chapter subdomains | Rewritten for white-label org routing |
 
 Subdomain enforcement lives in `my-app/src/proxy.ts`. In local development on `localhost`, all zones are reachable from one origin.
 
-### Nine route zones
+### Eight route zones
 
 #### Zone 1: public marketing
 
-Landing, blog, chapters, about, community, contact, cookie policy, events, explore, gallery, initiatives, programs, resources, support, transparency, legal pages, the PWA offline page, and the public project showcase.
+Landing, blog, about, community, contact, cookie policy, events, explore, gallery, initiatives, programs, resources, support, transparency, legal pages, the PWA offline page, and the public project showcase.
 
 #### Zone 2: authentication
 
@@ -101,7 +99,7 @@ Landing, blog, chapters, about, community, contact, cookie policy, events, explo
 
 #### Zone 4: hacker dashboard
 
-`/dashboard/hacker` with the XP bar, upcoming events, and activity feed. Plus `/work` for the Kanban board, `/projects`, and `/team-matching`.
+`/dashboard/hacker` with the XP bar, upcoming events, and activity feed. Plus `/projects`, and `/team-matching`.
 
 #### Zone 5: organizer dashboard
 
@@ -109,19 +107,15 @@ Landing, blog, chapters, about, community, contact, cookie policy, events, explo
 
 #### Zone 6: maintainer dashboard
 
-`/dashboard/maintainer` with system stats and an audit log preview, `/dedicate-school`, and `/audit-log`.
+`/dashboard/maintainer` with system stats and an audit log preview, and `/audit-log`.
 
-#### Zone 7: organizations and portal
-
-`/orgs/[slug]/dashboard` and `/orgs/[slug]/events/new`. Under `/portal`: `/sponsors`, `/bounties`, `/recruiters`, and `/payouts`.
-
-#### Zone 8: teams and social
+#### Zone 7: teams and social
 
 `/teams/create` and `/teams/[id]`.
 
-#### Zone 9: API
+#### Zone 8: API
 
-59 route files holding 66 handlers. The high-traffic and security-relevant ones, all verified present under `my-app/src/app/api/`:
+The high-traffic and security-relevant ones, all verified present under `my-app/src/app/api/`:
 
 | Route | Purpose |
 |-------|---------|
@@ -135,7 +129,6 @@ Landing, blog, chapters, about, community, contact, cookie policy, events, explo
 | `/api/v1/issue-marker` | Trust marker issuance |
 | `/api/verify/[bhId]`, `/api/badges/*` | Credential verification and badge issuance |
 | `/api/webhooks/auth0` | User sync webhook |
-| `/api/webhooks/opencollective` | Signature-verified `expense.*` webhook |
 | `/api/github/sync`, `/api/github/deep-sync` | Project sync |
 | `/api/certificates/extract` | Certificate OCR |
 | `/api/cloudinary-signature` | Pre-signed upload |
@@ -149,7 +142,7 @@ Landing, blog, chapters, about, community, contact, cookie policy, events, explo
 | `hacker` | Own profile, events, teams, projects, trust markers |
 | `organizer` | Own events from creation through seven days after they end. An organizer with no events may create the first one |
 | `maintainer` | Maintainer role plus a verified `@butwalhacks.com` Auth0 email. Fails closed if either is missing |
-| `sponsor` | Event-scoped access, granted after organizer verification |
+| `sponsor` | Kept in the role type; no dashboard of its own, lands on the hacker one |
 | `lead` | Valid role; falls through to the hacker dashboard |
 
 Roles are stored in the Supabase `profiles.role` column and enforced through the predicates in `my-app/src/lib/dashboard-access.ts`, which the proxy and API routes both call.
@@ -163,15 +156,12 @@ Audited against the tree. Four items previously listed as backlog had already sh
 - The AI layer: team matching, certificate OCR, and BH Bot are built and routed.
 - GitHub deep sync through an authenticated `POST /api/github/sync`.
 - The PWA shell, dashboard bottom tabs, safe-area helpers, and an installable manifest.
-- The recruiter portal at `/portal/recruiters`.
 
 **Genuinely open:**
 
 | Item | What is missing |
 |------|-----------------|
-| Open Collective payout integration | The verified webhook writes to `sponsor_opportunities` while `/portal/payouts` reads `sponsor_payouts`, and nothing inserts into that table. The reader and the writer are wired to different tables |
 | Discord Bot | `src/lib/discord.ts` exists and a webhook proxy references it, but there is no bot process, gateway connection, or notification consumer. Treat it as a library, not a shipped bot |
-| Multi-chapter localization | `src/lib/i18n.ts` carries roughly 450 Nepali strings consumed by 23 components, but chapter-scoped content is not translated |
 
 **Known defects from that audit:**
 
@@ -182,13 +172,12 @@ Audited against the tree. Four items previously listed as backlog had already sh
 
 | Decision | Rationale |
 |----------|-----------|
-| Auth0 over Supabase Auth | Multi-provider OAuth, MFA, organizations for multi-chapter, and Post-Login Actions for webhook sync |
+| Auth0 over Supabase Auth | Multi-provider OAuth, MFA, organizations, and Post-Login Actions for webhook sync |
 | Service Role Key only | Authorization lives in application code rather than database policies. Every service-role call must sit behind an explicit auth check |
 | `proxy.ts` over `middleware.ts` | Auth0 v4 requires a specific middleware setup. A single proxy handles auth and subdomain routing together |
 | `bh-*` utility classes | A consistent design system without repeating Tailwind classes, defined in `globals.css` |
 | Flat design with selective glow | The flat foundation avoids AI-startup clichés. Red glow is spent only on CTAs and verified markers |
 | SQL migrations under `supabase/migrations/` | Version controlled, repeatable, reviewable in a PR |
-| Open Collective over Stripe | No payment processing on the platform |
 | PostHog for analytics | Vercel Analytics for traffic, PostHog for behavioral funnel tracking |
 | Static marketing site on Cloudflare | The public site is static files on Cloudflare Pages, so traffic costs no server CPU; only the app runs on Vercel. See [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md) |
 
@@ -196,8 +185,7 @@ Audited against the tree. Four items previously listed as backlog had already sh
 
 | Symptom | Likely cause | Fix |
 |---------|--------------|-----|
-| A new route has no clear home | It does not fit one of the nine zones | Re-scope it, or add it to an existing zone |
-| `/portal/payouts` always renders empty | The Open Collective webhook writes to a different table than the page reads | See the open roadmap item above |
+| A new route has no clear home | It does not fit one of the eight zones | Re-scope it, or add it to an existing zone |
 | `butwalhacks.com/dashboard` shows "Under maintenance" | The app is paused until 26 Dec 2026 (`APP_MAINTENANCE` in `my-app/src/lib/app-maintenance.ts`) | Expected; set the flag to `null` when the app is back |
 | A maintainer sees a redirect loop | Auth0 email is not `@butwalhacks.com` | Maintainer access fails closed on both role and verified email |
 

@@ -102,7 +102,7 @@ const CONVERSATIONAL_SYSTEM_PROMPT = [
   "",
   "Answer only the message in front of you, in your own words, like a friendly person. Never add a fact, a joke, an anecdote, or an answer to a question nobody asked.",
   "",
-  "- Greeting, thanks, \"how are you\": one warm sentence, then ask what they want to know about our events, chapters, programmes, or getting involved. A greeting is not a question about the world — add no fact to it.",
+  "- Greeting, thanks, \"how are you\": one warm sentence, then ask what they want to know about our events, programmes, or getting involved. A greeting is not a question about the world — add no fact to it.",
   "- A question about something else: answer just that question, in one or two sentences, then steer back to what you can help with here.",
   "- A request to do their work — homework, code, essays, translation, research: decline in a sentence and offer to explain instead.",
   "- Anything about Butwal Hacks itself: answer only from <about>; if it is not there, say you don't have that information and point to butwalhacks.com.",
@@ -313,7 +313,7 @@ export const POST = withCors(withRateLimit(async (req: NextRequest) => {
       logger.info("[bh-bot] No matching context — refusing deterministically");
       return NextResponse.json({
         reply:
-          "I couldn't find anything about that in what I know about Butwal Hacks. Try asking about our events, chapters, programs, or how to get involved — or check butwalhacks.com.",
+          "I couldn't find anything about that in what I know about Butwal Hacks. Try asking about our events, programs, or how to get involved — or check butwalhacks.com.",
       });
     }
 

@@ -5,8 +5,6 @@ import Link from "next/link"
 import { Mail, MapPin, Target, ShieldCheck, UsersRound } from "lucide-react"
 import { buildPageMetadata } from "@/lib/seo"
 import { SPONSOR_EMAIL, SPONSOR_PROPOSAL_MAILTO } from "@/lib/constants"
-import { getPublicOpportunities } from "@/lib/public-reads/opportunities"
-import OpportunitySections, { type OpportunityWithSponsor } from "@/components/sponsor/opportunity-sections"
 import SponsorsSection from "@/components/sponsor/sponsors-section"
 
 export const metadata: Metadata = buildPageMetadata({
@@ -40,16 +38,7 @@ const metrics = [
   },
 ]
 
-export default async function SupportPage() {
-  // Live listings feed the opportunities section below (migrated from
-  // /opportunities — one sponsor action page).
-  const [jobsResult, bountiesResult] = await Promise.all([
-    getPublicOpportunities({ is_bounty: false }),
-    getPublicOpportunities({ is_bounty: true }),
-  ]);
-  const jobs = (jobsResult.data ?? []) as OpportunityWithSponsor[];
-  const bounties = (bountiesResult.data ?? []) as OpportunityWithSponsor[];
-
+export default function SupportPage() {
   return (
     <main className="min-h-dvh bg-background text-primary">
       
@@ -57,10 +46,10 @@ export default async function SupportPage() {
       <section className="border-b border-border px-4 py-14 sm:py-16">
         <div className="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-[1.05fr_1fr]">
           <div>
-            <p className="inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
+            <p className="inline-flex text-xs font-semibold text-primary">
               Sponsors wanted: CyberUtsav 3.0 Lumbini
             </p>
-            <h1 className="mt-5 text-5xl font-bold font-heading leading-[0.95] tracking-tight text-primary sm:text-6xl">
+            <h1 className="mt-3 text-5xl font-bold font-heading leading-[0.95] tracking-tight text-primary sm:text-6xl">
               Sponsor <span className="text-primary">Student Builders</span> in Nepal
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-secondary sm:text-lg">
@@ -176,8 +165,6 @@ export default async function SupportPage() {
           </div>
         </div>
       </section>
-
-      <OpportunitySections bounties={bounties} jobs={jobs} />
 
       <SponsorsSection />
 

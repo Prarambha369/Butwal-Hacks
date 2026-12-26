@@ -1,23 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState, cloneElement } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import DashboardSidebar from "@/components/dashboard-sidebar";
+import MaintainerSidebar from "@/components/maintainer-sidebar";
 import { DashboardTopbar } from "@/components/dashboard/shell/dashboard-topbar";
 import { roleConfig, type NavLink } from "@/components/sidebar-config";
 import type { Role } from "@/lib/supabase-types";
+import type { DashboardChoices } from "@/lib/dashboard-choices";
+import { DeniedNotice } from "@/components/dashboard/shell/denied-notice";
 import type { SlimProfile } from "@/components/sidebar-config";
-
-/**
- * Props a `sidebar` override element receives. DashboardShell re-renders the
- * element on every drawer-state change with these spliced in.
- */
-interface ShellSidebarProps {
-  mobileOpen?: boolean;
-  onNavigate?: () => void;
-}
 
 /**
  * The shared dashboard chrome.
@@ -37,33 +31,17 @@ export function DashboardShell({
   slugId,
   links,
   title,
-  sidebar,
   onboardingProfile,
-  onboardingChapterCount,
   onboardingProjectCount,
+  choices,
   children,
 }: {
+  choices: DashboardChoices;
   role: Role;
   slugId: string;
   links: NavLink[];
   title?: string;
-  /**
-   * Swap in a different rail. The maintainer dashboard has its own sidebar --
-   * it is a moderation console, not a builder workspace, and it carries a docs
-   * link instead of the org switcher. Forcing it onto the shared rail would
-   * have meant deleting real functionality.
-   *
-   * Pass an ELEMENT, not a render function. This component renders from server
-   * layouts, and functions cannot cross the server/client component boundary —
-   * a function prop made every /dashboard/maintainer route throw
-   * "Functions cannot be passed directly to Client Components" in production
-   * (invisible to the UI audit, whose signed-in user is redirected away from
-   * maintainer routes). The drawer state is spliced in client-side with
-   * cloneElement, so the override still cannot introduce a second hamburger.
-   */
-  sidebar?: React.ReactElement<ShellSidebarProps>;
   onboardingProfile?: SlimProfile | null;
-  onboardingChapterCount?: number;
   onboardingProjectCount?: number;
   children: React.ReactNode;
 }) {
@@ -90,20 +68,26 @@ export function DashboardShell({
     return () => window.removeEventListener("keydown", onKey);
   }, [navOpen]);
 
+  // The maintainer dashboard has its own rail: a moderation console with grouped
+  // links and a docs link. Chosen here by role, so the server layout hands over
+  // no element or function.
   const renderSidebar = (open: boolean) =>
-    sidebar ? (
-      cloneElement(sidebar, {
-        mobileOpen: open,
-        onNavigate: () => setNavOpen(false),
-      })
+    role === "maintainer" ? (
+      <MaintainerSidebar
+        slugId={slugId}
+        links={links}
+        choices={choices}
+        mobileOpen={open}
+        onNavigate={() => setNavOpen(false)}
+      />
     ) : (
       <DashboardSidebar
         role={role}
         slugId={slugId}
         links={links}
         onboardingProfile={onboardingProfile}
-        onboardingChapterCount={onboardingChapterCount}
         onboardingProjectCount={onboardingProjectCount}
+        choices={choices}
         mobileOpen={open}
         onNavigate={() => setNavOpen(false)}
       />
@@ -117,9 +101,8 @@ export function DashboardShell({
           and the default DashboardSidebar mounts the role-widget set
           (role switcher, onboarding progress, org switcher), so every open
           would re-run those widgets and the profiles query. Two live sidebars --
-          the original version -- ran both on every open. A `sidebar` override
-          may mount a different set of widgets; that opt-in does not inherit
-          this guarantee.
+          the original version -- ran both on every open. The maintainer
+          rail goes through the same single container.
 
           This container is also the focus trap and the dialog. The sidebar
           inside it carries no positioning of its own, so it fills the drawer
@@ -162,7 +145,12 @@ export function DashboardShell({
             "bh-overscroll-none pb-20 md:pb-10",
           )}
         >
-          <div className="mx-auto w-full max-w-7xl">{children}</div>
+          <div className="mx-auto w-full max-w-7xl">
+            <Suspense>
+              <DeniedNotice />
+            </Suspense>
+            {children}
+          </div>
         </main>
       </div>
 

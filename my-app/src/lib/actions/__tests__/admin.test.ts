@@ -161,7 +161,18 @@ describe("toggleBanUser", () => {
     const result = await toggleBanUser("user-id", false);
 
     expect(result.success).toBe(true);
-    expect(db.update).toHaveBeenCalledWith({ is_banned: true });
+    expect(db.update).toHaveBeenCalledWith({ is_suspended: true });
+  });
+
+  it("refuses to ban the caller's own account", async () => {
+    setAuthenticated("auth0|maintainer-123");
+    const db = mockSupabase();
+    db.single.mockResolvedValue({ data: { role: "maintainer", auth0_user_id: "auth0|maintainer-123" }, error: null });
+
+    const { toggleBanUser } = await import("../admin");
+
+    await expect(toggleBanUser("own-profile-id", false)).rejects.toThrow("your own account");
+    expect(db.update).not.toHaveBeenCalled();
   });
 
   it("unbans a currently banned user", async () => {
@@ -173,7 +184,7 @@ describe("toggleBanUser", () => {
     const result = await toggleBanUser("user-id", true);
 
     expect(result.success).toBe(true);
-    expect(db.update).toHaveBeenCalledWith({ is_banned: false });
+    expect(db.update).toHaveBeenCalledWith({ is_suspended: false });
   });
 
   it("throws on Supabase error", async () => {
@@ -184,7 +195,7 @@ describe("toggleBanUser", () => {
     db.eq.mockImplementationOnce(() => db).mockResolvedValueOnce({ error: { message: "DB error" } });
 
     const { toggleBanUser } = await import("../admin");
-    await expect(toggleBanUser("user-id", false)).rejects.toThrow("Failed to update user ban status");
+    await expect(toggleBanUser("user-id", true)).rejects.toThrow("Failed to update user ban status");
   });
 });
 

@@ -2,14 +2,17 @@
 
 import { logger } from "@/lib/logger"
 import { createServiceClient } from "@/utils/supabase";
+import { isRegistered, isTeamMember } from "@/lib/team-membership";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth0 } from "@/lib/auth0";
+import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access";
 import type { ProjectCategory } from "@/lib/supabase-types";
 import { PROJECT_CATEGORIES } from "@/lib/supabase-types";
 import { resolveProfileId, resolveProfileIdFromSub } from "@/lib/profile-resolver";
 import { sanitizeString, sanitizeUrl, sanitizeUuid } from "@/lib/validation";
 import { isPrizeCategory } from "@/lib/prize-categories";
+import { queryProjects, type ProjectQuery } from "@/lib/project-reads";
 
 /**
  * Submission payload.
@@ -96,6 +99,14 @@ export async function submitProject(formData: {
   const profileId = await resolveProfileIdFromSub(session.user.sub);
   const now = new Date().toISOString();
 
+  if (payload.teamId && !(await isTeamMember(supabase, payload.teamId, profileId))) {
+    throw new Error("You are not a member of this team");
+  }
+
+  if (payload.eventId && !(await isRegistered(supabase, payload.eventId, profileId))) {
+    throw new Error("Register for this event before submitting a project to it");
+  }
+
   const { data, error } = await supabase
     .from('projects')
     .insert({
@@ -130,28 +141,17 @@ export async function submitProject(formData: {
   return { success: true, project: data };
 }
 
-export async function getUserProjects(userId: string) {
-  const supabase = createServiceClient();
-
-  const { data, error } = await supabase
-    .from('projects')
-    .select(`
-      *,
-      project_likes(count)
-    `)
-    .eq('profile_id', userId)
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    logger.error("Error fetching user projects:", error);
-    return [];
-  }
-
-  return data || [];
-}
-
 export async function linkProjectToTeam(projectId: string, teamId: string) {
+  const profileId = await resolveProfileId();
   const supabase = createServiceClient();
+
+  // The caller's own project, into a team the caller is on.
+  const { data: project } = await supabase
+    .from('projects').select('profile_id').eq('id', projectId).maybeSingle();
+  if (project?.profile_id !== profileId) throw new Error("You can only link your own projects");
+  if (!(await isTeamMember(supabase, teamId, profileId))) {
+    throw new Error("You are not a member of this team");
+  }
 
   const { error } = await supabase
     .from('projects')
@@ -161,6 +161,7 @@ export async function linkProjectToTeam(projectId: string, teamId: string) {
   if (error) throw error;
 
   revalidatePath('/projects');
+  revalidatePath(`/projects/${projectId}`);
   revalidatePath('/dashboard/projects');
 
   return { success: true };
@@ -229,7 +230,7 @@ export async function generateImpactReport(projectId: string) {
     isEventOrganizer = !!event && event.organizer_id === callerId;
   }
 
-  if (!isOwner && !isTeamMember && !isEventOrganizer && caller?.role !== 'maintainer') {
+  if (!isOwner && !isTeamMember && !isEventOrganizer && !isMaintainer(accessSubjectFor((await auth0.getSession())?.user, caller))) {
     return null;
   }
 
@@ -364,6 +365,10 @@ export async function updateProject(projectId: string, formData: {
     throw new Error("You can only edit your own projects");
   }
 
+  if (data.eventId && !(await isRegistered(supabase, data.eventId, profileId))) {
+    throw new Error("Register for this event before submitting a project to it");
+  }
+
   const updates: Record<string, unknown> = {};
   if (data.title !== undefined) updates.title = data.title;
   if (data.description !== undefined) updates.description = data.description;
@@ -390,6 +395,7 @@ export async function updateProject(projectId: string, formData: {
   }
 
   revalidatePath('/projects');
+  revalidatePath(`/projects/${projectId}`);
   revalidatePath('/dashboard/projects');
   revalidatePath(`/dashboard/hacker/projects`);
 
@@ -427,145 +433,25 @@ export async function deleteProject(projectId: string) {
   }
 
   revalidatePath('/projects');
+  revalidatePath(`/projects/${projectId}`);
   revalidatePath('/dashboard/projects');
   revalidatePath('/dashboard/hacker/projects');
 
   return { success: true };
 }
 
-interface PaginatedResult<T> {
-  data: T[]
-  totalCount: number
-  page: number
-  pageSize: number
-  totalPages: number
-}
-
-export interface ProjectListItem {
-  id: string
-  title: string
-  description: string | null
-  tech_stack: string[]
-  category: string | null
-  created_at: string
-  profile_name: string | null
-  profile_initials: string
-}
-
 /**
- * Fetch a paginated, filtered, and sorted list of projects for the current user.
- * All heavy lifting (filtering, sorting, counting) happens on the server via Supabase.
+ * The caller's own projects, one page at a time. Whose they are comes from the
+ * session: ids sent by the browser are ignored.
  */
-export async function getPaginatedProjects(params: {
-  profileId: string
-  teamIds: string[]
-  page?: number
-  pageSize?: number
-  search?: string
-  category?: string
-  sortKey?: "title" | "category" | "created_at"
-  sortDir?: "asc" | "desc"
-}): Promise<PaginatedResult<ProjectListItem>> {
-  const {
-    profileId,
-    teamIds,
-    page = 0,
-    pageSize = 10,
-    search = "",
-    category = "",
-    sortKey = "created_at",
-    sortDir = "desc",
-  } = params
+export async function getPaginatedProjects(params: Omit<ProjectQuery, "profileId" | "teamIds">) {
+  const profileId = await resolveProfileId();
+  const { data: memberships, error } = await createServiceClient()
+    .from("team_members")
+    .select("team_id")
+    .eq("profile_id", profileId);
+  // Throw, so the table keeps what it shows instead of dropping team projects.
+  if (error) throw error;
 
-  const supabase = createServiceClient()
-
-  // Build the base query
-  let query = supabase
-    .from("projects")
-    .select(`
-      id,
-      title,
-      description,
-      tech_stack,
-      category,
-      created_at,
-      profile:profiles(full_name)
-    `, { count: "exact" })
-
-  // Guard empty teamIds — team_id.in.() is invalid PostgREST syntax
-  if (teamIds.length > 0) {
-    query = query.or(`profile_id.eq.${profileId},team_id.in.(${teamIds.join(",")})`)
-  } else {
-    query = query.eq("profile_id", profileId)
-  }
-
-  // Apply filters
-  if (search.trim()) {
-    query = query.ilike("title", `%${search.trim()}%`)
-  }
-  if (category) {
-    query = query.eq("category", category)
-  }
-
-  // Apply sorting — only sort by columns that exist in the projects table
-  const sortColumnMap: Record<string, string> = {
-    title: "title",
-    category: "category",
-    created_at: "created_at",
-  }
-  const column = sortColumnMap[sortKey] || "created_at"
-  query = query.order(column, { ascending: sortDir === "asc" })
-
-  // Apply pagination
-  const from = page * pageSize
-  const to = from + pageSize - 1
-  query = query.range(from, to)
-
-  const { data, error, count } = await query
-
-  if (error) {
-    logger.error("Error fetching paginated projects:", error)
-    return { data: [], totalCount: 0, page, pageSize, totalPages: 0 }
-  }
-
-  // Transform to ProjectListItem with profile initials
-  type RawProject = {
-    id: string
-    title: string
-    description: string | null
-    tech_stack: string[]
-    category: string | null
-    created_at: string
-    profile: { full_name: string | null } | { full_name: string | null }[] | null
-  }
-
-  const transformed: ProjectListItem[] = ((data || []) as RawProject[]).map((p) => {
-    const profileData = Array.isArray(p.profile) ? p.profile[0] : p.profile
-    const profileName = profileData?.full_name || null
-    const initials = profileName
-      ? profileName.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2)
-      : "??"
-    return {
-      id: p.id,
-      title: p.title,
-      description: p.description,
-      tech_stack: p.tech_stack || [],
-      category: p.category,
-      created_at: p.created_at,
-      profile_name: profileName,
-      profile_initials: initials,
-    }
-  })
-
-  const totalCount = count ?? 0
-  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize))
-
-  return {
-    data: transformed,
-    totalCount,
-    page,
-    pageSize,
-    totalPages,
-  }
+  return queryProjects({ ...params, profileId, teamIds: (memberships ?? []).map((m) => m.team_id) });
 }
-

@@ -4,7 +4,7 @@ import { PROFILE_SETTINGS_PATH } from "@/lib/routes";
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useAuthUser } from "@/components/auth-user-provider";
-import { createClient } from "@/utils/supabase";
+import { getMyProfile } from "@/lib/actions/my-reads";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import {
   User,
@@ -12,7 +12,6 @@ import {
   Code2,
   CalendarDays,
   MapPin,
-  KanbanSquare,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
@@ -22,8 +21,6 @@ import { useAnalytics } from "@/hooks/use-analytics";
 // ponytail: CSS transitions replace framer-motion (removed dep). Simple opacity/transform animations.
 
 const ONBOARDING_TOUR_KEY = "bh-onboarding-tour-done";
-const supabase = createClient();
-
 type Role = "hacker" | "organizer";
 
 interface StepConfig {
@@ -77,14 +74,6 @@ const ORGANIZER_STEPS: StepConfig[] = [
     icon: <MapPin className="w-5 h-5" />,
     href: "/dashboard/organizer/issue-marker",
     cta: "Issue Marker",
-  },
-  {
-    title: "Manage Team Work",
-    description:
-      "Use the Kanban board to organize tasks across your organizing team. Track progress, assign work, and meet deadlines.",
-    icon: <KanbanSquare className="w-5 h-5" />,
-    href: "/dashboard/organizer/work",
-    cta: "Go to Work",
   },
 ];
 
@@ -185,11 +174,7 @@ export default function OnboardingTour({ role = "hacker" }: OnboardingTourProps)
 
       if (sub) {
         try {
-          const { data } = await supabase
-            .from("profiles")
-            .select("has_completed_onboarding")
-            .eq("auth0_user_id", sub)
-            .single();
+          const data = await getMyProfile();
 
           if (data?.has_completed_onboarding) {
             localStorage.setItem(ONBOARDING_TOUR_KEY, "true");
@@ -379,9 +364,6 @@ export default function OnboardingTour({ role = "hacker" }: OnboardingTourProps)
             }}
           >
             <div className="px-6 pt-8 pb-2">
-              <div className="w-12 h-12 rounded-xl bg-primary-red/10 flex items-center justify-center text-primary-red">
-                {marker.icon}
-              </div>
             </div>
 
             <div className="px-6 pb-6 space-y-3">

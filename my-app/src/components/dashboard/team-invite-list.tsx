@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Check, X, Mail } from 'lucide-react';
-import { createClient } from '@/utils/supabase';
-import { useAuthUser } from "@/components/auth-user-provider";
+import { getMyPendingInvites } from '@/lib/actions/my-reads';
 
 import { RoseSpinner } from '@/components/ui/rose-loader';
 import { toast } from 'sonner';
@@ -25,40 +24,10 @@ export default function TeamInviteList({ onUpdate }: TeamInviteListProps) {
   const [invites, setInvites] = useState<TeamInviteData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [profileUuid, setProfileUuid] = useState<string | null>(null);
-  const supabase = createClient();
-  const { user } = useAuthUser();
-
-  // ponytail: Resolve Auth0 sub to profile UUID on mount
-  useEffect(() => {
-    const userId = user?.sub;
-    if (!userId) return;
-    supabase
-      .from('profiles')
-      .select('id')
-      .eq('auth0_user_id', userId)
-      .single()
-      .then(({ data }) => {
-        if (data) setProfileUuid(data.id);
-      });
-  }, [user?.sub]);
-
   const fetchInvites = async () => {
     setLoading(true);
     try {
-      if (!user || !profileUuid) return;
-
-      const { data, error } = await supabase
-        .from('team_invites')
-        .select(`
-          *,
-          teams (*)
-        `)
-        .eq('profile_id', profileUuid)
-        .eq('status', 'pending');
-
-      if (error) throw error;
-      setInvites(data || []);
+      setInvites((await getMyPendingInvites()) as unknown as TeamInviteData[]);
     } catch {
       setError('Could not load team invitations. Check your connection and try again.');
     } finally {
@@ -75,7 +44,11 @@ export default function TeamInviteList({ onUpdate }: TeamInviteListProps) {
     try {
       const { acceptTeamInvite } = await import('@/lib/actions/teams');
       if (accept) {
-        await acceptTeamInvite(inviteId);
+        const result = await acceptTeamInvite(inviteId);
+        if (!result.success) {
+          setError(result.error ?? 'Could not join the team. Try again.');
+          return;
+        }
         toast.success('Welcome to the team!');
       } else {
         const { denyTeamInvite } = await import('@/lib/actions/teams');
@@ -88,9 +61,9 @@ export default function TeamInviteList({ onUpdate }: TeamInviteListProps) {
       }
       await fetchInvites();
       onUpdate();
-    } catch (err: unknown) {
-      // ponytail: inline error so user sees it in context, not as a fleeting toast
-      setError(err instanceof Error ? err.message : 'Operation failed. Try again.');
+    } catch {
+      // The server's own message never reaches the browser in production.
+      setError('Could not answer this invitation. Reload the page and try again.');
     }
   };
 
@@ -123,26 +96,22 @@ export default function TeamInviteList({ onUpdate }: TeamInviteListProps) {
         {invites.map(invite => (
           <div key={invite.id} className="flex items-center justify-between p-3 rounded-lg bg-background border border-border">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-primary-red/20 flex items-center justify-center text-primary-red">
-                <Users className="w-4 h-4" />
-              </div>
               <div>
                 <p className="text-sm font-bold">{invite.teams?.name || 'Unnamed Team'}</p>
-                <p className="text-[10px] font-mono text-muted-foreground">Team ID: {invite.team_id}</p>
               </div>
             </div>
             <div className="flex gap-2">
               <button 
                 onClick={() => handleRespond(invite.id, false)}
-                className="p-2 rounded-lg bg-surface-hover text-muted-foreground hover:text-primary-red transition-colors"
-                title="Decline"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-surface-hover text-muted-foreground hover:text-primary-red transition-colors"
+                aria-label={`Decline the invitation from ${invite.teams?.name || 'this team'}`}
               >
                 <X className="w-4 h-4" />
               </button>
               <button 
                 onClick={() => handleRespond(invite.id, true)}
-                className="p-2 rounded-lg bg-bh-red-action text-white hover:bg-deep-red transition-colors"
-                title="Accept"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-bh-red-action text-white hover:bg-deep-red transition-colors"
+                aria-label={`Accept the invitation from ${invite.teams?.name || 'this team'}`}
               >
                 <Check className="w-4 h-4" />
               </button>
@@ -155,4 +124,4 @@ export default function TeamInviteList({ onUpdate }: TeamInviteListProps) {
 }
 
 // Necessary to import Users since I used it in the JSX
-import { Users } from 'lucide-react';
+

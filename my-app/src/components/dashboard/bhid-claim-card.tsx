@@ -52,7 +52,7 @@ export function BHIDClaimCard({ bhId, role, fullName }: BHIDClaimCardProps) {
               <h1 className="text-2xl md:text-3xl font-black tracking-tight text-primary truncate">
                 {fullName || "New Hacker"}
               </h1>
-              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${colors.bg} ${colors.text} border-current/20`}>
+              <span className={`inline-flex items-center gap-1 text-xs font-bold capitalize ${colors.text}`}>
                 <span className={`w-1.5 h-1.5 rounded-full ${colors.dot}`} />
                 {role}
               </span>

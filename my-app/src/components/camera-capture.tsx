@@ -267,9 +267,6 @@ export default function CameraCapture({ onCapture, onClose }: CameraCaptureProps
         {/* Error state */}
         {error && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6 text-center">
-            <div className="w-12 h-12 rounded-full bg-primary-red/20 flex items-center justify-center">
-              <X className="w-6 h-6 text-primary-red" />
-            </div>
             <p className="text-white/80 text-sm max-w-sm">{error}</p>
             <div className="flex gap-3">
               <button

@@ -7,7 +7,7 @@ import { corsPreflight, withCors } from "@/lib/cors";
 import { scoreText, searchStatic, suggestNearMisses } from "@/lib/search-index";
 import { SEARCH_TERM_PATTERN } from "@/lib/validation";
 
-type SearchType = "profile" | "project" | "event" | "blog" | "initiative" | "chapter";
+type SearchType = "profile" | "project" | "event" | "blog" | "initiative";
 
 interface SearchItem {
   type: SearchType;
@@ -119,7 +119,7 @@ export const POST = withCors(withRateLimit(async (req: NextRequest) => {
         id: e.id,
         title: e.title,
         subtitle: e.start_date
-          ? new Date(e.start_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+          ? new Date(e.start_date).toLocaleDateString("en-US", { timeZone: "Asia/Kathmandu", month: "short", day: "numeric" })
           : "Event",
         href: `/events/${e.slug}`,
         score: scoreText(q, e.title, 6),

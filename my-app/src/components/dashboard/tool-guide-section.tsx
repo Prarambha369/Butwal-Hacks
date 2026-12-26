@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
   User,
-  KanbanSquare,
   Code2,
   FileText,
   Users,
@@ -19,10 +18,6 @@ import {
   ScrollText,
   Settings2,
   BookOpen,
-  GraduationCap,
-  Search,
-  Briefcase,
-  Building2,
   ChevronDown,
   ChevronUp,
   ExternalLink,
@@ -67,15 +62,6 @@ const toolCatalog: RoleSection[] = [
         icon: <User className="w-4 h-4" />,
         purpose: "Your profile shows who you are. Complete it to connect with the community.",
         howTo: "Fill in your bio, add GitHub/Twitter/LinkedIn links, and upload an avatar. A complete profile unlocks onboarding step 1.",
-      },
-      {
-        name: "Work (Kanban Board)",
-        description: "Notion-style drag-and-drop task board with 4 columns: To Do, In Progress, Review, Done.",
-        href: "/dashboard/hacker/work",
-        icon: <KanbanSquare className="w-4 h-4" />,
-        purpose: "Organize hackathon tasks, track progress, and collaborate visually with your team.",
-        howTo: "Create tasks, drag them between columns to update status. Each task has a detail drawer for properties and descriptions.",
-        badge: "New",
       },
       {
         name: "Projects",
@@ -142,14 +128,6 @@ const toolCatalog: RoleSection[] = [
         howTo: "Enter the participant's email, add a title and description for the marker, and submit. The marker is signed and linked to their BH-ID.",
         badge: "Verified",
       },
-      {
-        name: "Team Work",
-        description: "Organizer-level Kanban board to manage work distribution across your hackathon teams.",
-        href: "/dashboard/organizer/work",
-        icon: <KanbanSquare className="w-4 h-4" />,
-        purpose: "Coordinate tasks and track progress across all teams in your hackathon.",
-        howTo: "Create tasks, assign to teams, and track through the pipeline from To Do to Done.",
-      },
     ],
   },
   {
@@ -205,53 +183,6 @@ const toolCatalog: RoleSection[] = [
         purpose: "Help developers integrate with Butwal Hacks APIs.",
         howTo: "Browse endpoint documentation, try requests, and copy code examples.",
       },
-      {
-        name: "Dedicate School",
-        description: "Manage school dedications and educational institution partnerships.",
-        href: "/dashboard/maintainer/dedicate-school",
-        icon: <GraduationCap className="w-4 h-4" />,
-        purpose: "Partner with schools to issue credentials and track student participation.",
-        howTo: "Add schools, assign dedicated organizers, and view school-specific analytics.",
-      },
-    ],
-  },
-  {
-    role: "Sponsor",
-    color: "text-status-blue",
-    dot: "bg-status-blue",
-    tools: [
-      {
-        name: "Overview",
-        description: "Sponsor dashboard with company stats and program overview.",
-        href: "/portal/sponsors",
-        icon: <LayoutDashboard className="w-4 h-4" />,
-        purpose: "Track your sponsorship impact and manage your programs.",
-        howTo: "View your company profile, active bounties, and recruitment metrics.",
-      },
-      {
-        name: "Discover Hackers",
-        description: "Search for hackers by skills, BH-ID, bio, and experience level.",
-        href: "/portal/recruiters",
-        icon: <Search className="w-4 h-4" />,
-        purpose: "Find talent. Browse verified profiles with trust markers and project portfolios.",
-        howTo: "Use the search bar to find hackers by skill or BH-ID. View their full profile, trust markers, and project history.",
-      },
-      {
-        name: "Bounties",
-        description: "Create and manage bounty programs for hackers to earn rewards.",
-        href: "/portal/bounties",
-        icon: <Briefcase className="w-4 h-4" />,
-        purpose: "Post challenges, set rewards, and attract top talent to solve real problems.",
-        howTo: "Create a bounty with description, reward amount, and deliverables. Review submissions.",
-      },
-      {
-        name: "Company Profile",
-        description: "Edit your company/organization profile visible to hackers.",
-        href: "/portal/sponsors/company",
-        icon: <Building2 className="w-4 h-4" />,
-        purpose: "Present your company to the hacker community. Attract talent that fits your culture.",
-        howTo: "Add your company logo, description, website, and social links. Highlight what makes your team unique.",
-      },
     ],
   },
 ];
@@ -269,12 +200,6 @@ export function ToolGuideSection() {
     <div className="space-y-6">
       {/* Section header */}
       <div className="space-y-1">
-        <div className="flex items-center gap-2">
-          <Zap className="w-4 h-4 text-primary-red" />
-          <span className="text-[11px] font-bold uppercase tracking-widest text-primary-red">
-            Tool Guide
-          </span>
-        </div>
         <h2 className="text-2xl font-black tracking-tight text-primary">
           Everything at your fingertips
         </h2>
@@ -323,9 +248,6 @@ export function ToolGuideSection() {
                         className="w-full flex items-center justify-between p-4 pl-6 md:pl-8 hover:bg-surface-hover transition-colors text-left group"
                       >
                         <div className="flex items-center gap-3 min-w-0 flex-1">
-                          <div className="p-2 rounded-lg bg-surface-hover text-muted-foreground group-hover:text-primary transition-colors shrink-0">
-                            {tool.icon}
-                          </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
                               <span className="text-sm font-bold text-primary truncate">
@@ -333,14 +255,14 @@ export function ToolGuideSection() {
                               </span>
                               {tool.badge && (
                                 <span className={cn(
-                                  "text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full shrink-0",
+                                  "text-xs font-bold shrink-0",
                                   tool.badge === "New"
-                                    ? "bg-primary-red/10 text-primary-red"
+                                    ? "text-primary-red"
                                     : tool.badge === "AI"
-                                    ? "bg-status-blue/10 text-status-blue"
+                                    ? "text-status-blue"
                                     : tool.badge === "Verified"
-                                    ? "bg-status-green/10 text-status-green"
-                                    : "bg-surface-hover text-muted-foreground"
+                                    ? "text-status-green"
+                                    : "text-muted-foreground"
                                 )}>
                                   {tool.badge}
                                 </span>

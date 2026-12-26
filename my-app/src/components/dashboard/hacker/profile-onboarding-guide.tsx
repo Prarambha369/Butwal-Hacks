@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback } from "react"
 import { cn } from "@/lib/utils"
-import { CheckCircle2, Sparkles, Upload, User, AlignLeft, Link2, ChevronRight, X, ArrowRight } from "lucide-react"
+import { CheckCircle2, Upload, User, AlignLeft, Link2, ChevronRight, X, ArrowRight } from "lucide-react"
 import Link from "next/link"
 
 const PROFILE_GUIDE_DISMISSED_KEY = "bh:profile-guide-dismissed"
@@ -111,9 +111,6 @@ export default function ProfileOnboardingGuide({
           <X className="w-4 h-4" />
         </button>
         <div className="p-5 flex items-start gap-4">
-          <div className="w-12 h-12 rounded-full bg-status-green/20 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-6 h-6 text-status-green" />
-          </div>
           <div className="flex-1">
             <h3 className="text-lg font-bold text-primary">Profile complete!</h3>
             <p className="text-sm text-muted-foreground mt-1">
@@ -148,9 +145,6 @@ export default function ProfileOnboardingGuide({
       <div className="p-4 md:p-5 border-b border-border">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-primary-red/10">
-              <Sparkles className="w-4 h-4 text-primary-red" />
-            </div>
             <div>
               <h3 className="text-sm font-bold text-primary">Set up your profile</h3>
               <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -216,7 +210,7 @@ export default function ProfileOnboardingGuide({
                     {step.label}
                   </span>
                   {isComplete && (
-                    <span className="text-[8px] font-bold uppercase tracking-wider text-status-green bg-status-green/10 px-1.5 py-0.5 rounded-full">
+                    <span className="text-xs font-bold text-status-green">
                       Done
                     </span>
                   )}

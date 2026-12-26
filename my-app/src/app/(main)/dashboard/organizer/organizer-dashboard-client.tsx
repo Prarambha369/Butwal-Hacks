@@ -6,10 +6,9 @@ import OnboardingTour from "@/components/dashboard/onboarding-tour";
 import { PageHeader } from "@/components/dashboard/shell/page-header";
 import { StatCard, StatGrid } from "@/components/dashboard/shell/stat-card";
 import AssistantPanel from "@/components/assistant-panel";
-import { CalendarDays, Users, Rocket, Bell, CheckCircle2,
-  Plus, ChevronLeft, ChevronRight, Calendar, ListTodo, ArrowRight,
-} from "lucide-react";
-import { adToBs, BS_MONTH_NAMES } from "@/lib/nepali-date"
+import { Bell, CheckCircle2, Plus, ChevronLeft, ChevronRight, Calendar, ListTodo, ArrowRight } from "lucide-react";
+import { adToBs, BS_MONTH_NAMES, nptDayParts } from "@/lib/nepali-date"
+import { eventDaysInMonth } from "@/lib/event-days"
 
 // ─── Types ───────────────────────────────────────────────────────────
 
@@ -17,6 +16,8 @@ interface EventItem {
   id: string;
   name: string;
   date: string;
+  startDate: string;
+  endDate: string | null;
   status: "upcoming" | "live" | "completed";
 }
 
@@ -48,21 +49,15 @@ const DEFAULT_TASKS = [
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function CalendarGrid({ events }: { events: EventItem[] }) {
-  const now = new Date();
-  const [year, setYear] = useState(now.getFullYear());
-  const [month, setMonth] = useState(now.getMonth());
+  // Nepal's today, so the server render and the browser agree with the event days.
+  const today = nptDayParts(new Date());
+  const [year, setYear] = useState(today.y);
+  const [month, setMonth] = useState(today.m - 1);
 
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const firstDay = new Date(year, month, 1).getDay();
 
-  const eventDays = useMemo(() => {
-    const days = new Set<number>();
-    events.forEach((ev) => {
-      const match = ev.date.match(/(\d+)/);
-      if (match) days.add(parseInt(match[1], 10));
-    });
-    return days;
-  }, [events]);
+  const eventDays = useMemo(() => eventDaysInMonth(events, year, month), [events, year, month]);
 
   const prevMonth = () => {
     if (month === 0) { setYear((y) => y - 1); setMonth(11); }
@@ -103,7 +98,7 @@ function CalendarGrid({ events }: { events: EventItem[] }) {
           <div key={i} className={`relative flex items-center justify-center h-9 rounded-lg text-xs font-medium transition-colors ${
             day === null ? "invisible"
             : eventDays.has(day) ? "bg-primary-red/10 text-primary-red font-bold"
-            : day === now.getDate() && month === now.getMonth() && year === now.getFullYear() ? "bg-surface-hover text-primary border border-border"
+            : day === today.day && month === today.m - 1 && year === today.y ? "bg-surface-hover text-primary border border-border"
             : "text-muted-foreground hover:bg-surface-hover"
           }`}>
             {day}
@@ -121,13 +116,13 @@ function CalendarGrid({ events }: { events: EventItem[] }) {
 
 function StatusBadge({ status }: { status: EventItem["status"] }) {
   const styles = {
-    upcoming: "bg-status-blue/10 text-status-blue border-status-blue/20",
-    live: "bg-status-green/10 text-status-green border-status-green/20",
-    completed: "bg-muted/10 text-muted-foreground border-border",
+    upcoming: "text-status-blue",
+    live: "text-status-green",
+    completed: "text-muted-foreground",
   };
   const labels = { upcoming: "Upcoming", live: "Live", completed: "Completed" };
   return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${styles[status]}`}>
+    <span className={`inline-flex items-center gap-1 text-xs font-mono font-bold ${styles[status]}`}>
       {status === "live" && <span className="w-1.5 h-1.5 rounded-full bg-status-green animate-pulse" />}
       {labels[status]}
     </span>
@@ -158,11 +153,6 @@ export default function OrganizerDashboardClient({ events, notices, totalEvents,
       <OnboardingTour role="organizer" />
       <div className="flex-1 space-y-8">
         <PageHeader
-          eyebrow={
-            <span className="px-2.5 py-0.5 rounded-full bg-primary-red/10 text-primary-red text-[10px] font-mono font-bold border border-primary-red/20">
-              Organizer
-            </span>
-          }
           title="Organizer Dashboard"
           description="Manage your events, track registrations, and oversee operations."
           actions={
@@ -183,22 +173,16 @@ export default function OrganizerDashboardClient({ events, notices, totalEvents,
               <StatCard
                 label="Events Organized"
                 value={totalEvents}
-                icon={CalendarDays}
-                tone="blue"
                 hint="All time"
               />
               <StatCard
                 label="Active Events"
                 value={activeEvents}
-                icon={Users}
-                tone="green"
                 hint="Currently live"
               />
               <StatCard
                 label="Recent Activity"
                 value={notices.length > 0 ? notices.length : "\u2014"}
-                icon={Rocket}
-                tone="yellow"
                 hint="Registrations &amp; projects"
               />
             </StatGrid>
@@ -342,7 +326,6 @@ export default function OrganizerDashboardClient({ events, notices, totalEvents,
   );
 }
 
-
 /**
  * FirstEventGate — empty-dashboard interstitial for new organizers.
  *
@@ -356,9 +339,6 @@ function FirstEventGate() {
       <div className="w-full max-w-xl">
         {/* Compact top: one-line intent + primary CTA near the top */}
         <div className="flex items-center gap-3 mb-5">
-          <div className="inline-flex w-12 h-12 rounded-full bg-status-orange/10 items-center justify-center shrink-0">
-            <CalendarDays className="w-6 h-6 text-status-orange" />
-          </div>
           <div className="text-center sm:text-left">
             <h1 className="text-xl font-bold text-primary">
               Run your first event.
@@ -390,13 +370,6 @@ function FirstEventGate() {
             >
               Issue a Trust Marker
             </Link>
-            <Link
-              href="/dashboard/organizer/work"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-primary-red transition-colors"
-            >
-              Team Work Board
-            </Link>
-
           </div>
         </div>
 

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Trash2, AlertTriangle, X, Loader2 } from 'lucide-react';
+import { Trash2, X, Loader2 } from 'lucide-react';
 import { deleteProject } from '@/lib/actions/projects';
 import { toast } from 'sonner';
 
@@ -49,9 +49,6 @@ export default function DeleteProjectButton({ projectId }: { projectId: string }
           >
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-lg bg-primary-red/20 text-primary-red">
-                  <AlertTriangle className="w-6 h-6" />
-                </div>
                 <div>
                   <h3 className="text-lg font-bold text-primary">Delete Project</h3>
                   <p className="text-sm text-muted-foreground">This action cannot be undone.</p>

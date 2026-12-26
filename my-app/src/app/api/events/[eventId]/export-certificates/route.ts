@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/utils/supabase";
 import { auth0 } from "@/lib/auth0";
+import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access";
 import { withRateLimit } from "@/lib/rate-limiter";
 import { logger } from "@/lib/logger";
 import { generateCertificatesPdf } from "@/lib/pdf/certificate-export";
@@ -55,8 +56,8 @@ export const GET = withRateLimit(async (
 
     // Check authorization — organizer of this event or maintainer
     const isOrganizer = event.organizer_id === caller.id;
-    const isMaintainer = caller.role === "maintainer";
-    if (!isOrganizer && !isMaintainer) {
+    const maintainer = isMaintainer(accessSubjectFor(session.user, caller));
+    if (!isOrganizer && !maintainer) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -89,7 +90,7 @@ export const GET = withRateLimit(async (
       attendeeName: cert.profiles.full_name ?? "Unnamed Participant",
       bhId: cert.profiles.bh_id ?? cert.profiles.id.slice(0, 8),
       eventTitle: event.title,
-      eventDate: `${new Date(event.start_date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`,
+      eventDate: `${new Date(event.start_date).toLocaleDateString("en-US", { timeZone: "Asia/Kathmandu", month: "long", day: "numeric", year: "numeric" })}`,
       issueDate: new Date(cert.issue_date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
       certificateId: cert.id,
     }));

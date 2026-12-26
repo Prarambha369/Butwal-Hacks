@@ -45,7 +45,7 @@ function activeLabels() {
 function renderAt(pathname: string) {
   mockPathname.mockReturnValue(pathname);
   return render(
-    <MaintainerSidebar slugId="BH-1234" links={links} />,
+    <MaintainerSidebar choices={{ open: ["hacker"], organizerRequest: null }} slugId="BH-1234" links={links} />,
   );
 }
 
@@ -54,7 +54,7 @@ afterEach(cleanup);
 describe("MaintainerSidebar active state", () => {
   it("keeps the drawer and the rail mutually exclusive", () => {
     mockPathname.mockReturnValue(ROOT);
-    render(<MaintainerSidebar slugId="BH-1" links={links} />);
+    render(<MaintainerSidebar choices={{ open: ["hacker"], organizerRequest: null }} slugId="BH-1" links={links} />);
     const rail = screen.getByRole("complementary", { name: /maintainer/i });
     // Closed: a static desktop column, hidden on small screens.
     expect(rail.className).toContain("w-56");
@@ -98,7 +98,7 @@ describe("MaintainerSidebar active state", () => {
 
   it("is a drawer body when mobileOpen, not a positioned rail", () => {
     mockPathname.mockReturnValue(ROOT);
-    render(<MaintainerSidebar slugId="BH-1" links={links} mobileOpen />);
+    render(<MaintainerSidebar choices={{ open: ["hacker"], organizerRequest: null }} slugId="BH-1" links={links} mobileOpen />);
     const rail = screen.getByRole("complementary", { name: /maintainer/i });
     // The shell's container owns positioning and the focus trap, so the sidebar
     // must carry none. `fixed inset-y-0` here escaped the drawer entirely and
@@ -119,7 +119,7 @@ describe("MaintainerSidebar section grouping", () => {
       { href: "/api-docs", label: "API Docs", icon: <span />, section: "Off-site" },
     ];
     mockPathname.mockReturnValue(ROOT);
-    render(<MaintainerSidebar slugId="BH-1" links={sectioned} />);
+    render(<MaintainerSidebar choices={{ open: ["hacker"], organizerRequest: null }} slugId="BH-1" links={sectioned} />);
 
     expect(screen.getByText("Admin")).toBeInTheDocument();
     expect(screen.getByText("Content")).toBeInTheDocument();
@@ -137,7 +137,7 @@ describe("MaintainerSidebar section grouping", () => {
 
   it("stays a flat list when no link carries a section", () => {
     mockPathname.mockReturnValue(ROOT);
-    render(<MaintainerSidebar slugId="BH-1" links={links} />);
+    render(<MaintainerSidebar choices={{ open: ["hacker"], organizerRequest: null }} slugId="BH-1" links={links} />);
     expect(screen.queryByText("Admin")).not.toBeInTheDocument();
     expect(screen.getAllByRole("link")).toHaveLength(4);
   });

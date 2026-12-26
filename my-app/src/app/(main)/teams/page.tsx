@@ -3,7 +3,7 @@ import Image from "next/image";
 import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from "@/utils/supabase";
 import { getAvatarUrl } from "@/lib/utils";
-import { Users, Plus, ChevronRight, UserPlus, CalendarDays, Camera } from "lucide-react";
+import { Plus, ChevronRight, UserPlus, CalendarDays, Camera } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -23,8 +23,9 @@ interface ShowcaseMember {
 interface ShowcaseTeam {
   id: string;
   name: string;
-  description: string | null;
+  /** Members who chose to be listed publicly. */
   members: ShowcaseMember[];
+  memberCount: number;
 }
 
 interface ShowcaseEvent {
@@ -32,6 +33,14 @@ interface ShowcaseEvent {
   title: string;
   slug: string | null;
   teams: ShowcaseTeam[];
+}
+
+/** "Asha Rai, Bikash Thapa +2", counting members who are not listed without naming them. */
+function memberSummary({ members, memberCount }: ShowcaseTeam): string {
+  const names = members.map((m) => m.full_name).filter(Boolean).slice(0, 3);
+  if (names.length === 0) return `${memberCount} member${memberCount === 1 ? "" : "s"}`;
+  const more = memberCount - names.length;
+  return names.join(", ") + (more > 0 ? ` +${more}` : "");
 }
 
 /**
@@ -62,9 +71,9 @@ export default async function TeamsPage() {
   const { data: dbTeams } = eventIds.length > 0
     ? await supabase
         .from("teams")
-        .select("id, name, description, event_id")
+        .select("id, name, event_id")
         .in("event_id", eventIds)
-    : { data: [] as Array<{ id: string; name: string; description: string | null; event_id: string | null }> };
+    : { data: [] as Array<{ id: string; name: string; event_id: string }> };
 
   const teamIds = (dbTeams ?? []).map((t) => t.id);
 
@@ -72,13 +81,16 @@ export default async function TeamsPage() {
   const { data: dbMembers } = teamIds.length > 0
     ? await supabase
         .from("team_members")
-        .select("team_id, profiles!inner(bh_id, full_name, avatar_url)")
+        .select("team_id, profiles!inner(bh_id, full_name, avatar_url, is_listed)")
         .in("team_id", teamIds)
     : { data: [] as Array<{ team_id: string; profiles: unknown }> };
 
   const membersByTeam = new Map<string, ShowcaseMember[]>();
+  const memberCounts = new Map<string, number>();
   for (const row of dbMembers ?? []) {
-    const p = row.profiles as unknown as ShowcaseMember;
+    memberCounts.set(row.team_id, (memberCounts.get(row.team_id) ?? 0) + 1);
+    const p = row.profiles as unknown as ShowcaseMember & { is_listed: boolean };
+    if (!p?.is_listed) continue;
     const list = membersByTeam.get(row.team_id) ?? [];
     list.push({ bh_id: p?.bh_id ?? null, full_name: p?.full_name ?? null, avatar_url: p?.avatar_url ?? null });
     membersByTeam.set(row.team_id, list);
@@ -90,7 +102,7 @@ export default async function TeamsPage() {
     slug: e.slug,
     teams: (dbTeams ?? [])
       .filter((t) => t.event_id === e.id)
-      .map((t) => ({ id: t.id, name: t.name, description: t.description, members: membersByTeam.get(t.id) ?? [] })),
+      .map((t) => ({ id: t.id, name: t.name, members: membersByTeam.get(t.id) ?? [], memberCount: memberCounts.get(t.id) ?? 0 })),
   })).filter((e) => e.teams.length > 0);
 
   // Pending invites for the signed-in member (personal layer).
@@ -151,7 +163,6 @@ export default async function TeamsPage() {
 
       {showcase.length === 0 ? (
         <EmptyState
-          icon={<Users className="w-12 h-12" />}
           mascot="thinking-puzzled"
           title="No event teams yet"
           description="Teams appear here once organizers attach them to a published event. Create your own or find teammates."
@@ -200,10 +211,7 @@ export default async function TeamsPage() {
                       </h3>
                       <ChevronRight className="w-4 h-4 text-primary/20 group-hover:text-primary/50 transition-colors shrink-0" />
                     </div>
-                    {team.description && (
-                      <p className="text-sm text-muted-foreground line-clamp-2">{team.description}</p>
-                    )}
-                    {team.members.length > 0 && (
+                    {team.memberCount > 0 && (
                       <div className="flex items-center gap-2 pt-3 border-t border-border">
                         <div className="flex -space-x-2">
                           {team.members.slice(0, 5).map((m, i) => (
@@ -219,8 +227,7 @@ export default async function TeamsPage() {
                           ))}
                         </div>
                         <span className="text-[11px] text-muted-foreground">
-                          {team.members.map((m) => m.full_name).filter(Boolean).slice(0, 3).join(", ")}
-                          {team.members.length > 3 ? ` +${team.members.length - 3}` : ""}
+                          {memberSummary(team)}
                         </span>
                       </div>
                     )}

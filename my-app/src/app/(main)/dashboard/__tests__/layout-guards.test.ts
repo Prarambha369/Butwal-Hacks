@@ -42,12 +42,6 @@ const LAYOUTS = [
     guard: "maintainerRedirect",
     file: "src/app/(main)/dashboard/maintainer/layout.tsx",
   },
-  {
-    // Never covered by this guard before it gained its own predicate.
-    role: "portal",
-    guard: "portalRedirect",
-    file: "src/app/(main)/portal/layout.tsx",
-  },
 ];
 
 const read = (file: string) => readFileSync(resolve(APP, file), "utf8");
@@ -71,7 +65,7 @@ describe("dashboard layout role guards", () => {
     // dead code that reads as protection. The predicate name varies per layout
     // (roleRedirect / organizerRedirect / maintainerRedirect / portalRedirect)
     // but the shape must not.
-    expect(src).toMatch(/const blocked = \w+Redirect\([\s\S]{0,200}redirect\(blocked\)/);
+    expect(src).toMatch(/const blocked = \w+Redirect\([\s\S]{0,200}redirect\((deniedPath\()?blocked\b/);
   });
 
   it.each(LAYOUTS)("$role layout imports its guard from the shared module", ({ file, guard }) => {
@@ -89,7 +83,7 @@ describe("the hacker allowlist, now that it is fail-closed", () => {
   // bounced them straight back to /dashboard/organizer in a loop. The edge is
   // one-way -- organizers may enter the hacker tree, but the organizer layout
   // still refuses anyone who is not an active organizer.
-  const HACKER_ALLOWED = ["hacker", "lead", "maintainer", "organizer"];
+  const HACKER_ALLOWED = ["hacker", "lead", "sponsor", "maintainer", "organizer"];
 
   it("still admits every role that previously worked", () => {
     for (const role of HACKER_ALLOWED) {
@@ -105,6 +99,8 @@ describe("the hacker allowlist, now that it is fail-closed", () => {
   });
 
   it("still sends a wrong role to its own dashboard", () => {
-    expect(roleRedirect("sponsor", HACKER_ALLOWED)).toBe("/dashboard/sponsor");
+    expect(roleRedirect("organizer", ["maintainer"])).toBe("/dashboard/organizer");
+    // No sponsor dashboard exists, so sponsors land on the hacker one.
+    expect(roleRedirect("sponsor", ["maintainer"])).toBe("/dashboard/hacker");
   });
 });

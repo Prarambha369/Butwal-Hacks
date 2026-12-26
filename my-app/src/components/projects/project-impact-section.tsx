@@ -22,7 +22,7 @@ export default function ProjectImpactSection({ report }: { report: ImpactSummary
     <section id="impact" aria-labelledby="impact-heading" className="mt-12 scroll-mt-24">
       <div className="bh-card p-8 md:p-10 text-center space-y-6">
         <div>
-          <p className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-red/10 text-primary-red text-xs font-bold uppercase tracking-widest border border-primary-red/20">
+          <p className="inline-flex items-center gap-2 text-primary-red text-xs font-bold">
             <Award className="w-3 h-3" /> Official Impact Report
           </p>
           <h2 id="impact-heading" className="mt-4 text-2xl md:text-3xl font-black tracking-tight text-primary">

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { UserRoundCheck } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "You already have an account",
@@ -15,9 +14,6 @@ export default function AccountExistsPage() {
   return (
     <main className="min-h-dvh bg-background pt-28 pb-20 px-6">
       <div className="bh-card mx-auto max-w-lg p-8 md:p-10 text-center space-y-6">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-surface-hover">
-          <UserRoundCheck className="h-7 w-7 text-primary-red" aria-hidden="true" />
-        </div>
         <div className="space-y-3">
           <h1 className="text-2xl font-bold text-primary">You already have an account</h1>
           <p className="text-muted-foreground">

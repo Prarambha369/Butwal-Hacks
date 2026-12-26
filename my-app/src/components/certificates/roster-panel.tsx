@@ -10,6 +10,7 @@ import {
   type IssueResult,
   type SendSummary,
 } from "@/lib/actions/certificates";
+import { MAX_ROSTER_BYTES, ROSTER_TOO_BIG, rosterProblem } from "@/lib/certificates/csv";
 
 /**
  * The organiser's certificate workflow: import a roster, see exactly what
@@ -56,8 +57,8 @@ export default function CertificateRosterPanel({ eventId }: { eventId: string })
   const onFile = async (file: File) => {
     setError(null);
     // Reject anything we cannot read as text, rather than importing mojibake.
-    if (file.size > 2_000_000) {
-      setError("That file is larger than 2 MB — that is not a roster.");
+    if (file.size > MAX_ROSTER_BYTES) {
+      setError(ROSTER_TOO_BIG);
       return;
     }
     setRoster(await file.text());
@@ -81,6 +82,11 @@ export default function CertificateRosterPanel({ eventId }: { eventId: string })
     run("previewing", async () => {
       setIssue(null);
       setSummary(null);
+      const problem = rosterProblem(csv);
+      if (problem) {
+        setError(problem);
+        return;
+      }
       const version = rosterVersion.current;
       const result = await previewRosterCsv(eventId, csv);
       // Dropped if the roster changed underneath us; the newer text has already
@@ -106,11 +112,11 @@ export default function CertificateRosterPanel({ eventId }: { eventId: string })
   return (
     <div className="space-y-6">
       {/* ── Step 1: roster ── */}
-      <section aria-labelledby="step-roster" className="rounded-lg border border-stone-200 p-4">
-        <h2 id="step-roster" className="mb-1 text-base font-semibold text-stone-900">
+      <section aria-labelledby="step-roster" className="rounded-lg border border-border p-4">
+        <h2 id="step-roster" className="mb-1 text-base font-semibold text-primary">
           1. Import the roster
         </h2>
-        <p className="mb-3 text-sm text-stone-600">
+        <p className="mb-3 text-sm text-secondary">
           A CSV with a <code>name</code> and <code>email</code> column. Names are matched against this
           event&apos;s registrations — anyone not registered will be reported, not silently skipped.
         </p>
@@ -133,7 +139,7 @@ export default function CertificateRosterPanel({ eventId }: { eventId: string })
               setRoster(CSV_PLACEHOLDER);
               fileRef.current?.blur();
             }}
-            className="rounded border border-stone-300 px-2 py-1 text-xs"
+            className="rounded border border-border px-2 py-1 text-xs"
           >
             Use sample
           </button>
@@ -155,7 +161,7 @@ export default function CertificateRosterPanel({ eventId }: { eventId: string })
           placeholder={CSV_PLACEHOLDER}
           rows={8}
           spellCheck={false}
-          className="w-full rounded border border-stone-300 p-2 font-mono text-xs"
+          className="w-full rounded border border-border p-2 font-mono text-xs"
         />
 
         <div className="mt-3 flex flex-wrap gap-2">
@@ -164,7 +170,7 @@ export default function CertificateRosterPanel({ eventId }: { eventId: string })
             onClick={doPreview}
             disabled={busy || csv.trim().length === 0}
             aria-busy={phase === "previewing"}
-            className="rounded bg-stone-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+            className="rounded bg-action-ink px-3 py-1.5 text-sm font-medium text-action-ink-fg disabled:opacity-50"
           >
             {phase === "previewing" ? "Checking…" : "Check roster"}
           </button>
@@ -185,7 +191,7 @@ export default function CertificateRosterPanel({ eventId }: { eventId: string })
             is unavailable. Gating it on "a CSV has been typed" meant the empty
             state gave no explanation whatsoever. */}
         {!preview && (
-          <p className="mt-2 text-xs text-stone-500">
+          <p className="mt-2 text-xs text-muted-foreground">
             {csv.trim().length === 0
               ? "Paste or upload a roster to begin. Certificates are only issued after you have checked the roster."
               : "Check the roster first — issuance is a separate, deliberate step."}
@@ -195,8 +201,8 @@ export default function CertificateRosterPanel({ eventId }: { eventId: string })
 
       {/* ── Step 2: preview ── */}
       {preview && (
-        <section aria-labelledby="step-preview" className="rounded-lg border border-stone-200 p-4">
-          <h2 id="step-preview" className="mb-3 text-base font-semibold text-stone-900">
+        <section aria-labelledby="step-preview" className="rounded-lg border border-border p-4">
+          <h2 id="step-preview" className="mb-3 text-base font-semibold text-primary">
             2. What will happen
           </h2>
 
@@ -209,17 +215,17 @@ export default function CertificateRosterPanel({ eventId }: { eventId: string })
           </dl>
 
           {preview.rejected.length > 0 && (
-            <p className="mt-2 text-xs text-amber-800">
+            <p className="mt-2 text-xs text-status-yellow">
               {preview.rejected.length} row(s) were rejected as malformed and will not be issued.
             </p>
           )}
 
           {preview.rejected.length > 0 && (
             <details className="mt-3">
-              <summary className="cursor-pointer text-sm font-medium text-stone-700">
+              <summary className="cursor-pointer text-sm font-medium text-foreground">
                 Show {preview.rejected.length} rejected row(s)
               </summary>
-              <ul className="mt-2 max-h-40 space-y-1 overflow-auto text-xs text-stone-600">
+              <ul className="mt-2 max-h-40 space-y-1 overflow-auto text-xs text-secondary">
                 {preview.rejected.map((r) => (
                   <li key={`${r.line}-${r.reason}`}>
                     Line {r.line}: {r.reason}
@@ -230,7 +236,7 @@ export default function CertificateRosterPanel({ eventId }: { eventId: string })
           )}
 
           {preview.preview.matched === 0 && (
-            <p className="mt-3 rounded bg-amber-50 p-2 text-sm text-amber-900">
+            <p className="mt-3 rounded bg-status-yellow/10 p-2 text-sm text-primary">
               Nothing matches this roster. Check the email column header, and that these people are
               registered for this event.
             </p>
@@ -245,7 +251,7 @@ export default function CertificateRosterPanel({ eventId }: { eventId: string })
           the thing that must not be silent. */}
       <p role="status" aria-live="polite" className="empty:hidden">
         {issue && (
-          <span className="block rounded bg-teal-50 p-3 text-sm text-teal-900">
+          <span className="block rounded bg-status-green/10 p-3 text-sm text-status-green">
             Issued {issue.issued} certificate{issue.issued === 1 ? "" : "s"}
             {issue.skipped > 0 &&
               `; skipped ${issue.skipped} row(s) that were duplicates or already issued`}
@@ -255,11 +261,11 @@ export default function CertificateRosterPanel({ eventId }: { eventId: string })
       </p>
 
       {/* ── Step 3: send ── */}
-      <section aria-labelledby="step-send" className="rounded-lg border border-stone-200 p-4">
-        <h2 id="step-send" className="mb-1 text-base font-semibold text-stone-900">
+      <section aria-labelledby="step-send" className="rounded-lg border border-border p-4">
+        <h2 id="step-send" className="mb-1 text-base font-semibold text-primary">
           3. Send certificates by domain
         </h2>
-        <p className="mb-3 text-sm text-stone-600">
+        <p className="mb-3 text-sm text-secondary">
           Mail everyone whose address matches a domain. Subdomains count by default —{" "}
           <code>mail.butwalhacks.com</code> is part of <code>butwalhacks.com</code>.{" "}
           <code>notbutwalhacks.com</code> is not, and never will be.
@@ -267,7 +273,7 @@ export default function CertificateRosterPanel({ eventId }: { eventId: string })
 
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <label htmlFor="domain" className="mb-1 block text-xs font-medium text-stone-600">
+            <label htmlFor="domain" className="mb-1 block text-xs font-medium text-secondary">
               Domain
             </label>
             <input
@@ -281,10 +287,10 @@ export default function CertificateRosterPanel({ eventId }: { eventId: string })
               // reason -- which is the entire content of aria-invalid.
               aria-describedby={unknownDomain ? "domain-help domain-error" : "domain-help"}
               aria-invalid={unknownDomain || undefined}
-              className="rounded border border-stone-300 px-2 py-1.5 text-sm"
+              className="rounded border border-border px-2 py-1.5 text-sm"
             />
           </div>
-          <label className="flex items-center gap-2 pb-2 text-sm text-stone-700">
+          <label className="flex items-center gap-2 pb-2 text-sm text-foreground">
             <input type="checkbox" checked={subdomains} onChange={(e) => setSubdomains(e.target.checked)} />
             Include subdomains
           </label>
@@ -300,13 +306,13 @@ export default function CertificateRosterPanel({ eventId }: { eventId: string })
         </div>
 
         {unknownDomain && (
-          <p id="domain-error" className="mt-1 text-xs text-amber-800">
+          <p id="domain-error" className="mt-1 text-xs text-status-yellow">
             No address in this roster uses <strong>{domain}</strong>. Sending will reach nobody —
             check the spelling.
           </p>
         )}
 
-        <p id="domain-help" className="mt-2 text-xs text-stone-500">
+        <p id="domain-help" className="mt-2 text-xs text-muted-foreground">
           {selectedDomain
             ? `${selectedDomain.count} recipient(s) in this roster.`
             : preview && preview.preview.domains.length > 0
@@ -329,7 +335,7 @@ export default function CertificateRosterPanel({ eventId }: { eventId: string })
       </section>
 
       {error && (
-        <p role="alert" className="rounded bg-bh-red-50 p-3 text-sm text-bh-red-800">
+        <p role="alert" className="rounded bg-primary-red/10 p-3 text-sm text-primary-red">
           {error}
         </p>
       )}
@@ -347,10 +353,10 @@ function Stat({
   tone?: "good" | "warn" | "bad";
 }) {
   const cls =
-    tone === "good" ? "text-teal-700" : tone === "bad" ? "text-bh-red-600" : tone === "warn" ? "text-amber-700" : "text-stone-900";
+    tone === "good" ? "text-status-green" : tone === "bad" ? "text-primary-red" : tone === "warn" ? "text-status-yellow" : "text-primary";
   return (
-    <div className="rounded bg-stone-50 p-2">
-      <dt className="text-xs text-stone-500">{label}</dt>
+    <div className="rounded bg-surface-hover p-2">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className={`text-lg font-bold ${cls}`}>{value}</dd>
     </div>
   );

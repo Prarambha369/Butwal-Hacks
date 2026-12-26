@@ -29,7 +29,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // folded into /explore, /events and /partners by the consolidation
     // redirects in next.config.ts; listing them asked crawlers to fetch URLs
     // that only ever 308. Their destinations are listed below.
-    { url: `${siteUrl}/chapters`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${siteUrl}/gallery`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${siteUrl}/sitemap`, changeFrequency: 'monthly', priority: 0.8 },
 

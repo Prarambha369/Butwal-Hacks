@@ -51,6 +51,10 @@ const HEADER_ALIASES: Record<string, string> = {
   id: "bh_id",
 };
 
+/** Next accepts 1 MB in a server action. */
+export const MAX_ROSTER_BYTES = 1_000_000;
+export const ROSTER_TOO_BIG = "This roster is larger than 1 MB. Split it into smaller files and check them one at a time.";
+
 /**
  * Split one CSV line, honouring double-quoted fields and doubled quotes.
  * A regex cannot do this correctly, and a hand-rolled char scan is shorter
@@ -93,6 +97,30 @@ function canonHeader(h: string): string {
   return h.trim().toLowerCase().replace(/[^a-z ]/g, "");
 }
 
+/** Which column holds what. First match wins, so a stray second name-like column is ignored. */
+function mapHeaders(headers: string[]): Record<string, number> {
+  const mapping: Record<string, number> = {};
+  headers.forEach((h, i) => {
+    const key = HEADER_ALIASES[canonHeader(h)];
+    if (key && mapping[key] === undefined) mapping[key] = i;
+  });
+  return mapping;
+}
+
+/**
+ * Why this roster cannot be checked at all, or null when it can. For the
+ * browser: production hides the message of an error thrown on the server.
+ */
+export function rosterProblem(csv: string): string | null {
+  // Measured as it is sent, where each line break takes two bytes.
+  if (new TextEncoder().encode(JSON.stringify(csv)).length > MAX_ROSTER_BYTES) return ROSTER_TOO_BIG;
+  const first = csv.replace(/^\uFEFF/, "").split(/\r\n|\n|\r/).find((l) => l.trim()) ?? "";
+  const { name, email } = mapHeaders(parseCsvLine(first));
+  return name === undefined || email === undefined
+    ? "The first line has to name the columns, like this: name,email. Put one person on each line after it."
+    : null;
+}
+
 /**
  * Parse a roster. Never throws on bad rows -- they land in `rejected` with a
  * reason and their line number, so the organiser can fix the source file.
@@ -123,12 +151,7 @@ export function parseRosterCsv(
     const headerAt = lines.findIndex((l) => l.trim().length > 0);
     if (headerAt < 0) return { rows, rejected, headers: [] };
     headers = parseCsvLine(lines[headerAt], delimiter);
-    headers.forEach((h, i) => {
-      const key = HEADER_ALIASES[canonHeader(h)];
-      // First match wins, so a file with both "name" and "email" is predictable
-      // even if it also has a stray second name-like column.
-      if (key && mapping[key] === undefined) mapping[key] = i;
-    });
+    mapping = mapHeaders(headers);
     startIndex = headerAt + 1;
   } else {
     // Positional fallback: name, email, then whatever.

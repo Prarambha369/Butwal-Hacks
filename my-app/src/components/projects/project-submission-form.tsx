@@ -6,12 +6,12 @@ import Link from 'next/link';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Send, Github, ExternalLink, Code2, Image as ImageIcon, Calendar, Tags, Sparkles, Loader2, Trophy, Video, AlignLeft } from 'lucide-react';
+import { Send, Github, ExternalLink, Image as ImageIcon, Calendar, Tags, Sparkles, Loader2, Trophy, Video, AlignLeft } from 'lucide-react';
 import { RoseSpinner } from '@/components/ui/rose-loader';
 import { submitProject } from '@/lib/actions/projects';
 import { toast } from 'sonner';
 import posthog from 'posthog-js';
-import { createClient } from '@/utils/supabase';
+import { getMyProfile, getMyRegisteredEvents } from '@/lib/actions/my-reads';
 import { useAuthUser } from '@/components/auth-user-provider';
 import { PROJECT_CATEGORIES, type ProjectCategory } from '@/lib/supabase-types';
 import { PRIZE_CATEGORIES } from '@/lib/prize-categories';
@@ -44,7 +44,6 @@ interface EventOption {
 
 export default function ProjectSubmissionForm() {
   const router = useRouter();
-  const supabase = createClient();
   const { user } = useAuthUser();
   const [events, setEvents] = useState<EventOption[]>([]);
   const [generatingPitch, setGeneratingPitch] = useState(false);
@@ -79,28 +78,10 @@ export default function ProjectSubmissionForm() {
     const userId = user?.sub;
     if (!userId) return;
     const fetchEvents = async () => {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('id, bh_id')
-        .eq('auth0_user_id', userId)
-        .single();
+      const profile = await getMyProfile();
       if (!profile) return;
       setBhId(profile.bh_id ?? undefined);
-
-      const { data: registrations } = await supabase
-        .from('event_registrations')
-        .select('event_id')
-        .eq('profile_id', profile.id);
-
-      const eventIds = registrations?.map(r => r.event_id) || [];
-      if (eventIds.length === 0) return;
-
-      const { data: eventData } = await supabase
-        .from('events')
-        .select('id, title')
-        .in('id', eventIds);
-
-      setEvents(eventData || []);
+      setEvents(await getMyRegisteredEvents());
     };
     fetchEvents();
   }, [user?.sub]);
@@ -168,9 +149,6 @@ export default function ProjectSubmissionForm() {
     <div className="w-full max-w-2xl mx-auto">
       <div className="bh-card p-8 shadow-2xl animate-[fadeInUp_0.4s_ease-out]">
         <div className="flex items-center gap-3 mb-8">
-          <div className="p-3 rounded-lg bg-bh-red-action text-white">
-            <Code2 className="w-6 h-6" />
-          </div>
           <div>
             <h2 className="text-2xl font-bold text-primary">Submit Your Project</h2>
             <p className="text-sm text-muted-foreground">Show the community what you&apos;ve built.</p>

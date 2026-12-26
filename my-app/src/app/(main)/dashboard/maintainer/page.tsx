@@ -3,11 +3,7 @@ import { StatCard, StatGrid } from "@/components/dashboard/shell/stat-card";
 import { createServiceClient } from "@/utils/supabase";
 import { requireMaintainer } from "@/lib/actions/admin";
 import Link from "next/link";
-import {
-  Users, ShieldCheck, MessageSquare,
-  ArrowRight, CheckCircle2, AlertCircle, AlertTriangle,
-  Settings2, GraduationCap, UserCheck, Database, ScrollText,
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, Settings2, Database } from "lucide-react";
 import {
   APIUsageChart,
   NewSignupsChart,
@@ -18,7 +14,6 @@ import { runAllChecksCached, toSystemCheckResult } from "@/lib/health-checks";
 import type { AuditLog } from "@/lib/supabase-types";
 import type { SystemCheckResult } from "@/lib/health-checks";
 import { buildPageMetadata } from "@/lib/seo"
-
 
 export const metadata = { ...buildPageMetadata({title: "Maintainer Dashboard", description: "Maintainer workspace", path: "/dashboard/maintainer", keywords: []}) };
 
@@ -131,45 +126,29 @@ export default async function MaintainerCommandCenter() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Maintainer"
-        title={
-          <span className="flex items-center gap-3">
-            Command Center
-            <span
-              className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold border flex items-center gap-1 ${
-                allHealthy
-                  ? "bg-status-green/10 text-status-green border-status-green/20"
-                  : "bg-status-yellow/10 text-status-yellow border-status-yellow/20"
-              }`}
-            >
-              {allHealthy ? <CheckCircle2 className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
-              {allHealthy ? "All Systems Healthy" : "Degraded Service"}
-            </span>
-          </span>
-        }
+        title="Command Center"
         description="System-wide oversight, moderation, and platform health monitoring."
+        actions={
+          <p className={`text-sm font-semibold ${allHealthy ? "text-status-green" : "text-status-yellow"}`}>
+            {allHealthy ? "All systems healthy" : "Degraded service"}
+          </p>
+        }
       />
 
       <StatGrid cols={3}>
         <StatCard
           label="Active Users"
           value={activeUsers24h ?? 0}
-          icon={UserCheck}
-          tone="blue"
           hint="Last 24 hours"
         />
         <StatCard
           label="Trust Markers"
           value={trustMarkerCount ?? 0}
-          icon={ShieldCheck}
-          tone="green"
           hint="Issued to date"
         />
         <StatCard
           label="New Users"
           value={newUsersToday ?? 0}
-          icon={AlertTriangle}
-          tone="red"
           hint="Today"
         />
       </StatGrid>
@@ -217,12 +196,11 @@ export default async function MaintainerCommandCenter() {
               <h3 className="text-sm font-bold text-primary">System Controls</h3>
             </div>
             <div className="space-y-2">
-              <ControlLink href="/dashboard/maintainer/site-config" icon={<Settings2 size={14} />} label="Site Config" desc="Maintenance mode, site settings" color="text-status-orange" />
-              <ControlLink href="/dashboard/maintainer/users" icon={<Users size={14} />} label="User Management" desc="Manage users, roles, bans" color="text-status-blue" />
-              <ControlLink href="/dashboard/maintainer/testimonials" icon={<MessageSquare size={14} />} label="Testimonials" desc="Review quotes, feature VIP voices" color="text-status-green" />
-              <ControlLink href="/dashboard/maintainer/trust-override" icon={<ShieldCheck size={14} />} label="Trust Override" desc="Revoke or reinstate markers" color="text-primary-red" />
-              <ControlLink href="/dashboard/maintainer/audit-log" icon={<ScrollText size={14} />} label="Audit Log" desc="Full system activity log" color="text-muted-foreground" />
-              <ControlLink href="/dashboard/maintainer/dedicate-school" icon={<GraduationCap size={14} />} label="Dedicate School" desc="Add a new school chapter" color="text-muted-foreground" />
+              <ControlLink href="/dashboard/maintainer/site-config" label="Site Config" desc="Maintenance mode, site settings" />
+              <ControlLink href="/dashboard/maintainer/users" label="User Management" desc="Manage users, roles, bans" />
+              <ControlLink href="/dashboard/maintainer/testimonials" label="Testimonials" desc="Review quotes, feature VIP voices" />
+              <ControlLink href="/dashboard/maintainer/trust-override" label="Trust Override" desc="Revoke or reinstate markers" />
+              <ControlLink href="/dashboard/maintainer/audit-log" label="Audit Log" desc="Full system activity log" />
             </div>
           </div>
 
@@ -254,15 +232,12 @@ export default async function MaintainerCommandCenter() {
   );
 }
 
-function ControlLink({ href, icon, label, desc, color }: { href: string; icon: React.ReactNode; label: string; desc: string; color: string }) {
+function ControlLink({ href, label, desc }: { href: string; label: string; desc: string }) {
   return (
     <Link
       href={href}
       className="flex items-center gap-3 p-3 rounded-lg bg-surface-hover border border-border hover:border-primary-red/20 transition-all group"
     >
-      <div className={`p-1.5 rounded-lg bg-surface-hover ${color} group-hover:scale-110 transition-transform`}>
-        {icon}
-      </div>
       <div className="flex-1 min-w-0">
         <p className="text-xs font-bold text-primary">{label}</p>
         <p className="text-[10px] text-muted-foreground truncate">{desc}</p>

@@ -3,7 +3,7 @@ export const dynamic = "force-static";
 import type { Metadata } from "next"
 import Link from "next/link"
 import { buildPageMetadata } from "@/lib/seo"
-import { Book, FileText, Code, Video, ExternalLink, GraduationCap } from "lucide-react"
+import { Book, FileText, Code, Video, ExternalLink } from "lucide-react"
 import Breadcrumbs from "@/components/breadcrumbs"
 
 export const metadata: Metadata = buildPageMetadata({
@@ -24,12 +24,6 @@ const guides = [
     description: "Contribution basics, code standards, and the maintainer workflow.",
     href: "/docs/engineering/environment-setup",
     cta: "Open guide",
-  },
-  {
-    title: "Component Library",
-    description: "Live preview and usage reference for UI components, with props, variants, and color options.",
-    href: "/docs/components/section-heading",
-    cta: "Open preview",
   },
   {
     title: "Join a Hackathon",
@@ -83,9 +77,6 @@ export default function LearnPage() {
       <section className="mx-auto max-w-6xl px-4 py-14 sm:py-16">
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Learn" }]} />
         <div className="flex items-center gap-4">
-          <div className="p-3 rounded-lg bg-primary-red/10 shrink-0">
-            <GraduationCap className="w-6 h-6 text-primary-red" />
-          </div>
           <div>
             <h1 className="text-4xl sm:text-5xl font-bold font-heading tracking-tight text-primary">Learn</h1>
             <p className="mt-3 max-w-2xl text-base sm:text-lg text-secondary">
@@ -115,13 +106,9 @@ export default function LearnPage() {
           <h2 className="text-2xl font-bold font-heading text-primary">Workshop resources</h2>
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             {resourceCategories.map((category) => {
-              const Icon = category.icon
               return (
                 <article key={category.title} className="rounded-xl border border-border bg-surface p-6">
                   <div className="flex items-start gap-3 mb-4">
-                    <div className="p-2 rounded-lg bg-background/50 border border-border">
-                      <Icon className="w-5 h-5" />
-                    </div>
                     <div>
                       <h3 className="text-xl font-semibold text-primary">{category.title}</h3>
                       <p className="text-sm text-secondary mt-1">{category.description}</p>

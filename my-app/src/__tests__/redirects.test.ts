@@ -45,7 +45,7 @@ describe("consolidation redirects", () => {
       permanent: true,
     });
     expect(bySource.get("/opportunities")).toMatchObject({
-      destination: "/support#opportunities",
+      destination: "/support",
       permanent: true,
     });
     expect(bySource.get("/annual-report")).toMatchObject({
@@ -91,7 +91,6 @@ describe("sitemap contains no redirect sources", () => {
   const DYNAMIC_FAMILIES = [
     "/initiatives", // @/lib/content
     "/blog", // @/lib/content
-    "/chapters", // @/lib/content
     "/festivals", // @/lib/festivals
     "/events", // @/lib/content + DB
     "/projects", // DB

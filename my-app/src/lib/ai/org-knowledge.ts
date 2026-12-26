@@ -15,7 +15,7 @@
  *
  * Every sentence here is taken from copy the site already publishes —
  * `knowledge/org-facts.md` (the curated facts the seed script embeds), the
- * About page, the Join page, the Events page and the Chapters page. Nothing is
+ * About page, the Join page, and the Events page. Nothing is
  * invented. When that copy changes, change this file in the same PR; the
  * drift test in `__tests__/org-knowledge.test.ts` checks the key claims still
  * appear in `knowledge/org-facts.md`.
@@ -30,7 +30,7 @@ export const ORG_OVERVIEW = [
 ].join("\n");
 
 export interface OrgDoc {
-  id: "founders" | "events" | "join" | "chapters" | "support";
+  id: "founders" | "events" | "join" | "support";
   /** Lower-case substrings; a doc matches when any of them appears in the question. */
   keywords: readonly string[];
   content: string;
@@ -65,12 +65,6 @@ export const ORG_DOCS: readonly OrgDoc[] = [
       "Come solo or with friends. Team matching happens at registration and again on event day, pairing participants by skills and interests.",
       "Full guide: https://butwalhacks.com/join",
     ].join("\n"),
-  },
-  {
-    id: "chapters",
-    keywords: ["chapter", "school", "college", "campus", "club"],
-    content:
-      "Butwal Hacks school chapters are being set up across Lumbini Province. The chapter directory and application flow are still being built, so there is no list of chapters yet. Details: https://butwalhacks.com/chapters",
   },
   {
     id: "support",

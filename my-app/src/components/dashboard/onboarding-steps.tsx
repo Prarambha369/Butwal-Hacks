@@ -5,10 +5,8 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import {
   User,
-  Building2,
   Code2,
   Award,
-  Sparkles,
   ChevronRight,
   CheckCircle2,
   ArrowRight,
@@ -29,14 +27,12 @@ type Profile = {
 interface OnboardingStepsProps {
   profile: Profile | null;
   projectCount: number;
-  chapterCount: number;
   projectHasStack?: boolean;
   projectHasLink?: boolean;
 }
 
 const STEP_ICONS: Record<string, React.ReactNode> = {
   profile: <User className="w-5 h-5" />,
-  chapter: <Building2 className="w-5 h-5" />,
   project: <Code2 className="w-5 h-5" />,
   marker: <Award className="w-5 h-5" />,
 };
@@ -56,23 +52,11 @@ interface SubStep {
   href?: string
 }
 
-const CHAPTER_SUBSTEPS: Omit<SubStep, "isComplete">[] = [
-  { id: "browse", label: "Browse chapters", action: "Explore", href: "/explore" },
-  { id: "join", label: "Join a chapter", action: "Find yours" },
-]
-
 const PROJECT_SUBSTEPS: Omit<SubStep, "isComplete">[] = [
   { id: "create", label: "Create a project", action: "Start", href: "/dashboard/hacker/projects" },
   { id: "stack", label: "Add tech stack", action: "Add tags" },
   { id: "link", label: "Link GitHub or demo", action: "Connect" },
 ]
-
-function getChapterSubsteps(chapterCount: number): SubStep[] {
-  return CHAPTER_SUBSTEPS.map((s, i) => ({
-    ...s,
-    isComplete: i === 0 ? true : chapterCount > 0, // "Browse" is always done; "Join" depends on count
-  }))
-}
 
 function getProjectSubsteps(
   projectCount: number,
@@ -92,7 +76,6 @@ function getProjectSubsteps(
 export function OnboardingSteps({
   profile,
   projectCount,
-  chapterCount,
   projectHasStack = false,
   projectHasLink = false,
 }: OnboardingStepsProps) {
@@ -112,7 +95,7 @@ export function OnboardingSteps({
     allComplete,
     progress,
     currentStepIndex,
-  } = useOnboardingProgress(profile, chapterCount, projectCount);
+  } = useOnboardingProgress(profile, projectCount);
 
   const handleDismiss = () => {
     localStorage.setItem(WIZARD_DISMISSED_KEY, "true");
@@ -155,9 +138,6 @@ export function OnboardingSteps({
       <div className="bh-card border border-status-green/20 overflow-hidden">
         <div className="p-5 md:p-6">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-full bg-status-green/20 flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-6 h-6 text-status-green" />
-            </div>
             <div className="flex-1 min-w-0">
               <h3 className="text-lg font-bold text-primary">
                 All done!
@@ -199,9 +179,6 @@ export function OnboardingSteps({
       <div className="p-5 md:p-6 border-b border-border">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-lg bg-primary-red/10">
-              <Sparkles className="w-5 h-5 text-primary-red" />
-            </div>
             <div>
               <h3 className="text-lg font-bold text-primary">
                 Get Started — {completedCount} of {totalCount} done
@@ -242,14 +219,11 @@ export function OnboardingSteps({
           const isCurrent = i === currentStepIndex;
           const isComplete = step.isComplete;
 
-          // Compute substeps for chapter and project when current
-          const chapterSubsteps = isCurrent && step.id === "chapter"
-            ? getChapterSubsteps(chapterCount)
-            : null;
+          // Compute substeps for the project step when current
           const projectSubsteps = isCurrent && step.id === "project"
             ? getProjectSubsteps(projectCount, projectHasStack, projectHasLink)
             : null;
-          const currentSubsteps = chapterSubsteps || projectSubsteps || null;
+          const currentSubsteps = projectSubsteps;
           const substepProgress = currentSubsteps
             ? Math.round((currentSubsteps.filter(s => s.isComplete).length / currentSubsteps.length) * 100)
             : null;
@@ -294,12 +268,12 @@ export function OnboardingSteps({
                       {step.title}
                     </span>
                     {isComplete && (
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-status-green bg-status-green/10 px-1.5 py-0.5 rounded-full">
+                      <span className="text-xs font-bold text-status-green">
                         Done
                       </span>
                     )}
                     {isCurrent && (
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-primary-red bg-primary-red/10 px-1.5 py-0.5 rounded-full">
+                      <span className="text-xs font-bold text-primary-red">
                         Next
                       </span>
                     )}
@@ -379,11 +353,7 @@ export function OnboardingSteps({
 
                 {/* CTA */}
                 <div className="shrink-0">
-                  {isComplete ? (
-                    <div className="w-8 h-8 rounded-lg bg-status-green/10 flex items-center justify-center">
-                      <CheckCircle2 className="w-4 h-4 text-status-green" />
-                    </div>
-                  ) : !currentSubsteps && (
+                  {!isComplete && !currentSubsteps && (
                     <Link
                       href={step.href}
                       className={cn(

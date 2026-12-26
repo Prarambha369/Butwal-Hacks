@@ -303,10 +303,8 @@ export default function AnnualReportVisualization({ year }: ReportVisualizationP
           <Building2 className="w-4 h-4 text-primary-red" />
           <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Community & Infrastructure</h2>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <MetricBox value={communityMetrics.activeChapters} label="Active Chapters" />
+        <div className="grid grid-cols-2 gap-3">
           <MetricBox value={communityMetrics.totalEventsHeld} label="Total Events" />
-          <MetricBox value={communityMetrics.bountiesCompleted} label="Bounties Completed" />
           <MetricBox value={communityMetrics.totalProjects} label="Total Projects" />
         </div>
       </section>

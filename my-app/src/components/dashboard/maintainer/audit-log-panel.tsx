@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ScrollText,
   Search,
   ChevronLeft,
   ChevronRight,
@@ -183,9 +182,6 @@ export default function AuditLogPanel({ entries, total, page, pageSize }: AuditL
       {/* List */}
       {filtered.length === 0 ? (
         <div className="bh-card p-12 text-center">
-          <div className="inline-flex p-3 rounded-lg bg-surface-hover mb-4">
-            <ScrollText className="w-8 h-8 text-muted-foreground" />
-          </div>
           <p className="text-sm font-bold text-primary">No audit entries found</p>
           <p className="text-xs text-muted-foreground mt-1">
             {search ? "Try a different search term" : "No activity has been logged yet"}
@@ -211,9 +207,6 @@ export default function AuditLogPanel({ entries, total, page, pageSize }: AuditL
                   className="w-full text-left p-4 flex items-center gap-4"
                 >
                   {/* Action icon */}
-                  <div className={cn("p-2 rounded-lg bg-surface-hover shrink-0", meta.color)}>
-                    {meta.icon}
-                  </div>
 
                   {/* Content */}
                   <div className="flex-1 min-w-0">

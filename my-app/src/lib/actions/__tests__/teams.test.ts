@@ -182,7 +182,7 @@ describe("acceptTeamInvite", () => {
     setProfileFound(db);
     db.single.mockReset();
     db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null }); // profile found
-    db.single.mockResolvedValueOnce({ data: { profile_id: "profile-uuid", team_id: "team-1" }, error: null }); // invite found
+    db.single.mockResolvedValueOnce({ data: { status: "pending", profile_id: "profile-uuid", team_id: "team-1" }, error: null }); // invite found
     // team_members insert succeeds (chain behavior returns db, error is undefined)
     // team_invites update succeeds
 
@@ -224,7 +224,7 @@ describe("denyTeamInvite", () => {
     setProfileFound(db);
     db.single.mockReset();
     db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null }); // profile
-    db.single.mockResolvedValueOnce({ data: { profile_id: "profile-uuid" }, error: null }); // invite
+    db.single.mockResolvedValueOnce({ data: { status: "pending", profile_id: "profile-uuid" }, error: null }); // invite
 
     const { denyTeamInvite } = await import("../teams");
     const result = await denyTeamInvite("invite-1");
@@ -269,6 +269,10 @@ describe("getUnassignedAttendees", () => {
 
   it("returns empty array when no registrations exist", async () => {
     const db = mockSupabase();
+    setAuthenticated();
+    db.eq.mockImplementationOnce(() => db).mockImplementationOnce(() => db); // caller, event
+    db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null });
+    db.single.mockResolvedValueOnce({ data: { organizer_id: "profile-uuid" }, error: null });
     db.select.mockReturnValue(db);
     db.eq.mockResolvedValue({ data: [], error: null });
 
@@ -280,6 +284,10 @@ describe("getUnassignedAttendees", () => {
 
   it("returns unassigned attendees", async () => {
     const db = mockSupabase();
+    setAuthenticated();
+    db.eq.mockImplementationOnce(() => db).mockImplementationOnce(() => db); // caller, event
+    db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null });
+    db.single.mockResolvedValueOnce({ data: { organizer_id: "profile-uuid" }, error: null });
     // Mock strategy for getUnassignedAttendees:
     // Execution order: registrations.eq → profiles.in → teams.eq (nested subquery) → team_members.in → team_members.in
     //
@@ -496,136 +504,5 @@ describe("forceAddTeamMember", () => {
     const result = await forceAddTeamMember("team-1", "profile-1");
 
     expect(result.success).toBe(true);
-  });
-});
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// removeTeamMember
-// ═══════════════════════════════════════════════════════════════════════════════
-
-describe("removeTeamMember", () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  it("removes member successfully", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    // resolveProfileId → captain check (match)
-    db.single
-      .mockResolvedValueOnce({ data: { id: "caller" }, error: null })
-      .mockResolvedValueOnce({ data: { is_captain: true }, error: null });
-    db.delete.mockReturnValue(db);
-    // eq() calls in order: profile lookup, captain check x2, delete chain x2 (terminal resolves)
-    db.eq.mockReturnValueOnce(db);
-    db.eq.mockReturnValueOnce(db);
-    db.eq.mockReturnValueOnce(db);
-    db.eq.mockReturnValueOnce(db);
-    db.eq.mockResolvedValueOnce({ error: null });
-
-    const { removeTeamMember } = await import("../teams");
-    const result = await removeTeamMember("team-1", "profile-1");
-
-    expect(result.success).toBe(true);
-  });
-
-  it("returns error on deletion failure", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    db.single
-      .mockResolvedValueOnce({ data: { id: "caller" }, error: null })
-      .mockResolvedValueOnce({ data: { is_captain: true }, error: null });
-    db.delete.mockReturnValue(db);
-    db.eq.mockReturnValueOnce(db);
-    db.eq.mockReturnValueOnce(db);
-    db.eq.mockReturnValueOnce(db);
-    db.eq.mockReturnValueOnce(db);
-    db.eq.mockResolvedValueOnce({ error: { message: "FK constraint" } }); // terminal
-
-    const { removeTeamMember } = await import("../teams");
-    const result = await removeTeamMember("team-1", "profile-1");
-
-    expect(result.success).toBe(false);
-    expect(result.error).toBe("Failed to remove member.");
-  });
-
-  it("denies removal for non-captains", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    db.single
-      .mockResolvedValueOnce({ data: { id: "caller" }, error: null })
-      .mockResolvedValueOnce({ data: { is_captain: false }, error: null });
-
-    const { removeTeamMember } = await import("../teams");
-    const result = await removeTeamMember("team-1", "profile-1");
-
-    expect(result.success).toBe(false);
-    expect(result.error).toBe("Only the team captain can remove members.");
-  });
-});
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// deleteTeam
-// ═══════════════════════════════════════════════════════════════════════════════
-
-describe("deleteTeam", () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  it("deletes team and its members", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    // resolveProfileId → team lookup (organizer match)
-    db.single
-      .mockResolvedValueOnce({ data: { id: "caller" }, error: null })
-      .mockResolvedValueOnce({ data: { id: "team-1", event_id: "event-1", organizer_id: "caller" }, error: null });
-    // deleteTeam chains: members.delete().eq("team_id", teamId) then team.delete().eq("id", teamId)
-    // eq() calls in order: profile lookup, team lookup, members chain (terminal), team chain (terminal)
-    db.delete.mockReturnValue(db);
-    db.eq.mockReturnValueOnce(db);
-    db.eq.mockReturnValueOnce(db);
-    // First chain: members — eq is terminal, returns success
-    db.eq.mockResolvedValueOnce({ error: null });
-    // Second chain: team — eq is terminal, returns success
-    db.eq.mockResolvedValueOnce({ error: null });
-
-    const { deleteTeam } = await import("../teams");
-    const result = await deleteTeam("team-1");
-
-    expect(result.success).toBe(true);
-    expect(db.delete).toHaveBeenCalledTimes(2); // members then team
-  });
-
-  it("returns error on deletion failure", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    db.single
-      .mockResolvedValueOnce({ data: { id: "caller" }, error: null })
-      .mockResolvedValueOnce({ data: { id: "bad-id", event_id: "event-1", organizer_id: "caller" }, error: null });
-    db.delete.mockReturnValue(db);
-    db.eq.mockReturnValueOnce(db);
-    db.eq.mockReturnValueOnce(db);
-    // First chain: members — eq terminal, succeeds
-    db.eq.mockResolvedValueOnce({ error: null });
-    // Second chain: team — eq terminal, fails
-    db.eq.mockResolvedValueOnce({ error: { message: "Not found" } });
-
-    const { deleteTeam } = await import("../teams");
-    const result = await deleteTeam("bad-id");
-
-    expect(result.success).toBe(false);
-    expect(result.error).toBe("Failed to delete team.");
-  });
-
-  it("denies deletion for strangers", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    db.single
-      .mockResolvedValueOnce({ data: { id: "caller" }, error: null })
-      .mockResolvedValueOnce({ data: { id: "team-1", event_id: "event-1", organizer_id: "someone-else" }, error: null })
-      .mockResolvedValueOnce({ data: { is_captain: false }, error: null });
-
-    const { deleteTeam } = await import("../teams");
-    const result = await deleteTeam("team-1");
-
-    expect(result.success).toBe(false);
-    expect(result.error).toContain("captain or event organizer");
   });
 });

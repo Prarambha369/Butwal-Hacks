@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ReportProblemLink } from "@/components/report-problem";
 import { Button } from "@/components/ui/button";
 import { Ballu } from "@/components/mascot/ballu";
 import { useLanguage } from "@/components/language-provider";
@@ -26,6 +27,7 @@ export default function NotFound() {
             <Button variant="secondary">{t('not_found.explore_community', locale)}</Button>
           </Link>
         </div>
+        <ReportProblemLink />
       </div>
     </div>
   );

@@ -10,8 +10,6 @@ export const dynamic = 'force-static'
 const PRIVATE_PATHS = [
   '/api/*',
   '/dashboard/*',
-  '/portal/*',
-  '/orgs/*',
   '/profile/',
   '/auth/',
   '/login',
@@ -27,7 +25,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       // ─── Default: allow public content, block private/app routes ─────
       // Mirrors the proxy middleware: everything in APP_PREFIXES that is
-      // auth-gated (dashboard, portal, orgs) or a duplicate of a canonical
+      // auth-gated (dashboard) or a duplicate of a canonical
       // route (profile/ vs the public /p/ Hacker ID) is blocked here.
       {
         userAgent: '*',

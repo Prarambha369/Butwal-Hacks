@@ -4,7 +4,6 @@ import { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Building2,
   ArrowRight,
   ChevronDown,
   MapPin,
@@ -226,9 +225,6 @@ export default function SponsorsIndexClient({
       {/* Grid */}
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-border bg-surface/40 p-8 text-center">
-          <div className="mx-auto w-10 h-10 rounded-full bg-surface-hover flex items-center justify-center mb-3">
-            <Building2 className="w-5 h-5 text-muted-foreground" />
-          </div>
           <p className="text-sm text-muted-foreground">
             No sponsors match those filters.
           </p>
@@ -265,7 +261,7 @@ function SponsorCard({ sponsor }: { sponsor: SponsorRow }) {
     >
       {/* Logo */}
       <div className="flex items-center gap-3">
-        {sponsor.company_logo_url ? (
+        {sponsor.company_logo_url && (
           <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-surface flex-shrink-0 ring-1 ring-border">
             <Image
               src={sponsor.company_logo_url}
@@ -273,10 +269,6 @@ function SponsorCard({ sponsor }: { sponsor: SponsorRow }) {
               fill
               className="object-contain"
             />
-          </div>
-        ) : (
-          <div className="w-12 h-12 rounded-xl bg-surface/60 flex items-center justify-center flex-shrink-0 ring-1 ring-border">
-            <Building2 className="w-5 h-5 text-muted-foreground" />
           </div>
         )}
         <div className="min-w-0">

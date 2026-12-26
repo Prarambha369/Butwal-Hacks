@@ -21,8 +21,8 @@ export default function DashboardSidebar({
   slugId,
   links,
   onboardingProfile,
-onboardingChapterCount,
     onboardingProjectCount,
+    choices,
     mobileOpen: controlledOpen,
     onNavigate,
   }: DashboardSidebarProps & {
@@ -49,13 +49,16 @@ onboardingChapterCount,
   const renderSidebarContent = () => (
     <div className="flex flex-col h-full">
       <div className="border-b border-border">
-        <DashboardRoleSwitcher currentRole={role} slugId={slugId} />
+        <DashboardRoleSwitcher
+          current={role === "organizer" || role === "maintainer" ? role : "hacker"}
+          slugId={slugId}
+          choices={choices}
+        />
       </div>
 
       {onboardingProfile !== undefined && (
         <OnboardingProgressWidget
           profile={onboardingProfile}
-          chapterCount={onboardingChapterCount}
           projectCount={onboardingProjectCount}
         />
       )}

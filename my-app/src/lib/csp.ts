@@ -4,7 +4,7 @@
  * Two policies, chosen by route:
  *
  * 1. Nonce policy (`buildNonceCsp`) for routes that already render per
- *    request: the signed-in dashboard, the sponsor portal and invite claims
+ *    request: the signed-in dashboard and invite claims
  *    (`NONCE_ROUTE_PREFIXES`). `src/proxy.ts` mints a nonce per request and
  *    forwards the policy as a request header; Next.js reads the nonce from it
  *    while rendering and stamps it on its framework scripts, inline RSC
@@ -48,11 +48,11 @@ export const CSP_REPORT_GROUP = "csp-endpoint";
  * Routes that get the nonce policy. Every URL matched here must be
  * dynamically rendered: a prerendered page carries no nonce, so its scripts
  * would be blocked. That includes 404s — an unmatched URL normally renders the
- * prerendered global /_not-found page — which is why /dashboard and /portal
+ * prerendered global /_not-found page — which is why /dashboard
  * have catch-all pages that call notFound() inside their force-dynamic
  * layouts, and why /claim is matched only as /claim/<token>.
  */
-export const NONCE_ROUTE_PREFIXES = ["/dashboard", "/portal"] as const;
+export const NONCE_ROUTE_PREFIXES = ["/dashboard"] as const;
 const CLAIM_ROUTE = /^\/claim\/[^/]+$/;
 
 const SCRIPT_HOSTS = [
@@ -72,7 +72,7 @@ function devLocalSupabase(): string {
 
 const SHARED_DIRECTIVES = [
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data: https://images.unsplash.com https://res.cloudinary.com https://api.dicebear.com https://api.qrserver.com https://lh3.googleusercontent.com https://avatars.githubusercontent.com https://media.licdn.com https://cdn.auth0.com https://s.gravatar.com",
+  "img-src 'self' blob: data: https://images.unsplash.com https://res.cloudinary.com https://api.dicebear.com https://lh3.googleusercontent.com https://avatars.githubusercontent.com https://media.licdn.com https://cdn.auth0.com https://s.gravatar.com",
   "font-src 'self'",
   // Gallery videos are served from Cloudinary; without this, default-src
   // 'self' blocks them.

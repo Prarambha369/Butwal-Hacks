@@ -29,7 +29,7 @@ describe("proxy matcher", () => {
       },
     );
 
-    it.each(["/sign-in", "/auth/login", "/auth/profile", "/dashboard", "/dashboard/hacker", "/portal", "/portal/sponsors", "/teams/t1", "/orgs/pokhara", "/claim/tok"])(
+    it.each(["/sign-in", "/auth/login", "/auth/profile", "/dashboard", "/dashboard/hacker", "/teams/t1", "/claim/tok"])(
       "runs the proxy for %s",
       (path) => {
         expect(matches(host, path)).toBe(true);
@@ -40,13 +40,13 @@ describe("proxy matcher", () => {
   describe.each(["app.butwalhacks.com", "calendar.butwalhacks.com", "pokhara.butwalhacks.com", "localhost"])(
     "other host %s",
     (host) => {
-      it.each(["/", "/events", "/dashboard", "/auth/login", "/orgs/pokhara"])("runs the proxy for %s", (path) => {
+      it.each(["/", "/events", "/dashboard", "/auth/login", "/claim/tok"])("runs the proxy for %s", (path) => {
         expect(matches(host, path)).toBe(true);
       });
     },
   );
 
-  it.each(["/p/BH-24-001", "/verify/m1", "/widget/BH-24-001", "/sponsor/s1", "/projects/p1"])(
+  it.each(["/p/BH-24-001", "/verify/m1", "/widget/BH-24-001", "/sponsor/s1", "/projects/p1", "/projects/impact/r1"])(
     "skips the proxy on the app host for public %s",
     (path) => {
       expect(matches("app.butwalhacks.com", path)).toBe(false);
@@ -54,7 +54,7 @@ describe("proxy matcher", () => {
     },
   );
 
-  it.each(["/policies", "/portal", "/sponsors", "/projects", "/claim/tok", "/teams/t1", "/transparency"])(
+  it.each(["/policies", "/partners", "/sponsors", "/projects", "/dashboard/projects/p1", "/claim/tok", "/teams/t1", "/transparency"])(
     "still runs the proxy on the app host for %s",
     (path) => {
       expect(matches("app.butwalhacks.com", path)).toBe(true);
@@ -68,6 +68,23 @@ describe("proxy matcher", () => {
       expect(matches(host, "/logo.png")).toBe(false);
     }
   });
+
+  it.each(["butwalhacks.com", "www.butwalhacks.com", "app.butwalhacks.com", "localhost"])(
+    "guards a path on %s whatever its ending",
+    (host) => {
+      for (const path of [
+        "/dashboard/organizer/events/x.png",
+        "/dashboard/organizer/events/x.png/photos",
+        "/dashboard/projects/x.svg/edit",
+        "/teams/x.js",
+      ]) {
+        expect(matches(host, path), path).toBe(true);
+      }
+      expect(matches(host, "/mascot/hero.png")).toBe(false);
+      expect(matches(host, "/_next/static/chunk.js")).toBe(false);
+      expect(matches(host, "/_next/image?url=%2Fa.png")).toBe(false);
+    },
+  );
 
   it("does not treat look-alike hosts as the marketing host", () => {
     expect(matches("evilbutwalhacks.com", "/events")).toBe(true);

@@ -1,47 +1,54 @@
-"use server";
+// Plain server module, not "use server": nothing here is callable from the browser.
+import type { Project } from "@/lib/supabase-types"
+import { createServiceClient } from "@/utils/supabase"
 
-import { logger } from "@/lib/logger"
-import { createServiceClient } from "@/utils/supabase";
+export interface Contributor {
+  id: string
+  full_name: string | null
+  avatar_url: string | null
+  bh_id: string | null
+}
 
-
+/** A project for its public page, or null when there is none with this id. */
 export async function getProjectDetails(id: string) {
   const supabase = createServiceClient();
+  const person = "id, full_name, avatar_url, bh_id, is_listed";
 
-  const { data: project, error } = await supabase
+  const { data, error } = await supabase
     .from('projects')
     .select(`
       *,
-      profiles (
-        id,
-        full_name,
-        avatar_url,
-        bh_id
-      ),
-      teams (
-        id,
-        name,
-        members (
-          profiles (
-            id,
-            full_name,
-            avatar_url,
-            bh_id
-          )
-        )
-      ),
-      events (
-        title,
-        slug
-      ),
-      project_likes(count)
+      profiles ( ${person} ),
+      teams ( id, name, team_members ( profiles ( ${person} ) ) ),
+      events ( title, slug, is_published ),
+      project_likes ( count )
     `)
     .eq('id', id)
-    .single();
+    .maybeSingle();
 
-  if (error || !project) {
-    logger.error("Error fetching project details:", error);
-    return null;
-  }
+  // 22P02: the address does not hold an id at all. The other code is a build or
+  // preview without database keys. Any other error is a real failure, and must
+  // not be cached as "Page not found".
+  if (error && !["22P02", "SUPABASE_NOT_CONFIGURED"].includes(error.code)) throw error;
+  if (!data) return null;
 
-  return project;
+  const { profiles, teams, events, ...project } = data as unknown as ProjectRow;
+  const members = teams?.team_members.flatMap((m) => m.profiles ?? []) ?? [];
+  const everyone = members.length > 0 ? members : profiles ? [profiles] : [];
+  return {
+    ...project,
+    team: teams && { id: teams.id, name: teams.name },
+    event: events?.is_published ? { title: events.title, slug: events.slug } : null,
+    // Only people who chose to be listed are named on this public page.
+    contributors: everyone.filter((p) => p.is_listed),
+    contributorCount: everyone.length,
+  };
+}
+
+type Person = Contributor & { is_listed: boolean | null }
+
+type ProjectRow = Project & {
+  profiles: Person | null
+  teams: { id: string; name: string; team_members: { profiles: Person | null }[] } | null
+  events: { title: string; slug: string | null; is_published: boolean } | null
 }

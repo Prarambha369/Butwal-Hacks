@@ -11,7 +11,7 @@
 // `next build` with BUILD_TARGET=static (output: "export"). Then write the
 // _redirects and _headers files Cloudflare applies to the static files.
 //
-// Data pages (events, gallery, chapters, ...) are rendered at build time
+// Data pages (events, gallery, ...) are rendered at build time
 // from Supabase, so the build needs read access. It refuses to run without
 // it and fails if any page reports that Supabase is not configured: a
 // scheduled rebuild must never publish an empty site.

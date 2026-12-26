@@ -1,7 +1,6 @@
 "use client";
 
 import { Github } from "lucide-react";
-import { ShieldCheck } from "lucide-react";
 
 interface ClaimPageClientProps {
   token: string;
@@ -16,21 +15,12 @@ export function ClaimPageClient({
   markerDescription,
   markerType,
 }: ClaimPageClientProps) {
-  const claimUrl = typeof window !== "undefined"
-    ? `${window.location.origin}/claim/${token}`
-    : `/claim/${token}`;
-
-  const signInUrl = `/auth/login?redirect_url=${encodeURIComponent(claimUrl)}`;
+  const signInUrl = `/auth/login?returnTo=${encodeURIComponent(`/claim/${token}`)}`;
 
   return (
     <div className="bh-card w-full max-w-sm mx-auto p-8 rounded-xl" style={{ maxWidth: "24rem" }}>
       {/* Marker Preview */}
       <div className="text-center mb-6">
-        <div
-          className="inline-flex items-center justify-center w-14 h-14 rounded-full mb-4 bg-primary-red/15 border border-primary-red/40"
-        >
-          <ShieldCheck size={24} className="text-primary-red" />
-        </div>
         <h1 className="text-xl font-bold text-primary">Trust Marker Awarded!</h1>
         <p className="text-sm text-secondary mt-1 leading-relaxed">
           You&apos;ve been awarded a <strong className="text-primary-red">{markerTitle}</strong> trust marker.
@@ -41,7 +31,7 @@ export function ClaimPageClient({
           </p>
         )}
         <div className="mt-4">
-          <span className="inline-block px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary-red/10 text-primary-red border border-primary-red/30">
+          <span className="inline-block text-xs font-bold capitalize text-primary-red">
             {markerType.replace(/_/g, " ")}
           </span>
         </div>

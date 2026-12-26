@@ -600,3 +600,39 @@ describe("resolveProviderProfileUrl", () => {
     await expect(resolveProviderProfileUrl("github", "auth0|12345")).resolves.toBeNull();
   });
 })
+
+describe("updateProfile accepts only member-editable fields", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  async function run(input: unknown) {
+    mockedGetSession.mockResolvedValue({ user: { sub: "auth0|me" } });
+    const db = mockSupabase();
+    db.eq.mockResolvedValue({ error: null });
+    const { updateProfile } = await import("@/lib/actions/profile");
+    await updateProfile(input as Parameters<typeof updateProfile>[0]);
+    return db;
+  }
+
+  it.each(["role", "is_suspended", "bh_id", "email", "is_listed", "auth0_user_id", "is_claimed"])(
+    "drops %s sent by a caller",
+    async (field) => {
+      const db = await run({ bio: "hi", [field]: "x" });
+      const written = db.update.mock.calls[0][0] as Record<string, unknown>;
+      expect(written).not.toHaveProperty(field);
+      expect(written.bio).toBe("hi");
+      expect(db.eq).toHaveBeenCalledWith("auth0_user_id", "auth0|me");
+    },
+  );
+
+  it("refuses a value of the wrong type and writes nothing", async () => {
+    await expect(run({ open_to_mentor: "yes" })).rejects.toThrow("Invalid profile data");
+    expect(mockedCreateServiceClient).not.toHaveBeenCalled();
+  });
+
+  it("refuses a signed-out caller", async () => {
+    mockedGetSession.mockResolvedValue(null);
+    const { updateProfile } = await import("@/lib/actions/profile");
+    await expect(updateProfile({ bio: "hi" })).rejects.toThrow("Unauthorized");
+    expect(mockedCreateServiceClient).not.toHaveBeenCalled();
+  });
+});

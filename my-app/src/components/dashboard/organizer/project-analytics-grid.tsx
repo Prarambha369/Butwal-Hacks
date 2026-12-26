@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { Eye, Heart, MessageSquare, BarChart3 } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
 import { createClient } from '@/utils/supabase';
 
 import { CardSkeleton, TableSkeleton } from '@/components/ui/skeleton';
@@ -75,9 +75,6 @@ export default function ProjectAnalyticsGrid({ eventId }: { eventId: string }) {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 auto-rows-[minmax(120px,auto)]">
         <div className="md:col-span-2 md:row-span-2 bh-card p-6 flex flex-col justify-center">
           <div className="flex items-center gap-4 mb-2">
-            <div className="p-3 rounded-lg bg-status-blue/10 text-status-blue">
-              <Eye className="w-6 h-6" />
-            </div>
             <div>
               <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Total Views</p>
               <p className="text-4xl font-bold text-primary">{stats.reduce((acc, s) => acc + s.views, 0).toLocaleString()}</p>
@@ -86,18 +83,12 @@ export default function ProjectAnalyticsGrid({ eventId }: { eventId: string }) {
           <p className="text-xs text-muted-foreground mt-1">Aggregated across all projects in this event</p>
         </div>
         <div className="bh-card p-5 flex items-center gap-4">
-          <div className="p-3 rounded-lg bg-primary-red/10 text-primary-red">
-            <Heart className="w-5 h-5" />
-          </div>
           <div>
             <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Total Likes</p>
             <p className="text-2xl font-bold text-primary">{stats.reduce((acc, s) => acc + s.likes, 0).toLocaleString()}</p>
           </div>
         </div>
         <div className="bh-card p-5 flex items-center gap-4">
-          <div className="p-3 rounded-lg bg-status-teal/10 text-status-teal">
-            <MessageSquare className="w-5 h-5" />
-          </div>
           <div>
             <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Total Comments</p>
             <p className="text-2xl font-bold text-primary">{stats.reduce((acc, s) => acc + s.comments, 0).toLocaleString()}</p>

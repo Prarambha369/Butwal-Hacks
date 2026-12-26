@@ -36,8 +36,8 @@ export function SlugField({
     return chosen ? `${SITE_URL}/events/${chosen}` : null;
   }, [value, fallbackTitle]);
 
-  // Nothing slug-safe anywhere: neither the typed slug nor the title.
-  const unusable = !preview;
+  // Something was typed, and none of it can go in an address.
+  const unusable = !preview && Boolean((value || fallbackTitle).trim());
 
   return (
     <div className="space-y-2">
@@ -57,10 +57,14 @@ export function SlugField({
         <p id="slug-field-hint" className="text-xs text-primary-red">
           This title has no characters usable in a URL. Add a word or a year.
         </p>
-      ) : (
+      ) : preview ? (
         <p id="slug-field-hint" className="text-xs text-muted-foreground break-all">
           <span className="text-muted-foreground">Public URL:</span>{" "}
           <span className="font-mono text-foreground">{preview}</span>
+        </p>
+      ) : (
+        <p id="slug-field-hint" className="text-xs text-muted-foreground">
+          The public address shows here once you type a title.
         </p>
       )}
 

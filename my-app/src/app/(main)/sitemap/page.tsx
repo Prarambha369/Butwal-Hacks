@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import {
-  Globe,
   Users,
   Calendar,
   Code,
@@ -34,7 +33,6 @@ const sections: SiteSection[] = [
     icon: <Users className="h-5 w-5" />,
     links: [
       { href: "/explore", label: "Explore", description: "Discover members, browse profiles, find collaborators" },
-      { href: "/chapters", label: "Chapters", description: "Local chapter network — launching soon across Nepal" },
       { href: "/events#initiatives", label: "Initiatives", description: "Active programs like Hackathon, GameJam, MiniHackathon" },
       { href: "/contact", label: "Contact", description: "Get in touch with the team" },
     ],
@@ -56,7 +54,6 @@ const sections: SiteSection[] = [
     icon: <Code className="h-5 w-5" />,
     links: [
       { href: "/projects", label: "Projects", description: "Community-built projects and open-source work" },
-      { href: "/dashboard/hacker/work", label: "Task Board", description: "Notion-style kanban for team projects" },
       { href: "/dashboard/hacker/team-matching", label: "Team Matching", description: "AI-powered teammate suggestions" },
     ],
   },
@@ -92,7 +89,6 @@ const sections: SiteSection[] = [
       { href: "/guides/how-to-join-a-hackathon-in-nepal", label: "How to Join a Hackathon", description: "Guide for joining your first hackathon in Nepal" },
       { href: "/mentors", label: "Mentors", description: "Find experienced mentors in the community" },
       { href: "/docs/engineering/environment-setup", label: "Setup Guide", description: "Local dev environment setup" },
-      { href: "/docs/components/section-heading", label: "Component Library", description: "UI component previews and usage" },
     ],
   },
   {
@@ -119,10 +115,6 @@ export default function SitemapPage() {
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-4 py-16 md:py-20">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-secondary mb-4">
-              <Globe className="h-3 w-3" />
-              Site Directory
-            </div>
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-primary">
               Explore Butwal Hacks
             </h1>
@@ -144,9 +136,6 @@ export default function SitemapPage() {
             >
               {/* Section header */}
               <div className="flex items-center gap-3 mb-4">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-background border border-border text-primary">
-                  {section.icon}
-                </div>
                 <div className="min-w-0">
                   <h2 className="text-base font-bold text-primary">{section.title}</h2>
                   <p className="text-xs text-secondary mt-0.5">{section.description}</p>

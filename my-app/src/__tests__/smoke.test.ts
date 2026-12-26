@@ -20,9 +20,7 @@ const routes = [
   // Public Marketing Pages
   { name: "/", path: "@/app/page", hasGenMeta: false },
   { name: "/explore", path: "@/app/(main)/explore/page", revalidate: 60 },
-  { name: "/chapters", path: "@/app/(main)/chapters/page", revalidate: 300 },
   { name: "/learn", path: "@/app/(main)/learn/page" },
-  { name: "/chapters/[slug]", path: "@/app/(main)/chapters/[slug]/page" },
   { name: "/events", path: "@/app/(main)/events/page" },
   { name: "/events/[slug]", path: "@/app/(main)/events/[slug]/page" },
   { name: "/events/[slug]/projects", path: "@/app/(main)/events/[slug]/projects/page" },
@@ -51,22 +49,12 @@ const routes = [
   { name: "/p/[slug_id]", path: "@/app/p/[slug_id]/page", hasGenMeta: true, revalidate: 60 },
   { name: "/widget/[slugId]", path: "@/app/widget/[slugId]/page", hasGenMeta: true },
 
-  // Portal Pages
-  { name: "/portal/sponsors", path: "@/app/(main)/portal/sponsors/page", dynamic: "force-dynamic" },
-  { name: "/portal/sponsors/company", path: "@/app/(main)/portal/sponsors/company/page" },
-  { name: "/portal/recruiters", path: "@/app/(main)/portal/recruiters/page" },
-  { name: "/portal/bounties", path: "@/app/(main)/portal/bounties/page", dynamic: "force-dynamic" },
-  { name: "/portal/bounties/new", path: "@/app/(main)/portal/bounties/new/page" },
-  { name: "/portal/bounties/[id]/edit", path: "@/app/(main)/portal/bounties/[id]/edit/page" },
-  { name: "/portal/payouts", path: "@/app/(main)/portal/payouts/page" },
 
   // Onboarding Pages
   { name: "/dashboard/onboarding", path: "@/app/(main)/dashboard/onboarding/page" },
-  { name: "/dashboard/sponsor-onboarding", path: "@/app/(main)/dashboard/sponsor-onboarding/page" },
 
   // Hacker Dashboard Pages
   { name: "/dashboard/hacker", path: "@/app/(main)/dashboard/hacker/page" },
-  { name: "/dashboard/hacker/work", path: "@/app/(main)/dashboard/hacker/work/page", dynamic: "force-dynamic" },
   { name: "/dashboard/hacker/certificates", path: "@/app/(main)/dashboard/hacker/certificates/page" },
   { name: "/dashboard/hacker/projects", path: "@/app/(main)/dashboard/hacker/projects/page" },
   { name: "/dashboard/hacker/teams", path: "@/app/(main)/dashboard/hacker/teams/page" },
@@ -82,7 +70,6 @@ const routes = [
   { name: "/dashboard/organizer/events/[event_id]/attendees", path: "@/app/(main)/dashboard/organizer/events/[event_id]/attendees/page" },
   { name: "/dashboard/organizer/events/[event_id]/analytics", path: "@/app/(main)/dashboard/organizer/events/[event_id]/analytics/page" },
   { name: "/dashboard/organizer/issue-marker", path: "@/app/(main)/dashboard/organizer/issue-marker/page" },
-  { name: "/dashboard/organizer/work", path: "@/app/(main)/dashboard/organizer/work/page" },
 
   // Maintainer Dashboard Pages
   { name: "/dashboard/maintainer", path: "@/app/(main)/dashboard/maintainer/page" },
@@ -90,20 +77,12 @@ const routes = [
   { name: "/dashboard/maintainer/audit-log", path: "@/app/(main)/dashboard/maintainer/audit-log/page" },
   { name: "/dashboard/maintainer/site-config", path: "@/app/(main)/dashboard/maintainer/site-config/page" },
   { name: "/dashboard/maintainer/trust-override", path: "@/app/(main)/dashboard/maintainer/trust-override/page" },
-  { name: "/dashboard/maintainer/dedicate-school", path: "@/app/(main)/dashboard/maintainer/dedicate-school/page" },
-  { name: "/dashboard/maintainer/chapters", path: "@/app/(main)/dashboard/maintainer/chapters/page" },
   { name: "/dashboard/maintainer/blog", path: "@/app/(main)/dashboard/maintainer/blog/page" },
 
   // Project Dashboard Pages
   { name: "/dashboard/projects/new", path: "@/app/(main)/dashboard/projects/new/page" },
   { name: "/dashboard/projects/[projectId]/edit", path: "@/app/(main)/dashboard/projects/[projectId]/edit/page" },
 
-  // Org Pages
-  { name: "/orgs/[slug]", path: "@/app/(main)/orgs/[slug]/page" },
-  { name: "/orgs/[slug]/dashboard", path: "@/app/(main)/orgs/[slug]/dashboard/page" },
-  { name: "/orgs/[slug]/events", path: "@/app/(main)/orgs/[slug]/events/page" },
-  { name: "/orgs/[slug]/events/new", path: "@/app/(main)/orgs/[slug]/events/new/page" },
-  { name: "/orgs/[slug]/members", path: "@/app/(main)/orgs/[slug]/members/page" },
 
   // Team Pages
   { name: "/teams", path: "@/app/(main)/teams/page" },
@@ -114,12 +93,11 @@ const routes = [
   { name: "/legal/terms", path: "@/app/(main)/legal/terms/page" },
 
   // Docs Pages
-  { name: "/docs/components/section-heading", path: "@/app/(main)/docs/components/section-heading/page" },
   { name: "/docs/engineering/environment-setup", path: "@/app/(main)/docs/engineering/environment-setup/page" },
 
   // Special Pages
   { name: "/offline", path: "@/app/offline/page" },
-  { name: "/dashboard", path: "@/app/(main)/dashboard/page" },
+  { name: "/dashboard", path: "@/app/(main)/dashboard/(hub)/page" },
 ];
 
 /**
@@ -131,7 +109,7 @@ const routes = [
  */
 const MODULE_LOAD_TIMEOUT = 20_000;
 
-describe.each(routes)("$name", ({ name: _name, path, hasGenMeta, dynamic, revalidate }) => {
+describe.each(routes)("$name", ({ name: _name, path, hasGenMeta, revalidate }) => {
   it("exports a default page component", async () => {
     const mod = await import(path);
     expect(mod.default).toBeDefined();
@@ -151,12 +129,6 @@ describe.each(routes)("$name", ({ name: _name, path, hasGenMeta, dynamic, revali
     }, MODULE_LOAD_TIMEOUT);
   }
 
-  if (dynamic) {
-    it(`is ${dynamic}`, async () => {
-      const mod = await import(path);
-      expect(mod.dynamic).toBe(dynamic);
-    }, MODULE_LOAD_TIMEOUT);
-  }
 });
 
 // Loading state exports — all loading.tsx files
@@ -198,18 +170,13 @@ const apiRoutes = [
   { name: "POST /api/projects", path: "@/app/api/projects/route", method: "POST", returns201: true },
   { name: "POST /api/projects/like", path: "@/app/api/projects/like/route", method: "POST" },
   { name: "POST /api/teams", path: "@/app/api/teams/route", method: "POST" },
-  { name: "GET /api/bounties", path: "@/app/api/bounties/route", method: "GET", returns201: true, createMethod: "POST" },
   { name: "GET /api/badges/check", path: "@/app/api/badges/check/route", method: "GET" },
   { name: "GET /api/badges/issuer", path: "@/app/api/badges/issuer/route", method: "GET" },
   { name: "GET /api/badges/assertions/[markerId]", path: "@/app/api/badges/assertions/[markerId]/route", method: "GET" },
   { name: "POST /api/cloudinary-signature", path: "@/app/api/cloudinary-signature/route", method: "POST" },
-  { name: "POST /api/report-error", path: "@/app/api/report-error/route", method: "POST" },
-  { name: "POST /api/contact", path: "@/app/api/contact/route", method: "POST" },
   { name: "POST /api/webhooks/auth0", path: "@/app/api/webhooks/auth0/route", method: "POST" },
-  { name: "POST /api/webhooks/opencollective", path: "@/app/api/webhooks/opencollective/route", method: "POST" },
   { name: "POST /api/webhooks/proxy", path: "@/app/api/webhooks/proxy/route", method: "POST" },
   { name: "POST /api/profile/complete", path: "@/app/api/profile/complete/route", method: "POST" },
-  { name: "POST /api/profile/update", path: "@/app/api/profile/update/route", method: "POST" },
   { name: "GET /api/certificates", path: "@/app/api/certificates/route", method: "GET" },
   { name: "POST /api/certificates/extract", path: "@/app/api/certificates/extract/route", method: "POST" },
   { name: "POST /api/github/sync", path: "@/app/api/github/sync/route", method: "POST" },
@@ -217,11 +184,7 @@ const apiRoutes = [
   { name: "GET /api/organizer/metrics", path: "@/app/api/organizer/metrics/route", method: "GET" },
   { name: "GET /api/impact/report/[projectId]", path: "@/app/api/impact/report/[projectId]/route", method: "GET" },
   { name: "POST /api/resources/complete", path: "@/app/api/resources/complete/route", method: "POST" },
-  { name: "POST /api/sponsor", path: "@/app/api/sponsor/route", method: "POST" },
   { name: "GET /api/notifications", path: "@/app/api/notifications/route", method: "GET" },
-  { name: "GET/POST /api/tasks", path: "@/app/api/tasks/route", method: "GET", returns201: true, createMethod: "POST" },
-  { name: "PATCH/DELETE /api/tasks/[id]", path: "@/app/api/tasks/[id]/route", method: "PATCH" },
-  { name: "GET/POST /api/workspaces", path: "@/app/api/workspaces/route", method: "GET", returns201: true, createMethod: "POST" },
   { name: "GET /api/verify/[bhId]", path: "@/app/api/verify/[bhId]/route", method: "GET" },
   { name: "GET /api/verify/[bhId]/embed", path: "@/app/api/verify/[bhId]/embed/route", method: "GET" },
   { name: "POST /api/v1/issue-marker", path: "@/app/api/v1/issue-marker/route", method: "POST" },
@@ -231,7 +194,7 @@ const apiRoutes = [
   { name: "GET /api/admin/annual-report", path: "@/app/api/admin/annual-report/route", method: "GET" },
 ];
 
-describe.each(apiRoutes)("$name", ({ name: _name, path, method, returns201, createMethod }) => {
+describe.each(apiRoutes)("$name", ({ name: _name, path, method, returns201 }) => {
   it(`exports ${method} handler`, async () => {
     const mod = await import(path);
     expect(mod[method]).toBeDefined();
@@ -239,7 +202,7 @@ describe.each(apiRoutes)("$name", ({ name: _name, path, method, returns201, crea
   });
 
   if (returns201) {
-    const creationMethod = createMethod ?? method;
+    const creationMethod = method;
     it(`returns 201 Created via ${creationMethod}`, async () => {
       const mod = await import(path);
       expect(mod[creationMethod]).toBeDefined();

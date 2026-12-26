@@ -20,10 +20,10 @@ export interface ConductReport {
 }
 
 const STATUS_STYLES: Record<ConductReport["status"], string> = {
-  open: "bg-status-orange/15 text-status-orange border-status-orange/30",
-  under_review: "bg-status-blue/15 text-status-blue border-status-blue/30",
-  resolved: "bg-status-green/15 text-status-green border-status-green/30",
-  dismissed: "bg-surface-hover text-muted-foreground border-border",
+  open: "text-status-orange",
+  under_review: "text-status-blue",
+  resolved: "text-status-green",
+  dismissed: "text-muted-foreground",
 };
 
 const STATUS_LABELS: Record<ConductReport["status"], string> = {
@@ -102,7 +102,7 @@ export default function ReportsPanel({ reports }: { reports: ConductReport[] }) 
                 {CATEGORY_LABELS[report.category]}
               </span>
               <span
-                className={`px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase tracking-widest ${STATUS_STYLES[report.status]}`}
+                className={`text-xs font-bold ${STATUS_STYLES[report.status]}`}
               >
                 {STATUS_LABELS[report.status]}
               </span>

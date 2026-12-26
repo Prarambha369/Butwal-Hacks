@@ -47,7 +47,7 @@ export default function FeaturedProjects({ projects }: { projects: FeaturedProje
     <section className="py-16 md:py-24 bg-surface border-b border-border">
       <div className="mx-auto max-w-6xl px-4">
         <div className="text-center mb-10 md:mb-14">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border mb-4">
+          <div className="inline-flex items-center gap-2 mb-4">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary-red" />
             <span className="text-[10px] font-mono font-semibold text-muted-foreground tracking-tight">community projects</span>
           </div>

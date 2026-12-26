@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CircleDashed } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Ballu, type BalluEmotion } from "@/components/mascot/ballu";
 import { cn } from "@/lib/utils";
 
@@ -11,8 +11,6 @@ export interface ComingSoonLink {
 }
 
 export interface ComingSoonProps {
-  /** Small label above the title, e.g. "Programs". */
-  eyebrow: string;
   title: string;
   description: string;
   /** What is actually being built. Rendered as a plain list, not fake data. */
@@ -33,7 +31,6 @@ export interface ComingSoonProps {
  * what the page will hold and where the visitor can go meanwhile.
  */
 export function ComingSoon({
-  eyebrow,
   title,
   description,
   planned,
@@ -50,9 +47,6 @@ export function ComingSoon({
       <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
         <Ballu emotion={mascot} size={112} className="shrink-0" />
         <div className="min-w-0">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-primary-red">
-            {eyebrow}
-          </p>
           <HeadingTag className="text-4xl font-black leading-[1.05] tracking-tight text-primary sm:text-5xl">
             {title}
           </HeadingTag>
@@ -63,10 +57,7 @@ export function ComingSoon({
       </div>
 
       <div className="mt-10 rounded-xl border border-border bg-surface p-6 sm:p-8">
-        <div className="flex items-center gap-2">
-          <CircleDashed className="h-4 w-4 text-primary-red" aria-hidden="true" />
-          <h2 className="text-sm font-bold text-primary">What this page will hold</h2>
-        </div>
+        <h2 className="text-sm font-bold text-primary">What this page will hold</h2>
         <ul className="mt-4 space-y-2.5">
           {planned.map((item) => (
             <li key={item} className="flex gap-3 text-sm leading-relaxed text-secondary">
@@ -78,7 +69,7 @@ export function ComingSoon({
             </li>
           ))}
         </ul>
-        <p className="mt-6 border-t border-border pt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+        <p className="mt-6 border-t border-border pt-4 text-sm text-muted-foreground">
           {status}
         </p>
       </div>

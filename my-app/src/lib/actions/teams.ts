@@ -3,6 +3,13 @@
 import { createServiceClient } from "@/utils/supabase";
 import { revalidatePath } from "next/cache";
 import { resolveProfileId } from "@/lib/profile-resolver";
+import { hasTeamForEvent } from "@/lib/event-team";
+
+/** The public team pages are cached, so show a change to a team straight away. */
+function refreshTeamPages(teamId: string) {
+  revalidatePath("/teams");
+  revalidatePath(`/teams/${teamId}`);
+}
 
 export async function sendTeamInvite(teamId: string, profileId: string) {
   const supabase = createServiceClient();
@@ -11,6 +18,13 @@ export async function sendTeamInvite(teamId: string, profileId: string) {
   const { data: membership } = await supabase
     .from("team_members").select("id").eq("team_id", teamId).eq("profile_id", senderId).single();
   if (!membership) throw new Error("You must be a team member to send invites");
+
+  const [{ data: member }, { data: invite }] = await Promise.all([
+    supabase.from("team_members").select("id").eq("team_id", teamId).eq("profile_id", profileId).limit(1),
+    supabase.from("team_invites").select("id").eq("team_id", teamId).eq("profile_id", profileId).eq("status", "pending").limit(1),
+  ]);
+  if (member?.length) return { success: false, error: "They are already on your team." };
+  if (invite?.length) return { success: false, error: "They already have an invite from your team." };
 
   const { error } = await supabase
     .from("team_invites")
@@ -31,6 +45,12 @@ export async function acceptTeamInvite(inviteId: string) {
 
   // Only the intended recipient can accept
   if (invite.profile_id !== profileId) throw new Error("This invite is not for you");
+  if (invite.status !== "pending") throw new Error("This invite is no longer open");
+
+  const { data: team } = await supabase.from("teams").select("event_id").eq("id", invite.team_id).maybeSingle();
+  if (team?.event_id && (await hasTeamForEvent(supabase, team.event_id, profileId))) {
+    return { success: false as const, error: "You are already on a team for this event. Leave that team first." };
+  }
 
   const { error: memberError } = await supabase
     .from("team_members").insert({ team_id: invite.team_id, profile_id: invite.profile_id });
@@ -40,7 +60,7 @@ export async function acceptTeamInvite(inviteId: string) {
     .from("team_invites").update({ status: "accepted" }).eq("id", inviteId);
   if (updateError) throw updateError;
 
-  revalidatePath("/teams");
+  refreshTeamPages(invite.team_id);
   return { success: true };
 }
 
@@ -49,11 +69,12 @@ export async function denyTeamInvite(inviteId: string) {
   const profileId = await resolveProfileId();
 
   const { data: invite } = await supabase
-    .from("team_invites").select("profile_id").eq("id", inviteId).single();
+    .from("team_invites").select("profile_id, status").eq("id", inviteId).single();
   if (!invite) throw new Error("Invite not found");
 
   // Only the intended recipient can deny
   if (invite.profile_id !== profileId) throw new Error("This invite is not for you");
+  if (invite.status !== "pending") throw new Error("This invite is no longer open");
 
   const { error } = await supabase
     .from("team_invites").update({ status: "denied" }).eq("id", inviteId);
@@ -68,7 +89,7 @@ export async function requestToJoinTeam(teamId: string) {
   const profileId = await resolveProfileId();
 
   const { error } = await supabase
-    .from("team_invites").insert({ team_id: teamId, profile_id: profileId, status: "pending" });
+    .from("team_invites").insert({ team_id: teamId, profile_id: profileId, status: "pending_approval" });
   if (error) throw error;
 
   revalidatePath("/teams");
@@ -97,6 +118,7 @@ export interface EventTeam {
  * Only returns attendees who have not yet been assigned to a team for this event.
  */
 export async function getUnassignedAttendees(eventId: string): Promise<TeamFormationMember[]> {
+  await requireEventOrganizer(eventId);
   const supabase = createServiceClient();
 
   // Get all registered attendees for the event
@@ -260,6 +282,7 @@ export async function forceCreateTeam(
   }
 
   revalidatePath(`/dashboard/organizer/events/${eventId}/teams`);
+  refreshTeamPages(team.id);
   return { success: true, team_id: team.id };
 }
 
@@ -306,7 +329,33 @@ export async function forceAddTeamMember(
     return { success: false, error: "Failed to add member." };
   }
 
+  refreshTeamPages(teamId);
   return { success: true };
+}
+
+/** Null when it could not be read, which is not the same as "no". */
+async function isCaptain(teamId: string, profileId: string): Promise<boolean | null> {
+  const { data, error } = await createServiceClient()
+    .from("team_members")
+    .select("is_captain")
+    .eq("team_id", teamId)
+    .eq("profile_id", profileId)
+    .maybeSingle();
+  if (error) return null;
+  return (data as { is_captain?: boolean } | null)?.is_captain === true;
+}
+
+/** The team's captain, the organizer of its event, or a maintainer. */
+async function canRunTeam(teamId: string, callerId: string): Promise<boolean> {
+  if (await isCaptain(teamId, callerId)) return true;
+  const { data: team } = await createServiceClient().from("teams").select("event_id").eq("id", teamId).single();
+  if (!team) return false;
+  try {
+    await requireEventOrganizer((team as { event_id: string }).event_id);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -319,16 +368,35 @@ export async function removeTeamMember(
   const supabase = createServiceClient();
   const callerId = await resolveProfileId();
 
-  // Only the team captain can remove members — enforced here (not just
-  // client-side) because this runs with the service role.
-  const { data: captainCheck } = await supabase
-    .from("team_members")
-    .select("is_captain")
-    .eq("team_id", teamId)
-    .eq("profile_id", callerId)
-    .single();
-  if ((captainCheck as { is_captain?: boolean } | null)?.is_captain !== true) {
-    return { success: false, error: "Only the team captain can remove members." };
+  // Enforced here (not just client-side) because this runs with the service
+  // role. A member may take themselves off a team; a captain would leave it
+  // with nobody in charge.
+  const removesCaptain = await isCaptain(teamId, profileId);
+  if (removesCaptain === null) return { success: false, error: "Failed to remove member." };
+  if (profileId === callerId) {
+    if (removesCaptain) {
+      return { success: false, error: "You are the captain. Delete the team instead of leaving it." };
+    }
+  } else if (!(await canRunTeam(teamId, callerId))) {
+    return { success: false, error: "Only the team captain or event organizer can remove members." };
+  }
+
+  // Whoever joined first takes over from a removed captain, so the team can
+  // still manage itself. Promoted before the removal: a failure in between
+  // leaves two captains, never none.
+  if (removesCaptain) {
+    const { data: next, error: nextError } = await supabase
+      .from("team_members")
+      .select("id")
+      .eq("team_id", teamId)
+      .neq("profile_id", profileId)
+      .order("created_at")
+      .limit(1)
+      .maybeSingle();
+    const { error: promoteError } = next
+      ? await supabase.from("team_members").update({ is_captain: true }).eq("id", next.id)
+      : { error: nextError };
+    if (promoteError) return { success: false, error: "Failed to remove member." };
   }
 
   const { error } = await supabase
@@ -341,6 +409,7 @@ export async function removeTeamMember(
     return { success: false, error: "Failed to remove member." };
   }
 
+  refreshTeamPages(teamId);
   return { success: true };
 }
 
@@ -356,35 +425,19 @@ export async function deleteTeam(
   const supabase = createServiceClient();
   const callerId = await resolveProfileId();
 
-  const { data: team } = await supabase
-    .from("teams")
-    .select("id, event_id, organizer_id")
-    .eq("id", teamId)
-    .single();
-  const teamRow = team as { id: string; event_id: string; organizer_id?: string } | null;
-  if (!teamRow) return { success: false, error: "Team not found." };
-
-  let authorized = teamRow.organizer_id === callerId;
-  if (!authorized) {
-    const { data: captainCheck } = await supabase
-      .from("team_members")
-      .select("is_captain")
-      .eq("team_id", teamId)
-      .eq("profile_id", callerId)
-      .single();
-    authorized = (captainCheck as { is_captain?: boolean } | null)?.is_captain === true;
-  }
-  if (!authorized) {
-    try {
-      const { requireMaintainer } = await import("@/lib/actions/admin");
-      await requireMaintainer();
-      authorized = true;
-    } catch {
-      authorized = false;
-    }
-  }
-  if (!authorized) {
+  if (!(await canRunTeam(teamId, callerId))) {
     return { success: false, error: "Only the team captain or event organizer can delete this team." };
+  }
+
+  // A project still pointing at the team would block the delete below, after
+  // the members were already gone.
+  const { count, error: projectsError } = await supabase
+    .from("projects")
+    .select("id", { count: "exact", head: true })
+    .eq("team_id", teamId);
+  if (projectsError) return { success: false, error: "Failed to delete team." };
+  if (count) {
+    return { success: false, error: "This team has submitted a project, so it cannot be deleted." };
   }
 
   // Delete members first
@@ -396,5 +449,6 @@ export async function deleteTeam(
     return { success: false, error: "Failed to delete team." };
   }
 
+  refreshTeamPages(teamId);
   return { success: true };
 }

@@ -2,25 +2,15 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-const BASE = "inline-flex items-center font-mono text-xs uppercase tracking-widest px-3 py-0.5 rounded-full border transition-colors";
+// One quiet style for states and types: plain text, no pill.
+const BASE = "inline-flex items-center text-xs font-semibold text-secondary";
 
-const VARIANT_CLASSES: Record<string, string> = {
-  default: "border-border bg-surface-hover text-primary/70",
-  outline: "border-border bg-transparent text-primary/70",
-};
-
-function badgeVariants({ variant = "default" }: { variant?: string } = {}) {
-  return cn(BASE, VARIANT_CLASSES[variant] || VARIANT_CLASSES.default);
+function badgeVariants() {
+  return BASE;
 }
 
-function Badge({
-  className,
-  variant,
-  ...props
-}: React.ComponentProps<"div"> & { variant?: string }) {
-  return (
-    <div className={cn(badgeVariants({ variant }), className)} {...props} />
-  )
+function Badge({ className, ...props }: React.ComponentProps<"div">) {
+  return <div className={cn(BASE, className)} {...props} />
 }
 
 export { Badge, badgeVariants }

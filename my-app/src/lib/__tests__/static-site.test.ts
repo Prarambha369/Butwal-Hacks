@@ -19,8 +19,6 @@ describe("isAppPath", () => {
       "/sign-in",
       "/dashboard",
       "/dashboard/hacker",
-      "/portal/sponsors",
-      "/orgs/pokhara",
       "/claim/abc",
       "/calendar",
       "/p/bh-123",
@@ -51,6 +49,11 @@ describe("staticRedirectsFile", () => {
 
   it("keeps every consolidation redirect as a 308", () => {
     for (const r of SITE_REDIRECTS) expect(rules).toContain(`${r.source} ${r.destination} 308`);
+  });
+
+  it("redirects every old address with a trailing slash too", () => {
+    for (const r of SITE_REDIRECTS) expect(rules).toContain(`${r.source}/ ${r.destination} 308`);
+    expect(rules).toContain("/chapters/ /join 308");
   });
 
   it("sends app paths to the app origin, keeping the method for /api", () => {
@@ -125,7 +128,7 @@ describe("staticHeadersFile", () => {
 
 describe("STATIC_EXCLUDED_ROUTE_DIRS", () => {
   it("leaves every app section out of the static export", () => {
-    for (const dir of ["api", "(main)/dashboard", "(main)/portal", "(auth)", "p", "verify", "widget"]) {
+    for (const dir of ["api", "(main)/dashboard", "(auth)", "p", "verify", "widget"]) {
       expect(STATIC_EXCLUDED_ROUTE_DIRS).toContain(dir);
     }
   });

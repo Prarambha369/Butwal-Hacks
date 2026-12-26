@@ -1,18 +1,6 @@
-import {
-  MessageSquare,
-  Send,
-  Github,
-  Mail,
-  ArrowUpRight,
-} from "lucide-react"
+import { ArrowUpRight } from "lucide-react"
 import { communityLinks } from "@/lib/content"
 
-const platformIcons: Record<string, typeof MessageSquare> = {
-  MessageSquare,
-  Send,
-  Github,
-  Mail,
-}
 
 const platformGradients: Record<string, string> = {
   Discord: "from-surface to-surface/50 border-border/40",
@@ -28,9 +16,6 @@ export function CommunityPlatforms() {
     <section className="relative py-20 md:py-28 overflow-hidden" aria-label="Community Platforms">
       <div className="mx-auto max-w-6xl px-4">
         <div className="text-center mb-14">
-          <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-primary-red/10 text-primary-red mb-4">
-            <MessageSquare className="w-5 h-5" />
-          </div>
           <h2 className="text-3xl md:text-4xl font-black tracking-tight text-primary">
             Where We Hang Out
           </h2>
@@ -41,7 +26,6 @@ export function CommunityPlatforms() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto">
           {communityLinks.map((link) => {
-            const Icon = platformIcons[link.icon] || MessageSquare
             const gradient = platformGradients[link.name] || fallbackGradient
             return (
               <article
@@ -49,9 +33,6 @@ export function CommunityPlatforms() {
                 className={`bh-card border p-6 bg-gradient-to-br ${gradient} transition-all hover:shadow-md group`}
               >
                 <div className="flex items-start gap-4">
-                  <div className="p-3 rounded-xl bg-surface/30 border border-border/20 group-hover:scale-110 transition-transform">
-                    <Icon className="w-5 h-5 text-primary" />
-                  </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="text-base font-bold text-primary">{link.name}</h3>
                     <p className="mt-1 text-sm text-secondary leading-relaxed">

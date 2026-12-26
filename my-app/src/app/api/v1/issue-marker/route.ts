@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { SITE_URL } from "@/lib/constants"
 import { auth0 } from "@/lib/auth0"
+import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access"
 import { createServiceClient } from "@/utils/supabase"
 import { logger } from "@/lib/logger"
 import { withRateLimit } from "@/lib/rate-limiter"
@@ -20,6 +21,7 @@ const IssueMarkerSchema = z.object({
   title: z.string().min(1).max(200).transform((v) => v.trim()),
   description: z.string().max(2000).transform((v) => v.trim()).nullable().default(null),
   type: z.string().default("achievement"),
+  eventId: z.string().uuid().optional(),
 });
 
 export const POST = withRateLimit(async (req: NextRequest) => {
@@ -49,13 +51,23 @@ export const POST = withRateLimit(async (req: NextRequest) => {
       return NextResponse.json({ error: "Invalid request: email and title are required" }, { status: 400 })
     }
 
-    const { email: normalizedEmail, title: safeTitle, description: safeDescription, type } = parsed.data
+    const { email: normalizedEmail, title: safeTitle, description: safeDescription, type, eventId } = parsed.data
     // ponytail: Resolve profile UUID for issuer_id FK
     const { data: issuer } = await supabase
       .from("profiles")
       .select("id")
       .eq("auth0_user_id", userId)
       .single();
+
+    // Organizers issue only for an event they organize; maintainers for any.
+    if (!isMaintainer(accessSubjectFor(session.user, issuerProfile))) {
+      const { data: event } = eventId
+        ? await supabase.from("events").select("organizer_id").eq("id", eventId).maybeSingle()
+        : { data: null }
+      if (!event || event.organizer_id !== issuer?.id) {
+        return NextResponse.json({ error: "Forbidden — send the eventId of an event you organize" }, { status: 403 })
+      }
+    }
 
     // Check if the target email already has a profile
     const { data: targetProfile } = await supabase
@@ -71,6 +83,7 @@ export const POST = withRateLimit(async (req: NextRequest) => {
         .insert({
           profile_id: targetProfile.id,
           issuer_id: issuer?.id ?? userId,
+          event_id: eventId ?? null,
           title: safeTitle,
           description: safeDescription,
           type: type || "achievement",
@@ -155,6 +168,7 @@ export const POST = withRateLimit(async (req: NextRequest) => {
       .from("trust_markers")
       .insert({
         issuer_id: issuer?.id ?? userId,
+        event_id: eventId ?? null,
         claimant_email: normalizedEmail,
         title: safeTitle,
         description: safeDescription,
@@ -188,16 +202,23 @@ export const POST = withRateLimit(async (req: NextRequest) => {
       }
 
       // Track the claim token
-    await supabase.from("claim_tokens").insert({
+    const { error: tokenError } = await supabase.from("claim_tokens").insert({
       token: claimToken,
       email: normalizedEmail,
       trust_marker_id: marker.id,
       expires_at: expiresAt,
     })
+    if (tokenError) {
+      // Without its token the marker could never be claimed.
+      logger.error("[issue-marker] claim token insert error:", tokenError)
+      await supabase.from("trust_markers").delete().eq("id", marker.id)
+      return NextResponse.json({ error: "Failed to create the claim link" }, { status: 500 })
+    }
 
     // Send email notification if Resend is configured
+    const claimUrl = `${SITE_URL}/claim/${claimToken}`
+    let emailed = false
     if (process.env.RESEND_API_KEY) {
-      const claimUrl = `${SITE_URL}/claim/${claimToken}`
       // Get issuer name for the email
       const { data: issuer } = await supabase
         .from("profiles")
@@ -217,18 +238,17 @@ export const POST = withRateLimit(async (req: NextRequest) => {
             safeDescription,
             claimUrl,
           ),
+          text: `You have received a Trust Marker from Butwal Hacks: ${safeTitle}\n\nClaim it (the link expires in 7 days):\n${claimUrl}`,
         },
-        { timeoutMs: 10_000, label: "issue-marker" },
+        { timeoutMs: 10_000, label: "issue-marker", idempotencyKey: `claim/${marker.id}` },
       )
 
-      if (!res.ok) {
-        logger.warn("[issue-marker] email send failed:", `http_${res.status}`)
-      }
+      emailed = res.ok
     } else {
-      logger.info("[issue-marker] no RESEND_API_KEY — skipped email for", normalizedEmail)
+      logger.info("[issue-marker] no RESEND_API_KEY, email skipped")
     }
 
-    logger.info(`[issue-marker] Created ghost marker ${marker.id} for ${normalizedEmail}`)
+    logger.info(`[issue-marker] Created ghost marker ${marker.id}`)
 
     logger.info('Ghost marker issued', {
       marker_id: marker.id,
@@ -271,6 +291,9 @@ export const POST = withRateLimit(async (req: NextRequest) => {
       marker_id: marker.id,
       expires_at: expiresAt,
       signed: !!signature,
+      emailed,
+      // The issuer can pass it on when the email does not arrive.
+      claim_url: claimUrl,
     })
   } catch (err) {
     logger.error('Issue marker failed', {
@@ -279,4 +302,4 @@ export const POST = withRateLimit(async (req: NextRequest) => {
     logger.error("[issue-marker] unexpected error:", err)
     return NextResponse.json({ error: "Internal error" }, { status: 500 })
   }
-}, "sensitive")
+}, "frequent", async () => (await auth0.getSession())?.user.sub)

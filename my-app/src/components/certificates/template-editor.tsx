@@ -251,19 +251,6 @@ export default function CertificateTemplateEditor({
     });
   };
 
-  // The Devanagari advisory is shown for the fields that actually carry a
-  // recipient's name, not derived from the sample string.
-  //
-  // It used to test `isLatinEncodable(SAMPLES[token])`, and every sample was
-  // hardcoded ASCII -- so the condition could never be true and the amber panel
-  // was unreachable. A warning nobody can trigger is worse than none, because
-  // it looks like the risk was considered and handled.
-  //
-  // The real question an author needs answered is "if a participant's name is
-  // in Nepali, what will this field print?" -- and the answer is always "?",
-  // because pdf-lib cannot shape Devanagari. So it is stated, not detected.
-  const nameBearing = field ? field.token === "name" || field.token === "bh_id" : false;
-
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       {/* ── Canvas ── */}
@@ -273,7 +260,7 @@ export default function CertificateTemplateEditor({
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
-          className="relative w-full touch-none select-none overflow-hidden rounded-lg border border-stone-300 bg-white shadow-sm"
+          className="relative w-full touch-none select-none overflow-hidden rounded-lg border border-border bg-white shadow-sm"
           style={{ aspectRatio: `${CANVAS_W} / ${CANVAS_H}` }}
         >
           {tpl.backgroundUrl ? (
@@ -339,7 +326,7 @@ export default function CertificateTemplateEditor({
           })}
         </div>
 
-        <p className="mt-2 text-xs text-stone-500">
+        <p className="mt-2 text-xs text-muted-foreground">
           Drag a field, or focus it and use the arrow keys (hold Shift for larger steps). Press Delete to
           remove it.
         </p>
@@ -347,28 +334,28 @@ export default function CertificateTemplateEditor({
 
       {/* ── Sidebar ── */}
       <aside className="space-y-5">
-        <div className="space-y-3 rounded-lg border border-stone-200 p-4">
-          <h2 className="text-sm font-semibold text-stone-900">Template</h2>
+        <div className="space-y-3 rounded-lg border border-border p-4">
+          <h2 className="text-sm font-semibold text-primary">Template</h2>
           <div>
-            <label htmlFor="tpl-name" className="mb-1 block text-xs font-medium text-stone-600">
+            <label htmlFor="tpl-name" className="mb-1 block text-xs font-medium text-secondary">
               Name
             </label>
             <input
               id="tpl-name"
               value={tpl.name}
               onChange={(e) => patchAll({ name: e.target.value })}
-              className="w-full rounded border border-stone-300 px-2 py-1.5 text-sm"
+              className="w-full rounded border border-border px-2 py-1.5 text-sm"
             />
           </div>
           <div>
-            <label htmlFor="tpl-scope" className="mb-1 block text-xs font-medium text-stone-600">
+            <label htmlFor="tpl-scope" className="mb-1 block text-xs font-medium text-secondary">
               Applies to
             </label>
             <select
               id="tpl-scope"
               value={tpl.eventId ?? ""}
               onChange={(e) => patchAll({ eventId: e.target.value || null })}
-              className="w-full rounded border border-stone-300 px-2 py-1.5 text-sm"
+              className="w-full rounded border border-border px-2 py-1.5 text-sm"
             >
               <option value="">All events (organisation default)</option>
               {(eventOptions ?? []).map((e) => (
@@ -379,7 +366,7 @@ export default function CertificateTemplateEditor({
             </select>
           </div>
           <div>
-            <label htmlFor="tpl-bg" className="mb-1 block text-xs font-medium text-stone-600">
+            <label htmlFor="tpl-bg" className="mb-1 block text-xs font-medium text-secondary">
               Background image URL
             </label>
             <input
@@ -387,10 +374,10 @@ export default function CertificateTemplateEditor({
               value={tpl.backgroundUrl ?? ""}
               onChange={(e) => patchAll({ backgroundUrl: e.target.value })}
               placeholder="Cloudinary URL from the upload above"
-              className="w-full rounded border border-stone-300 px-2 py-1.5 text-sm"
+              className="w-full rounded border border-border px-2 py-1.5 text-sm"
             />
           </div>
-          <label className="flex items-center gap-2 text-sm text-stone-700">
+          <label className="flex items-center gap-2 text-sm text-foreground">
             <input
               type="checkbox"
               checked={tpl.isDefault === true}
@@ -400,13 +387,13 @@ export default function CertificateTemplateEditor({
           </label>
         </div>
 
-        <div className="space-y-3 rounded-lg border border-stone-200 p-4">
+        <div className="space-y-3 rounded-lg border border-border p-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-stone-900">Fields</h2>
+            <h2 className="text-sm font-semibold text-primary">Fields</h2>
             <button
               type="button"
               onClick={addField}
-              className="rounded bg-stone-900 px-2 py-1 text-xs font-medium text-white"
+              className="rounded bg-action-ink px-2 py-1 text-xs font-medium text-action-ink-fg"
             >
               Add
             </button>
@@ -416,16 +403,16 @@ export default function CertificateTemplateEditor({
             {fields.map((f, i) => (
               <li key={f.id}>
                 <div
-                  className={`flex items-center gap-1 rounded px-1 ${i === selected ? "bg-bh-red-50" : ""}`}
+                  className={`flex items-center gap-1 rounded px-1 ${i === selected ? "bg-primary-red/10" : ""}`}
                 >
                   <button
                     type="button"
                     onClick={() => setSelected(i)}
                     aria-current={i === selected}
-                    className="flex-1 truncate py-1 text-left text-sm text-stone-700"
+                    className="flex-1 truncate py-1 text-left text-sm text-foreground"
                   >
                     {f.label}
-                    <span className="ml-1 text-xs text-stone-600">({f.token})</span>
+                    <span className="ml-1 text-xs text-secondary">({f.token})</span>
                   </button>
                   <button
                     type="button"
@@ -434,7 +421,7 @@ export default function CertificateTemplateEditor({
                     aria-label={`Move ${f.label} up`}
                     // Sole path to reordering, so the target must clear the
                     // 24x24 minimum (WCAG 2.2 SC 2.5.8).
-                    className="inline-flex size-6 items-center justify-center rounded text-stone-500 hover:bg-stone-200 disabled:opacity-30"
+                    className="inline-flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-surface-hover disabled:opacity-30"
                   >
                     ↑
                   </button>
@@ -443,7 +430,7 @@ export default function CertificateTemplateEditor({
                     onClick={() => moveOrder(i, 1)}
                     disabled={i === fields.length - 1}
                     aria-label={`Move ${f.label} down`}
-                    className="inline-flex size-6 items-center justify-center rounded text-stone-500 hover:bg-stone-200 disabled:opacity-30"
+                    className="inline-flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-surface-hover disabled:opacity-30"
                   >
                     ↓
                   </button>
@@ -452,7 +439,7 @@ export default function CertificateTemplateEditor({
                     onClick={() => removeField(i)}
                     disabled={fields.length <= 1}
                     aria-label={`Remove ${f.label}`}
-                    className="inline-flex size-6 items-center justify-center rounded text-bh-red-600 hover:bg-stone-200 disabled:opacity-30"
+                    className="inline-flex size-6 items-center justify-center rounded text-primary-red hover:bg-surface-hover disabled:opacity-30"
                   >
                     ×
                   </button>
@@ -463,11 +450,11 @@ export default function CertificateTemplateEditor({
         </div>
 
         {field && (
-          <div className="space-y-3 rounded-lg border border-stone-200 p-4">
-            <h2 className="text-sm font-semibold text-stone-900">Selected field</h2>
+          <div className="space-y-3 rounded-lg border border-border p-4">
+            <h2 className="text-sm font-semibold text-primary">Selected field</h2>
 
             <div>
-              <label htmlFor="f-token" className="mb-1 block text-xs font-medium text-stone-600">
+              <label htmlFor="f-token" className="mb-1 block text-xs font-medium text-secondary">
                 Content
               </label>
               <select
@@ -477,7 +464,7 @@ export default function CertificateTemplateEditor({
                   const choice = TOKEN_CHOICES.find((t) => t.token === e.target.value);
                   patch(choice ? { token: choice.token, label: choice.label } : {});
                 }}
-                className="w-full rounded border border-stone-300 px-2 py-1.5 text-sm"
+                className="w-full rounded border border-border px-2 py-1.5 text-sm"
               >
                 {TOKEN_CHOICES.map((t) => (
                   <option key={t.token} value={t.token}>
@@ -491,7 +478,7 @@ export default function CertificateTemplateEditor({
             </div>
 
             <div>
-              <label htmlFor="f-size" className="mb-1 block text-xs font-medium text-stone-600">
+              <label htmlFor="f-size" className="mb-1 block text-xs font-medium text-secondary">
                 Size — {Math.round(field.fontSize * CANVAS_W)}px on a 1056px-wide page
               </label>
               <input
@@ -507,7 +494,7 @@ export default function CertificateTemplateEditor({
             </div>
 
             <div>
-              <span id="colour-label" className="mb-1 block text-xs font-medium text-stone-600">
+              <span id="colour-label" className="mb-1 block text-xs font-medium text-secondary">
                 Colour
               </span>
               {/* A plain div gave the swatches no group name, so a screen reader
@@ -520,7 +507,7 @@ export default function CertificateTemplateEditor({
                     onClick={() => patch({ color: c })}
                     aria-label={`Colour ${c}`}
                     aria-pressed={field.color === c}
-                    className={`h-7 w-7 rounded border-2 ${field.color === c ? "border-stone-900" : "border-stone-300"}`}
+                    className={`h-7 w-7 rounded border-2 ${field.color === c ? "border-primary" : "border-border"}`}
                     style={{ backgroundColor: c }}
                   />
                 ))}
@@ -529,14 +516,14 @@ export default function CertificateTemplateEditor({
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label htmlFor="f-font" className="mb-1 block text-xs font-medium text-stone-600">
+                <label htmlFor="f-font" className="mb-1 block text-xs font-medium text-secondary">
                   Font
                 </label>
                 <select
                   id="f-font"
                   value={field.fontFamily}
                   onChange={(e) => patch({ fontFamily: e.target.value })}
-                  className="w-full rounded border border-stone-300 px-2 py-1.5 text-sm"
+                  className="w-full rounded border border-border px-2 py-1.5 text-sm"
                 >
                   {FONTS.map((f) => (
                     <option key={f} value={f}>
@@ -546,14 +533,14 @@ export default function CertificateTemplateEditor({
                 </select>
               </div>
               <div>
-                <label htmlFor="f-align" className="mb-1 block text-xs font-medium text-stone-600">
+                <label htmlFor="f-align" className="mb-1 block text-xs font-medium text-secondary">
                   Align
                 </label>
                 <select
                   id="f-align"
                   value={field.align}
                   onChange={(e) => patch({ align: e.target.value as FieldAlign })}
-                  className="w-full rounded border border-stone-300 px-2 py-1.5 text-sm"
+                  className="w-full rounded border border-border px-2 py-1.5 text-sm"
                 >
                   <option value="left">Left</option>
                   <option value="center">Center</option>
@@ -563,7 +550,7 @@ export default function CertificateTemplateEditor({
             </div>
 
             <div className="flex gap-4">
-              <label className="flex items-center gap-1.5 text-sm text-stone-700">
+              <label className="flex items-center gap-1.5 text-sm text-foreground">
                 <input
                   type="checkbox"
                   checked={field.bold === true}
@@ -571,7 +558,7 @@ export default function CertificateTemplateEditor({
                 />
                 Bold
               </label>
-              <label className="flex items-center gap-1.5 text-sm text-stone-700">
+              <label className="flex items-center gap-1.5 text-sm text-foreground">
                 <input
                   type="checkbox"
                   checked={field.italic === true}
@@ -580,14 +567,6 @@ export default function CertificateTemplateEditor({
                 Italic
               </label>
             </div>
-
-            {nameBearing && (
-              <p className="rounded bg-amber-50 p-2 text-xs text-amber-900">
-                This renderer uses standard PDF fonts, which cannot shape Devanagari. Values outside
-                Latin-1 will print as <code>?</code> and generate a warning on download. Transliterate
-                the name field to English, or use a canvas-based renderer.
-              </p>
-            )}
           </div>
         )}
 
@@ -604,11 +583,11 @@ export default function CertificateTemplateEditor({
           {/* Rendered from first paint, with the text swapped. A live region
               inserted together with its content is not announced. */}
           <span role="status" aria-live="polite" className="empty:hidden">
-            {saved === "saved" && <span className="text-sm text-teal-700">Saved</span>}
+            {saved === "saved" && <span className="text-sm text-status-green">Saved</span>}
           </span>
           <span role="alert" className="empty:hidden">
             {saved === "error" && (
-              <span className="text-sm text-bh-red-600">
+              <span className="text-sm text-primary-red">
                 Could not save. Check you still have the organiser or maintainer role.
               </span>
             )}

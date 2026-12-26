@@ -264,7 +264,7 @@ describe("handleContact", () => {
       fetch: f as unknown as typeof fetch,
     });
     expect(res.status).toBe(200);
-    expect(n).toBe(2);
+    expect(n).toBe(3); // the team email, then the channel copy and its one retry
   });
 
   it("fails when the team email fails even if the Slack channel email works", async () => {

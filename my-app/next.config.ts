@@ -27,6 +27,11 @@ const isStaticExport = process.env.BUILD_TARGET === "static"
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // sharp opens the Nepali certificate font by path, which tracing cannot see.
+  outputFileTracingIncludes: {
+    "/api/certificates/**": ["./src/lib/certificates/fonts/*.ttf"],
+    "/api/events/**": ["./src/lib/certificates/fonts/*.ttf"],
+  },
   ...(isStaticExport ? { output: "export" as const } : {}),
   // Pin the Turbopack root to the workspace root (repo root — one level up
   // from this app dir). npm workspaces hoists `next` to the repo-root
@@ -63,10 +68,6 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "res.cloudinary.com",
-      },
-      {
-        protocol: "https",
-        hostname: "api.qrserver.com",
       },
       // Auth0 profile pictures (Google, GitHub, LinkedIn, Auth0 default, Gravatar)
       {

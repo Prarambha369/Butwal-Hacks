@@ -11,7 +11,6 @@ const TOPICS = [
   { value: "volunteer", label: "Volunteering", hint: "Tell us your skills and how much time you can give." },
   { value: "sponsor", label: "Sponsorship", hint: "Tell us about your organization and what you want to support." },
   { value: "press", label: "Press", hint: "Outlet, deadline, and what you need from us." },
-  { value: "chapter", label: "Starting a chapter", hint: "Your school or campus, city, and who is with you." },
 ] as const;
 
 /**

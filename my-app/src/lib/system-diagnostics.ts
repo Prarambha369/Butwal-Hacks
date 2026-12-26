@@ -216,7 +216,6 @@ const CORE_TABLES = [
   { table: "profiles", drives: "All dashboards" },
   { table: "events", drives: "Public events page" },
   { table: "projects", drives: "Public projects page" },
-  { table: "chapters", drives: "Chapters page" },
   { table: "trust_markers", drives: "Profile trust badges" },
 ] as const;
 

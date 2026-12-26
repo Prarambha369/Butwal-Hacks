@@ -1,98 +1,24 @@
 "use client";
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { RefreshCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Ballu } from '@/components/mascot/ballu';
 import { useLanguage } from '@/components/language-provider';
-import { useUser } from '@auth0/nextjs-auth0/client';
+import { ReportProblemLink } from '@/components/report-problem';
+import { reportCrash } from '@/lib/report-problem';
 import { t } from '@/lib/i18n';
-
-/**
- * Generate a short, unique error ID for traceability.
- * Format: BH-ERR-{timestamp}-{random} — e.g. BH-ERR-1a2b3c-4f8k
- */
-function generateErrorId(): string {
-  const ts = Date.now().toString(36).slice(-6);
-  const rand = Math.random().toString(36).slice(2, 6);
-  return `BH-ERR-${ts}-${rand}`;
-}
-
-/** Parse User-Agent into structured browser/OS/device info */
-function parseUA(ua: string) {
-  const isChrome = ua.includes('Chrome/') && !ua.includes('Edg/');
-  const isFirefox = ua.includes('Firefox/');
-  const isSafari = ua.includes('Safari/') && !ua.includes('Chrome/');
-  const isEdge = ua.includes('Edg/');
-  const isMobile = /Mobile|Android|iPhone|iPad/i.test(ua);
-  const isTablet = /iPad|Tablet/i.test(ua) && !isMobile;
-
-  let browser = 'Unknown';
-  if (isChrome) browser = 'Chrome';
-  else if (isFirefox) browser = 'Firefox';
-  else if (isSafari) browser = 'Safari';
-  else if (isEdge) browser = 'Edge';
-
-  let os = 'Unknown';
-  if (ua.includes('Windows NT')) os = 'Windows';
-  else if (ua.includes('Mac OS X')) os = 'macOS';
-  else if (ua.includes('Linux')) os = 'Linux';
-  else if (ua.includes('Android')) os = 'Android';
-  else if (/iPhone|iPad/.test(ua)) os = 'iOS';
-
-  let device = 'Desktop';
-  if (isTablet) device = 'Tablet';
-  else if (isMobile) device = 'Mobile';
-
-  return { browser, os, device };
-}
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const { locale } = useLanguage();
 
-  // Call hook unconditionally at top level (rules of hooks)
-  // Auth0 UserProvider wraps the app so this will never throw in practice.
-  const { user } = useUser();
-  const auth0Sub = user?.sub;
-
-  // Guard: only report once per error instance (Strict Mode mounts twice in dev)
-  const reportedRef = useRef(false);
-
-  // Actually notify maintainers with rich debugging context
-  useEffect(() => {
-    if (reportedRef.current) return;
-    reportedRef.current = true;
-
-    const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
-    const env = parseUA(ua);
-
-    fetch('/api/report-error', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        error_id: generateErrorId(),
-        message: error.message,
-        digest: error.digest,
-        url: typeof window !== 'undefined' ? window.location.href : '',
-        timestamp: new Date().toISOString(),
-        user_id: auth0Sub || null,
-        user_agent: ua,
-        browser: env.browser,
-        os: env.os,
-        device: env.device,
-        screen: typeof window !== 'undefined' ? `${window.innerWidth}x${window.innerHeight}` : '',
-        language: typeof navigator !== 'undefined' ? navigator.language : '',
-      }),
-    }).catch(() => {
-      // Fire-and-forget — never block the error page
-    });
-  }, [error]);
+  useEffect(() => reportCrash(error), [error]);
 
   return (
     <div className="min-h-dvh flex items-center justify-center p-6 bg-background text-primary">
       <div className="max-w-md w-full text-center space-y-6">
-        <div className="mx-auto w-20 h-20 rounded-full bg-primary-red/10 flex items-center justify-center text-primary-red">
+        <div className="mx-auto w-20 h-20 flex items-center justify-center">
           <Ballu emotion="confused-frustrated" size={80} />
         </div>
         <div className="space-y-2">
@@ -115,6 +41,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
           >
             {t('error.return_home', locale)}
           </Link>
+          <ReportProblemLink className="justify-center text-secondary" />
         </div>
         {process.env.NODE_ENV === 'development' && (
           <div className="p-4 rounded-xl bg-surface/10 border border-border text-left font-mono text-xs overflow-auto max-h-40">

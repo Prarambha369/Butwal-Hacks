@@ -22,9 +22,6 @@ export default function RelatedLinks({
   return (
     <section className="border-t border-border pt-12 mt-16">
       <div className="mb-8">
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground mb-2">
-          /related
-        </p>
         <h2 className="text-2xl font-bold tracking-tight text-primary">
           {title}
         </h2>

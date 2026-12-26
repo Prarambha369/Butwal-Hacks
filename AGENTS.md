@@ -64,9 +64,8 @@ Do not open a PR until all five pass. If a gate cannot run locally, say so
 explicitly rather than reporting success.
 
 `audit:ui` needs the built app serving: `npm run build && npm run start`, then
-`npm run audit:ui`. It loads 30 public routes (plus the signed-in dashboard
-routes when `AUTH0_TEST_EMAIL`/`AUTH0_TEST_PASSWORD` are set) at 390/768/1440px
-in light and dark, and fails on axe violations of impact serious/critical,
+`npm run audit:ui`. It loads 30 public routes at 390/768/1440px
+in light and dark (signed-in pages are not audited), and fails on axe violations of impact serious/critical,
 horizontal overflow, uncaught page errors, or a 5xx. Screenshots and the JSON
 report land in `/tmp/bh-ui-audit`. In CI the same script runs as the **UI Audit**
 job — it builds, serves on :3000 and audits `mobile,dark` — so a regression
@@ -141,10 +140,8 @@ export type Role = "hacker" | "organizer" | "maintainer" | "sponsor" | "lead";
 | `hacker` | Default. Own profile, events, teams, projects, trust markers |
 | `organizer` | Own events from creation through seven days after they end (`ORGANIZER_GRACE_DAYS`). An organizer with no events may create the first one |
 | `maintainer` | Maintainer role **and** a verified `@butwalhacks.com` Auth0 email. Fails closed if either is missing |
-| `sponsor` | Event-scoped access, granted after organizer verification |
-| `lead` | Valid role; falls through to the hacker dashboard |
-
-`/portal/*` is sponsor plus verified maintainer. Organizers are excluded.
+| `sponsor` | Kept in the role type; no dashboard of its own, lands on the hacker one |
+| `lead` | Community lead label; falls through to the hacker dashboard |
 
 **Two rules that are not optional:**
 
@@ -173,7 +170,7 @@ export const POST = withRateLimit(handler);                  // user_action: 5/6
 export const POST = withRateLimit(handler, "sensitive");     // 3/60s
 ```
 
-Rate limit tiers: `public_form` 5/60s, `sensitive` 3/60s, `user_action` 5/60s, `frequent` 10/60s, `bulk` 30/60s. The limiter fails open when Redis is unreachable.
+Rate limit tiers: `public_form` 5/60s, `sensitive` 3/60s, `user_action` 5/60s, `frequent` 10/60s, `bulk` 30/60s, `checkin` 120/60s (counted per signed-in account, not per IP). Pass a third argument to `withRateLimit()` to count the account on any route people use together at an event, as teams, registration and issue-marker do. The limiter fails open when Redis is unreachable.
 
 ### Policies and consent
 
@@ -201,7 +198,7 @@ Rate limit tiers: `public_form` 5/60s, `sensitive` 3/60s, `user_action` 5/60s, `
 | Accessibility and responsive layout | axe-core + Playwright | `my-app/scripts/audit-ui.mjs` (`npm run audit:ui`) |
 
 - Mock Supabase with `vi.mock("@/utils/supabase")`. Tests never touch a real database.
-- Auth-dependent E2E tests use `skipInCI()`.
+- No test signs in to a real account. Cover signed-in behaviour with unit tests and a mocked session.
 - Current baseline: 2142 tests across 140 unit and integration files, plus 6 Playwright specs.
 
 ### Commits

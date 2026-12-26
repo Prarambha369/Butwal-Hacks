@@ -93,10 +93,7 @@ export default function IdentityCard({ profile }: IdentityCardProps) {
                   {profile.name}
                 </h1>
                 <div className="flex items-center gap-2 flex-wrap justify-center md:justify-start">
-                  <div className={`
-                    px-3 py-1 rounded-full border text-[10px] font-black uppercase tracking-widest
-                    ${isOrganizer ? 'bg-bh-red-action text-white border-deep-red' : 'bg-surface-hover text-muted-foreground border-border'}
-                  `}>
+                  <div className={`text-xs font-bold capitalize ${isOrganizer ? 'text-primary-red' : 'text-muted-foreground'}`}>
                     {profile.role}
                   </div>
                 </div>
@@ -108,13 +105,13 @@ export default function IdentityCard({ profile }: IdentityCardProps) {
 
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
               {/* Achievement Badges Summary */}
-              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-yellow/10 border border-status-yellow/20 text-status-yellow text-xs font-bold">
+              <div className="flex items-center gap-1.5 text-status-yellow text-xs font-bold">
                 <Trophy size={14} />
                 <span>{profile.trustMarkers?.length || 0} Achievements</span>
               </div>
 
               {/* Unique ID Capsule */}
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-hover border border-border font-mono text-xs text-muted-foreground group/id">
+              <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground group/id">
                 <span className="opacity-50">BH ID:</span>
                 <span className="font-bold text-primary">{profile.uniqueId}</span>
                 <button 

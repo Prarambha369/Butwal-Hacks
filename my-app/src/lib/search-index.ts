@@ -3,7 +3,7 @@ import { blogPosts, initiatives, programs } from "@/lib/content";
 /**
  * Static search index for content that lives in code rather than the database.
  *
- * The database-backed sources (profiles, projects, events, chapters) are
+ * The database-backed sources (profiles, projects, events) are
  * queried in the route. Everything else — blog posts and their full body
  * text, initiatives — is a plain array in `content.ts`, so it is indexed here
  * in memory. The corpus is a few hundred short documents, so a linear scan
@@ -22,7 +22,7 @@ export interface StaticSearchDoc {
   href: string;
   tags: string[];
   summary: string;
-  /** Long-form text: blog body, chapter description, initiative details. */
+  /** Long-form text: blog body, initiative details. */
   body: string;
 }
 

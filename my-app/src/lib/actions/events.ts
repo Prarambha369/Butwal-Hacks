@@ -8,8 +8,9 @@ import { resolveProfileId } from "@/lib/profile-resolver";
 import { notifyEventCreated } from "@/lib/discord";
 import { SITE_URL } from "@/lib/constants";
 import { slugify, uniqueSlug } from "@/lib/slug";
+import { parseEventTimes } from "@/lib/event-status";
 import { auth0 } from "@/lib/auth0";
-import { accessSubjectFor, canUploadEventBanner, isMaintainer } from "@/lib/dashboard-access";
+import { accessSubjectFor, canUploadEventBanner, isMaintainer, organizerRedirect } from "@/lib/dashboard-access";
 import { verifyBannerUpload } from "@/lib/event-banner-verify";
 
 interface CreateEventInput {
@@ -139,14 +140,31 @@ function isMissingBannerColumn(error: { code?: string; message?: string } | null
   )
 }
 
+/** The organizer dashboard's rule, applied to the write itself. */
+async function mayCreateEvent(supabase: ReturnType<typeof createServiceClient>, profileId: string) {
+  const session = await auth0.getSession()
+  const [{ data: profile }, { data: events }] = await Promise.all([
+    supabase.from("profiles").select("role").eq("id", profileId).maybeSingle(),
+    supabase.from("events").select("created_at, end_date").eq("organizer_id", profileId),
+  ])
+  const subject = accessSubjectFor(session?.user, profile as { role?: string | null } | null)
+  return organizerRedirect(subject, events ?? []) === null
+}
+
 // ponytail: Looks up profile UUID from Auth0 user ID to satisfy organizer_id FK
 export async function createEvent(input: CreateEventInput) {
   try {
+    const times = parseEventTimes(input.start_date, input.end_date)
+    if (!times.ok) return { success: false, error: times.error }
+
     const banner = await resolveBanner(input.banner_public_id)
     if (!banner.ok) return { success: false, error: banner.error }
 
     const supabase = createServiceClient()
     const profileId = await resolveProfileId()
+    if (!(await mayCreateEvent(supabase, profileId))) {
+      return { success: false, error: "Only event organizers can create events." }
+    }
     const slug = await resolveEventSlug(supabase, input.slug, input.title)
 
     // A title with no slug-safe characters ("🎉") cannot produce a slug, and
@@ -163,8 +181,7 @@ export async function createEvent(input: CreateEventInput) {
         title: sanitizeString(input.title, 200),
         slug,
         description: sanitizeString(input.description, 2000),
-        start_date: input.start_date,
-        end_date: input.end_date,
+        ...times.value,
         location: input.location ?? null,
         ...banner.value,
         is_published: input.is_published ?? false,
@@ -179,7 +196,7 @@ export async function createEvent(input: CreateEventInput) {
 
     announceEvent({
       title: input.title,
-      start_date: input.start_date,
+      start_date: times.value.start_date,
       location: input.location,
       organizerId: profileId,
       isPublished: input.is_published,
@@ -200,76 +217,6 @@ export async function createEvent(input: CreateEventInput) {
   }
 }
 
-interface CreateChapterEventInput {
-  chapterId: string
-  title: string
-  description: string
-  start_date: string
-  end_date: string
-  location?: string | null
-  /** Cloudinary public_id from the banner uploader; verified server-side. */
-  banner_public_id?: string | null
-  is_published?: boolean
-  /** Organizer override. Falls back to a slug derived from the title. */
-  slug?: string | null
-}
-
-export async function createChapterEvent(input: CreateChapterEventInput, orgSlug: string) {
-  try {
-    const banner = await resolveBanner(input.banner_public_id)
-    if (!banner.ok) return { success: false, error: banner.error }
-
-    const supabase = createServiceClient()
-    const profileId = await resolveProfileId()
-    const slug = await resolveEventSlug(supabase, input.slug, input.title)
-
-    if (!slug) {
-      return {
-        success: false,
-        error: "This event title has no characters usable in a URL. Add a word or a year.",
-      }
-    }
-
-    const row = {
-        title: sanitizeString(input.title, 200),
-        slug,
-        description: sanitizeString(input.description, 2000),
-        start_date: input.start_date,
-        end_date: input.end_date,
-        location: input.location ?? null,
-        ...banner.value,
-        is_published: input.is_published ?? false,
-        organizer_id: profileId,
-        chapter_id: input.chapterId,
-      }
-    let { data, error } = await supabase.from("events").insert(row).select("id, slug").single()
-    if (isMissingBannerColumn(error)) {
-      ;({ data, error } = await supabase.from("events").insert(withoutBannerPublicId(row)).select("id, slug").single())
-    }
-
-    if (error || !data) throw error ?? new Error("Event was not created")
-
-    announceEvent({
-      title: input.title,
-      start_date: input.start_date,
-      location: input.location,
-      organizerId: profileId,
-      isPublished: input.is_published,
-    })
-
-    revalidatePath(`/orgs/${orgSlug}/events`)
-    revalidatePath("/events")
-    if (data.slug) revalidatePath(`/events/${data.slug}`)
-
-    return { success: true, eventId: data.id, slug: data.slug }
-  } catch (error) {
-    logger.error("Error creating chapter event:", error)
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Failed to create event",
-    }
-  }
-}
 
 
 /**
@@ -518,38 +465,6 @@ export async function updateEventBanner(eventId: string, bannerPublicId: string)
   } catch (error) {
     logger.error("Error updating event banner:", error)
     return { success: false, error: "Could not save the banner. Try again." }
-  }
-}
-
-export async function submitEventFeedback(eventId: string, rating: number, comment: string) {
-  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-    return { success: false, error: "Rating must be between 1 and 5" }
-  }
-  try {
-    const supabase = createServiceClient();
-    const profileId = await resolveProfileId()
-    const sanitizedComment = sanitizeString(comment, 2000)
-
-    const { error } = await supabase
-      .from("event_reviews")
-      .upsert({
-        event_id: eventId,
-        profile_id: profileId,
-        rating,
-        comment: sanitizedComment,
-        created_at: new Date().toISOString(),
-      });
-
-    if (error) throw error;
-
-    revalidatePath(`/events/${eventId}`);
-    return { success: true };
-  } catch (error) {
-    logger.error("Error submitting feedback:", error);
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "An unexpected error occurred"
-    };
   }
 }
 

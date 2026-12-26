@@ -14,15 +14,11 @@
  *
  * Usage:
  *   node scripts/audit-ui.mjs                       # all routes, all viewports
- *   node scripts/audit-ui.mjs --routes=public        # skip the signed-in set
  *   node scripts/audit-ui.mjs --viewports=mobile,dark
  *   node scripts/audit-ui.mjs --base=http://localhost:3100 --out=/tmp/out
  *
- * The authenticated set needs AUTH0_TEST_EMAIL / AUTH0_TEST_PASSWORD (the
- * same account the Playwright suite uses). Without them — or when the login
- * page cannot be reached — the signed-in routes are skipped with a notice and
- * only the public set is enforced, so a fork without the secrets still gets a
- * useful gate instead of a red build.
+ * Public pages only, with no sign-in: CI uploads the output folder from a
+ * public repository, so nothing here may hold a session.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,7 +37,6 @@ const args = Object.fromEntries(
 
 const BASE = args.base || process.env.BASE_URL || 'http://localhost:3100';
 const OUT = args.out || process.env.AUDIT_OUT || '/tmp/bh-ui-audit';
-const ROUTE_SET = args.routes || 'all';
 const VIEWPORT_FILTER = (args.viewports || process.env.AUDIT_VIEWPORTS || '')
   .split(',')
   .map((v) => v.trim())
@@ -53,7 +48,6 @@ const PUBLIC_ROUTES = [
   '/events',
   '/projects',
   '/blog',
-  '/chapters',
   '/teams',
   '/about',
   '/support',
@@ -80,49 +74,7 @@ const PUBLIC_ROUTES = [
 const OPTIONAL_PUBLIC_ROUTES = [
   '/events/hackday-butwal',
   '/events/daydream-butwal',
-  '/chapters/bhawani-secondary-school',
   '/festivals/dashain-2082',
-];
-
-const AUTH_ROUTES = [
-  '/dashboard',
-  '/dashboard/hacker',
-  '/dashboard/hacker/profile',
-  '/dashboard/hacker/projects',
-  '/dashboard/hacker/skills',
-  '/dashboard/hacker/work',
-  '/dashboard/hacker/teams',
-  '/dashboard/hacker/team-matching',
-  '/dashboard/hacker/certificates',
-  '/dashboard/profile',
-  '/dashboard/blog',
-  '/dashboard/onboarding',
-  '/dashboard/projects/new',
-  '/dashboard/sponsor-onboarding',
-  '/dashboard/organizer',
-  '/dashboard/organizer/events',
-  '/dashboard/organizer/events/new',
-  '/dashboard/organizer/certificates/templates',
-  '/dashboard/organizer/issue-marker',
-  '/dashboard/organizer/work',
-  '/dashboard/maintainer',
-  '/dashboard/maintainer/users',
-  '/dashboard/maintainer/chapters',
-  '/dashboard/maintainer/partners',
-  '/dashboard/maintainer/blog',
-  '/dashboard/maintainer/photos',
-  '/dashboard/maintainer/site-config',
-  '/dashboard/maintainer/testimonials',
-  '/dashboard/maintainer/audit-log',
-  '/dashboard/maintainer/trust-override',
-  '/dashboard/maintainer/system-check',
-  '/dashboard/maintainer/dedicate-school',
-  '/portal/bounties',
-  '/portal/payouts',
-  '/portal/sponsors',
-  '/portal/sponsors/company',
-  '/portal/recruiters',
-  '/portal/bounties/new',
 ];
 
 const ALL_VIEWPORTS = [
@@ -154,78 +106,15 @@ if (rootStatus === 0) {
   process.exit(2);
 }
 
-const email = process.env.AUTH0_TEST_EMAIL;
-const password = process.env.AUTH0_TEST_PASSWORD;
-const wantAuth = ROUTE_SET === 'all' || ROUTE_SET === 'auth';
-const wantPublic = ROUTE_SET === 'all' || ROUTE_SET === 'public';
-if (ROUTE_SET !== 'all' && ROUTE_SET !== 'auth' && ROUTE_SET !== 'public') {
-  console.error(`Unknown --routes=${ROUTE_SET} (use all | public | auth)`);
-  process.exit(2);
-}
-
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
-const STATE = path.join(OUT, 'auth-state.json');
 
 const browser = await chromium.launch({
   executablePath: fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined,
   args: ['--no-sandbox', '--disable-dev-shm-usage'],
 });
 
-// ── Sign in once, reuse the storage state ──────────────────────────────────
-// Auth0 runs identifier-first here: the password field only exists after the
-// email step has been submitted, so the two inputs are sequential, not one form.
-async function signIn(page, emailAddr, passwordSecret) {
-  await page.goto(`${BASE}/dashboard/hacker`, { waitUntil: 'load', timeout: 30000 });
-  const identifier = page
-    .locator('input[name="username"], input#username, input[name="email"], input[type="email"]')
-    .first();
-  await identifier.waitFor({ state: 'visible', timeout: 20000 });
-  await identifier.fill(emailAddr);
-  await page.locator('button[type="submit"]').first().click();
-
-  const passwordField = page.locator('input[name="password"], input#password').first();
-  await passwordField.waitFor({ state: 'visible', timeout: 20000 });
-  await passwordField.fill(passwordSecret);
-  await page.locator('button[type="submit"]').first().click();
-
-  await page.waitForURL(/\/dashboard/, { timeout: 30000 });
-}
-
-let authRoutes = [];
-if (wantAuth) {
-  if (!email || !password) {
-    console.log('notice: AUTH0_TEST_EMAIL/PASSWORD not set — auditing the public routes only');
-  } else {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-    const page = await ctx.newPage();
-    try {
-      await signIn(page, email, password);
-      await ctx.storageState({ path: STATE });
-      authRoutes = AUTH_ROUTES;
-      console.log(`signed in — auditing ${authRoutes.length} signed-in routes`);
-    } catch (err) {
-      console.log(`notice: sign-in failed (${err.message.split('\n')[0]}) — auditing the public routes only`);
-      await page.screenshot({ path: path.join(OUT, 'signin-failure.png') }).catch(() => {});
-    }
-    await ctx.close();
-  }
-  if (ROUTE_SET === 'auth' && authRoutes.length === 0) {
-    await browser.close();
-    console.error('--routes=auth was requested but no signed-in session could be established');
-    process.exit(2);
-  }
-}
-
-const routes = [
-  ...(wantPublic ? [...PUBLIC_ROUTES, ...OPTIONAL_PUBLIC_ROUTES] : []),
-  ...authRoutes,
-];
-if (routes.length === 0) {
-  await browser.close();
-  console.error('No routes to audit.');
-  process.exit(2);
-}
+const routes = [...PUBLIC_ROUTES, ...OPTIONAL_PUBLIC_ROUTES];
 
 // ── Audit ──────────────────────────────────────────────────────────────────
 const report = [];
@@ -234,7 +123,7 @@ let done = 0;
 /**
  * Measure a page, tolerating a client-side navigation mid-measurement.
  *
- * Dashboards redirect while hydrating, so a `page.evaluate` that starts after
+ * Some pages redirect while hydrating, so a `page.evaluate` that starts after
  * `load` can find its execution context destroyed underneath it. Without this
  * the exception escaped and killed the run at whichever route navigated first,
  * losing the verdict for every remaining page-view. Retry once against the
@@ -267,7 +156,6 @@ for (const viewport of viewports) {
     colorScheme: viewport.colorScheme,
     reducedMotion: 'reduce',
     deviceScaleFactor: 1,
-    ...(authRoutes.length ? { storageState: STATE } : {}),
   });
 
   for (const route of routes) {
@@ -416,7 +304,7 @@ if (handedOff.length) {
 
 const bounced = [...new Set(report.filter((r) => r.bounced).map((r) => `${r.route} -> ${r.landed}`))].sort();
 if (bounced.length) {
-  console.log(`\nredirected (role-gated or missing data), not audited at that path:`);
+  console.log(`\nredirected (gated or missing data), not audited at that path:`);
   for (const b of bounced) console.log(`  ${b}`);
 }
 

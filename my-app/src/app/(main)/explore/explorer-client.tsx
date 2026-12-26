@@ -335,9 +335,6 @@ export function ExplorerClient({ members }: { members: ExplorerMember[] }) {
       ) : isZeroMemberCommunity ? (
         /* True zero state: nobody has joined yet — an invitation, not a dead end. */
         <div className="text-center py-20">
-          <div className="w-16 h-16 rounded-2xl bg-primary-red/10 flex items-center justify-center mx-auto mb-4 ring-1 ring-primary-red/20">
-            <Users className="w-6 h-6 text-primary-red" />
-          </div>
           <p className="text-lg font-bold text-primary">No one has joined yet — be the first</p>
           <p className="text-sm text-muted-foreground mt-1 max-w-xs mx-auto">
             The directory fills up as members create their BH-IDs. Claim yours and you&apos;ll be at the top.
@@ -352,9 +349,6 @@ export function ExplorerClient({ members }: { members: ExplorerMember[] }) {
         </div>
       ) : (
         <div className="text-center py-20">
-          <div className="w-16 h-16 rounded-2xl bg-surface-hover flex items-center justify-center mx-auto mb-4 ring-1 ring-border">
-            <Search className="w-6 h-6 text-muted-foreground" />
-          </div>
           <p className="text-lg font-bold text-primary">No results found</p>
           <p className="text-sm text-muted-foreground mt-1 max-w-xs mx-auto">
             {query

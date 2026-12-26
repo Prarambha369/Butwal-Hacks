@@ -2,19 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { cn } from "@/lib/utils";
-import {
-  User,
-  ShieldCheck,
-  CalendarDays,
-  Building2,
-  Sparkles,
-  ArrowRight,
-  CheckCircle2,
-  Lock,
-  Loader2,
-  Mail,
-  Send,
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, Lock, Loader2, Mail, Send } from "lucide-react";
 import { toast } from "sonner";
 import { selectRole, requestRoleUpgrade } from "@/lib/actions/role-selection";
 
@@ -22,7 +10,6 @@ interface RoleOption {
   id: string;
   title: string;
   description: string;
-  icon: React.ReactNode;
   color: string;
   dot: string;
   bg: string;
@@ -35,6 +22,8 @@ interface RoleOption {
 interface RoleSelectorProps {
   email: string;
   emailVerified: boolean;
+  /** Show only this role's request form, for someone already on a dashboard. */
+  requestOnly?: "organizer";
 }
 
 export const ROLE_SELECTED_KEY = "bh:role-selected";
@@ -45,11 +34,11 @@ export const ROLE_SELECTED_KEY = "bh:role-selected";
  * The verification banner renders independently of the role gate so an
  * established but unverified user is still told to check their inbox.
  */
-export function RoleSelector({ email, emailVerified }: RoleSelectorProps) {
+export function RoleSelector({ email, emailVerified, requestOnly }: RoleSelectorProps) {
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showRequestForm, setShowRequestForm] = useState<string | null>(null);
+  const [showRequestForm, setShowRequestForm] = useState<string | null>(requestOnly ?? null);
   const [requestMessage, setRequestMessage] = useState("");
   const [requestSent, setRequestSent] = useState(false);
   const [requestError, setRequestError] = useState<string | null>(null);
@@ -93,7 +82,6 @@ export function RoleSelector({ email, emailVerified }: RoleSelectorProps) {
       id: "hacker",
       title: "Hacker",
       description: "Normal User",
-      icon: <User className="w-6 h-6" />,
       color: "text-status-green",
       dot: "bg-status-green",
       bg: "bg-status-green/10",
@@ -106,7 +94,6 @@ export function RoleSelector({ email, emailVerified }: RoleSelectorProps) {
       id: "maintainer",
       title: "Maintainer",
       description: "Butwal Hacks Personnel",
-      icon: <ShieldCheck className="w-6 h-6" />,
       color: "text-primary-red",
       dot: "bg-primary-red",
       bg: "bg-primary-red/10",
@@ -123,26 +110,12 @@ export function RoleSelector({ email, emailVerified }: RoleSelectorProps) {
       id: "organizer",
       title: "Organizer",
       description: "Event Manager",
-      icon: <CalendarDays className="w-6 h-6" />,
       color: "text-status-yellow",
       dot: "bg-status-yellow",
       bg: "bg-status-yellow/10",
       border: "border-status-yellow/20",
       access: "request",
       eligibilityLabel: "Approved by Maintainer",
-      eligibilityMet: false,
-    },
-    {
-      id: "sponsor",
-      title: "Sponsor",
-      description: "Event Funders",
-      icon: <Building2 className="w-6 h-6" />,
-      color: "text-status-blue",
-      dot: "bg-status-blue",
-      bg: "bg-status-blue/10",
-      border: "border-status-blue/20",
-      access: "request",
-      eligibilityLabel: "Approved by Organizer or Maintainer",
       eligibilityMet: false,
     },
   ];
@@ -239,9 +212,6 @@ export function RoleSelector({ email, emailVerified }: RoleSelectorProps) {
       <div className="bh-card p-6 md:p-8 max-w-lg mx-auto">
         {requestSent ? (
           <div className="text-center space-y-4 py-6">
-            <div className="w-16 h-16 rounded-full bg-status-green/20 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-8 h-8 text-status-green" />
-            </div>
             <h2 className="text-xl font-bold text-primary">Request Sent!</h2>
             <p className="text-sm text-muted-foreground">
               Your request for <strong className="text-primary">{role.title}</strong> access has been submitted. A maintainer will review it and reach out to you.
@@ -250,15 +220,17 @@ export function RoleSelector({ email, emailVerified }: RoleSelectorProps) {
               onClick={handleSkip}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-bh-red-action text-white text-sm font-bold hover:bg-deep-red transition-all"
             >
-              Proceed as Hacker <ArrowRight className="w-4 h-4" />
+              {requestOnly ? "Back to your dashboard" : "Proceed as Hacker"} <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         ) : (
           <div className="space-y-6">
             <div className="flex items-center gap-3">
-              <button onClick={handleBackToRoles} className="p-1.5 rounded-lg hover:bg-surface-hover text-muted-foreground hover:text-primary transition-colors">
+              {!requestOnly && (
+              <button aria-label="Back" onClick={handleBackToRoles} className="p-1.5 rounded-lg hover:bg-surface-hover text-muted-foreground hover:text-primary transition-colors">
                 <ArrowRight className="w-4 h-4 rotate-180" />
               </button>
+              )}
               <div>
                 <h2 className="text-lg font-bold text-primary">Request {role.title} Access</h2>
                 <p className="text-xs text-muted-foreground">{role.description}</p>
@@ -307,7 +279,7 @@ export function RoleSelector({ email, emailVerified }: RoleSelectorProps) {
                   onClick={handleSkip}
                   className="text-xs text-muted-foreground hover:text-primary transition-colors"
                 >
-                  Skip, I&apos;ll join as Hacker
+                  {requestOnly ? "Back to your dashboard" : "Skip, I'll join as Hacker"}
                 </button>
               </div>
             </form>
@@ -350,14 +322,11 @@ export function RoleSelector({ email, emailVerified }: RoleSelectorProps) {
 
       {/* Header */}
       <div className="text-center space-y-3 max-w-xl mx-auto">
-        <div className="inline-flex p-3 rounded-xl bg-primary-red/10">
-          <Sparkles className="w-6 h-6 text-primary-red" />
-        </div>
         <h1 className="text-3xl md:text-4xl font-black tracking-tight text-primary">
           Welcome to Butwal Hacks
         </h1>
         <p className="text-sm text-muted-foreground">
-          Pick who you are for now. Hacker builds, organizer runs events, sponsor funds them.
+          Pick who you are for now. Hackers build, organizers run events.
           You can change this anytime.
         </p>
       </div>
@@ -382,14 +351,6 @@ export function RoleSelector({ email, emailVerified }: RoleSelectorProps) {
                 needsRequest && "cursor-pointer"
               )}
             >
-              {/* Role icon */}
-              <div className={cn(
-                "w-12 h-12 rounded-xl flex items-center justify-center mb-4",
-                role.bg, role.color
-              )}>
-                {role.icon}
-              </div>
-
               {/* Title + badge */}
               <div className="flex items-center gap-2 mb-2">
                 <h3 className="text-lg font-bold text-primary">{role.title}</h3>
@@ -397,10 +358,7 @@ export function RoleSelector({ email, emailVerified }: RoleSelectorProps) {
                   <Lock className="w-3.5 h-3.5 text-muted-foreground" />
                 )}
                 {needsRequest && (
-                  <span className={cn(
-                    "text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full",
-                    "bg-status-blue/10 text-status-blue"
-                  )}>
+                  <span className="text-xs font-bold text-status-blue">
                     Request
                   </span>
                 )}

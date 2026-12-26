@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Ballu } from '@/components/mascot/ballu';
 import { useLanguage } from '@/components/language-provider';
+import { ReportProblemLink } from '@/components/report-problem';
 import { t } from '@/lib/i18n';
 
 // Five groups, each link listed once. App paths (portal, transparency) are
@@ -26,11 +27,9 @@ const sitemapGroups = [
     labelKey: 'footer.community',
     links: [
       { nameKey: 'footer.explore_members', href: '/explore' },
-      { nameKey: 'footer.chapters', href: '/chapters' },
       { nameKey: 'footer.mentors', href: '/mentors' },
       { nameKey: 'footer.partners', href: '/partners' },
       { nameKey: 'footer.donors', href: '/partners#donors' },
-      { nameKey: 'footer.opportunities', href: '/support#opportunities' },
     ],
   },
   {
@@ -157,6 +156,7 @@ export default function Footer() {
             <p className="text-xs font-mono text-muted-foreground text-center">
               {t('footer.copyright', locale).replace('{year}', String(currentYear))}
             </p>
+            <ReportProblemLink label={t('footer.report_problem', locale)} className="text-muted-foreground" />
             <div className="flex items-center gap-3">
               <ThemeToggle />
               <LanguageToggle />

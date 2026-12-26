@@ -5,6 +5,7 @@ import { createServiceClient } from "@/utils/supabase";
 import { roleRedirect } from "@/lib/role-gate";
 import { DEV_USER_ID } from "@/lib/dev-auth-bypass";
 import { hackerNav } from "@/lib/dashboard-nav";
+import { getDashboardChoices } from "@/lib/dashboard-choices";
 
 // ponytail: Command palette uses native dialog with no extra deps (no cmdk/kbar).
 // g+key shortcuts work via a simple useEffect keydown listener.
@@ -59,7 +60,7 @@ export default async function HackerDashboardLayout({
   // maintainer and organizer layouts were already converted. Reachable
   // whenever the bootstrap in dashboard/layout.tsx fails on both the
   // create_profile_with_bh_id RPC and the insert fallback.
-  const blocked = roleRedirect(profile?.role, ["hacker", "lead", "maintainer", "organizer"]);
+  const blocked = roleRedirect(profile?.role, ["hacker", "lead", "sponsor", "maintainer", "organizer"]);
   if (blocked) {
     redirect(blocked);
   }
@@ -67,15 +68,8 @@ export default async function HackerDashboardLayout({
   const slugId = profile?.slug_id ?? userId.slice(0, 8).toUpperCase();
 
   // Fetch counts for onboarding progress widget
-  let chapterCount = 0;
   let projectCount = 0;
   if (profile) {
-    const { count: cc } = await db
-      .from("chapter_members")
-      .select("*", { count: "exact", head: true })
-      .eq("profile_id", profile.id);
-    chapterCount = cc ?? 0;
-
     const { count: pc } = await db
       .from("projects")
       .select("*", { count: "exact", head: true })
@@ -93,6 +87,8 @@ export default async function HackerDashboardLayout({
       }
     : null;
 
+  const choices = await getDashboardChoices();
+
   // Top 5 links for the mobile bottom nav
   const topNavLinks = hackerNav.slice(0, 5);
 
@@ -101,9 +97,9 @@ export default async function HackerDashboardLayout({
       <DashboardShell
         role="hacker"
         slugId={slugId}
+        choices={choices}
         links={hackerNav}
         onboardingProfile={onboardingProfile}
-        onboardingChapterCount={chapterCount}
         onboardingProjectCount={projectCount}
       >
         {children}

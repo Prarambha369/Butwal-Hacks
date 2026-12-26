@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { HelpCircle, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { sectionGroups } from "@/lib/dashboard-nav";
+import type { DashboardChoices } from "@/lib/dashboard-choices";
 import { DashboardRoleSwitcher } from "@/components/dashboard/dashboard-role-switcher";
 
 interface NavLink {
@@ -17,6 +18,7 @@ interface NavLink {
 interface MaintainerSidebarProps {
   slugId: string;
   links: NavLink[];
+  choices: DashboardChoices;
   /**
    * Drawer state owned by DashboardShell, whose topbar renders the hamburger.
    * This rail previously had no small-screen affordance at all -- a fixed
@@ -30,6 +32,7 @@ interface MaintainerSidebarProps {
 export default function MaintainerSidebar({
   slugId,
   links,
+  choices,
   mobileOpen = false,
   onNavigate,
 }: MaintainerSidebarProps) {
@@ -49,7 +52,7 @@ export default function MaintainerSidebar({
     >
       {/* Profile header with role switcher */}
       <div className="border-b border-border">
-        <DashboardRoleSwitcher currentRole="maintainer" slugId={slugId} />
+        <DashboardRoleSwitcher current="maintainer" slugId={slugId} choices={choices} />
       </div>
 
       {/* Navigation, grouped by the section labels from dashboard-nav.ts */}

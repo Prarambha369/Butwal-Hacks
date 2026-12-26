@@ -40,6 +40,10 @@ const EVENT_ID = "550e8400-e29b-41d4-a716-446655440000"
 /** The three required acceptances. */
 const CONSENT = { code_of_conduct: true, rules: true, privacy: true }
 
+/** What the events table answers: a published event that has not ended. */
+let eventRow: { is_published: boolean; end_date: string } | null = { is_published: true, end_date: "2999-01-01T00:00:00Z" };
+const eventQuery = { select: () => eventQuery, eq: () => eventQuery, maybeSingle: async () => ({ data: eventRow, error: null }) };
+
 function buildMockDb() {
   const db: Record<string, ReturnType<typeof vi.fn>> = {}
   const methods = [
@@ -50,6 +54,7 @@ function buildMockDb() {
   for (const m of methods) {
     db[m] = vi.fn(() => db)
   }
+  db.from = vi.fn((table: string) => (table === "events" ? eventQuery : db));
   return db as unknown as Record<string, ReturnType<typeof vi.fn>>
 }
 
@@ -411,5 +416,24 @@ describe("GET /api/events/register", () => {
     const { GET } = await import("../events/register/route")
     const res = await GET(get())
     expect(await res.json()).toEqual({ registered: false })
+  })
+
+  it.each([
+    ["unpublished", { is_published: false, end_date: "2999-01-01T00:00:00Z" }, 404],
+    ["ended", { is_published: true, end_date: "2020-01-01T00:00:00Z" }, 410],
+    ["missing", null, 404],
+  ])("writes no registration for an %s event", async (_label, row, status) => {
+    const db = buildMockDb()
+    db.single.mockResolvedValue({ data: { id: "profile-uuid" }, error: null })
+    mockedCreateServiceClient.mockReturnValue(db)
+    const open = eventRow
+    eventRow = row
+
+    const { POST } = await import("../events/register/route")
+    const res = await POST(mockRequest({ event_id: EVENT_ID, consent: CONSENT }))
+    eventRow = open
+
+    expect(res.status).toBe(status)
+    expect(db.insert).not.toHaveBeenCalled()
   })
 })

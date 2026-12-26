@@ -174,9 +174,6 @@ export function MentorDirectoryClient({ mentors }: MentorDirectoryClientProps) {
       {/* Mentor grid */}
       {filtered.length === 0 ? (
         <div className="text-center py-16">
-          <div className="w-16 h-16 rounded-2xl bg-surface-hover flex items-center justify-center mx-auto mb-4 ring-1 ring-border">
-            <Users className="w-6 h-6 text-muted-foreground" />
-          </div>
           <p className="text-lg font-bold text-primary">
             {mentors.length === 0 ? "No mentors available yet" : "No mentors match your search"}
           </p>

@@ -18,6 +18,12 @@ vi.mock("@/lib/analytics/server", () => ({
   captureServerEvent: vi.fn(),
 }));
 
+// Who may create an event is covered in lib/__tests__/access-checks.test.ts.
+vi.mock("@/lib/dashboard-access", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/dashboard-access")>()),
+  organizerRedirect: () => null,
+}));
+
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
 }));
@@ -98,8 +104,8 @@ describe("createEvent", () => {
     const result = await createEvent({
       title: "Test Hackathon",
       description: "A test event",
-      start_date: "2026-06-01",
-      end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00",
+      end_date: "2026-06-02T17:00",
     });
 
     expect(result.success).toBe(false);
@@ -116,8 +122,8 @@ describe("createEvent", () => {
     const result = await createEvent({
       title: "Test Hackathon",
       description: "A test event",
-      start_date: "2026-06-01",
-      end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00",
+      end_date: "2026-06-02T17:00",
     });
 
     expect(result.success).toBe(true);
@@ -134,8 +140,8 @@ describe("createEvent", () => {
     await createEvent({
       title: '<script>alert("xss")</script>Hackathon',
       description: '<b>Bold</b> description with <script>evil</script>',
-      start_date: "2026-06-01",
-      end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00",
+      end_date: "2026-06-02T17:00",
     });
 
     const insertCall = db.insert.mock.calls[0];
@@ -154,7 +160,7 @@ describe("createEvent", () => {
 
     const { createEvent } = await import("../events");
     const result = await createEvent({
-      title: "Fail", description: "", start_date: "", end_date: "",
+      title: "Fail", description: "", start_date: "2026-06-01T10:00", end_date: "2026-06-02T17:00",
     });
 
     expect(result.success).toBe(false);
@@ -170,7 +176,7 @@ describe("createEvent", () => {
     const { createEvent } = await import("../events");
     await createEvent({
       title: "Draft", description: "Draft event",
-      start_date: "2026-06-01", end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00", end_date: "2026-06-02T17:00",
     });
 
     const insertData = db.insert.mock.calls[0][0];
@@ -192,7 +198,7 @@ describe("createEvent", () => {
     const { createEvent } = await import("../events");
     await createEvent({
       title: "Location Event", description: "With location",
-      start_date: "2026-06-01", end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00", end_date: "2026-06-02T17:00",
       location: "Kathmandu",
       banner_public_id: "butwal-hacks/auth0|12345/banner",
       is_published: true,
@@ -217,7 +223,7 @@ describe("createEvent", () => {
     const { createEvent } = await import("../events");
     const result = await createEvent({
       title: "Hostile Banner", description: "",
-      start_date: "2026-06-01", end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00", end_date: "2026-06-02T17:00",
       banner_public_id: "someone-else/banner",
     });
 
@@ -235,7 +241,7 @@ describe("createEvent", () => {
     const { createEvent } = await import("../events");
     const result = await createEvent({
       title: "Not mine", description: "",
-      start_date: "2026-06-01", end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00", end_date: "2026-06-02T17:00",
       banner_public_id: "butwal-hacks/auth0|12345/banner",
     });
 
@@ -253,7 +259,7 @@ describe("createEvent", () => {
     const { createEvent } = await import("../events");
     await createEvent({
       title: "No Banner", description: "",
-      start_date: "2026-06-01", end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00", end_date: "2026-06-02T17:00",
       banner_public_id: "",
     });
 
@@ -285,7 +291,7 @@ describe("createEvent", () => {
     const { createEvent } = await import("../events");
     const result = await createEvent({
       title: "Old DB", description: "",
-      start_date: "2026-06-01", end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00", end_date: "2026-06-02T17:00",
       banner_public_id: "butwal-hacks/auth0|12345/b",
     });
 
@@ -294,70 +300,6 @@ describe("createEvent", () => {
     const retried = db.insert.mock.calls.at(-1)?.[0];
     expect(retried.banner_url).toBe(BANNER_URL);
     expect(retried).not.toHaveProperty("banner_public_id");
-  });
-});
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// createChapterEvent
-// ═══════════════════════════════════════════════════════════════════════════════
-
-describe("createChapterEvent", () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  it("returns error when not authenticated", async () => {
-    mockedGetSession.mockResolvedValue(null);
-    const { createChapterEvent } = await import("../events");
-
-    const result = await createChapterEvent({
-      chapterId: "chapter-1",
-      title: "Chapter Hackathon",
-      description: "A chapter event",
-      start_date: "2026-07-01",
-      end_date: "2026-07-02",
-    }, "chapter-slug");
-
-    expect(result.success).toBe(false);
-    expect(result.error).toBe("Unauthorized");
-  });
-
-  it("creates chapter event with chapter_id", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    setProfileFound(db);
-    db.single.mockResolvedValue({ data: { id: "chapter-event-id" }, error: null });
-
-    const { createChapterEvent } = await import("../events");
-    const result = await createChapterEvent({
-      chapterId: "chapter-1",
-      title: "Chapter Event",
-      description: "A chapter-specific event",
-      start_date: "2026-07-01",
-      end_date: "2026-07-02",
-    }, "my-chapter");
-
-    expect(result.success).toBe(true);
-    expect(result.eventId).toBe("chapter-event-id");
-
-    const insertData = db.insert.mock.calls[0][0];
-    expect(insertData.chapter_id).toBe("chapter-1");
-    expect(insertData.title).toContain("Chapter Event");
-  });
-
-  it("returns error on DB failure", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    setProfileFound(db);
-    // Supabase SDK errors are plain objects, not Error instances
-    db.single.mockResolvedValue({ data: null, error: { message: "Insert failed" } });
-
-    const { createChapterEvent } = await import("../events");
-    const result = await createChapterEvent({
-      chapterId: "chapter-1", title: "Fail", description: "",
-      start_date: "", end_date: "",
-    }, "slug");
-
-    expect(result.success).toBe(false);
-    expect(result.error).toBe("Failed to create event");
   });
 });
 
@@ -450,81 +392,5 @@ describe("closeEvent", () => {
 
     expect(result.success).toBe(true);
     expect(result.issuedCount).toBe(0);
-  });
-});
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// submitEventFeedback
-// ═══════════════════════════════════════════════════════════════════════════════
-
-describe("submitEventFeedback", () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  it("returns error when not authenticated", async () => {
-    mockedGetSession.mockResolvedValue(null);
-    const { submitEventFeedback } = await import("../events");
-
-    const result = await submitEventFeedback("event-1", 5, "Great event!");
-    expect(result.success).toBe(false);
-    expect(result.error).toBe("Unauthorized");
-  });
-
-  it("submits feedback successfully", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    setProfileFound(db);
-    db.upsert.mockResolvedValue({ error: null });
-
-    const { submitEventFeedback } = await import("../events");
-    const result = await submitEventFeedback("event-1", 5, "Amazing hackathon!");
-
-    expect(result.success).toBe(true);
-    expect(db.upsert).toHaveBeenCalledTimes(1);
-    const upsertData = db.upsert.mock.calls[0][0];
-    expect(upsertData.event_id).toBe("event-1");
-    expect(upsertData.rating).toBe(5);
-  });
-
-  it("sanitizes feedback comment", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    setProfileFound(db);
-    db.upsert.mockResolvedValue({ error: null });
-
-    const { submitEventFeedback } = await import("../events");
-    await submitEventFeedback("event-1", 3, '<script>alert("bad")</script>Nice event');
-
-    const upsertData = db.upsert.mock.calls[0][0];
-    expect(upsertData.comment).not.toContain("<script>");
-    expect(upsertData.comment).toContain("Nice event");
-  });
-
-  it("handles Supabase error gracefully", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    setProfileFound(db);
-    // Plain object error from Supabase SDK is not an Error instance,
-    // so the catch returns the generic fallback message
-    db.upsert.mockResolvedValue({ error: { message: "Upsert conflict" } });
-
-    const { submitEventFeedback } = await import("../events");
-    const result = await submitEventFeedback("event-1", 4, "Good");
-
-    expect(result.success).toBe(false);
-    expect(result.error).toBe("An unexpected error occurred");
-  });
-
-  it("sanitizes long comment to max length", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    setProfileFound(db);
-    db.upsert.mockResolvedValue({ error: null });
-
-    const { submitEventFeedback } = await import("../events");
-    const longComment = "A".repeat(3000);
-    await submitEventFeedback("event-1", 5, longComment);
-
-    const upsertData = db.upsert.mock.calls[0][0];
-    expect(upsertData.comment.length).toBeLessThanOrEqual(2000);
   });
 });

@@ -17,9 +17,7 @@
  *
  *   Everything here is pure and synchronous. The queries that feed it live in
  * the layouts; keeping the decisions here means the middleware and the layouts
- * cannot disagree about who is who, which they already did once: middleware
- * let organizers into /portal while the layout bounced them, so nobody could
- * use it at all.
+ * cannot disagree about who is who.
  */
 import { roleRedirect } from "@/lib/role-gate";
 
@@ -178,27 +176,6 @@ export function organizerAccess(
 }
 
 /**
- * `/portal/*` -- the sponsor view.
- *
- * Sponsors reach the portal to see the projects and people behind events they
- * sponsored. Organizers do not: they run events from /dashboard/organizer, and
- * listing them in the middleware only produced a dead end, because the portal
- * layout bounced them anyway and nobody could use the section.
- *
- * A maintainer gets in only on a verified staff address, same as the maintainer
- * dashboard -- otherwise a role='maintainer' profile on a personal address is
- * refused at /dashboard/maintainer and walks straight in here.
- */
-export function portalRedirect(subject: AccessSubject): string | null {
-  if (subject.role === "sponsor") return null;
-  if (subject.role === "maintainer") return maintainerRedirect(subject);
-  return roleRedirect(subject.role, ["sponsor"]);
-}
-
-/** The roles the middleware must list for /portal to match this predicate. */
-export const PORTAL_ROLES = ["sponsor", "maintainer"] as const;
-
-/**
  * `/dashboard/organizer/*` -- the event dashboard.
  *
  * Two rules in one predicate, because they interact: a profile claiming the
@@ -235,4 +212,33 @@ export function organizerRedirect(
  */
 export function canUploadEventBanner(subject: AccessSubject): boolean {
   return subject.role === "organizer" || isMaintainer(subject);
+}
+
+/** May this caller edit, publish or delete this event? Its own organizer, or a verified maintainer. */
+export function canManageEvent(subject: AccessSubject, ownsEvent: boolean): boolean {
+  return isMaintainer(subject) || (subject.role === "organizer" && ownsEvent);
+}
+
+export type DashboardId = "hacker" | "organizer" | "maintainer";
+
+/** The dashboards this person can really open, by the same rules the layouts apply. */
+export function openDashboards(
+  subject: AccessSubject,
+  events: readonly TimelineEvent[],
+  now?: Date,
+): DashboardId[] {
+  const open: DashboardId[] = ["hacker"];
+  if (organizerRedirect(subject, events, now) === null) open.push("organizer");
+  if (maintainerRedirect(subject) === null) open.push("maintainer");
+  return open;
+}
+
+/** Why someone was turned away, as the key the notice on their dashboard reads. */
+export type DeniedReason = "organizer" | "organizer-ended" | "maintainer";
+
+export function deniedPath(to: string, dashboard: "organizer" | "maintainer", role: string | null | undefined): string {
+  // A maintainer is only ever refused for the address check, whichever door they used.
+  const reason: DeniedReason =
+    role === "maintainer" ? "maintainer" : dashboard === "organizer" && role === "organizer" ? "organizer-ended" : dashboard;
+  return `${to}?denied=${reason}`;
 }

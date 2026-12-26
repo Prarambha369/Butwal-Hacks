@@ -18,8 +18,6 @@ Three standing program formats, collectively called initiatives:
 
 Beyond those, they run standalone events on a calendar that is deliberately keyed to the Nepali and Hindu festival calendar rather than the Gregorian one, so programming can meet participants where they are.
 
-They also support **chapters**: student-run groups hosted at secondary schools and campuses across the district. A chapter is a locally-organized node of the organization, hosted by a school or campus.
-
 ## Community structure
 
 Members receive a **BH-ID** — a public identifier. Anyone can look up a member by that ID through the public directory, no account required. This is deliberate: it makes individual participation verifiable and citable without exposing private data.
@@ -67,7 +65,6 @@ Everything above is derived from these public pages:
 - `/learn` — educational material
 - `/events` — events run, and dates
 - `/events#initiatives` — hackathon, mini-hackathon, game jam
-- `/chapters` — school and campus chapters
 - `https://calendar.butwalhacks.com` — festival calendar (its own site; `/festivals` redirects there)
 - `/explore` — public member directory, searchable by BH-ID
 - `/teams`, `/mentors`, `/projects`, `/partners` — community directories

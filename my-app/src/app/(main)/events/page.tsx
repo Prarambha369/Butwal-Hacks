@@ -20,7 +20,7 @@ import { PastEvents } from "@/components/events/past-events"
 import { EventsHeaderCta } from "@/components/events/events-header-cta"
 import type { PublicEvent } from "@/components/events/event-types"
 import { Ballu } from "@/components/mascot/ballu"
-import { ArrowRight, CalendarPlus, FlaskConical } from "lucide-react"
+import { ArrowRight, CalendarPlus } from "lucide-react"
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Upcoming Hackathons in Butwal, Nepal",
@@ -152,10 +152,6 @@ export default async function EventsPage() {
         <div id="initiatives" className="mt-20 scroll-mt-24 border-t border-border pt-12">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-status-blue">
-                <FlaskConical className="h-3 w-3" aria-hidden="true" />
-                Programs
-              </p>
               <h2 className="mt-2 text-2xl font-black tracking-tight text-primary">
                 Ongoing Initiatives
               </h2>
@@ -173,7 +169,7 @@ export default async function EventsPage() {
                 prefetch={false}
                 className="group flex flex-col rounded-xl border border-border bg-surface p-5 transition-colors hover:border-primary-red/40"
               >
-                <span className="w-fit rounded-full bg-status-blue/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-status-blue">
+                <span className="w-fit text-xs font-bold capitalize text-status-blue">
                   {initiative.status}
                 </span>
                 <h3 className="mt-3 text-base font-bold text-primary">{initiative.name}</h3>

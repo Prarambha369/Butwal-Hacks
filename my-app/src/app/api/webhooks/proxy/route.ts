@@ -40,7 +40,6 @@ async function forwardToSlack(payload: {
     new_registration: "#36a64f",
     marker_issued: "#6744b4",
     event_created: "#2196F3",
-    bounty_completed: "#F5A623",
   };
 
   const blocks: Record<string, unknown>[] = [
@@ -107,7 +106,6 @@ async function forwardToDiscord(payload: {
   const colors: Record<string, number> = {
     new_member: 0x36a64f,
     event_announcement: 0x2196f3,
-    bounty_posted: 0xf5a623,
     blog_posted: 0xfe0000,
   };
 

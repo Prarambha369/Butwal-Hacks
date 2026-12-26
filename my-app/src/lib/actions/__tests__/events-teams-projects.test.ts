@@ -18,6 +18,12 @@ vi.mock("@/lib/analytics/server", () => ({
   captureServerEvent: vi.fn(),
 }));
 
+// Who may create an event is covered in lib/__tests__/access-checks.test.ts.
+vi.mock("@/lib/dashboard-access", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/dashboard-access")>()),
+  organizerRedirect: () => null,
+}));
+
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
 }));
@@ -103,8 +109,8 @@ describe("createEvent", () => {
     const result = await createEvent({
       title: "Test Hackathon",
       description: "A test event",
-      start_date: "2026-06-01",
-      end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00",
+      end_date: "2026-06-02T17:00",
     });
 
     expect(result.success).toBe(false);
@@ -124,8 +130,8 @@ describe("createEvent", () => {
     const result = await createEvent({
       title: "Test Hackathon",
       description: "A test event",
-      start_date: "2026-06-01",
-      end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00",
+      end_date: "2026-06-02T17:00",
     });
 
     expect(result.success).toBe(true);
@@ -142,8 +148,8 @@ describe("createEvent", () => {
     const result = await createEvent({
       title: "Test Hackathon",
       description: "A test event",
-      start_date: "2026-06-01",
-      end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00",
+      end_date: "2026-06-02T17:00",
     });
 
     expect(result.success).toBe(true);
@@ -164,8 +170,8 @@ describe("createEvent", () => {
     await createEvent({
       title: '<script>alert("xss")</script>Hackathon',
       description: '<b>Bold</b> description with <script>evil</script>',
-      start_date: "2026-06-01",
-      end_date: "2026-06-02",
+      start_date: "2026-06-01T10:00",
+      end_date: "2026-06-02T17:00",
     });
 
     const insertCall = db.insert.mock.calls[0];
@@ -173,47 +179,6 @@ describe("createEvent", () => {
     expect(insertCall[0].title).toContain("Hackathon");
     expect(insertCall[0].description).not.toContain("<script>");
     expect(insertCall[0].description).toContain("Bold");
-  });
-});
-
-describe("submitEventFeedback", () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  it("returns error when not authenticated", async () => {
-    mockedGetSession.mockResolvedValue(null);
-    const { submitEventFeedback } = await import("../events");
-
-    const result = await submitEventFeedback("event-1", 5, "Great event!");
-    expect(result.success).toBe(false);
-    expect(result.error).toBe("Unauthorized");
-  });
-
-  it("auto-creates profile when none exists and submits feedback", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    setProfileNotFound(db);
-    // Profile auto-creates, then feedback upsert succeeds
-    db.upsert.mockResolvedValue({ error: null });
-
-    const { submitEventFeedback } = await import("../events");
-    const result = await submitEventFeedback("event-1", 5, "Great!");
-    expect(result.success).toBe(true);
-  });
-
-  it("submits feedback successfully", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    setProfileFound(db);
-    db.upsert.mockResolvedValue({ error: null });
-
-    const { submitEventFeedback } = await import("../events");
-    const result = await submitEventFeedback("event-1", 5, "Amazing hackathon!");
-
-    expect(result.success).toBe(true);
-    expect(db.upsert).toHaveBeenCalledTimes(1);
-    const upsertData = db.upsert.mock.calls[0][0];
-    expect(upsertData.event_id).toBe("event-1");
-    expect(upsertData.rating).toBe(5);
   });
 });
 
@@ -327,7 +292,8 @@ describe("acceptTeamInvite", () => {
     const db = mockSupabase();
     setProfileFound(db); // current user profile UUID = "profile-uuid"
     // Invite found, targeted at this user
-    db.single.mockResolvedValueOnce({ data: { profile_id: "profile-uuid", team_id: "team-1" }, error: null });
+    db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null }); // caller
+    db.single.mockResolvedValueOnce({ data: { status: "pending", profile_id: "profile-uuid", team_id: "team-1" }, error: null });
     // Insert team member succeeds (chain behavior)
     // Update invite status succeeds
     db.update.mockReturnValue(db);
@@ -354,7 +320,8 @@ describe("denyTeamInvite", () => {
     const db = mockSupabase();
     setProfileFound(db);
     // Invite found for this user
-    db.single.mockResolvedValueOnce({ data: { profile_id: "profile-uuid" }, error: null });
+    db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null }); // caller
+    db.single.mockResolvedValueOnce({ data: { status: "pending", profile_id: "profile-uuid" }, error: null });
     // Update succeeds
     db.update.mockReturnValue(db);
     db.eq.mockReturnValue(db);
@@ -479,6 +446,10 @@ describe("submitProject", () => {
     const db = mockSupabase();
     setProfileFound(db);
     db.single.mockResolvedValue({ data: { id: "project-1" }, error: null });
+
+    db.maybeSingle.mockResolvedValueOnce({ data: { id: "membership" }, error: null }); // on the team
+
+    db.maybeSingle.mockResolvedValueOnce({ data: { id: "registration" }, error: null }); // registered
 
     const { submitProject } = await import("../projects");
     await submitProject({

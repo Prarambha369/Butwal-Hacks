@@ -51,6 +51,9 @@ const statusQuerySchema = z
  * "Registered ✓" instead of offering a second registration. Read-only, scoped
  * to the session's profile: it can only ever answer for the person asking.
  */
+// Counted per account: a class registering together shares one address.
+const bySignedInAccount = async () => (await auth0.getSession())?.user.sub;
+
 // Called cross-origin by the static marketing site (lib/cors.ts).
 export const OPTIONS = corsPreflight;
 
@@ -91,7 +94,7 @@ export const GET = withCors(withRateLimit(async (request: Request) => {
     logger.error('[api/events/register GET]', err);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
-}, "frequent"));
+}, "frequent", bySignedInAccount));
 
 export const POST = withCors(withSentrySpan("POST /api/events/register", withRateLimit(async (request: Request) => {
   try {
@@ -145,6 +148,17 @@ export const POST = withCors(withSentrySpan("POST /api/events/register", withRat
       }
     }
 
+    const { data: event, error: eventError } = await supabase
+      .from('events')
+      .select('is_published, end_date')
+      .eq('id', event_id)
+      .maybeSingle();
+    if (eventError) throw eventError;
+    if (!event?.is_published) return NextResponse.json({ error: 'Event not found' }, { status: 404 });
+    if (Date.parse(event.end_date) < Date.now()) {
+      return NextResponse.json({ error: 'Registration for this event has closed' }, { status: 410 });
+    }
+
     const now = new Date().toISOString();
 
     const { error } = await supabase
@@ -191,4 +205,4 @@ export const POST = withCors(withSentrySpan("POST /api/events/register", withRat
     logger.error('[api/events/register]', err);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
-}, "user_action")));
+}, "user_action", bySignedInAccount)));

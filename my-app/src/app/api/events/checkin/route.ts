@@ -7,10 +7,18 @@ import { logger } from '@/lib/logger';
 import { withRateLimit } from '@/lib/rate-limiter';
 import { accessSubjectFor, isMaintainer } from '@/lib/dashboard-access';
 
-const checkinSchema = z.object({
-  registration_id: z.string().transform(v => sanitizeUuid(v) ?? ''),
-  attended: z.boolean().optional(),
-}).refine(d => d.registration_id.length > 0, { message: 'Invalid registration ID' });
+const uuid = z.string().transform(v => sanitizeUuid(v) ?? '').refine(Boolean);
+
+// The QR code holds the registration id. People without their code read out their
+// BH-ID, which only means something together with the event.
+const checkinSchema = z.union([
+  z.object({ registration_id: uuid, event_id: uuid.optional(), attended: z.boolean().optional() }),
+  z.object({
+    bh_id: z.string().trim().toUpperCase().regex(/^BH-\d{2}-\d{3,}$/),
+    event_id: uuid,
+    attended: z.boolean().optional(),
+  }),
+]);
 
 export const POST = withRateLimit(async (request: Request) => {
   try {
@@ -20,9 +28,10 @@ export const POST = withRateLimit(async (request: Request) => {
     const raw = await request.json();
     const parsed = checkinSchema.safeParse(raw);
     if (!parsed.success) {
-      return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
+      return NextResponse.json({ error: 'Scan the QR code, or type a BH-ID like BH-26-012.' }, { status: 400 });
     }
-    const { registration_id, attended } = parsed.data;
+    const { event_id, attended } = parsed.data;
+    const byBhId = 'bh_id' in parsed.data;
 
     // Security check: Verify caller profile and authorization (organizer or maintainer)
     const { data: caller } = await supabase
@@ -33,13 +42,16 @@ export const POST = withRateLimit(async (request: Request) => {
 
     if (!caller) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
-    const { data: reg } = await supabase
+    const registrations = supabase
       .from('event_registrations')
-      .select('attended, check_in_at, events!inner(organizer_id)')
-      .eq('id', registration_id)
-      .single();
+      .select('id, event_id, attended, check_in_at, profiles!inner(full_name), events!inner(organizer_id)');
+    const { data: reg } = await ('bh_id' in parsed.data
+      ? registrations.eq('event_id', parsed.data.event_id).eq('profiles.bh_id', parsed.data.bh_id)
+      : registrations.eq('id', parsed.data.registration_id)
+    ).single();
 
-    if (!reg) return NextResponse.json({ error: 'Registration not found' }, { status: 404 });
+    const notFound = byBhId ? 'Nobody with this BH-ID is registered for this event.' : 'Registration not found';
+    if (!reg) return NextResponse.json({ error: notFound }, { status: 404 });
 
     const eventOrganizerId = (reg.events as unknown as { organizer_id: string } | null)?.organizer_id;
     const isOrganizer = Boolean(eventOrganizerId && eventOrganizerId === caller.id);
@@ -49,7 +61,14 @@ export const POST = withRateLimit(async (request: Request) => {
     const isMaintainerCaller = isMaintainer(accessSubjectFor(session.user, caller));
 
     if (!isOrganizer && !isMaintainerCaller) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+      // BH-IDs are public, so "Forbidden" here would tell anyone who is registered.
+      return byBhId
+        ? NextResponse.json({ error: notFound }, { status: 404 })
+        : NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    if (event_id && reg.event_id !== event_id) {
+      return NextResponse.json({ error: 'This code is for a different event.' }, { status: 409 });
     }
 
     const nextAttended = attended ?? !reg.attended;
@@ -73,12 +92,13 @@ export const POST = withRateLimit(async (request: Request) => {
         checked_in: nextAttended,
         check_in_at: checkInAt,
       })
-      .eq('id', registration_id);
+      .eq('id', reg.id);
 
     if (error) throw error;
-    return NextResponse.json({ success: true, attended: nextAttended });
+    const name = (reg.profiles as unknown as { full_name: string | null } | null)?.full_name ?? null;
+    return NextResponse.json({ success: true, attended: nextAttended, name });
   } catch (err) {
     logger.error('[api/events/checkin]', err);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
-}, "user_action") // ponytail: Uses Auth0 session for user authentication.
+}, "checkin", async () => (await auth0.getSession())?.user.sub);

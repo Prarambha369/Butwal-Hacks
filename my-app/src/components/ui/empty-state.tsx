@@ -1,9 +1,8 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Sparkles, SearchX, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import { Ballu, type BalluEmotion } from "@/components/mascot/ballu";
 
 interface EmptyStateAction {
@@ -14,35 +13,28 @@ interface EmptyStateAction {
 }
 
 export interface EmptyStateProps {
-  /** Ignored when `mascot` is set (the container then shows Mr. Ballu). */
-  icon?: ReactNode;
   title: string;
   description: string;
   actions?: EmptyStateAction[];
   hint?: string;
   className?: string;
-  /**
-   * When set, Mr. Ballu renders in place of `icon` inside the same icon
-   * container. Leave undefined to keep the existing lucide icon behaviour.
-   */
+  /** Shows Mr. Ballu above the title. */
   mascot?: BalluEmotion;
 }
 
 /**
  * EmptyState — a consistent empty state component for the Liquid Glass system.
- * Shows an icon, title, description, and optional action buttons.
+ * Shows a title, description, and optional action buttons.
  * Used when a section has no content yet (no projects, no teams, etc.).
  *
  * Usage:
  * <EmptyState
- *   icon={<FolderKanban className="w-12 h-12" />}
  *   title="No projects yet"
  *   description="Submit your first project to start building your portfolio."
  *   actions={[{ label: "Create Project", href: "/dashboard/projects/new", variant: "primary" }]}
  * />
  */
 export function EmptyState({
-  icon,
   title,
   description,
   actions,
@@ -58,12 +50,11 @@ export function EmptyState({
         className
       )}
     >
-      {/* Icon container — Mr. Ballu when `mascot` is set, else the lucide icon */}
-      <div className="flex justify-center">
-        <div className="p-4 rounded-lg bg-primary-red/5 border border-primary-red/10 text-primary-red/40">
-          {mascot ? <Ballu emotion={mascot} size={64} /> : icon}
+      {mascot && (
+        <div className="flex justify-center">
+          <Ballu emotion={mascot} size={64} />
         </div>
-      </div>
+      )}
 
       {/* Title & description */}
       <div className="space-y-2 max-w-md mx-auto">
@@ -108,13 +99,7 @@ export function EmptyState({
         </div>
       )}
 
-      {/* Hint text */}
-      {hint && (
-        <div className="flex items-center justify-center gap-1.5">
-          <Sparkles className="w-3 h-3 text-primary-red/40" />
-          <p className="text-[11px] text-secondary">{hint}</p>
-        </div>
-      )}
+      {hint && <p className="text-xs text-secondary">{hint}</p>}
     </div>
   );
 }
@@ -122,7 +107,7 @@ export function EmptyState({
 interface NoResultsStateProps {
   searchQuery: string;
   onClear: () => void;
-  /** Optional Mr. Ballu pose shown instead of the SearchX icon. */
+  /** Optional Mr. Ballu pose above the message. */
   mascot?: BalluEmotion;
 }
 
@@ -133,13 +118,7 @@ interface NoResultsStateProps {
 export function NoResultsState({ searchQuery, onClear, mascot }: NoResultsStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center space-y-4">
-      <div className="p-4 rounded-lg bg-primary-red/5 border border-primary-red/10">
-        {mascot ? (
-          <Ballu emotion={mascot} size={48} />
-        ) : (
-          <SearchX className="w-12 h-12 text-primary-red/40" />
-        )}
-      </div>
+      {mascot && <Ballu emotion={mascot} size={48} />}
       <div className="space-y-1.5">
         <h3 className="text-lg font-bold text-primary">No results found</h3>
         <p className="text-sm text-secondary max-w-sm">

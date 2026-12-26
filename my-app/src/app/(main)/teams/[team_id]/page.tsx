@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { CalendarDays, Camera } from 'lucide-react';
 import { createServiceClient } from '@/utils/supabase';
 import TeamPortfolio from '@/components/teams/team-portfolio';
+import type { Profile } from '@/lib/supabase-types';
 import RelatedLinks from '@/components/home/related-links';
 import { blogPosts, initiatives, getRelatedByTags } from '@/lib/content';
 import { buildPageMetadata } from "@/lib/seo"
@@ -18,7 +19,7 @@ export default async function TeamPortfolioPage({ params }: { params: Promise<{ 
 
   const { data, error } = await supabase
     .from('teams')
-    .select('id, event_id, events ( title, slug )')
+    .select('id, name, events ( title, slug )')
     .eq('id', team_id)
     .single();
 
@@ -26,8 +27,28 @@ export default async function TeamPortfolioPage({ params }: { params: Promise<{ 
     notFound();
   }
 
+  const [{ data: memberRows, error: membersError }, { data: projects, error: projectsError }] = await Promise.all([
+    supabase
+      .from('team_members')
+      .select('profiles!inner ( id, bh_id, full_name, avatar_url, is_listed )')
+      .eq('team_id', team_id),
+    supabase
+      .from('projects')
+      .select('id, title, description, cover_image, tech_stack')
+      .eq('team_id', team_id)
+      .order('created_at', { ascending: false }),
+  ]);
+  // This page is cached, so a failed read must not be kept as an empty team.
+  if (membersError || projectsError) throw new Error('Could not load this team');
+  // Only members who chose to be listed are named on this public page.
+  const everyone = (memberRows ?? []).map(
+    (row) => row.profiles as unknown as Pick<Profile, 'id' | 'bh_id' | 'full_name' | 'avatar_url' | 'is_listed'>,
+  );
+  const listed = everyone.filter((member) => member.is_listed);
+
   const team = data as unknown as {
     id: string;
+    name: string;
     events: { title: string; slug: string | null } | Array<{ title: string; slug: string | null }> | null;
   };
   const event = Array.isArray(team.events) ? team.events[0] ?? null : team.events;
@@ -55,7 +76,7 @@ export default async function TeamPortfolioPage({ params }: { params: Promise<{ 
             </Link>
           </div>
         )}
-        <TeamPortfolio teamId={team_id} />
+        <TeamPortfolio name={team.name} members={listed} memberCount={everyone.length} projects={projects ?? []} />
 
         <RelatedLinks
           title="Continue Reading"

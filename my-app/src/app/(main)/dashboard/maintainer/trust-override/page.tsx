@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from "@/utils/supabase";
-import { ShieldCheck } from "lucide-react";
+
 import TrustOverridePanel from "@/components/dashboard/maintainer/trust-override-panel";
 import type { Metadata } from "next";
 
@@ -54,10 +54,6 @@ export default async function TrustOverridePage() {
   return (
     <div className="flex-1 space-y-8">
       <div className="space-y-1">
-        <div className="flex items-center gap-2.5 mb-1">
-          <ShieldCheck className="w-5 h-5 text-primary-red" />
-          <span className="text-[11px] font-bold uppercase tracking-widest text-primary-red">Trust</span>
-        </div>
         <h1 className="text-3xl font-bold tracking-tight text-primary">Trust Override</h1>
         <p className="text-sm text-muted-foreground">
           Browse, revoke, and reinstate trust markers across all users.

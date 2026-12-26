@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import {Search, UserPlus, X} from 'lucide-react';
-import { createClient } from '@/utils/supabase';
+import { searchHackers } from '@/lib/actions/my-reads';
 import { Profile } from '@/lib/supabase-types';
 import { getAvatarUrl } from '@/lib/utils';
 
@@ -21,7 +21,6 @@ export default function InviteHackerModal({ teamId, onClose, onSuccess }: Invite
   const [profiles, setProfiles] = useState<Pick<Profile, 'id' | 'bh_id' | 'full_name' | 'avatar_url'>[]>([]);
   const [loading, setLoading] = useState(false);
   const [invitingId, setInvitingId] = useState<string | null>(null);
-  const supabase = createClient();
 
   const fetchProfiles = async () => {
     if (searchQuery.length < 2) {
@@ -31,14 +30,7 @@ export default function InviteHackerModal({ teamId, onClose, onSuccess }: Invite
 
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('id, bh_id, full_name, avatar_url')
-        .or(`full_name.ilike.%${searchQuery}%,bh_id.ilike.%${searchQuery}%`)
-        .limit(5);
-
-      if (error) throw error;
-      setProfiles(data || []);
+      setProfiles(await searchHackers(searchQuery));
     } catch {
       toast.error('Failed to search hackers');
     } finally {
@@ -55,15 +47,17 @@ export default function InviteHackerModal({ teamId, onClose, onSuccess }: Invite
     setInvitingId(profileId);
     try {
       const { sendTeamInvite } = await import('@/lib/actions/teams');
-      const result = await sendTeamInvite(profileId, teamId);
+      const result = await sendTeamInvite(teamId, profileId);
       
       if (result.success) {
         toast.success(`Invite sent to ${fullName}!`);
         onSuccess();
         onClose();
+      } else {
+        toast.error(result.error);
       }
-    } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'An unexpected error occurred');
+    } catch {
+      toast.error('Could not send the invite. Try again.');
     } finally {
       setInvitingId(null);
     }
