@@ -58,9 +58,9 @@ Mapping each commitment here onto Nepali law is an open item for a Nepal-qualifi
 
 Accounts and sign-in are on app.butwalhacks.com. Apart from the contact form and problem reports, the website stores nothing you type into it unless you are signed in. If you are signed in, event registrations, project likes and any testimonial you send from the website are saved in our database with your account.
 
-### When accounts and event registration return
+### When you use an account
 
-When app.butwalhacks.com returns, it collects the following:
+app.butwalhacks.com collects the following:
 
 | What | Examples | Why |
 |---|---|---|
@@ -88,7 +88,7 @@ We use as few as possible, and none for advertising. Analytics cookies are set o
 | Delivering the website and keeping it secure | Technical data | Legitimate interests: running a safe, working website |
 | Understanding how the website is used, in aggregate, so we can improve it | Analytics data | Consent, given on the cookie banner. You can withdraw it at any time |
 | Replying to messages | Contact details and your message | Legitimate interests: answering you. For a request about your data, compliance with law |
-| Running accounts, events, teams and credentials (when the app returns) | Account, profile and participation data | Performing our agreement with you (the [Terms of Use](TERMS_OF_SERVICE.md)) |
+| Running accounts, events, teams and credentials | Account, profile and participation data | Performing our agreement with you (the [Terms of Use](TERMS_OF_SERVICE.md)) |
 | Processing data about members under 18 | The data above | The consent of a parent or guardian |
 | Sending event updates and optional news | Email address | Event updates are part of running the event. Optional news needs your opt-in, and you can unsubscribe at any time |
 | Handling conduct and cheating reports | Reports and related records | Legitimate interests: keeping our events safe and fair |
@@ -113,7 +113,7 @@ We do not use automated decision-making that has legal or similarly significant 
 | **Cloudinary** and other image hosts | Some images on the site load from Cloudinary or another image host, which receives your IP address and browser details when your browser fetches the image | United States / global |
 | **Vercel** | Hosts app.butwalhacks.com. Website features such as search, the assistant and live statistics call it from your browser, so it receives the request and your IP address | United States / global |
 
-### Additional providers when the app returns
+### Additional providers when you use the app
 
 | Provider | What they process | Where |
 |---|---|---|
@@ -155,7 +155,7 @@ Some of these countries do not have data-protection laws that Nepal or the EU re
 | Hashed IP address from the contact form and reports | Deleted once more than a day old (removed the next time anyone uses either) |
 | Event registrations | 24 months after the event |
 
-**When the app returns**, we intend to keep:
+**For the app**, we intend to keep:
 
 | Information | How long |
 |---|---|
@@ -217,7 +217,7 @@ Our website links to sites we do not run, such as event registration pages run b
 
 ## Changes to this policy
 
-We will update this policy when our practices change, for example when the app returns. We will change the "Last updated" date above and keep every version in our public repository history. For a material change, we will post a notice on the website and, where we have your email address, tell you by email before the change takes effect. If a change reduces your rights, we will ask for your consent again.
+We will update this policy when our practices change. We will change the "Last updated" date above and keep every version in our public repository history. For a material change, we will post a notice on the website and, where we have your email address, tell you by email before the change takes effect. If a change reduces your rights, we will ask for your consent again.
 
 ## How to contact us
 
