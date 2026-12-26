@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Send, Github, ExternalLink, Image as ImageIcon, Calendar, Tags, Sparkles, Loader2, Trophy, Video, AlignLeft } from 'lucide-react';
+import { Send, Github, ExternalLink, Image as ImageIcon, Calendar, Tags, Sparkles, Loader2, Trophy, Video } from 'lucide-react';
 import { RoseSpinner } from '@/components/ui/rose-loader';
 import { submitProject } from '@/lib/actions/projects';
 import { toast } from 'sonner';
@@ -47,7 +47,7 @@ export default function ProjectSubmissionForm() {
   const { user } = useAuthUser();
   const [events, setEvents] = useState<EventOption[]>([]);
   const [generatingPitch, setGeneratingPitch] = useState(false);
-  const { register, handleSubmit, setValue, getValues, control, formState: { errors, isSubmitting } } = useForm({
+  const { register, handleSubmit, setValue, getValues, setError, clearErrors, control, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(projectSchema),
     defaultValues: {
       title: '',
@@ -168,7 +168,7 @@ export default function ProjectSubmissionForm() {
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-sm font-medium text-muted-foreground ml-1">Description</label>
+              <label htmlFor="project-description" className="text-sm font-medium text-muted-foreground ml-1">Description</label>
               <button
                 type="button"
                 onClick={async () => {
@@ -179,6 +179,15 @@ export default function ProjectSubmissionForm() {
                   }
                   const techStack = techTags.length > 0 ? techTags : [];
                   const currentDescription = values.description?.trim() || '';
+                  // With only a title the model could only invent a project.
+                  if (currentDescription.length < 10) {
+                    setError(
+                      'description',
+                      { message: 'Write a line or two about what your project does first. Then AI can turn it into a pitch.' },
+                      { shouldFocus: true },
+                    );
+                    return;
+                  }
 
                   setGeneratingPitch(true);
                   try {
@@ -187,7 +196,7 @@ export default function ProjectSubmissionForm() {
                       headers: { 'Content-Type': 'application/json' },
                       body: JSON.stringify({
                         title: values.title,
-                        description: currentDescription || 'Use title and tech stack to generate.',
+                        description: currentDescription,
                         techStack,
                         category: values.category || undefined,
                       }),
@@ -207,7 +216,6 @@ export default function ProjectSubmissionForm() {
                         category: values.category || undefined,
                         techStack: techStack,
                         model: data.model,
-                        hadExistingDescription: currentDescription.length > 0,
                       });
                     } catch { /* analytics best-effort */ }
                   } catch {
@@ -227,17 +235,15 @@ export default function ProjectSubmissionForm() {
                 {generatingPitch ? 'Generating...' : 'Generate with AI'}
               </button>
             </div>
-            <label htmlFor="project-description" className="text-sm font-medium text-muted-foreground ml-1 flex items-center gap-2">
-              <AlignLeft className="w-3 h-3" /> Description
-            </label>
             <textarea
               id="project-description"
-              {...register('description')}
+              {...register('description', { onChange: () => clearErrors('description') })}
+              aria-describedby={errors.description ? 'project-description-error' : undefined}
               rows={4}
               className="w-full bg-surface-hover border border-border rounded-lg px-4 py-3 text-primary focus:ring-2 focus:ring-primary-red focus:outline-none outline-none transition-all"
               placeholder="What does your project do? What problem does it solve?"
             />
-            {errors.description && <p className="text-xs text-primary-red ml-1">{errors.description.message as string}</p>}
+            {errors.description && <p id="project-description-error" role="alert" className="text-xs text-primary-red ml-1">{errors.description.message as string}</p>}
           </div>
 
           {/* Category selector */}
