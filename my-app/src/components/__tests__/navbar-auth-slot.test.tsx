@@ -3,6 +3,8 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import "@testing-library/jest-dom/vitest";
 
 vi.mock("next/image", () => ({
@@ -22,6 +24,24 @@ afterEach(() => {
 function signedOutSlot() {
   return screen.getByTestId("nav-signed-out");
 }
+
+describe("Skip to content", () => {
+  it("is the bar's first link, and both layouts with the bar have its target once", () => {
+    render(
+      <AuthUserProvider>
+        <Navbar />
+      </AuthUserProvider>,
+    );
+    const first = screen.getAllByRole("link")[0];
+    expect(first).toHaveTextContent("Skip to content");
+    expect(first).toHaveAttribute("href", "#main-content");
+    for (const file of ["(main)/layout.tsx", "page.tsx"]) {
+      const source = readFileSync(path.join(__dirname, "../../app", file), "utf8");
+      expect(source.match(/<main id="main-content" tabIndex=\{-1\}/g), file).toHaveLength(1);
+    }
+    expect(readFileSync(path.join(__dirname, "../../app/layout.tsx"), "utf8")).not.toContain("main-content");
+  });
+});
 
 describe("Navbar auth slot", () => {
   it("ships clickable Sign in / Sign up in the server-rendered HTML", () => {

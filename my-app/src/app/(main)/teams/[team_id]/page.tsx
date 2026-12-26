@@ -9,8 +9,9 @@ import { blogPosts, initiatives, getRelatedByTags } from '@/lib/content';
 import { buildPageMetadata } from "@/lib/seo"
 
 
-export async function generateMetadata() {
-  return buildPageMetadata({title: "Team", description: "A student hackathon team at Butwal Hacks. See members and their projects.", path: "/teams", keywords: []});
+export async function generateMetadata({ params }: { params: Promise<{ team_id: string }> }) {
+  const { team_id } = await params;
+  return buildPageMetadata({title: "Team", description: "A student hackathon team at Butwal Hacks. See members and their projects.", path: `/teams/${team_id}`, keywords: []});
 }
 
 export default async function TeamPortfolioPage({ params }: { params: Promise<{ team_id: string }> }) {
@@ -61,7 +62,7 @@ export default async function TeamPortfolioPage({ params }: { params: Promise<{ 
             <span className="inline-flex items-center gap-2 text-sm font-bold text-primary">
               <CalendarDays className="w-4 h-4 text-primary-red" />
               {event.slug ? (
-                <Link href={`/events/${event.slug}`} className="hover:text-primary-red transition-colors">
+                <Link prefetch={false} href={`/events/${event.slug}`} className="hover:text-primary-red transition-colors">
                   {event.title}
                 </Link>
               ) : (
@@ -69,6 +70,7 @@ export default async function TeamPortfolioPage({ params }: { params: Promise<{ 
               )}
             </span>
             <Link
+              prefetch={false}
               href="/gallery"
               className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-primary-red transition-colors"
             >

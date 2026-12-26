@@ -86,7 +86,7 @@ function setProfileRole(db: ReturnType<typeof buildMockDb>, role: string) {
 describe("redirectToDomain", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("redirects to butwalhacks.com for main target", async () => {
+  it("redirects to www, not the bare domain, for main target", async () => {
     const { redirectToDomain } = await import("@/proxy-helpers");
     const request = new NextRequest("https://app.butwalhacks.com/dashboard/hacker");
 
@@ -94,7 +94,7 @@ describe("redirectToDomain", () => {
 
     expect(response.status).toBe(308);
     expect(response.headers.get("location")).toBe(
-      "https://butwalhacks.com/dashboard/hacker"
+      "https://www.butwalhacks.com/dashboard/hacker"
     );
   });
 
@@ -128,7 +128,7 @@ describe("redirectToDomain", () => {
     const response = redirectToDomain(request, "main");
 
     const location = response.headers.get("location")!;
-    expect(location).toBe("https://butwalhacks.com/p/BH-26-ABCD");
+    expect(location).toBe("https://www.butwalhacks.com/p/BH-26-ABCD");
   });
 });
 
@@ -570,7 +570,7 @@ describe("proxy (production host routing)", () => {
     const response = await runProxy("https://app.butwalhacks.com/events");
 
     expect(response.status).toBe(308);
-    expect(response.headers.get("location")).toBe("https://butwalhacks.com/events");
+    expect(response.headers.get("location")).toBe("https://www.butwalhacks.com/events");
   });
 
   it("requires auth for /dashboard/* on the app host", async () => {

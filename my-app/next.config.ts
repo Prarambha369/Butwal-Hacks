@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import path from "path";
 import { pageHeaders } from "./src/lib/security-headers";
 import { SITE_REDIRECTS } from "./src/lib/site-redirects";
+import { isAppPath } from "./src/lib/static-site";
 
 /**
  * next.config.ts — production Next.js configuration for Butwal Hacks.
@@ -23,6 +24,10 @@ import { SITE_REDIRECTS } from "./src/lib/site-redirects";
  */
 
 const isStaticExport = process.env.BUILD_TARGET === "static"
+
+// The full www address: the bare domain would add a second hop.
+const WWW = "https://www.butwalhacks.com"
+const onAppHost = [{ type: "host" as const, value: "app\\.butwalhacks\\.com" }]
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -99,16 +104,17 @@ const nextConfig: NextConfig = {
   async redirects() {
     if (isStaticExport) return []
     return [
+      // On the app host, an old address whose new home is on www goes there in
+      // one hop. First, because the first match wins.
+      ...SITE_REDIRECTS.filter((r) => !isAppPath(new URL(r.destination, WWW).pathname)).map((r) => ({
+        ...r,
+        has: onAppHost,
+        destination: `${WWW}${r.destination}`,
+      })),
       ...SITE_REDIRECTS,
       // The app would repeat the main site's sitemap. By host, and not in
-      // SITE_REDIRECTS, because on www this file is the real one. The full www
-      // address: the apex would add a second hop.
-      {
-        source: "/sitemap.xml",
-        has: [{ type: "host", value: "app\\.butwalhacks\\.com" }],
-        destination: "https://www.butwalhacks.com/sitemap.xml",
-        permanent: true,
-      },
+      // SITE_REDIRECTS, because on www this file is the real one.
+      { source: "/sitemap.xml", has: onAppHost, destination: `${WWW}/sitemap.xml`, permanent: true },
     ]
   },
   async headers() {

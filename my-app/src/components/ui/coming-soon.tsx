@@ -89,6 +89,7 @@ export function ComingSoon({
               </a>
             ) : (
               <Link
+                prefetch={false}
                 href={primary.href}
                 className="inline-flex items-center gap-2 rounded-full bg-bh-red-action px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-deep-red"
               >
@@ -108,6 +109,7 @@ export function ComingSoon({
               </a>
             ) : (
               <Link
+                prefetch={false}
                 href={secondary.href}
                 className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-5 py-2.5 text-sm font-bold text-primary transition-colors hover:bg-surface-hover"
               >

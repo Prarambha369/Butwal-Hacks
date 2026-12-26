@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { blogPosts, initiatives, programs } from "@/lib/content";
+import { blogPosts, initiatives } from "@/lib/content";
 import { scoreText, searchStatic, suggestNearMisses } from "@/lib/search-index";
 
 /**
@@ -59,15 +59,6 @@ describe("searchStatic", () => {
     // tautology to the type-checker. Kept as a runtime guard so that adding
     // "program" to the union without adding a page fails here, not in prod.
     expect(all.every((d) => (d.type as string) !== "program")).toBe(true);
-  });
-
-  it("folds program text into the initiative it belongs to", () => {
-    const withProgram = programs.find((p) => initiatives.some((i) => i.slug === p.initiativeSlug));
-    expect(withProgram).toBeDefined();
-
-    // A word unique to the program should still surface its initiative.
-    const hits = searchStatic(withProgram!.tagline.split(/\s+/).filter((w) => w.length > 5)[0]);
-    expect(hits.some((h) => h.id === withProgram!.initiativeSlug)).toBe(true);
   });
 
   it("requires every query token to match (AND), not any", () => {

@@ -1,5 +1,7 @@
 /** ponytail: English + Nepali translations. */
 
+import { CYBERUTSAV_TEAM_RULE } from './constants';
+
 export type Locale = 'en' | 'ne';
 
 const translations: Record<string, { en: string; ne: string }> = {
@@ -125,7 +127,7 @@ const translations: Record<string, { en: string; ne: string }> = {
   'footer.sitemap': { en: 'Sitemap', ne: 'साइटम्याप' },
 
   /* ── Error pages ── */
-  'error.unexpected': { en: 'Something broke on our end. Try again, and tell us on Discord if it keeps happening.', ne: 'हाम्रोतिर केही बिग्रियो। फेरि प्रयास गर्नुहोस्, बारम्बार भए Discord मा भन्नुहोस्।' },
+  'error.unexpected': { en: 'Something broke on our end. Try again, and email tech@butwalhacks.com if it keeps happening.', ne: 'हाम्रोतिर केही बिग्रियो। फेरि प्रयास गर्नुहोस्, बारम्बार भए tech@butwalhacks.com मा इमेल गर्नुहोस्।' },
   'error.details': { en: 'Error Details:', ne: 'त्रुटि विवरण:' },
   'error.digest': { en: 'Digest:', ne: 'डाइजेस्ट:' },
   'error.return_home': { en: 'Return to Home', ne: 'गृहपृष्ठमा फर्कनुहोस्' },
@@ -441,11 +443,11 @@ const translations: Record<string, { en: string; ne: string }> = {
   'home.faq.items.who-can-join.q': { en: 'Who can join?', ne: 'कसले सामेल हुन सक्छ?' },
   'home.faq.items.who-can-join.a': { en: 'Any student or young technologist in Nepal aged roughly 13–20 can join. You do not need prior coding experience—designers, hardware tinkerers, writers, and complete beginners are all welcome. Events are free and open to students from Butwal, across Lumbini Province, and anywhere in Nepal. All you need is curiosity and a willingness to build.', ne: 'नेपालका लगभग १३–२० वर्ष उमेरका कुनै पनि विद्यार्थी वा युवा प्रविधि उत्साही सामेल हुन सक्छन्। कोडिङको पूर्व अनुभव आवश्यक छैन—डिजाइनरहरू, हार्डवेयर प्रयोगकर्ताहरू, लेखकहरू, र पूर्ण सुरुवातीहरू सबैलाई स्वागत छ। कार्यक्रमहरू निःशुल्क छन् र बुटवल, लुम्बिनी प्रदेशभर र नेपालभरका विद्यार्थीहरूका लागि खुला छन्। केवल जिज्ञासा र निर्माण गर्न इच्छा हुनु पर्याप्त छ।' },
   'home.faq.items.how-to-join.q': { en: 'How do I join a hackathon in Nepal?', ne: 'नेपालमा ह्याकाथनमा कसरी सामेल हुने?' },
-  'home.faq.items.how-to-join.a': { en: 'Check upcoming events on our Events page and register for free. Create an account, fill in your basic details, and join a team or come solo—we help with team matching. No prior experience or fees required. Most events are in Butwal, Lumbini Province.', ne: 'हाम्रो घटना पृष्ठमा आगामी घटनाहरू हेर्नुहोस् र निःशुल्क दर्ता गर्नुहोस्। खाता सिर्जना गर्नुहोस्, आवश्यक विवृती भर्नुहोस्, र टोलीमा सामेल हुनुहोस् वा एकलै आउनुहोस्—हामी टोली मेलापमा मद्दत गर्छौं। पूर्व अनुभव वा शुल्क आवश्यक छैन। धेरै घटनाहरू बुटवल, लुम्बिनी प्रदेशमा हुन्छन्।' },
+  'home.faq.items.how-to-join.a': { en: `Check upcoming events on our Events page and register for free. No prior experience or fees required. Most events are in Butwal, Lumbini Province. At most of them you can join a team or come solo, and we help with team matching. ${CYBERUTSAV_TEAM_RULE}`, ne: 'हाम्रो घटना पृष्ठमा आगामी घटनाहरू हेर्नुहोस् र निःशुल्क दर्ता गर्नुहोस्। पूर्व अनुभव वा शुल्क आवश्यक छैन। धेरै घटनाहरू बुटवल, लुम्बिनी प्रदेशमा हुन्छन्। धेरैजसोमा टोलीमा सामेल हुन वा एकलै आउन सकिन्छ, र हामी टोली मेलापमा मद्दत गर्छौं। CyberUtsav 3.0 Lumbini (१५–१७ जनवरी २०२७) मा टोलीमा ठ्याक्कै ३ जना हुनुपर्छ। पूरा टोली नभई सामेल हुन मिल्ने कि नमिल्ने अझै घोषणा भएको छैन। प्रश्न भए contact@butwalhacks.com मा लेख्नुहोस्।' },
   'home.faq.items.donations.q': { en: 'How do you use donations?', ne: 'तपाईंहरू दान कसरी प्रयोग गर्नुहुन्छ?' },
   'home.faq.items.donations.a': { en: 'Sponsor money pays for the event: venue, food, prizes and learning. Anything left over is saved for our next event and small costs like printing. We are all volunteers.', ne: 'प्रायोजकको पैसा कार्यक्रममा खर्च हुन्छ: स्थल, खाना, पुरस्कार र सिकाइमा। बचेको पैसा हाम्रो अर्को कार्यक्रम र छपाइजस्ता साना खर्चका लागि राखिन्छ। हामी सबै स्वयंसेवक हौं।' },
   'home.faq.items.volunteer.q': { en: 'How can I volunteer?', ne: 'म कसरी स्वयंसेवक बन्न सक्छु?' },
-  'home.faq.items.volunteer.a': { en: 'Three ways: become a Mentor (share your skills), join our Organizer team (help run events), or contribute on GitHub (our entire platform is open-source). Join our Discord or fill out the volunteer form on the Community page.', ne: 'तीन तरिका: मेन्टर बन्नुहोस् (आफ्ना सीपहरू बाँड्नुहोस्), हाम्रो आयोजक टोलीमा सामेल हुनुहोस् (कार्यक्रम चलाउन मद्दत गर्नुहोस्), वा GitHub मा योगदान गर्नुहोस् (हाम्रो पूरै प्लेटफर्म खुला स्रोत हो)। हाम्रो Discord मा सामेल हुनुहोस् वा समुदाय पृष्ठमा स्वयंसेवक फारम भर्नुहोस्।' },
+  'home.faq.items.volunteer.a': { en: 'Three ways: become a Mentor (share your skills), join our Organizer team (help run events), or contribute on GitHub (our entire platform is open-source). To start, pick Volunteering on our Contact page.', ne: 'तीन तरिका: मेन्टर बन्नुहोस् (आफ्ना सीपहरू बाँड्नुहोस्), हाम्रो आयोजक टोलीमा सामेल हुनुहोस् (कार्यक्रम चलाउन मद्दत गर्नुहोस्), वा GitHub मा योगदान गर्नुहोस् (हाम्रो पूरै प्लेटफर्म खुला स्रोत हो)। सुरु गर्न, हाम्रो सम्पर्क पृष्ठमा Volunteering छान्नुहोस्।' },
   'home.faq.items.events.q': { en: 'When and where are events?', ne: 'कार्यक्रमहरू कहिले र कहाँ हुन्छन्?' },
   'home.faq.items.events.a': { en: 'We host events in Butwal and surrounding regions. All events are organized centrally. Check our Events page for the latest schedule.', ne: 'हामी बुटवल र वरपरका क्षेत्रहरूमा कार्यक्रम आयोजना गर्छौं। सबै कार्यक्रम केन्द्रीय रूपमा आयोजना गरिन्छ। पछिल्लो तालिकाका लागि हाम्रो कार्यक्रम पृष्ठ हेर्नुहोस्' },
   'home.faq.items.nonprofit-status.q': { en: 'Are you a registered nonprofit?', ne: 'के तपाईंहरू दर्ता गरिएको गैर-नाफामूलक संस्था हो?' },
@@ -471,8 +473,8 @@ const translations: Record<string, { en: string; ne: string }> = {
   'home.features.hacker_id.desc': { en: 'One profile with signed proof of your work, public only if you choose. Certificates and contributions carry dates anyone can check. No middleman.', ne: 'तपाईंको कामको प्रमाणसहित एउटै प्रोफाइल। सार्वजनिक गर्ने कि नगर्ने, तपाईंकै छनोट। प्रमाणपत्र र योगदानमा मिति हुन्छ, जोसुकैले जाँच्न मिल्छ। बिचौलिया चाहिँदैन।' },
   'home.features.team_matching.title': { en: 'Team Matching That Actually Works', ne: 'साँच्चै काम गर्ने टोली मिलान' },
   'home.features.team_matching.desc': { en: 'Describe what you are working on. We will find teammates with complementary skills: designers who need developers, IoT tinkerers looking for ML people, without the cold DMs.', ne: 'तपाईं के काम गर्दै हुनुहुन्छ भन्नुहोस्। हामी पूरक सीप भएका टोली साथीहरू फेला पार्नेछौं: डिजाइनरहरू जसलाई विकासकर्ता चाहिन्छ, IoT प्रयोगकर्ताहरू जो ML मान्छेहरू खोजिरहेका छन्, चिसो DM बिना नै।' },
-  'home.features.github.title': { en: 'Auto-Verify from GitHub', ne: 'GitHub बाट स्वतः प्रमाणीकरण' },
-  'home.features.github.desc': { en: 'Connect your repos. Your commit history becomes proof of work, synced to your profile the moment you push.', ne: 'आफ्ना रिपोहरू जोड्नुहोस्। तपाईंको कमिट इतिहास कामको प्रमाण बन्छ, पुश गर्ने बित्तिकै तपाईंको प्रोफाइलमा सिंक हुन्छ।' },
+  'home.features.github.title': { en: 'Import from GitHub', ne: 'GitHub बाट आयात' },
+  'home.features.github.desc': { en: 'Connect GitHub and press “Sync GitHub Repos”. Your own public repos are added as projects.', ne: 'GitHub जोड्नुहोस् र “Sync GitHub Repos” थिच्नुहोस्। तपाईंका आफ्नै सार्वजनिक रिपोहरू परियोजनाका रूपमा थपिन्छन्।' },
 
   /* ── Database table mockup ── */
   'home.database.badge': { en: 'database', ne: 'डाटाबेस' },

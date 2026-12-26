@@ -22,11 +22,7 @@ export const metadata: Metadata = buildPageMetadata({
 export const revalidate = 300;
 
 const SPONSOR_NEEDS = [
-  {
-    term: "What we need most",
-    detail: "Food for the three days: lunch, high tea, snacks and drinking water.",
-  },
-  { term: "What also helps", detail: "Cash, prizes, printing, internet and mentors." },
+  { term: "What we need", detail: "Cash, printing, internet and mentors." },
   { term: "What you get", detail: "Your brand shown at the event and on our social media." },
 ]
 

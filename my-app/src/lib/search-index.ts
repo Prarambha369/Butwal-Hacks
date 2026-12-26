@@ -1,4 +1,4 @@
-import { blogPosts, initiatives, programs } from "@/lib/content";
+import { blogPosts, initiatives } from "@/lib/content";
 
 /**
  * Static search index for content that lives in code rather than the database.
@@ -47,15 +47,6 @@ function buildIndex(): StaticSearchDoc[] {
   }
 
   for (const initiative of initiatives) {
-    // Programs have no page of their own — /programs redirects away — so their
-    // distinguishing text (audience, price, format) is folded into the
-    // initiative they belong to instead of becoming dead search results.
-    const linked = programs.filter((p) => p.initiativeSlug === initiative.slug);
-    const linkedText = linked
-      .flatMap((p) => [p.tagline, p.type, p.location, p.price, ...p.whoCanParticipate])
-      .filter(Boolean)
-      .join(" ");
-
     docs.push({
       type: "initiative",
       id: initiative.slug,
@@ -64,7 +55,7 @@ function buildIndex(): StaticSearchDoc[] {
       href: `/initiatives/${initiative.slug}`,
       tags: initiative.tags,
       summary: initiative.summary,
-      body: [...initiative.details, linkedText].join(" "),
+      body: initiative.details.join(" "),
     });
   }
 

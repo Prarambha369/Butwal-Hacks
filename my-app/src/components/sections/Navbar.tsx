@@ -155,6 +155,14 @@ export default function Navbar() {
         scrolled ? "border-b border-border shadow-sm" : ""
       )}
     >
+      {/* Here and not in the root layout: only pages with this bar have
+          something to skip. Both of them put #main-content after it. */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:flex focus:items-center focus:gap-2 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-primary focus:ring-2 focus:ring-primary-red focus:ring-offset-2 focus:ring-offset-background focus:shadow-lg"
+      >
+        Skip to content
+      </a>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           {/* Left: Logo */}

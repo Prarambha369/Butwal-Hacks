@@ -21,6 +21,8 @@
  * appear in `knowledge/org-facts.md`.
  */
 
+import { CYBERUTSAV_TEAM_RULE } from "@/lib/constants";
+
 export const ORG_OVERVIEW = [
   "Butwal Hacks is a youth-led, student-run technology initiative based in Butwal, Rupandehi District, Lumbini Province, Nepal. It is a nonprofit initiative.",
   "It runs free hackathons, workshops, and project-based learning programmes for students across Lumbini Province. No fees, and no prior experience is required.",
@@ -62,7 +64,8 @@ export const ORG_DOCS: readonly OrgDoc[] = [
     content: [
       "Joining a hackathon takes three steps: pick an upcoming event on https://butwalhacks.com/events, register through its registration link, and show up.",
       "Events are free for everyone — no registration fee, and the essentials are provided: venue, internet, mentorship, and food. No prior coding experience is needed; mentors are on site to help with a first build.",
-      "Come solo or with friends. Team matching happens at registration and again on event day, pairing participants by skills and interests.",
+      CYBERUTSAV_TEAM_RULE,
+      "At most other events you can come solo or with friends. Team matching happens at registration and again on event day, pairing participants by skills and interests.",
       "Full guide: https://butwalhacks.com/join",
     ].join("\n"),
   },
@@ -70,7 +73,7 @@ export const ORG_DOCS: readonly OrgDoc[] = [
     id: "support",
     keywords: ["sponsor", "partner", "donat", "fund", "support", "money", "open collective", "contribut"],
     content: [
-      "Butwal Hacks is looking for sponsors for CyberUtsav 3.0 Lumbini, a free 3-day student hackathon on 15–17 January 2027 at Lumbini World School, Butwal. Food for the three days is the biggest need; cash, prizes, printing, internet and mentors help too.",
+      "Butwal Hacks is looking for sponsors for CyberUtsav 3.0 Lumbini, a free 3-day student hackathon on 15–17 January 2027 at Lumbini World School, Butwal. What we need: cash, printing, internet and mentors.",
       "To get the sponsor proposal, email sponsor@butwalhacks.com. Details: https://butwalhacks.com/partners",
       "Butwal Hacks is community-funded. There are no salaries. Event money pays for venue, food, prizes and learning, and anything left over is saved for the next event and small costs like printing.",
     ].join("\n"),

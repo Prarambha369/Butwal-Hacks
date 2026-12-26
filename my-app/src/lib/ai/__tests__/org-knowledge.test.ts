@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ORG_OVERVIEW, ORG_DOCS, matchOrgKnowledge } from "../org-knowledge";
+import { CYBERUTSAV_TEAM_RULE } from "@/lib/constants";
 
 // The built-in knowledge restates published copy; this pins the key claims to
 // knowledge/org-facts.md so the two cannot quietly disagree.
@@ -14,13 +15,15 @@ describe("built-in org knowledge", () => {
     "no salaries",
     "pays for venue, food, prizes and learning",
     "anything left over is saved for the next event and small costs like printing",
+    "What we need: cash, printing, internet and mentors.",
+    CYBERUTSAV_TEAM_RULE,
   ])("states %s, as knowledge/org-facts.md does", (claim) => {
     const flat = (s: string) => s.replace(/\s+/g, " ");
     expect(flat(orgFacts)).toContain(claim);
     expect(flat(ORG_OVERVIEW + ORG_DOCS.map((d) => d.content).join(" "))).toContain(claim);
   });
 
-  it.each([/open collective/i, /registered/i, /nepal hacks/i, /(all|100%( of)?) funds|funds go to/i])("does not claim %s", (claim) => {
+  it.each([/open collective/i, /registered/i, /nepal hacks/i, /chapter/i, /food for the/i, /(all|100%( of)?) funds|funds go to/i])("does not claim %s", (claim) => {
     expect(orgFacts).not.toMatch(claim);
     expect(ORG_OVERVIEW + ORG_DOCS.map((d) => d.content).join(" ")).not.toMatch(claim);
   });

@@ -6,7 +6,7 @@ import Breadcrumbs from "@/components/breadcrumbs";
 import { buildPageMetadata } from "@/lib/seo";
 import SafeJsonLd from "@/lib/json-ld";
 import { faqPageJsonLd } from "@/lib/schema";
-import { SITE_URL } from "@/lib/constants";
+import { CYBERUTSAV_TEAM_RULE, SITE_URL } from "@/lib/constants";
 import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -27,11 +27,11 @@ const faqs = [
   },
   {
     q: "Where do hackathons happen in Nepal?",
-    a: "Most Butwal Hacks events happen in Butwal, Lumbini Province. We also run initiatives across Nepal through our chapters. Check our Events page for upcoming locations.",
+    a: "Most Butwal Hacks events happen in Butwal, Lumbini Province. Check our Events page for dates and locations.",
   },
   {
     q: "How do I find a team for a hackathon?",
-    a: "You can come solo or with a team. At registration and on event day, we help with team matching based on skills and interests. Our dashboard also has team-matching tools.",
+    a: `At most events you can come solo or with a team. At registration and on event day, we help with team matching based on skills and interests. Our dashboard also has team-matching tools. ${CYBERUTSAV_TEAM_RULE}`,
   },
   {
     q: "What should I bring to a hackathon?",
@@ -63,7 +63,7 @@ export default function HowToJoinHackathonGuide() {
           First Hackathon in Nepal: the Complete Beginner&apos;s Guide
         </h1>
         <p className="mt-2 text-xs font-mono text-muted-foreground">
-          Last updated: 2026-10-29
+          Last updated: 2026-12-27
         </p>
         <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
           Hackathons are one of the fastest ways to learn, build, and connect with Nepal&apos;s tech
@@ -98,8 +98,8 @@ export default function HowToJoinHackathonGuide() {
           <section>
             <h2 className="text-2xl font-bold text-primary mb-4">Step 3: Find a team (or go solo)</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Don&apos;t worry if you don&apos;t have a team. Many first-timers come solo. Use our team matching
-              on the dashboard or connect with others at the event. Diverse teams—mixing designers,
+              Many first-timers come solo, but some events need a full team, so check the event page
+              first. No team yet? Use our team matching on the dashboard or connect with others at the event. Diverse teams—mixing designers,
               developers, and idea people—often build the best projects.
             </p>
           </section>

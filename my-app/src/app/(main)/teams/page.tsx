@@ -153,7 +153,7 @@ export default async function TeamsPage() {
             Who built what, with whom — organizer teams for every event.
           </p>
         </div>
-        <Link href={createHref} className={cn(buttonVariants({ variant: "default", size: "sm" }))}>
+        <Link prefetch={false} href={createHref} className={cn(buttonVariants({ variant: "default", size: "sm" }))}>
           <Plus size={16} /> {signedIn ? "New Team" : "Sign in to create"}
         </Link>
       </div>
@@ -187,6 +187,7 @@ export default async function TeamsPage() {
                   )}
                 </h2>
                 <Link
+                  prefetch={false}
                   href="/gallery"
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-primary-red transition-colors"
                 >

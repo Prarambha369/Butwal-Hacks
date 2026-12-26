@@ -88,7 +88,8 @@ export default function GuidesPage() {
             </li>
             <li>
               <strong className="text-primary">Find a team, or come solo.</strong>{" "}
-              Many first-timers arrive alone and team up at the event. Teams that
+              Many first-timers arrive alone and team up at the event, but some
+              events need a full team, so check the event page first. Teams that
               mix designers, developers and idea people often build the best
               projects.
             </li>

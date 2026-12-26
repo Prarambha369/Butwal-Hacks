@@ -50,6 +50,7 @@ export default async function TransparencyPage({
                 aria-label="Transparency views"
               >
                 <Link
+                  prefetch={false}
                   href="/transparency"
                   role="tab"
                   aria-selected={!showReport}
@@ -62,6 +63,7 @@ export default async function TransparencyPage({
                   Overview
                 </Link>
                 <Link
+                  prefetch={false}
                   href="/transparency?view=report"
                   role="tab"
                   aria-selected={showReport}
@@ -125,11 +127,11 @@ export default async function TransparencyPage({
               <ul className="mt-3 space-y-2 text-sm leading-relaxed text-secondary">
                 <li>
                   The published{" "}
-                  <Link href="/legal/terms" className="font-semibold text-primary-red hover:underline">
+                  <Link prefetch={false} href="/legal/terms" className="font-semibold text-primary-red hover:underline">
                     terms
                   </Link>{" "}
                   and{" "}
-                  <Link href="/policies/privacy" className="font-semibold text-primary-red hover:underline">
+                  <Link prefetch={false} href="/policies/privacy" className="font-semibold text-primary-red hover:underline">
                     privacy policy
                   </Link>
                   .
