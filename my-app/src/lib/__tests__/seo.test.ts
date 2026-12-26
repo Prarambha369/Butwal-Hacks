@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildPageMetadata, fullPageTitle, SITE_OG_IMAGE, TITLE_SUFFIX } from "../seo";
-import { SITE_URL } from "@/lib/constants";
+import { APP_URL, SITE_URL } from "@/lib/constants";
 
 type OpenGraphShape = {
   images?: unknown;
@@ -59,6 +59,14 @@ describe("buildPageMetadata", () => {
     // survive Next's shallow replace.
     expect(og?.siteName).toBe("Butwal Hacks");
     expect(og?.locale).toBe("en_US");
+  });
+
+  it("points a page the app owns at the app, not at the www address that redirects there", () => {
+    const canonical = (path: string) => buildPageMetadata({ ...base, path }).alternates?.canonical;
+    expect(canonical("/teams")).toBe(`${APP_URL}/teams`);
+    expect(canonical("/projects/42")).toBe(`${APP_URL}/projects/42`);
+    expect(canonical("/projects")).toBe(`${SITE_URL}/projects`);
+    expect(canonical("/")).toBe(SITE_URL);
   });
 
   it("honours a robots override", () => {

@@ -97,7 +97,7 @@ const jsonLd = {
       ],
       "sameAs": [
         "https://github.com/Prarambha369/Butwal-Hacks",
-        "https://www.instagram.com/butwalhacks/",
+        "https://www.instagram.com/butwal.hacks/",
         "https://www.linkedin.com/company/butwalhacks/",
       ],
       "contactPoint": {
@@ -207,13 +207,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </head>
       <body className="bg-background text-primary transition-colors duration-300 antialiased" suppressHydrationWarning>
         <div className="scroll-progress-bar" aria-hidden="true" />
-        {/* ══ Skip-to-content link — visible on keyboard focus, hidden otherwise ══ */}
-        <a
-          href="#app-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:flex focus:items-center focus:gap-2 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-primary focus:ring-2 focus:ring-primary-red focus:ring-offset-2 focus:ring-offset-background focus:shadow-lg"
-        >
-          Skip to content
-        </a>
         <Auth0Provider>
           <AuthUserProvider>
             <PostHogProvider>

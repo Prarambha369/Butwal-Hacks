@@ -10,7 +10,7 @@ export default function MainLayout({
   return (
       <LanguageProvider>
         <Navbar />
-        <main id="app-content" className="flex-1 relative pb-24 md:pb-0 scroll-mt-24">
+        <main id="main-content" tabIndex={-1} className="flex-1 relative pb-24 md:pb-0 scroll-mt-24 outline-none">
           {children}
         </main>
         <Footer />

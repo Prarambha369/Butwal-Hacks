@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import Breadcrumbs from "@/components/breadcrumbs"
+import { CYBERUTSAV_TEAM_RULE } from "@/lib/constants"
 import { buildPageMetadata } from "@/lib/seo"
 
 export const dynamic = "force-static";
@@ -14,7 +15,7 @@ export const metadata: Metadata = buildPageMetadata({
 })
 
 export default function JoinPage() {
-  const lastUpdated = "2026-10-29";
+  const lastUpdated = "2026-12-27";
 
   return (
     <main className="min-h-dvh bg-background">
@@ -37,7 +38,7 @@ export default function JoinPage() {
             <strong className="text-primary">2. Register.</strong> Follow the registration button on that event page. Registration is free; you&apos;ll get the schedule and venue details there.
           </li>
           <li>
-            <strong className="text-primary">3. Show up and build.</strong> Bring what you need (see the list below). You can come alone or with a team — with no experience required, mentors help you get started and find teammates during the event.
+            <strong className="text-primary">3. Show up and build.</strong> Bring what you need (see the list below). At most events you can come alone or with a team, but some need a full team, so check the event page first. No experience is required: mentors help you get started.
           </li>
         </ol>
 
@@ -66,8 +67,9 @@ export default function JoinPage() {
         </ul>
 
         <h2 className="mt-10 text-2xl sm:text-3xl font-bold font-heading text-primary">How to find a team</h2>
+        <p className="mt-3 font-semibold text-primary leading-relaxed">{CYBERUTSAV_TEAM_RULE}</p>
         <p className="mt-3 text-muted-foreground leading-relaxed">
-          Come solo or with friends — both are normal. Team matching happens when you register and again
+          At most other events, come solo or with friends — both are normal. Team matching happens when you register and again
           on event day, pairing participants by skills and interests so lone builders find teammates. After
           you register and sign in, your dashboard also includes a team matching tool, so you can connect
           with other registered participants before you arrive.

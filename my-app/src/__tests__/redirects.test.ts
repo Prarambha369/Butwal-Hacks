@@ -69,6 +69,21 @@ describe("consolidation redirects", () => {
       permanent: true,
     });
   });
+
+  it("sends an old address on the app host to www in one hop, unless its new home is in the app", async () => {
+    const config = await import("../../next.config");
+    const redirects = await config.default.redirects!();
+    // The first rule for a source wins.
+    const first = (source: string) => redirects.find((r) => r.source === source);
+
+    expect(first("/legal/privacy")).toMatchObject({
+      has: [{ type: "host", value: "app\\.butwalhacks\\.com" }],
+      destination: "https://www.butwalhacks.com/policies/privacy",
+    });
+    for (const source of ["/login", "/profile/:bh_id", "/portal", "/annual-report"]) {
+      expect(first(source)?.has, source).toBeUndefined();
+    }
+  });
 });
 
 // The consolidation redirects above and sitemap.ts are maintained by hand and

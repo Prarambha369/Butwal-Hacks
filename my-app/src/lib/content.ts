@@ -69,7 +69,7 @@ export const initiatives: Initiative[] = [
     summary: "Build a playable game in 24-48 hours. Design, code, and ship with a team — no game dev experience needed to start.",
     details: [
       "Weekend-long game jams focused on creativity, storytelling, and technical execution.",
-      "Teams form around themes revealed at the start. Past games include Scratch platformers, Unity puzzle games, and text adventures.",
+      "Teams form around themes revealed at the start.",
       "Workshops on game design, pixel art, and sound design are included with every jam.",
     ],
   },
@@ -126,40 +126,6 @@ export function getBlogPostBySlug(slug: string): BlogPost | undefined {
 
 export function getInitiativeBySlug(slug: string): Initiative | undefined {
   return initiatives.find((initiative) => initiative.slug === slug)
-}
-
-export type Program = {
-  slug: string
-  title: string
-  tags: string[]
-  tagline: string
-  dateLabel: string
-  type: string
-  price: string
-  location: string
-  initiativeSlug: string
-  status: EventStatus
-  whoCanParticipate: string[]
-}
-
-export const programs: Program[] = [
-  {
-    slug: "annual-hackathon",
-    title: "Annual Hackathon",
-    tags: ["hackathon", "annual", "flagship", "building"],
-    tagline: "Building the future of Western Nepal, one commit at a time.",
-    dateLabel: "Sept 15-17, 2024",
-    type: "Hybrid (In-person & Online)",
-    price: "Free",
-    location: "Butwal, Rupandehi",
-    initiativeSlug: "hackathon",
-    status: "completed",
-    whoCanParticipate: ["Open to all students and builders aged 15-30 residing in Nepal", "Teams of 1-4 members", "All skill levels welcome — beginners encouraged"],
-  },
-]
-
-export function getProgramBySlug(slug: string): Program | undefined {
-  return programs.find((p) => p.slug === slug)
 }
 
 // ─── Tag-based content matching ────────────────────────────
@@ -274,13 +240,6 @@ interface CommunityLink {
 }
 
 export const communityLinks: CommunityLink[] = [
-  {
-    name: "Discord",
-    description: "Real-time discussions, project channels, and community hangouts.",
-    href: "#",
-    available: false,
-    icon: "MessageSquare",
-  },
   {
     name: "Telegram",
     description: "Quick updates, announcements, and community conversations.",

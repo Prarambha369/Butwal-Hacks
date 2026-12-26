@@ -2,9 +2,11 @@
 
 > The rules of the competition. Separate from the platform terms, on purpose.
 >
-> **Engineering draft — pending legal review.** Not yet in force. It takes effect when the core team has had it reviewed and published; the date will be added at that point.
+> These rules are in force for every Butwal Hacks hackathon and event.
 >
 > Policy version: 2026-11-30
+>
+> Effective date: 30 November 2026
 
 ## What this is
 

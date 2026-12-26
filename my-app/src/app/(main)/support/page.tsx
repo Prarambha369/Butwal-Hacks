@@ -53,7 +53,7 @@ export default function SupportPage() {
               Sponsor <span className="text-primary">Student Builders</span> in Nepal
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-secondary sm:text-lg">
-              Building youth-driven tech across Lumbini. Butwal Hacks is a district-led initiative connecting sponsors
+              Building youth-driven tech across Lumbini. Butwal Hacks is a youth-led nonprofit connecting sponsors
               with top student talent building software that solves real local problems.
             </p>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-secondary sm:text-lg">

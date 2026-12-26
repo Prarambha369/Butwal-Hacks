@@ -69,6 +69,7 @@ export function EmptyState({
             action.href ? (
               <Link
                 key={i}
+                prefetch={false}
                 href={action.href}
                 className={cn(
                   "inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-200",

@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
-import { SITE_URL } from "@/lib/constants"
+import { APP_URL, SITE_URL } from "@/lib/constants"
+import { isAppPath } from "@/lib/static-site"
 const SITE_NAME = "Butwal Hacks"
 const DEFAULT_KEYWORDS = ["Butwal Hacks", "youth tech community Nepal", "hackathons Western Nepal", "student innovation Lumbini", "nonprofit technology Nepal", "mentorship for youth Nepal"]
 
@@ -55,7 +56,9 @@ export function buildPageMetadata({ title, description, path, canonicalUrl, keyw
   image?: { url: string; alt: string; width?: number; height?: number }
   robots?: Metadata["robots"]
 }): Metadata {
-  const canonical = canonicalUrl ?? (path === "/" ? SITE_URL : `${SITE_URL}${path}`)
+  // www only redirects app pages to the app, so their own address is there.
+  const origin = isAppPath(path) ? APP_URL : SITE_URL
+  const canonical = canonicalUrl ?? (path === "/" ? SITE_URL : `${origin}${path}`)
   const ogImage = image
     ? [{
         url: image.url,

@@ -135,7 +135,7 @@ export function redirectToDomain(request: NextRequest, target: "main" | "app"): 
   const targetHost =
     target === "app"
       ? "app.butwalhacks.com"
-      : "butwalhacks.com";
+      : "www.butwalhacks.com"; // the bare domain would add a second hop
 
   const url = `${protocol}//${targetHost}${pathname}${search}`;
   return NextResponse.redirect(new URL(url), 308);

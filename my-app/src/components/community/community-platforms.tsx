@@ -3,7 +3,6 @@ import { communityLinks } from "@/lib/content"
 
 
 const platformGradients: Record<string, string> = {
-  Discord: "from-surface to-surface/50 border-border/40",
   Telegram: "from-status-blue/20 to-blue-800/10 border-status-blue/20",
   GitHub: "from-surface to-surface/50 border-border/40",
   Contact: "from-primary-red/10 to-red-800/10 border-primary-red/20",

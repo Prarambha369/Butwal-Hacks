@@ -51,6 +51,10 @@ export const CONTACT_EMAIL = "hello@butwalhacks.com";
 export const SPONSOR_EMAIL = "sponsor@butwalhacks.com";
 export const SPONSOR_PROPOSAL_MAILTO = `mailto:${SPONSOR_EMAIL}?subject=${encodeURIComponent("Sponsor proposal for CyberUtsav 3.0 Lumbini")}`;
 
+/** One text for /join, the home FAQ, the guide and the assistant. */
+export const CYBERUTSAV_TEAM_RULE =
+  "CyberUtsav 3.0 Lumbini (15–17 January 2027) is for teams of exactly 3 people. Whether you can join without a full team has not been announced yet. Questions? Write to contact@butwalhacks.com.";
+
 /**
  * The "Generate with AI" button on the project form, and its route. Off since
  * December 2026: the pitch invents facts (user counts, features, tools the

@@ -75,7 +75,7 @@ export default async function LandingPage() {
         )}
       />
       <Navbar />
-      <main>
+      <main id="main-content" tabIndex={-1} className="scroll-mt-24 outline-none">
         {/* 1. Belong */}
         <Hero />
 
