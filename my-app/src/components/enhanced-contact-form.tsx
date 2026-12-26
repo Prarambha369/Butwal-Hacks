@@ -215,7 +215,7 @@ export function EnhancedContactForm() {
       <button
         type="submit"
         disabled={sending}
-        className="bh-btn-primary disabled:cursor-not-allowed disabled:opacity-60"
+        className="bh-btn-primary mt-6 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {sending ? "Sending…" : "Send Message"}
       </button>

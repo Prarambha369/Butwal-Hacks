@@ -21,6 +21,8 @@ export interface ComingSoonProps {
   primary?: ComingSoonLink;
   secondary?: ComingSoonLink;
   className?: string;
+  /** Shown right under the description, e.g. where to go meanwhile. */
+  children?: React.ReactNode;
   /** Heading level for the title. Defaults to h1. */
   headingLevel?: "h1" | "h2" | "h3";
 }
@@ -39,6 +41,7 @@ export function ComingSoon({
   primary,
   secondary,
   className,
+  children,
   headingLevel = "h1",
 }: ComingSoonProps) {
   const HeadingTag = headingLevel;
@@ -55,6 +58,8 @@ export function ComingSoon({
           </p>
         </div>
       </div>
+
+      {children}
 
       <div className="mt-10 rounded-xl border border-border bg-surface p-6 sm:p-8">
         <h2 className="text-sm font-bold text-primary">What this page will hold</h2>
