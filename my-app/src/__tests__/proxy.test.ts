@@ -775,3 +775,28 @@ describe("requireRole failure behaviour", () => {
     expect(res.headers.get("location")).toBeNull();
   });
 });
+
+describe("signed-in hint cookie", () => {
+  async function hintFor(path: string, cookie: string) {
+    const { default: proxy } = await import("@/proxy");
+    const res = await proxy(
+      new NextRequest(`https://app.butwalhacks.com${path}`, { headers: cookie ? { cookie } : {} }),
+    );
+    return res.headers.getSetCookie().find((c) => c.startsWith("bh_signed_in=")) ?? null;
+  }
+
+  it("is set beside a session cookie, chunked or not", async () => {
+    expect(await hintFor("/transparency", "__session=abc")).toContain("Max-Age=2592000");
+    expect(await hintFor("/transparency", "__session__0=abc")).toContain("Max-Age=2592000");
+  });
+
+  it("is cleared on logout and once the session is gone", async () => {
+    expect(await hintFor("/auth/logout", "__session=abc; bh_signed_in=1")).toContain("Max-Age=0");
+    expect(await hintFor("/transparency", "bh_signed_in=1")).toContain("Max-Age=0");
+  });
+
+  it("is left alone when already right", async () => {
+    expect(await hintFor("/transparency", "")).toBeNull();
+    expect(await hintFor("/transparency", "__session=abc; bh_signed_in=1")).toBeNull();
+  });
+});

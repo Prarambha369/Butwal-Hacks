@@ -28,6 +28,8 @@ export default function SidebarNav({ links, roleStyle, onLinkClick }: SidebarNav
       <Link
         key={link.href}
         href={link.href}
+        // A prefetch here is a session check and role query per link.
+        prefetch={false}
         onClick={onLinkClick}
         className={cn(
           "flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-200",
@@ -60,6 +62,7 @@ export default function SidebarNav({ links, roleStyle, onLinkClick }: SidebarNav
       <div className="px-2 py-2 border-t border-border">
         <Link
           href="/docs/getting-started"
+          prefetch={false}
           onClick={onLinkClick}
           className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-200 text-text-secondary hover:text-primary hover:bg-surface-hover"
         >

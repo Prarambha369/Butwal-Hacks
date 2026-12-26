@@ -2,9 +2,9 @@
 
 > The cookies and browser storage Butwal Hacks uses, why, and how to control them.
 >
-> Policy version: 2026-12-01
+> Policy version: 2026-12-26
 >
-> Effective date: 1 December 2026
+> Effective date: 26 December 2026
 
 ## Summary
 
@@ -57,6 +57,7 @@ The app (app.butwalhacks.com) is under maintenance until 26 December 2026. When 
 | Name | Provider | What it does | How long |
 |---|---|---|---|
 | `__session` (may be split into `__session__0`, `__session__1`, …) | Auth0 SDK | Keeps you signed in, encrypted | Ends after 1 day without activity, 3 days at most |
+| `bh_signed_in` | Butwal Hacks | Says only that you are signed in, so pages know whether to load your account | Cleared on sign-out; 30 days at most |
 | `__txn_*` | Auth0 SDK | Protects the sign-in redirect against forgery | Up to 1 hour |
 | Auth0 login cookies | Auth0 | Run the sign-in page on Auth0's login domain | Session or persistent |
 | `bh:role-selected`, `bh:wizard-dismissed`, `bh:profile-guide-dismissed`, `bh-onboarding-tour-done` | Butwal Hacks (`localStorage`) | Remember your progress through dashboard set-up, so you are not asked again | Until you clear them |
@@ -65,7 +66,7 @@ The app (app.butwalhacks.com) is under maintenance until 26 December 2026. When 
 | Error monitoring | Sentry | Error reports and sampled session replays, with all text masked, so we can fix faults | As set by Sentry |
 | Calendar connection | Google | Only if you choose to connect Google Calendar | As set by Google |
 
-The sign-in cookies are strictly necessary: you cannot sign in without them. We will update this notice before the app returns if anything here changes.
+The `__session` and `__txn_*` cookies are strictly necessary: you cannot sign in without them. We will update this notice before the app returns if anything here changes.
 
 ## Your choices
 

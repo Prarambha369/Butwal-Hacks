@@ -48,6 +48,7 @@ export function DashboardBottomNav({ links }: DashboardBottomNavProps) {
             <Link
               key={link.href}
               href={link.href}
+              prefetch={false}
               className={`relative flex flex-col items-center gap-0.5 min-w-0 flex-1 min-h-[44px] py-1.5 rounded-lg transition-all [&_svg]:w-5 [&_svg]:h-5 ${
                 active
                   ? "text-primary-red"

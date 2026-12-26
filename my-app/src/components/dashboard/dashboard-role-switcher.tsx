@@ -101,6 +101,8 @@ export function DashboardRoleSwitcher({
             <li key={id}>
               <Link
                 href={`/dashboard/${id}`}
+                // A prefetch here is a session check and role query per link.
+                prefetch={false}
                 aria-current={id === current ? "page" : undefined}
                 onClick={() => {
                   if (id === current) setOpen(false);
@@ -121,6 +123,7 @@ export function DashboardRoleSwitcher({
       {choices.organizerRequest && (
         <Link
           href="/dashboard/hacker/organizer-request"
+          prefetch={false}
           className="flex min-h-[44px] items-center px-4 text-sm text-muted-foreground underline underline-offset-4 hover:text-primary"
         >
           {choices.organizerRequest === "pending" ? "Organizer request waiting" : "Request organizer access"}
