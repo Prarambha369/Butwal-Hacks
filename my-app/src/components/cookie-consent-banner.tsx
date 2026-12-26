@@ -100,6 +100,7 @@ export default function CookieConsentBanner() {
                 Essentials always run. Analytics need your okay.
                 <Link
                   href="/cookie-policy"
+                  prefetch={false}
                   className="inline-flex items-center gap-1 ml-1 text-primary-red hover:underline font-medium"
                 >
                   <Shield className="w-3 h-3" aria-hidden="true" />
@@ -111,6 +112,7 @@ export default function CookieConsentBanner() {
                 Analytics (PostHog) only activate with your consent.
                 <Link
                   href="/cookie-policy"
+                  prefetch={false}
                   className="inline-flex items-center gap-1 ml-1 text-primary-red hover:underline font-medium"
                 >
                   <Shield className="w-3 h-3" aria-hidden="true" />

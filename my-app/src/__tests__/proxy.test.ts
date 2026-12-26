@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 // ─── Shared Mocks ───────────────────────────────────────────────────────────
 
@@ -788,6 +788,15 @@ describe("signed-in hint cookie", () => {
   it("is set beside a session cookie, chunked or not", async () => {
     expect(await hintFor("/transparency", "__session=abc")).toContain("Max-Age=2592000");
     expect(await hintFor("/transparency", "__session__0=abc")).toContain("Max-Age=2592000");
+  });
+
+  it.each(["__session", "__session__0"])("is set by the sign-in response that creates %s", async (name) => {
+    (auth0 as unknown as Record<string, unknown>).middleware = vi.fn(async () => {
+      const res = NextResponse.redirect("https://app.butwalhacks.com/dashboard");
+      res.cookies.set(name, "abc");
+      return res;
+    });
+    expect(await hintFor("/auth/callback", "__txn_x=1")).toContain("Max-Age=2592000");
   });
 
   it("is cleared on logout and once the session is gone", async () => {
