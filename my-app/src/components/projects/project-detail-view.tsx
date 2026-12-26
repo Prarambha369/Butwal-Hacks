@@ -39,6 +39,7 @@ export default function ProjectDetailView({ project }: ProjectDetailProps) {
         <div className="absolute bottom-0 left-0 p-8 w-full">
           <Link 
             href="/projects" 
+            prefetch={false}
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors mb-4 group"
           >
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />

@@ -36,7 +36,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                 <CalendarDays className="w-4 h-4 text-primary-red" />
                 Built at{" "}
                 {eventLink.slug ? (
-                  <Link href={`/events/${eventLink.slug}`} className="font-bold text-primary hover:text-primary-red transition-colors">
+                  <Link href={`/events/${eventLink.slug}`} prefetch={false} className="font-bold text-primary hover:text-primary-red transition-colors">
                     {eventLink.title}
                   </Link>
                 ) : (
@@ -48,7 +48,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
               <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                 <Users className="w-4 h-4 text-status-blue" />
                 by{" "}
-                <Link href={`/teams/${teamLink.id}`} className="font-bold text-primary hover:text-primary-red transition-colors">
+                <Link href={`/teams/${teamLink.id}`} prefetch={false} className="font-bold text-primary hover:text-primary-red transition-colors">
                   {teamLink.name}
                 </Link>
               </span>

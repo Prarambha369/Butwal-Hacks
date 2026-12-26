@@ -128,6 +128,7 @@ export default function SponsorProfileClient({
         </span>
         <Link
           href="/sponsors"
+          prefetch={false}
           className="inline-flex items-center gap-1 text-primary hover:underline"
         >
           Back to sponsors

@@ -92,6 +92,7 @@ export default async function EventDetailsPage({
         <div className="flex flex-wrap gap-2">
           <Link 
             href={`/dashboard/organizer/events/${event_id}/attendees`}
+            prefetch={false}
             className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
           >
             <Users className="w-4 h-4" />
@@ -99,6 +100,7 @@ export default async function EventDetailsPage({
           </Link>
           <Link 
             href={`/dashboard/organizer/events/${event_id}/teams`}
+            prefetch={false}
             className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
           >
             <GraduationCap className="w-4 h-4" />
@@ -106,6 +108,7 @@ export default async function EventDetailsPage({
           </Link>
           <Link 
             href={`/dashboard/organizer/events/${event_id}/qr`}
+            prefetch={false}
             className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
           >
             <QrCode className="w-4 h-4" />
@@ -113,6 +116,7 @@ export default async function EventDetailsPage({
           </Link>
           <Link 
             href={`/dashboard/organizer/events/${event_id}/scan`}
+            prefetch={false}
             className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
           >
             <ScanQrCode className="w-4 h-4" />
@@ -120,6 +124,7 @@ export default async function EventDetailsPage({
           </Link>
           <Link 
             href={`/dashboard/organizer/events/${event_id}/photos`}
+            prefetch={false}
             className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
           >
             <ImageIcon className="w-4 h-4" />
@@ -127,6 +132,7 @@ export default async function EventDetailsPage({
           </Link>
           <Link 
             href={`/dashboard/organizer/events/${event_id}/analytics`}
+            prefetch={false}
             className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
           >
             <CheckCircle2 className="w-4 h-4" />

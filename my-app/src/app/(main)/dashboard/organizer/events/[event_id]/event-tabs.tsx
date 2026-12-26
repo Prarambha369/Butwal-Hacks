@@ -39,6 +39,8 @@ export function EventTabs({ eventId }: { eventId: string }) {
           <Link
             key={href}
             href={href}
+            // A prefetch here is a session check and role query per link.
+            prefetch={false}
             aria-current={active ? "page" : undefined}
             className={cn(
               "shrink-0 border-b-2 px-3 py-2 text-sm font-medium transition-colors",

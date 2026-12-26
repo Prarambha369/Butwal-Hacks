@@ -38,6 +38,7 @@ export function OrgSwitcher() {
       </div>
       <Link
         href="/dashboard"
+        prefetch={false}
         className="flex min-w-[44px] min-h-[44px] items-center justify-center rounded-full border-2 border-border bg-surface/30 hover:bg-surface/50 transition-all"
         aria-label="Dashboard"
       >

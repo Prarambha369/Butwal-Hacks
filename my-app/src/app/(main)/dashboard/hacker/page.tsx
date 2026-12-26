@@ -78,6 +78,7 @@ export default async function HackerDashboardPage() {
       <div className="flex flex-wrap gap-2 justify-center mt-2">
         <Link
           href="/events"
+          prefetch={false}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-bh-red-action text-white text-sm font-semibold hover:bg-deep-red transition-all shadow-sm hover:shadow-md"
         >
           Browse Events
@@ -85,6 +86,7 @@ export default async function HackerDashboardPage() {
         </Link>
         <Link
           href="/dashboard/hacker/profile"
+          prefetch={false}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-surface text-sm font-medium text-primary hover:bg-surface-hover transition-all"
         >
           Edit Profile
@@ -104,6 +106,7 @@ export default async function HackerDashboardPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/events"
+                prefetch={false}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-bh-red-action text-white text-sm font-semibold hover:bg-deep-red transition-all shadow-sm hover:shadow-md"
               >
                 Browse Events
@@ -111,6 +114,7 @@ export default async function HackerDashboardPage() {
               </Link>
               <Link
                 href="/dashboard/hacker/profile"
+                prefetch={false}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-surface text-sm font-medium text-primary hover:bg-surface-hover transition-all"
               >
                 Edit Profile
@@ -144,7 +148,7 @@ export default async function HackerDashboardPage() {
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-primary">Upcoming Hackathons</h2>
             {registrations && registrations.length > 0 && (
-              <Link href="/events" className="text-sm text-primary-red hover:underline font-medium">
+              <Link href="/events" prefetch={false} className="text-sm text-primary-red hover:underline font-medium">
                 View all
               </Link>
             )}
@@ -171,6 +175,7 @@ export default async function HackerDashboardPage() {
                     </div>
                     <Link
                       href={`/dashboard/hacker/projects`}
+                      prefetch={false}
                       className="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-lg bg-bh-red-action text-white text-sm font-semibold hover:bg-deep-red transition-all shadow-sm hover:shadow-md"
                     >
                       Submit Project
@@ -190,6 +195,7 @@ export default async function HackerDashboardPage() {
             <div className="mt-4 space-y-2">
               <Link
                 href="/dashboard/hacker/projects"
+                prefetch={false}
                 className="block w-full rounded-lg border border-border bg-surface text-left px-3 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
               >
                 My Projects
@@ -205,6 +211,7 @@ export default async function HackerDashboardPage() {
               </p>
               <Link
                 href="/events"
+                prefetch={false}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-primary-red hover:underline"
               >
                 Browse all events
