@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/utils/supabase", () => ({ createServiceClient: vi.fn() }));
+vi.mock("@/lib/static-params", () => ({ eventSlugParams: vi.fn(async () => [{ slug: "from-the-database" }]) }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NOT_FOUND");
@@ -9,15 +10,20 @@ vi.mock("next/navigation", () => ({
 
 import { createServiceClient } from "@/utils/supabase";
 import { events } from "@/lib/content";
-import EventExpoPage from "../page";
+import EventExpoPage, { generateMetadata, generateStaticParams } from "../page";
 
-function open(slug: string, event: object | null) {
+function mockEvent(event: object | null) {
   const db: Record<string, unknown> = {
     then: (done: (v: unknown) => void) => done({ data: [], error: null }),
     single: async () => ({ data: event, error: null }),
+    maybeSingle: async () => ({ data: event, error: null }),
   };
   for (const m of ["from", "select", "eq", "order", "in", "limit"]) db[m] = () => db;
   vi.mocked(createServiceClient).mockReturnValue(db as never);
+}
+
+function open(slug: string, event: object | null) {
+  mockEvent(event);
   return EventExpoPage({ params: Promise.resolve({ slug }) });
 }
 
@@ -31,6 +37,13 @@ describe("/events/[slug]/projects", () => {
 
   it("opens for a published event", async () => {
     await expect(open("hack", { ...row, is_published: true })).resolves.toBeTruthy();
+  });
+
+  it("is built for the same events as the event page, under the event's own name", async () => {
+    expect(await generateStaticParams()).toEqual([{ slug: "from-the-database" }]);
+    mockEvent({ title: "Hack in Lumbini" });
+    const { title } = await generateMetadata({ params: Promise.resolve({ slug: "from-the-database" }) });
+    expect(JSON.stringify(title)).toContain("Hack in Lumbini");
   });
 
   it("does not open when there is no such event", async () => {

@@ -75,6 +75,10 @@ export function eventPhase(event: Timed, now: number): EventPhase {
   return "open";
 }
 
+export function hasStarted(event: Pick<Timed, "start_date">): boolean {
+  return Date.parse(event.start_date) <= Date.now();
+}
+
 export function hasEnded(event: Pick<Timed, "end_date">): boolean {
   return Date.parse(event.end_date) < Date.now();
 }

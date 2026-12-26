@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { SITE_REDIRECTS } from "@/lib/site-redirects";
 
 /**
  * Link-integrity guard for the AI-crawler entry points.
@@ -90,10 +91,7 @@ function referencedPaths(src: string): string[] {
  * claim that every reference is "a real, crawlable page".
  */
 function redirectSources(): string[] {
-  const cfg = readFileSync(join(ROOT, "next.config.ts"), "utf8");
-  const sources = new Set<string>();
-  for (const m of cfg.matchAll(/source:\s*["']([^"']+)["']/g)) sources.add(m[1]);
-  return [...sources];
+  return SITE_REDIRECTS.map((r) => r.source);
 }
 
 /** True when `path` is, or is a child of, a declared redirect source. */

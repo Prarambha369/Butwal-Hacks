@@ -136,14 +136,14 @@ export default function ProjectQuickView({ project, onClose }: ProjectQuickViewP
                 <ArrowUpRight className="h-4 w-4" />
                 Full Details
               </Link>
-              <Link
+              {project.is_own && <Link
                 prefetch={false}
-                href={`/projects/${project.id}/edit`}
+                href={`/dashboard/projects/${project.id}/edit`}
                 className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-surface-hover border border-border text-primary text-sm font-medium hover:bg-surface-hover/80 transition-all active:scale-[0.97]"
               >
                 <Edit3 className="h-4 w-4" />
                 Edit
-              </Link>
+              </Link>}
             </div>
           </div>
         </div>

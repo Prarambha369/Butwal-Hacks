@@ -262,7 +262,7 @@ export async function approveRoleRequest(formData: FormData) {
     })
     .eq("id", requestId);
 
-  revalidatePath("/dashboard/maintainer/role-requests");
+  revalidatePath("/dashboard/maintainer/users");
 
   return {
     success: true,
