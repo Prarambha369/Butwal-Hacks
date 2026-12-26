@@ -34,7 +34,9 @@ function createLimiter(tier: Tier) {
   return new Ratelimit({
     redis,
     limiter: Ratelimit.slidingWindow(c.requests, c.window),
-    analytics: true,
+    // It would store a count per address (or account) with no end date. Nothing reads those,
+    // and policies/PRIVACY_POLICY.md says how long an address is kept.
+    analytics: false,
     prefix: `bh-rate-limit:${tier}`,
   });
 }

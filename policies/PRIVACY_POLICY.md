@@ -2,9 +2,9 @@
 
 > What Butwal Hacks collects, why, who sees it, and what you can ask us to do about it.
 >
-> Policy version: 2026-12-26
+> Policy version: 2026-12-27
 >
-> Effective date: 26 December 2026
+> Effective date: 27 December 2026
 
 ## Summary
 
@@ -29,7 +29,7 @@ Butwal Hacks is a student-run, non-profit youth technology community based in Bu
 | Phone | +977 976-8841245 |
 | Who handles privacy | The Butwal Hacks legal team, with legal support from [Nagendra Basyal](https://nagendrabasyal.com.np). We have no separate data protection officer. Send privacy and rights requests to tech@butwalhacks.com |
 
-This policy covers www.butwalhacks.com, app.butwalhacks.com when it is running, and the events and programmes we run. It does not cover other websites we link to (see [Other sites and services](#other-sites-and-services)).
+This policy covers www.butwalhacks.com, app.butwalhacks.com, and the events and programmes we run. It does not cover other websites we link to (see [Other sites and services](#other-sites-and-services)).
 
 ## The laws we follow
 
@@ -48,7 +48,7 @@ Mapping each commitment here onto Nepali law is an open item for a Nepal-qualifi
 | Technical data | IP address, browser and device type, the page you asked for, the time of the request | Your browser sends it to our hosting provider, Cloudflare, with every request |
 | Analytics data, **only if you accept** | Pages viewed, time on page, referring site, approximate location from your IP address, device and browser details, page performance | PostHog, after you press "Accept" on the cookie banner |
 | Preferences | Your theme, language and cookie choice | Stored in your own browser. It is not sent to us (see the [Cookie Notice](COOKIE_POLICY.md)) |
-| What you type into website features that use our app | A search, a question to the assistant | Search, the assistant, live statistics and the sign-in check call app.butwalhacks.com from your browser, so our app host (Vercel) receives the request and your IP address. A search is sent as you type and looked up in our database (Supabase); we do not save it there. A question to the assistant is sent to Groq, with your recent questions from the same chat, to write the answer, and may be sent to Google (Gemini) to find matching pages; we do not save the chat in our database. Live statistics only fetch public totals. The sign-in check runs only if you have signed in; it uses your sign-in cookie to return your account details and stores nothing. To limit repeated requests, search, the assistant and live statistics are counted by IP address with Upstash, and nothing deletes those counts automatically yet |
+| What you type into website features that use our app | A search, a question to the assistant | Search, the assistant, live statistics, some homepage text, gallery filters and extra photos, and the sign-in check call app.butwalhacks.com from your browser, so our app host (Vercel) receives the request and your IP address. A search is sent as you type and looked up in our database (Supabase); we do not save it there. A question to the assistant is sent to Groq, with your recent questions from the same chat, to write the answer, and may be sent to Google (Gemini) to find matching pages; we do not save the chat in our database. Live statistics only fetch public totals. The sign-in check runs only if you have signed in; it uses your sign-in cookie to return your account details and stores nothing. To limit repeated requests, search, the assistant, live statistics and the gallery are counted by IP address with Upstash. Those counts are deleted automatically within about two minutes of your last request |
 | Contact form messages | Your name, email address, topic, subject and message | When you send the form on /contact. It is emailed to contact@butwalhacks.com and a copy is posted to our team's Slack. The message itself is not stored in our database |
 | A scrambled version of your IP address, from the contact form | A salted SHA-256 hash of your IP address (never the address itself) and a hit count | Used only to limit how many messages one address can send. Deleted once it is more than a day old |
 | Problem reports | What you write, your email address only if you choose to give it, the address of the page without anything after `?` or `#`, your browser and device details, screen size and the time | When you press "Report a problem" and send the form. It is posted to our team's Slack. It is not stored in our database, and your member account is not attached to it |
@@ -111,7 +111,7 @@ We do not use automated decision-making that has legal or similarly significant 
 | **Resend** | Delivers contact form messages to us by email, sent from mail.butwalhacks.com, and problem and crash reports to Slack when Slack's direct link fails | United States |
 | **Slack** | Receives a copy of each contact form message, and each problem and crash report, so the team sees it quickly | United States |
 | **Cloudinary** and other image hosts | Some images on the site load from Cloudinary or another image host, which receives your IP address and browser details when your browser fetches the image | United States / global |
-| **Vercel** | Hosts app.butwalhacks.com. Website features such as search, the assistant and live statistics call it from your browser, so it receives the request and your IP address | United States / global |
+| **Vercel** | Hosts app.butwalhacks.com. Website features such as search, the assistant, live statistics, some homepage text, and gallery filters and extra photos call it from your browser, so it receives the request and your IP address | United States / global |
 
 ### Additional providers when you use the app
 
@@ -121,10 +121,10 @@ We do not use automated decision-making that has legal or similarly significant 
 | **Supabase** | Our database: profiles, events, teams, registrations, consent records | United States |
 | **Cloudinary** | Images and video you upload | United States / EU |
 | **Resend** | Your email address and the emails we send you | United States |
-| **Groq** | Questions you type into the AI assistant, plus excerpts of our own public content. Not your account data | United States |
+| **Groq** | Questions you type into the AI assistant, plus excerpts of our own public content. If you use the button that writes your profile summary, your name, bio, skills, GitHub username, achievements and projects are sent to Groq to write it. | United States |
 | **Google (Gemini)**, if enabled | The text of an assistant question, to find the most relevant pages on our site | United States |
-| **Sentry** | Error reports and sampled session replays, with all text masked | United States |
-| **Upstash** | IP addresses, held briefly to rate-limit requests | United States |
+| **Sentry** | Error reports and sampled session replays, with all text masked | European Union (Germany) |
+| **Upstash** | Your IP address, or your account identifier for actions counted by account, with a count of your recent requests, to limit repeated requests. Deleted automatically within about two minutes of your last request | United States |
 | **Google**, only if you connect it | Calendar access tokens and the events we add to your calendar | United States |
 | **Open Collective** | Sponsorship and bounty payout records | United States |
 | **Slack** and **Discord** | Notifications to our team about activity, such as a newly published event or post, which can include a member's name | United States |
@@ -153,6 +153,7 @@ Some of these countries do not have data-protection laws that Nepal or the EU re
 | Contact form messages | 24 months |
 | Problem and crash reports | 24 months |
 | Hashed IP address from the contact form and reports | Deleted once more than a day old (removed the next time anyone uses either) |
+| IP address or account identifier counted to limit repeated requests | Deleted automatically within about two minutes of your last request. Older counts, made before 27 December 2026, are still stored with Upstash and have not been deleted yet |
 | Event registrations | 24 months after the event |
 
 **For the app**, we intend to keep:
@@ -163,7 +164,7 @@ Some of these countries do not have data-protection laws that Nepal or the EU re
 | Consent records | As long as the registration exists. They are never edited after they are written |
 | Conduct reports and their outcomes | 24 months after the matter closes |
 | In-person event safety data | Deleted within 30 days of the event |
-| Security and rate-limit logs | 90 days |
+| Security logs | 90 days |
 
 Nothing yet deletes app data automatically, so until we build that, we delete data when you ask. When we no longer need information, we delete or anonymise it.
 
