@@ -91,7 +91,7 @@ const toolCatalog: RoleSection[] = [
         description: "Get AI-suggested teammates based on complementary skills and past projects.",
         href: "/dashboard/hacker/team-matching",
         icon: <UsersRound className="w-4 h-4" />,
-        purpose: "Find teammates whose skills complement yours. Powered by Llama 3 on Groq.",
+        purpose: "Find teammates whose skills complement yours. Powered by Groq.",
         howTo: "AI analyzes your skills and suggests 3 optimal matches. Review profiles and send invites directly.",
         badge: "AI",
       },
