@@ -150,7 +150,7 @@ export default function CookieNoticePage() {
     },
     {
       id: "accounts",
-      title: "7. When accounts return",
+      title: "7. When you use an account",
       content: (
         <>
           <p>The app (app.butwalhacks.com) also uses the following:</p>

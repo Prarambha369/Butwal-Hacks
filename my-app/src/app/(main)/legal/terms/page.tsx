@@ -239,8 +239,8 @@ export default function TermsOfUsePage() {
       <LegalDocumentLayout
         title="Terms of Use"
         summary="The rules for using the Butwal Hacks website and services, in plain language."
-        lastUpdated="December 1, 2026"
-        effectiveDate="December 1, 2026"
+        lastUpdated="December 26, 2026"
+        effectiveDate="December 26, 2026"
         activePolicy="terms"
         sections={sections}
       />

@@ -50,7 +50,7 @@ The contact form on /contact sets no cookies and saves nothing in your browser. 
 - No session-replay recording on the public website
 - No selling or sharing of cookie data with advertisers
 
-## When accounts return
+## When you use an account
 
 The app (app.butwalhacks.com) also uses the following:
 

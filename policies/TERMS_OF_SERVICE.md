@@ -2,9 +2,9 @@
 
 > The rules for using the Butwal Hacks website and services.
 >
-> Policy version: 2026-12-01
+> Policy version: 2026-12-26
 >
-> Effective date: 1 December 2026
+> Effective date: 26 December 2026
 
 ## About these Terms
 
@@ -31,7 +31,7 @@ Guardians are responsible for a minor's use of the Services. See the [Participan
 
 ## What is available today
 
-The public website is open to everyone. **Accounts, sign-in, event registration and the dashboard are paused** while app.butwalhacks.com is under maintenance until 26 December 2026. Sections of these Terms about accounts apply once those features return.
+The public website is open to everyone. Accounts, sign-in, event registration and the dashboard are on app.butwalhacks.com. The parts of these Terms about accounts apply when you use those features.
 
 ## Accounts
 
