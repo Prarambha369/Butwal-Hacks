@@ -2,8 +2,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
-import { X, Shield } from "lucide-react";
 import { Ballu } from "@/components/mascot/ballu";
 
 export const COOKIE_CONSENT_KEY = "bh:cookie-consent";
@@ -64,78 +62,34 @@ export default function CookieConsentBanner() {
 
   return (
     <div
+      // The chat button moves up while this is on the page (assistant-panel.tsx).
+      id="cookie-bar"
       role="dialog"
       aria-label="Cookie consent"
-      className={cn(
-        "fixed bottom-0 left-0 right-0 z-[100] p-4 pb-20 md:p-6 md:pb-6 transition-all duration-500 ease-out",
-        visible
-          ? "translate-y-0 opacity-100"
-          : "translate-y-full opacity-0"
-      )}
+      className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-[100] border-t border-border bg-surface px-4 py-2.5 shadow-xl md:left-4 md:right-24 md:bottom-4 md:rounded-xl md:border"
     >
-      <div className="mx-auto w-full max-w-3xl">
-        <div className="relative rounded-xl border border-border bg-surface p-4 md:p-6 shadow-xl">
-          {/* Close button */}
-          <button
-            onClick={handleDeny}
-            className="absolute right-2 top-2 min-w-[44px] min-h-[44px] p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-surface-hover transition-colors flex items-center justify-center"
-            aria-label="Dismiss cookie notice"
-          >
-            <X className="w-4 h-4" aria-hidden="true" />
+      <div className="mx-auto flex max-w-6xl flex-col gap-2 md:flex-row md:items-center md:gap-4">
+        <Ballu emotion="cookies" size={32} className="hidden md:inline-flex" />
+        <p className="flex-1 text-xs leading-relaxed text-muted-foreground">
+          <strong className="font-bold text-primary">This site uses cookies</strong>.{" "}
+          {/* Short line on phones so the banner stays a strip, not a wall */}
+          <span className="md:hidden">Essentials always run. Analytics need your okay.</span>
+          <span className="hidden md:inline">
+            We use essential and analytics cookies to improve your experience. Analytics (PostHog) only activate with
+            your consent.
+          </span>{" "}
+          <Link href="/cookie-policy" prefetch={false} className="font-medium text-primary-red underline underline-offset-2">
+            Cookie notice
+          </Link>
+        </p>
+        {/* Same button twice on purpose: saying no is as easy as saying yes. */}
+        <div className="flex gap-2">
+          <button onClick={handleAccept} className="bh-btn-secondary flex-1 whitespace-nowrap text-sm">
+            Accept All
           </button>
-
-          <div className="flex items-start gap-3 md:gap-4">
-            <div className="hidden sm:flex w-10 h-10 items-center justify-center shrink-0">
-              <Ballu emotion="cookies" size={32} />
-            </div>
-
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1 md:mb-1.5">
-                <Ballu emotion="cookies" size={32} className="sm:hidden" />
-                <p className="text-sm font-bold text-primary">This site uses cookies</p>
-              </div>
-
-              {/* Short line on phones so the banner stays a strip, not a wall */}
-              <p className="text-xs text-muted-foreground leading-relaxed sm:hidden">
-                Essentials always run. Analytics need your okay.
-                <Link
-                  href="/cookie-policy"
-                  prefetch={false}
-                  className="inline-flex items-center gap-1 ml-1 text-primary-red hover:underline font-medium"
-                >
-                  <Shield className="w-3 h-3" aria-hidden="true" />
-                  Cookie notice
-                </Link>
-              </p>
-              <p className="hidden sm:block text-xs text-muted-foreground leading-relaxed max-w-lg">
-                We use essential and analytics cookies to improve your experience.
-                Analytics (PostHog) only activate with your consent.
-                <Link
-                  href="/cookie-policy"
-                  prefetch={false}
-                  className="inline-flex items-center gap-1 ml-1 text-primary-red hover:underline font-medium"
-                >
-                  <Shield className="w-3 h-3" aria-hidden="true" />
-                  Cookie notice
-                </Link>
-              </p>
-
-              <div className="flex items-center gap-2 md:gap-3 mt-3 md:mt-4">
-                <button
-                  onClick={handleAccept}
-                  className="inline-flex flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-full bg-bh-red-action px-5 py-2.5 md:py-2 text-xs font-bold text-white hover:bg-deep-red transition-all active:scale-95 min-h-[44px]"
-                >
-                  Accept All
-                </button>
-                <button
-                  onClick={handleDeny}
-                  className="flex-1 sm:flex-none rounded-full border border-border px-5 py-2.5 md:py-2 text-xs font-medium text-muted-foreground hover:text-primary hover:bg-surface-hover transition-all active:scale-95 min-h-[44px] text-center"
-                >
-                  Deny
-                </button>
-              </div>
-            </div>
-          </div>
+          <button onClick={handleDeny} className="bh-btn-secondary flex-1 whitespace-nowrap text-sm">
+            Deny
+          </button>
         </div>
       </div>
     </div>

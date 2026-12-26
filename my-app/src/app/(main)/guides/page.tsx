@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 
 import Breadcrumbs from "@/components/breadcrumbs";
 import { buildPageMetadata } from "@/lib/seo";
@@ -24,28 +23,19 @@ const NEXT_STEPS = [
   { title: "Joining in short", body: "The one-page version: register, show up, build.", href: "/join" },
   { title: "Hackathon rules", body: "Eligibility, AI tools, submission, judging and prizes.", href: "/policies/hackathon-rules" },
   { title: "Code of Conduct", body: "The behaviour standard for every Butwal Hacks space.", href: "/policies/code-of-conduct" },
-  { title: "Learning resources", body: "Environment setup, docs and code examples to practise with.", href: "/learn" },
+  { title: "Learning resources", body: "Free places to learn to code.", href: "/learn" },
   { title: "Mentor directory", body: "Developers who volunteer for short 1:1 chats.", href: "/mentors" },
 ];
 
 export default function GuidesPage() {
   return (
     <main className="min-h-dvh bg-background">
-      <section className="mx-auto max-w-4xl px-4 py-14 sm:py-16">
+      <section className="mx-auto max-w-4xl px-4 py-8 sm:py-16">
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Guides" }]} />
-        <div className="flex items-start gap-4 mb-6">
-          <div>
-            <h1 className="text-4xl sm:text-5xl font-bold font-heading tracking-tight text-primary">
-              Guides
-            </h1>
-            <p className="mt-2 text-muted-foreground">
-              Resources to help you get started with hackathons and tech in Nepal.
-            </p>
-            <p className="mt-1 text-xs font-mono text-muted-foreground">
-              Last updated: 2026-10-29
-            </p>
-          </div>
-        </div>
+        <h1 className="text-4xl sm:text-5xl font-bold font-heading tracking-tight text-primary">
+          Guides
+        </h1>
+        <p className="mt-2 mb-5 text-muted-foreground">New to hackathons? Start here.</p>
 
         <div className="grid gap-4">
           {guides.map((guide) => (
@@ -53,67 +43,19 @@ export default function GuidesPage() {
               prefetch={false}
               key={guide.href}
               href={guide.href}
-              className="group rounded-xl border border-border bg-surface p-6 transition-colors hover:border-primary-red/40"
+              className="group rounded-xl border border-border bg-surface p-4 transition-colors sm:p-6 hover:border-primary-red/40"
             >
-              <h2 className="text-xl font-bold text-primary mb-2 group-hover:text-primary-red transition-colors">
+              <h2 className="text-lg sm:text-xl font-bold text-primary mb-2 group-hover:text-primary-red transition-colors">
                 {guide.title}
               </h2>
               <p className="text-muted-foreground mb-4">{guide.description}</p>
-              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-red">
-                Read guide
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-              </span>
+              <span className="bh-btn-primary text-sm">Read the first hackathon guide</span>
             </Link>
           ))}
         </div>
-
-        <section className="mt-12" aria-labelledby="guide-steps">
-          <h2 id="guide-steps" className="text-2xl font-bold text-primary">
-            What the first-hackathon guide covers
-          </h2>
-          <p className="mt-3 text-muted-foreground">
-            The guide walks a complete beginner from &ldquo;what is a
-            hackathon?&rdquo; to demo time in four steps:
-          </p>
-          <ol className="mt-4 list-decimal space-y-3 pl-6 text-muted-foreground">
-            <li>
-              <strong className="text-primary">Find a hackathon.</strong> Look for
-              free, beginner-friendly events: Butwal Hacks runs hackathons,
-              mini-hackathons and game jams across Lumbini Province.
-            </li>
-            <li>
-              <strong className="text-primary">Register for free.</strong> There
-              are no fees and no hidden costs, and registering gets you event
-              updates and team matching.
-            </li>
-            <li>
-              <strong className="text-primary">Find a team, or come solo.</strong>{" "}
-              Many first-timers arrive alone and team up at the event, but some
-              events need a full team, so check the event page first. Teams that
-              mix designers, developers and idea people often build the best
-              projects.
-            </li>
-            <li>
-              <strong className="text-primary">Show up and build.</strong> Attend
-              the kickoff, ask mentors when you are stuck, ship something small
-              and present it at demo time.
-            </li>
-          </ol>
-        </section>
-
-        <section className="mt-12" aria-labelledby="guide-audience">
-          <h2 id="guide-audience" className="text-2xl font-bold text-primary">
-            Who these guides are for
-          </h2>
-          <p className="mt-3 text-muted-foreground">
-            Students in Nepal who have never been to a hackathon, and anyone who
-            is unsure whether they are &ldquo;technical enough&rdquo; to join.
-            You do not need coding experience: people come from design, writing,
-            hardware and business too, and mentors are on hand at every Butwal
-            Hacks event. Food, internet, the venue and mentorship are provided,
-            so the main thing to bring is a laptop and a charger.
-          </p>
-        </section>
+        <p className="mt-4 text-sm text-muted-foreground">
+          Some events need a full team, so check the event page before you register. Last updated: 27 December 2026
+        </p>
 
         <section className="mt-12" aria-labelledby="guide-next">
           <h2 id="guide-next" className="text-2xl font-bold text-primary">
