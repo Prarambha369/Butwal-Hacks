@@ -15,6 +15,12 @@ vi.mock("@/lib/discord", () => ({ notifyEventCreated: vi.fn() }));
 vi.mock("@/lib/ai/pitch-generator", () => ({ generatePitch: vi.fn() }));
 vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+// Undefined means the value that ships.
+const flag = vi.hoisted(() => ({ pitch: undefined as boolean | undefined }));
+vi.mock("@/lib/constants", async (original) => {
+  const actual = await original<typeof import("@/lib/constants")>();
+  return { ...actual, get PITCH_GENERATOR_ENABLED() { return flag.pitch ?? actual.PITCH_GENERATOR_ENABLED; } };
+});
 
 import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from "@/utils/supabase";
@@ -311,6 +317,16 @@ describe("POST /api/ai/pitch-generator", () => {
   const post = (body: object) =>
     postPitch(new NextRequest("https://x", { method: "POST", body: JSON.stringify(body) }));
   const good = { title: "My app", description: "Does something useful" };
+  beforeEach(() => { flag.pitch = true; });
+
+  it("refuses everyone while the pitch is turned off, without calling the model", async () => {
+    flag.pitch = undefined;
+    signIn();
+    const res = await post(good);
+    expect(res.status).toBe(503);
+    expect((await res.json()).error).toMatch(/turned off for now/);
+    expect(generatePitch).not.toHaveBeenCalled();
+  });
 
   it("is 401 signed out", async () => {
     expect((await post(good)).status).toBe(401);

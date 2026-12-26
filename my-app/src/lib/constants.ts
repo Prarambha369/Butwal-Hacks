@@ -50,3 +50,11 @@ export const CONTACT_EMAIL = "hello@butwalhacks.com";
 /** Where sponsors write, and the link that asks for the CyberUtsav proposal. */
 export const SPONSOR_EMAIL = "sponsor@butwalhacks.com";
 export const SPONSOR_PROPOSAL_MAILTO = `mailto:${SPONSOR_EMAIL}?subject=${encodeURIComponent("Sponsor proposal for CyberUtsav 3.0 Lumbini")}`;
+
+/**
+ * The "Generate with AI" button on the project form, and its route. Off since
+ * December 2026: the pitch invents facts (user counts, features, tools the
+ * person never mentioned). Turn it back on once a new prompt has been tried
+ * with real calls and the pitch only says what the person wrote.
+ */
+export const PITCH_GENERATOR_ENABLED: boolean = false;

@@ -15,6 +15,7 @@ import { getMyProfile, getMyRegisteredEvents } from '@/lib/actions/my-reads';
 import { useAuthUser } from '@/components/auth-user-provider';
 import { PROJECT_CATEGORIES, type ProjectCategory } from '@/lib/supabase-types';
 import { PRIZE_CATEGORIES } from '@/lib/prize-categories';
+import { PITCH_GENERATOR_ENABLED } from '@/lib/constants';
 
 import { CloudinaryUpload } from '@/components/cloudinary-upload';
 
@@ -169,7 +170,7 @@ export default function ProjectSubmissionForm() {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label htmlFor="project-description" className="text-sm font-medium text-muted-foreground ml-1">Description</label>
-              <button
+              {PITCH_GENERATOR_ENABLED && <button
                 type="button"
                 onClick={async () => {
                   const values = getValues();
@@ -233,7 +234,7 @@ export default function ProjectSubmissionForm() {
                   <Sparkles className="w-3 h-3" />
                 )}
                 {generatingPitch ? 'Generating...' : 'Generate with AI'}
-              </button>
+              </button>}
             </div>
             <textarea
               id="project-description"
