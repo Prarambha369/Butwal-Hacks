@@ -4,7 +4,9 @@ import { useState, useEffect, useCallback, useMemo } from "react"
 import { useDebounce } from "@/hooks/use-debounce"
 import Link from "next/link"
 import { Search, Grid3X3, List, X, ArrowUpDown, User, ChevronDown, Filter, GraduationCap, Users } from "lucide-react"
+import { useDirectory } from "@/hooks/use-directory"
 import { filterMembers, type ExplorerMember } from "@/lib/members"
+import { PROFILE_SETTINGS_PATH } from "@/lib/routes"
 import { MemberCard } from "@/components/explorer/member-card"
 import { cn } from "@/lib/utils"
 
@@ -30,7 +32,11 @@ const ROLE_CONFIG: Record<RoleFilter, { label: string; color: string }> = {
   Sponsor: { label: "Sponsors", color: "text-primary-red border-primary-red/20 bg-primary-red/10" },
 }
 
-export function ExplorerClient({ members }: { members: ExplorerMember[] }) {
+const NOBODY: ExplorerMember[] = []
+
+export function ExplorerClient() {
+  const { directory, failed } = useDirectory()
+  const members = directory?.members ?? NOBODY
   const [query, setQuery] = useState("")
   const debouncedQuery = useDebounce(query, 200)
   const [role, setRole] = useState<RoleFilter>("All")
@@ -295,7 +301,9 @@ export function ExplorerClient({ members }: { members: ExplorerMember[] }) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
           <div className="w-1.5 h-1.5 rounded-full bg-primary-red" />
-          {results.length === 0
+          {!directory
+            ? failed ? "Directory unavailable" : "Loading members"
+            : results.length === 0
             ? "No members found"
             : `${results.length} member${results.length !== 1 ? "s" : ""} found`
           }
@@ -314,7 +322,11 @@ export function ExplorerClient({ members }: { members: ExplorerMember[] }) {
       </div>
 
       {/* ── Member Grid / List ── */}
-      {results.length > 0 ? (
+      {!directory ? (
+        <p role="status" className="py-20 text-center text-sm text-muted-foreground">
+          {failed ? "The directory could not be loaded. Please try again in a minute." : "Loading members..."}
+        </p>
+      ) : results.length > 0 ? (
         <div
           className={
             viewMode === "grid"
@@ -333,18 +345,18 @@ export function ExplorerClient({ members }: { members: ExplorerMember[] }) {
           ))}
         </div>
       ) : isZeroMemberCommunity ? (
-        /* True zero state: nobody has joined yet — an invitation, not a dead end. */
+        /* Nobody has made their profile public yet. */
         <div className="text-center py-20">
-          <p className="text-lg font-bold text-primary">No one has joined yet — be the first</p>
+          <p className="text-lg font-bold text-primary">No public profiles yet</p>
           <p className="text-sm text-muted-foreground mt-1 max-w-xs mx-auto">
-            The directory fills up as members create their BH-IDs. Claim yours and you&apos;ll be at the top.
+            Profiles are private until a member makes theirs public. Switch yours on in your profile settings to be listed here.
           </p>
           <Link
             prefetch={false}
-            href="/dashboard/hacker"
+            href={PROFILE_SETTINGS_PATH}
             className="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary-red/10 text-primary-red text-xs font-bold hover:bg-primary-red/20 transition-all"
           >
-            Create your profile
+            Open profile settings
           </Link>
         </div>
       ) : (

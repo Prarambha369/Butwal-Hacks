@@ -14,10 +14,6 @@ vi.mock("@/lib/logger", () => ({
   logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() },
 }));
 
-vi.mock("@/lib/cache", () => ({
-  bustCache: vi.fn(),
-}));
-
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
 }));
@@ -30,12 +26,10 @@ vi.mock("next/navigation", () => ({
 
 import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from "@/utils/supabase";
-import { bustCache } from "@/lib/cache";
 import { logger } from "@/lib/logger";
 
 const mockedGetSession = auth0.getSession as ReturnType<typeof vi.fn>;
 const mockedCreateServiceClient = createServiceClient as ReturnType<typeof vi.fn>;
-const mockedBustCache = bustCache as ReturnType<typeof vi.fn>;
 
 // ─── Mock Database Builder ───────────────────────────────────────────────────
 
@@ -221,14 +215,12 @@ describe("revokeTrustMarker", () => {
     await expect(revokeTrustMarker("marker-1", "Bad")).rejects.toThrow("at least 5 characters");
   });
 
-  it("revokes marker and busts profile cache", async () => {
+  it("revokes marker", async () => {
     setAuthenticated();
     const db = mockSupabase();
     // requireMaintainer uses .single() as terminal — need a Once for it
     db.single
-      .mockResolvedValueOnce({ data: { role: "maintainer", email: "admin@butwalhacks.com" }, error: null }) // requireMaintainer
-      .mockResolvedValueOnce({ data: { profile_id: "profile-uuid" }, error: null }) // bustMarkerProfileCache: marker lookup
-      .mockResolvedValueOnce({ data: { bh_id: "BH-24-001" }, error: null }); // bustMarkerProfileCache: bh_id lookup
+      .mockResolvedValueOnce({ data: { role: "maintainer", email: "admin@butwalhacks.com" }, error: null }); // requireMaintainer
 
     const { revokeTrustMarker } = await import("../admin");
     const result = await revokeTrustMarker("marker-1", "Violated community guidelines");
@@ -238,8 +230,6 @@ describe("revokeTrustMarker", () => {
     const markerUpdate = db.update.mock.calls[0][0];
     expect(markerUpdate.is_revoked).toBe(true);
     expect(markerUpdate.revocation_reason).toBe("Violated community guidelines");
-    // Should bust the profile cache
-    expect(mockedBustCache).toHaveBeenCalledWith("profile:bh_id:BH-24-001");
   });
 });
 
@@ -261,9 +251,7 @@ describe("reinstateTrustMarker", () => {
     const db = mockSupabase();
     // requireMaintainer uses .single() as terminal
     db.single
-      .mockResolvedValueOnce({ data: { role: "maintainer", email: "admin@butwalhacks.com" }, error: null }) // requireMaintainer
-      .mockResolvedValueOnce({ data: { profile_id: "profile-uuid" }, error: null }) // bustMarkerProfileCache: marker lookup
-      .mockResolvedValueOnce({ data: { bh_id: "BH-24-001" }, error: null }); // bustMarkerProfileCache: bh_id lookup
+      .mockResolvedValueOnce({ data: { role: "maintainer", email: "admin@butwalhacks.com" }, error: null }); // requireMaintainer
 
     const { reinstateTrustMarker } = await import("../admin");
     const result = await reinstateTrustMarker("marker-1");

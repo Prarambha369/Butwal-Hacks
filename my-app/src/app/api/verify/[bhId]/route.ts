@@ -18,7 +18,7 @@ export const GET = withRateLimit(async (
 
   if (error || !profile) {
     return NextResponse.json(
-      { verified: false, message: 'Invalid BH-ID' },
+      { verified: false, message: 'No public profile with this BH-ID' },
       { status: 404 }
     );
   }
@@ -31,6 +31,7 @@ export const GET = withRateLimit(async (
       role: profile.role,
     },
   }, {
-    headers: { "Cache-Control": "public, max-age=300, s-maxage=600" },
+    // Not cached: a profile switched to private must stop answering at once.
+    headers: { "Cache-Control": "no-store" },
   });
 }, "frequent")

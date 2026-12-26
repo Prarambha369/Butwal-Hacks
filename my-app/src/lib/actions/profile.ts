@@ -3,7 +3,7 @@
 import { logger } from "@/lib/logger"
 import { createServiceClient } from "@/utils/supabase";
 import { revalidatePath } from "next/cache";
-import { sanitizeString, normalizeSocialUrl } from "@/lib/validation";
+import { sanitizeString, normalizeSocialUrl, getBioContactError } from "@/lib/validation";
 import { auth0 } from "@/lib/auth0";
 import { getLinkedIdentities } from "@/lib/auth0-management";
 import { PROFILE_SETTINGS_PATH } from "@/lib/routes";
@@ -28,6 +28,8 @@ const ProfileUpdateSchema = z.object({
   }).optional(),
 });
 
+type SaveResult = { success: true } | { success: false; error: string };
+
 /**
  * Update the signed-in member's own profile.
  *
@@ -37,8 +39,11 @@ const ProfileUpdateSchema = z.object({
  * identifier: it checked "is anyone signed in", not "is this my profile", and
  * then wrote to whatever `auth0_user_id` it was handed. The target is now
  * derived from the session, which cannot be forged.
+ *
+ * A refused bio comes back as a result: Next.js hides the message of a thrown
+ * server action error in production.
  */
-export async function updateProfile(input: z.input<typeof ProfileUpdateSchema>) {
+export async function updateProfile(input: z.input<typeof ProfileUpdateSchema>): Promise<SaveResult> {
   const session = await auth0.getSession();
   if (!session?.user?.sub) throw new Error("Unauthorized");
   const parsed = ProfileUpdateSchema.safeParse(input);
@@ -65,6 +70,9 @@ export async function updateProfile(input: z.input<typeof ProfileUpdateSchema>) 
     } : undefined,
   }
 
+  const bioError = sanitized.bio ? getBioContactError(sanitized.bio) : null;
+  if (bioError) return { success: false, error: bioError };
+
   const { error } = await supabase
     .from('profiles')
     .update(sanitized)
@@ -76,6 +84,45 @@ export async function updateProfile(input: z.input<typeof ProfileUpdateSchema>) 
   }
 
   revalidatePath(PROFILE_SETTINGS_PATH);
+  return { success: true };
+}
+
+/**
+ * Make the signed-in member's profile public or private. Like updateProfile,
+ * the row comes from the session, so nobody can switch another member's.
+ */
+export async function setProfileListed(listed: boolean): Promise<SaveResult> {
+  const session = await auth0.getSession();
+  if (!session?.user?.sub) return { success: false, error: "Please sign in again." };
+  const parsed = z.boolean().safeParse(listed);
+  if (!parsed.success) return { success: false, error: "Could not save that. Please try again." };
+  const supabase = createServiceClient();
+
+  // Bios saved before the contact check existed are checked before they go public.
+  if (parsed.data) {
+    const { data } = await supabase.from("profiles").select("bio").eq("auth0_user_id", session.user.sub).maybeSingle();
+    const bioError = data?.bio ? getBioContactError(data.bio) : null;
+    if (bioError) return { success: false, error: bioError };
+  }
+
+  const { data: saved, error } = await supabase
+    .from("profiles")
+    .update({ is_listed: parsed.data })
+    .eq("auth0_user_id", session.user.sub)
+    .select("id")
+    .maybeSingle();
+  if (error || !saved) {
+    logger.error("[profile] Failed to change profile visibility", error);
+    return { success: false, error: "Could not save that. Please try again." };
+  }
+
+  revalidatePath(PROFILE_SETTINGS_PATH);
+  // Every cached page and route that shows members. The route group is part of the path.
+  revalidatePath("/api/members");
+  revalidatePath("/p/[slug_id]", "page");
+  revalidatePath("/(main)/teams/[team_id]", "page");
+  revalidatePath("/(main)/projects/[id]", "page");
+  revalidatePath("/(main)/transparency", "page");
   return { success: true };
 }
 

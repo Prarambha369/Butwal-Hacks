@@ -1,15 +1,8 @@
-import { createServiceClient } from "@/utils/supabase"
-
 import type { Metadata } from "next"
 import { MentorDirectoryClient } from "./mentor-directory-client"
-import type { MentorProfile } from "@/lib/mentor-types";
 import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { APP_MAINTENANCE } from "@/lib/app-maintenance";
-
-// ISR: public, session-free data. Rebuilt at most every 5 minutes instead of
-// rendering on every request, which was burning Fluid Active CPU.
-export const revalidate = 300;
 
 // buildPageMetadata sets the canonical; a bare object inherited the root
 // layout's canonical, so /mentors told crawlers it was a copy of the homepage.
@@ -19,20 +12,7 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/mentors",
 });
 
-export default async function MentorsPage() {
-  const supabase = createServiceClient();
-
-  const { data: mentors } = await supabase
-    .from("profiles")
-    .select("bh_id, full_name, avatar_url, bio, skills, cal_com_url, socials")
-    .eq("open_to_mentor", true)
-    .eq("is_listed", true)
-    .not("bh_id", "is", null)
-    .order("full_name", { ascending: true })
-    .limit(50);
-
-  const list = (mentors ?? []) as unknown as MentorProfile[];
-
+export default function MentorsPage() {
   return (
     <main className="min-h-dvh bg-background pt-28 pb-16 px-6 md:px-20">
       <div className="max-w-6xl mx-auto space-y-10">
@@ -53,7 +33,7 @@ export default async function MentorsPage() {
         </div>
 
         {/* Interactive directory with search + filters */}
-        <MentorDirectoryClient mentors={list} />
+        <MentorDirectoryClient />
 
         <section className="max-w-3xl space-y-8 text-sm leading-relaxed text-muted-foreground" aria-labelledby="how-mentoring-works">
           <div>
@@ -62,7 +42,7 @@ export default async function MentorsPage() {
             </h2>
             <p className="mt-2">
               The directory lists Butwal Hacks members who have chosen to
-              mentor and to keep their profile public. Search by name, bio or
+              mentor and to make their profile public. Search by name, bio or
               skill, and sort by name or by how many skills a mentor lists. When
               a mentor has added a Cal.com booking link, you can pick a time for
               a short 1:1 chat straight from their card. Every card also links to
@@ -107,8 +87,9 @@ export default async function MentorsPage() {
           <div>
             <h2 className="text-lg font-bold text-primary">Become a mentor</h2>
             <p className="mt-2">
-              Any member can mentor: switch on &ldquo;Available for
-              Mentorship&rdquo; in your profile settings and, if you like, add
+              Any member can mentor: in your profile settings, make your
+              profile public, switch on &ldquo;Available for
+              Mentorship&rdquo; and, if you like, add
               a Cal.com link for 15-minute chats. Your profile then appears in
               this directory.
               {APP_MAINTENANCE

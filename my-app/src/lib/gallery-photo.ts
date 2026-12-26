@@ -43,7 +43,7 @@ export type GalleryPhoto = {
 export const PHOTO_SELECT = `
   id, url, span, optimized_transform, created_at, media_type, duration_seconds, caption,
   events ( id, title, slug, start_date, location ),
-  profiles!photos_uploader_id_fkey ( full_name )
+  profiles!photos_uploader_id_fkey ( full_name, is_listed )
 `;
 
 /** Same columns, but the event embed is an inner join so it can filter rows. */
@@ -79,7 +79,7 @@ export function mapPhoto(p: Record<string, unknown>): GalleryPhoto {
   };
   const prof = (Array.isArray(p.profiles)
     ? p.profiles[0]
-    : p.profiles ?? {}) as { full_name?: string };
+    : p.profiles ?? {}) as { full_name?: string; is_listed?: boolean };
   const row = p as {
     id?: string;
     url?: string;
@@ -100,7 +100,7 @@ export function mapPhoto(p: Record<string, unknown>): GalleryPhoto {
     caption: caption || null,
     date: ev.start_date ?? row.created_at ?? "",
     span: row.span ?? 1,
-    uploader: prof.full_name ?? null,
+    uploader: (prof.is_listed && prof.full_name) || null,
     optimize: row.optimized_transform ?? null,
     duration:
       row.duration_seconds === null || row.duration_seconds === undefined

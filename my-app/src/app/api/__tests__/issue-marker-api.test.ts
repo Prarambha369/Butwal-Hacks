@@ -27,10 +27,6 @@ vi.mock("@/lib/crypto-sign", () => ({
   signTrustMarker: vi.fn(),
 }))
 
-vi.mock("@/lib/cache", () => ({
-  bustCache: vi.fn(),
-}))
-
 vi.mock("@/lib/emails/ghost-marker-notification", () => ({
   ghostMarkerNotificationHtml: vi.fn(),
 }))
@@ -181,7 +177,6 @@ describe("POST /api/v1/issue-marker", () => {
 
   it("issues marker to known user and signs it", async () => {
     const { signTrustMarker } = await import("@/lib/crypto-sign")
-    const { bustCache } = await import("@/lib/cache")
     vi.mocked(signTrustMarker).mockReturnValue("ed25519-sig-base64")
 
     const db = buildMockDb()
@@ -222,9 +217,6 @@ describe("POST /api/v1/issue-marker", () => {
 
     // Verify crypto signature was applied
     expect(signTrustMarker).toHaveBeenCalled()
-
-    // Verify profile cache was busted
-    expect(bustCache).toHaveBeenCalledWith("profile:bh_id:BH-24-001")
   })
 
   it("handles marker insert failure for known user", async () => {

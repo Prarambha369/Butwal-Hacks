@@ -21,10 +21,16 @@ export function markerIcon(type: string) {
 
 export function MarkerView({ marker }: { marker: VerifiedMarker }) {
   const isActive = !marker.is_revoked;
-  const issuerName = (marker.issuer as { full_name?: string })?.full_name ?? "Unknown";
-  const issuerBhId = (marker.issuer as { bh_id?: string })?.bh_id ?? "";
-  const holderName = (marker.profile as { full_name?: string })?.full_name ?? null;
-  const holderBhId = (marker.profile as { bh_id?: string })?.bh_id ?? null;
+  const { issuer, profile: holder } = marker;
+  const holderName = holder?.full_name ?? null;
+  const holderBhId = holder?.is_listed ? holder.bh_id : null;
+  // A marker made from an uploaded certificate is issued by its own holder; it
+  // must never read as signed by an organizer.
+  const issuerName =
+    !issuer ? "Unknown"
+    : issuer.is_listed || issuer.id === holder?.id ? (issuer.full_name ?? "Unknown")
+    : "A Butwal Hacks organizer";
+  const issuerBhId = issuer?.is_listed ? issuer.bh_id : null;
   const eventTitle = (marker.events as { title?: string })?.title ?? null;
 
   return (

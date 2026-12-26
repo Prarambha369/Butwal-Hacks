@@ -4,7 +4,6 @@ import { auth0 } from "@/lib/auth0"
 import { createServiceClient } from "@/utils/supabase"
 import { logger } from "@/lib/logger"
 import { withRateLimit } from "@/lib/rate-limiter"
-import { bustCache } from "@/lib/cache"
 import { GROQ_VISION_MODEL } from "@/lib/ai/groq-client"
 
 /**
@@ -164,9 +163,6 @@ export const POST = withRateLimit(async (req: NextRequest) => {
       logger.error("[certificates/extract] Failed to create trust_marker:", insertError)
       return NextResponse.json({ error: "Failed to save certificate as trust marker" }, { status: 500 })
     }
-
-    // Bust Redis cache for the user's profile
-    await bustCache(`profile:bh_id:${profile.bh_id}`);
 
     logger.info(`[certificates/extract] Created trust_marker ${marker.id} for user ${userId}: ${safeTitle}`)
 

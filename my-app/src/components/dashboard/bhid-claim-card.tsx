@@ -9,9 +9,11 @@ interface BHIDClaimCardProps {
   bhId: string;
   role: string;
   fullName: string;
+  /** A private profile has no page to link to. */
+  isListed: boolean;
 }
 
-export function BHIDClaimCard({ bhId, role, fullName }: BHIDClaimCardProps) {
+export function BHIDClaimCard({ bhId, role, fullName, isListed }: BHIDClaimCardProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = useCallback(() => {
@@ -88,13 +90,15 @@ export function BHIDClaimCard({ bhId, role, fullName }: BHIDClaimCardProps) {
 
           {/* Actions */}
           <div className="flex flex-col gap-2 shrink-0">
-            <Link
-              href={`/p/${bhId}`}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-bh-red-action text-white text-xs font-bold hover:bg-deep-red transition-all shadow-[--bh-glow-red-soft] hover:shadow-[--bh-glow-red] active:scale-[0.97]"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              Public Profile
-            </Link>
+            {isListed && (
+              <Link
+                href={`/p/${bhId}`}
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-bh-red-action text-white text-xs font-bold hover:bg-deep-red transition-all shadow-[--bh-glow-red-soft] hover:shadow-[--bh-glow-red] active:scale-[0.97]"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                Public Profile
+              </Link>
+            )}
             <Link
               href={PROFILE_SETTINGS_PATH}
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-border bg-surface text-primary text-xs font-bold hover:bg-surface-hover transition-all active:scale-[0.97]"

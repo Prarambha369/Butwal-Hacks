@@ -120,20 +120,30 @@ export async function getMyPendingInvites() {
   return data ?? [];
 }
 
-/** Member search for the invite dialog. Signed in only, listed profiles only. */
+/**
+ * Member search for the invite dialog. Signed in only, public profiles only.
+ *
+ * Someone who knows a teammate's full BH-ID can still invite them while their
+ * profile is private. BH-IDs are numbered in order, so anyone can guess one:
+ * that answer carries the BH-ID alone, never the name or the photo.
+ */
 export async function searchHackers(query: string): Promise<ProfileCard[]> {
   if (!(await getMyProfile())) return [];
   // Drop characters with a meaning in a PostgREST or() filter or an ilike pattern.
   const term = String(query).replace(/[,()"\\%*]/g, "").trim().slice(0, 50);
   if (term.length < 2) return [];
-  const { data, error } = await createServiceClient()
+  const db = createServiceClient();
+  const { data, error } = await db
     .from("profiles")
     .select(CARD_COLUMNS)
     .eq("is_listed", true)
     .or(`full_name.ilike.%${term}%,bh_id.ilike.%${term}%`)
     .limit(5);
   if (error) throw new Error("Search failed");
-  return (data ?? []) as ProfileCard[];
+  if (data?.length || !/^BH-\d+-\w+$/i.test(term)) return (data ?? []) as ProfileCard[];
+
+  const { data: known } = await db.from("profiles").select("id, bh_id").eq("bh_id", term.toUpperCase()).maybeSingle();
+  return known ? [{ id: known.id, bh_id: known.bh_id, full_name: known.bh_id, avatar_url: null }] : [];
 }
 
 export interface RegisteredEvent {

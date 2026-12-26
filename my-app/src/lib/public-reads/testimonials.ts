@@ -23,7 +23,7 @@ export interface ModeratedTestimonial {
   guest_name: string | null;
   guest_title: string | null;
   created_at: string;
-  profile: { full_name: string | null; bh_id: string | null; avatar_url: string | null } | null;
+  profile: { full_name: string | null; bh_id: string | null; avatar_url: string | null; is_listed?: boolean } | null;
 }
 
 /** Public approved list for display (featured first, then newest). */
@@ -31,7 +31,7 @@ export async function getApprovedTestimonials(limit = 12): Promise<ModeratedTest
   const supabase = createServiceClient();
   const { data, error } = await supabase
     .from('event_reviews')
-    .select('id, event_id, profile_id, rating, comment, status, is_featured, author_type, source, guest_name, guest_title, created_at, profile:profiles(full_name, bh_id, avatar_url)')
+    .select('id, event_id, profile_id, rating, comment, status, is_featured, author_type, source, guest_name, guest_title, created_at, profile:profiles(full_name, bh_id, avatar_url, is_listed)')
     .eq('status', 'approved')
     .order('is_featured', { ascending: false })
     .order('created_at', { ascending: false })

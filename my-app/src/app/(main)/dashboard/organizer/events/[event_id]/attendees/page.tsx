@@ -32,6 +32,7 @@ interface RegistrationWithProfile {
     id: string;
     full_name: string | null;
     bh_id: string | null;
+    is_listed: boolean;
     role: string | null;
     email: string | null;
     avatar_url: string | null;
@@ -86,7 +87,7 @@ export default async function AttendeesPage({ params }: Props) {
       privacy_accepted_at,
       policy_version,
       marketing_opt_in,
-      profiles!inner(id, full_name, bh_id, role, email, avatar_url)
+      profiles!inner(id, full_name, bh_id, is_listed, role, email, avatar_url)
     `)
     .eq("event_id", event_id);
 
@@ -210,12 +211,14 @@ export default async function AttendeesPage({ params }: Props) {
                             registrationId={row.id}
                             attended={row.attended}
                           />
-                          <Link
-                            href={`/p/${p?.bh_id}`}
-                            className="p-2 rounded-lg hover:bg-surface-hover text-muted-foreground hover:text-primary transition-all"
-                          >
-                            <ExternalLink className="w-4 h-4" />
-                          </Link>
+                          {p?.is_listed && (
+                            <Link
+                              href={`/p/${p.bh_id}`}
+                              className="p-2 rounded-lg hover:bg-surface-hover text-muted-foreground hover:text-primary transition-all"
+                            >
+                              <ExternalLink className="w-4 h-4" />
+                            </Link>
+                          )}
                         </div>
                       </td>
                     </tr>

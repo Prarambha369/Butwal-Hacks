@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Search, Filter, Code2, Github, ExternalLink, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { PersonAvatar } from "@/components/ui/person-avatar";
 
 export interface ExpoProject {
   id: string;
@@ -16,12 +15,7 @@ export interface ExpoProject {
   github_url: string | null;
   demo_url: string | null;
   created_at: string;
-  profiles: {
-    id: string;
-    full_name: string | null;
-    avatar_url: string | null;
-    bh_id: string | null;
-  } | null;
+  profile_id: string | null;
 }
 
 export default function ExpoProjectGrid({
@@ -140,7 +134,6 @@ export default function ExpoProjectGrid({
 }
 
 function ProjectCard({ project }: { project: ExpoProject }) {
-  const p = project.profiles;
   const techStack: string[] = project.tech_stack || [];
 
   return (
@@ -189,15 +182,9 @@ function ProjectCard({ project }: { project: ExpoProject }) {
           </div>
         )}
 
-        {/* Creator + links */}
-        <div className="flex items-center justify-between pt-4 border-t border-border">
-          <div className="flex items-center gap-2">
-            <div className="relative w-7 h-7 rounded-full overflow-hidden bg-surface-hover">
-              <PersonAvatar src={p?.avatar_url} name={p?.full_name} size={28} className="text-[10px]" />
-            </div>
-            <span className="text-xs font-medium text-muted-foreground">{p?.full_name || "Unknown"}</span>
-          </div>
-
+        {/* No names here: this page is a static file, and a member who goes
+            private has to disappear at once. The project page credits the team. */}
+        <div className="flex items-center justify-end pt-4 border-t border-border">
           <div className="flex gap-2">
             {project.github_url && (
               <a

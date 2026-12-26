@@ -13,13 +13,13 @@ import { TestimonialsSection } from "@/components/testimonials"
 import TestimonialForm from "@/components/community/testimonial-form"
 import ExcuseGenerator from "@/components/home/excuse-generator"
 
-// ISR: revalidate every 60 seconds so new signups appear within a minute
+// Only the counts are built into the page. Names load in the browser (/api/members).
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Explore the Community: Builders and Mentors",
   description:
-    "Meet the builders, mentors, and organizers of Butwal Hacks. Look anyone up by BH-ID and find your next teammate.",
+    "Meet the builders, mentors, and organizers of Butwal Hacks who chose to make their profile public, and find your next teammate.",
   path: "/explore",
   keywords: ["member directory", "BH-ID explorer", "community profiles", "tech talent Nepal"],
 })
@@ -73,7 +73,7 @@ export default async function ExplorePage() {
             </div>
 
             {/* Client-Side Interactive Explorer */}
-            <ExplorerClient members={explorerMembers} />
+            <ExplorerClient />
 
             {/* Static fallback for JS-disabled users */}
             <noscript>

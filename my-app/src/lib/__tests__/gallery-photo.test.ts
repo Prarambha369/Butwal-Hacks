@@ -56,7 +56,7 @@ describe("getGalleryPhoto", () => {
         media_type: "image",
         duration_seconds: null,
         events: { id: "e1", title: "Hack 2026", slug: "hack-2026" },
-        profiles: { full_name: "Asha K" },
+        profiles: { full_name: "Asha K", is_listed: true },
       },
       error: null,
     });
@@ -80,6 +80,11 @@ describe("getGalleryPhoto", () => {
     expect(photo?.duration).toBeUndefined();
     // No caption or location on the row: both come back as null, not "".
     expect(photo).toMatchObject({ caption: null, location: null });
+  });
+
+  it("does not name an uploader whose profile is private", async () => {
+    mockDb({ data: { id: UUID, url: "u", profiles: { full_name: "Asha K", is_listed: false } }, error: null });
+    expect((await getGalleryPhoto(UUID))?.uploader).toBeNull();
   });
 
   it("dates an item by its event, not its upload, and trims the caption", async () => {

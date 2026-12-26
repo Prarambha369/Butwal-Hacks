@@ -112,7 +112,8 @@ describe("findTeammates", () => {
       error: null,
     });
     // Shared-event bonus: both match on e1, so Low survives filtering but ranks second.
-    // eq() order: profile lookup, others filter (both intermediate), then myRegs (terminal).
+    // eq() order: profile lookup, two filters on the others (all intermediate), then myRegs (terminal).
+    db.eq.mockReturnValueOnce(db);
     db.eq.mockReturnValueOnce(db);
     db.eq.mockReturnValueOnce(db);
     db.eq.mockResolvedValueOnce({ data: [{ event_id: "e1" }], error: null });
@@ -121,6 +122,7 @@ describe("findTeammates", () => {
     const { findTeammates } = await import("../team-matching");
     const result = await findTeammates();
 
+    expect(db.eq).toHaveBeenCalledWith("is_listed", true);
     expect(result.candidates[0].full_name).toBe("High Match");
     expect(result.candidates[1].full_name).toBe("Low Match");
     expect(result.candidates[1].matchReasons.some((r: string) => r.includes("same event"))).toBe(true);

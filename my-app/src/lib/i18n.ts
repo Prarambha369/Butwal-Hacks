@@ -468,7 +468,7 @@ const translations: Record<string, { en: string; ne: string }> = {
 
   /* ── Staggered feature cards ── */
   'home.features.hacker_id.title': { en: 'Your Hacker ID, Signed & Verified', ne: 'तपाईंको ह्याकर आईडी, हस्ताक्षरित र प्रमाणित' },
-  'home.features.hacker_id.desc': { en: 'One public profile with signed proof of your work. Certificates and contributions carry dates anyone can check. No middleman.', ne: 'तपाईंको कामको प्रमाणसहित एउटै सार्वजनिक प्रोफाइल। प्रमाणपत्र र योगदानमा मिति हुन्छ, जोसुकैले जाँच्न मिल्छ। बिचौलिया चाहिँदैन।' },
+  'home.features.hacker_id.desc': { en: 'One profile with signed proof of your work, public only if you choose. Certificates and contributions carry dates anyone can check. No middleman.', ne: 'तपाईंको कामको प्रमाणसहित एउटै प्रोफाइल। सार्वजनिक गर्ने कि नगर्ने, तपाईंकै छनोट। प्रमाणपत्र र योगदानमा मिति हुन्छ, जोसुकैले जाँच्न मिल्छ। बिचौलिया चाहिँदैन।' },
   'home.features.team_matching.title': { en: 'Team Matching That Actually Works', ne: 'साँच्चै काम गर्ने टोली मिलान' },
   'home.features.team_matching.desc': { en: 'Describe what you are working on. We will find teammates with complementary skills: designers who need developers, IoT tinkerers looking for ML people, without the cold DMs.', ne: 'तपाईं के काम गर्दै हुनुहुन्छ भन्नुहोस्। हामी पूरक सीप भएका टोली साथीहरू फेला पार्नेछौं: डिजाइनरहरू जसलाई विकासकर्ता चाहिन्छ, IoT प्रयोगकर्ताहरू जो ML मान्छेहरू खोजिरहेका छन्, चिसो DM बिना नै।' },
   'home.features.github.title': { en: 'Auto-Verify from GitHub', ne: 'GitHub बाट स्वतः प्रमाणीकरण' },

@@ -15,6 +15,8 @@ type VerifiedProfile = {
   bh_id?: string | null;
   avatar_url?: string | null;
   email?: string | null;
+  /** False: show the name a check needs, but no BH-ID and no profile link. */
+  is_listed?: boolean | null;
 } | null;
 
 type VerifiedEvent = { id: string; title?: string | null } | null;
@@ -78,8 +80,8 @@ export async function resolveVerifiable(
     .select(`
       id, title, description, type, is_revoked, revocation_reason, crypto_signature, created_at,
       events ( id, title ),
-      profile:profiles!trust_markers_profile_id_fkey ( id, full_name, bh_id, avatar_url ),
-      issuer:profiles!trust_markers_issuer_id_fkey ( id, full_name, bh_id, avatar_url )
+      profile:profiles!trust_markers_profile_id_fkey ( id, full_name, bh_id, avatar_url, is_listed ),
+      issuer:profiles!trust_markers_issuer_id_fkey ( id, full_name, bh_id, avatar_url, is_listed )
     `)
     .eq("id", id)
     .maybeSingle();
@@ -93,7 +95,7 @@ export async function resolveVerifiable(
     .select(`
       id, issue_date, status, created_at,
       events ( id, title ),
-      profile:profiles!certificates_profile_id_fkey ( id, full_name, bh_id, avatar_url )
+      profile:profiles!certificates_profile_id_fkey ( id, full_name, bh_id, avatar_url, is_listed )
     `)
     .eq("id", id)
     .maybeSingle();

@@ -51,7 +51,7 @@ export const GET = withRateLimit(async (
 <body><div class="card">
   <p class="label">BH-ID Verification</p>
   <p class="id">${safeBhId}</p>
-  <p class="msg">This BH-ID was not found in the Butwal Hacks registry.</p>
+  <p class="msg">There is no public profile with this BH-ID.</p>
 </div></body>
 </html>`
 
@@ -114,7 +114,7 @@ export const GET = withRateLimit(async (
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Access-Control-Allow-Origin": "*",
-      "Cache-Control": "public, max-age=300, s-maxage=300",
+      "Cache-Control": "no-store",
     },
   })
 }, "frequent")

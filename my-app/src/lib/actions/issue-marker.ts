@@ -3,7 +3,6 @@
 import { logger } from "@/lib/logger";
 import { createServiceClient } from "@/utils/supabase";
 import { resolveProfileId } from "@/lib/profile-resolver";
-import { bustCache } from "@/lib/cache";
 
 export async function claimTrustMarker(token: string) {
   try {
@@ -36,10 +35,6 @@ export async function claimTrustMarker(token: string) {
       .update({ is_claimed: true, claimed_by: profileId, claimed_at: new Date().toISOString() })
       .eq("token", token);
     if (tokenError) logger.error("Error marking claim token used:", tokenError);
-
-    // Bust Redis cache for the claiming user's profile
-    const { data: p } = await supabase.from("profiles").select("bh_id").eq("id", profileId).single();
-    if (p?.bh_id) await bustCache(`profile:bh_id:${p.bh_id}`);
 
     return { success: true };
   } catch (error) {

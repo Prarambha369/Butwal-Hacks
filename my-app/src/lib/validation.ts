@@ -154,4 +154,32 @@ export function getSocialLinkError(platform: SocialPlatform, url: string): strin
   return null // valid
 }
 
+// "name@site.com", "name (at) site (dot) com" and "name @ gmail".
+const EMAIL_IN_TEXT =
+  /[\w.+-]+(?:@|\s?[([]\s?at\s?[)\]]\s?)[\w-]+(?:\.|\s?[([]\s?dot\s?[)\]]\s?)[a-z]{2,}|\w\s?@\s?(?:gmail|yahoo|hotmail|outlook|icloud|proton(?:mail)?)\b/i;
 
+// Nepali mobiles (98..., 97..., 96...), with or without 977, Nepali landlines
+// (071-..., 01-...), and any number that starts with "+". Digits may be split by
+// spaces, dots, dashes or brackets.
+const PHONE_IN_TEXT = new RegExp(
+  [
+    "(?<!\\d)0?[6-9](?:SEP\\d){9}(?!\\d)",
+    "(?<!\\d)(?:00)?977(?:SEP\\d){8,10}(?!\\d)",
+    "(?<!\\d)0[1-9](?:SEP\\d){7}(?!\\d)",
+    "(?<![+\\w])\\+\\d(?:SEP\\d){7,14}(?!\\d)",
+  ].join("|").replaceAll("SEP", "[\\s().\\-\u2010-\u2015]{0,3}"),
+);
+
+/**
+ * A public bio can be read by anyone, and many members are under 18, so it may
+ * not carry an email address or a phone number. Returns the message to show,
+ * or null when the bio is fine.
+ */
+export function getBioContactError(bio: string): string | null {
+  const text = bio
+    .normalize("NFKC")
+    .replace(/[\u200B-\u200D\u2060\uFEFF]/g, "")
+    .replace(/[\u0966-\u096F]/g, (digit) => String(digit.charCodeAt(0) - 0x0966));
+  const found = EMAIL_IN_TEXT.test(text) ? "email address" : PHONE_IN_TEXT.test(text) ? "phone number" : null;
+  return found && `Please take the ${found} out of your bio. Anyone can read a public bio.`;
+}

@@ -9,7 +9,7 @@ import CameraCapture from '@/components/camera-capture';
 import { useAuthUser } from '@/components/auth-user-provider';
 import { PersonAvatar } from '@/components/ui/person-avatar';
 import { cn, getAvatarUrl } from '@/lib/utils';
-import { getSocialLinkError } from '@/lib/validation';
+import { getBioContactError, getSocialLinkError } from '@/lib/validation';
 import { importSocialAvatar } from '@/lib/actions/social-avatar';
 import { socialProviderFor, type SocialProvider } from '@/lib/social-avatar';
 import AvatarPreviewModal from './avatar-preview-modal';
@@ -96,14 +96,16 @@ export default function ProfileSettingsForm({ initialProfile }: { initialProfile
   };
 
   const bioCharsLeft = BIO_MAX - formData.bio.length;
-  const bioOverLimit = formData.bio.length > BIO_MAX;
+  const bioError = formData.bio.length > BIO_MAX
+    ? `Bio must be ${BIO_MAX} characters or fewer (${formData.bio.length} currently).`
+    : getBioContactError(formData.bio);
   const urlError = (field: 'github' | 'linkedin' | 'website'): boolean => {
     const val = formData[field];
     if (!val) return false;
     const platform = field === 'github' ? 'github' : field === 'linkedin' ? 'linkedin' : 'website';
     return getSocialLinkError(platform, val) !== null;
   };
-  const hasErrors = bioOverLimit || urlError('github') || urlError('linkedin') || urlError('website');
+  const hasErrors = bioError !== null || urlError('github') || urlError('linkedin') || urlError('website');
 
   /** Auto-save avatar when it changes (upload or remove). */
   const handleAvatarChange = async (url: string) => {
@@ -160,7 +162,11 @@ export default function ProfileSettingsForm({ initialProfile }: { initialProfile
           website: formData.website,
         },
       };
-      await updateProfile(kept);
+      const result = await updateProfile(kept);
+      if (!result.success) {
+        toast.error(result.error);
+        return;
+      }
       setMemberProfile({ full_name: formData.full_name });
       toast.success("Profile updated successfully!")
     } catch (error: unknown) {
@@ -199,7 +205,7 @@ export default function ProfileSettingsForm({ initialProfile }: { initialProfile
 
   const showError = (field: string) => {
     if (!touched.has(field)) return false;
-    if (field === 'bio') return bioOverLimit;
+    if (field === 'bio') return bioError !== null;
     return urlError(field as 'github' | 'linkedin' | 'website');
   };
 
@@ -351,7 +357,7 @@ export default function ProfileSettingsForm({ initialProfile }: { initialProfile
         {showError('bio') && (
           <p className="flex items-center gap-1 text-[10px] text-primary-red font-medium">
             <AlertCircle size={10} />
-            Bio must be {BIO_MAX} characters or fewer ({formData.bio.length} currently).
+            {bioError}
           </p>
         )}
       </div>
@@ -471,7 +477,7 @@ export default function ProfileSettingsForm({ initialProfile }: { initialProfile
                 Available for Mentorship
               </span>
               <span className="text-[10px] text-muted-foreground">
-                Show your profile in the Mentor Directory so hackers can request 1:1 chats.
+                Show your profile in the Mentor Directory so hackers can request 1:1 chats. Your profile has to be public too.
               </span>
             </div>
           </label>

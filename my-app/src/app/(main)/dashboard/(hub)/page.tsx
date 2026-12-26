@@ -105,7 +105,7 @@ export default async function DashboardHubPage() {
         />
 
         {/* ── Section 1: BH-ID Identity Card ── */}
-        <BHIDClaimCard bhId={bhId} role={role} fullName={fullName} />
+        <BHIDClaimCard bhId={bhId} role={role} fullName={fullName} isListed={profile?.is_listed === true} />
 
         {/* ── Section 2: Stats & Activity ── */}
         <DashboardHubStats
