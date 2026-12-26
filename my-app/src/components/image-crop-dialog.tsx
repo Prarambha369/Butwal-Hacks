@@ -104,7 +104,7 @@ export default function ImageCropDialog({ file, onConfirm, onCancel, aspectRatio
       ref={dialogRef}
       aria-labelledby={titleId}
       onCancel={onCancel} // Escape, or Back on Android
-      className="m-auto w-[min(42rem,calc(100vw-2rem))] max-w-none overflow-hidden rounded-xl border border-border bg-surface text-primary shadow-lg backdrop:bg-black/60"
+      className="m-auto w-[min(42rem,calc(100vw-2rem))] max-w-none overflow-x-hidden overflow-y-auto rounded-xl border border-border bg-surface text-primary shadow-lg backdrop:bg-black/60"
     >
       <h2 id={titleId} className="border-b border-border p-4 text-lg font-bold">
         {round ? "Adjust Profile Photo" : aspectRatio === 1 ? "Adjust Logo" : "Adjust Cover Image"}
@@ -188,6 +188,7 @@ export default function ImageCropDialog({ file, onConfirm, onCancel, aspectRatio
             step={0.01}
             value={view.zoom}
             onChange={(e) => change({ zoom: Number(e.target.value) })}
+            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // Enter would submit the form behind the dialog
             className="h-11 w-32 cursor-pointer accent-bh-red-500"
           />
           <button

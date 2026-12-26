@@ -61,6 +61,11 @@ const PROVIDER_DISPLAY_NAMES: Record<string, string> = {
   auth0: "Email",
 };
 
+/** Wider than LINKABLE_PROVIDERS: Auth0 can also hold a linked email account, and that must stay disconnectable. */
+export function isKnownProvider(value: unknown): value is string {
+  return typeof value === "string" && Object.hasOwn(PROVIDER_DISPLAY_NAMES, value);
+}
+
 export function getProviderDisplayName(provider: string): string {
   return (
     PROVIDER_DISPLAY_NAMES[provider] ??

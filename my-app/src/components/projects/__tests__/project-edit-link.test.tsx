@@ -16,11 +16,11 @@ const project = {
 const editLinks = () => screen.queryAllByRole("link", { name: /edit/i }).map((a) => a.getAttribute("href"));
 afterEach(cleanup);
 
-// The edit page answers "not found" to anyone but the owner.
+// The edit page answers "not found" to anyone but the owner, and the server refuses their delete.
 it.each([
   [true, ["/dashboard/projects/p1/edit"]],
   [false, []],
-])("offers Edit only on your own project (own: %s)", (is_own, expected) => {
+])("offers Edit and Delete only on your own project (own: %s)", (is_own, expected) => {
   render(<ProjectQuickView project={{ ...project, is_own }} onClose={() => {}} />);
   expect(editLinks()).toEqual(expected);
   cleanup();
@@ -28,4 +28,5 @@ it.each([
   render(<ProjectsViewWrapper initialProjects={[{ ...project, is_own }]} initialTotalCount={1} />);
   fireEvent.click(screen.getByRole("button", { name: "Grid" }));
   expect(editLinks()).toEqual(expected);
+  expect(screen.queryAllByRole("button", { name: /delete/i })).toHaveLength(is_own ? 1 : 0);
 });
