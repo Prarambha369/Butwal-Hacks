@@ -301,7 +301,7 @@ export const PARTNER_PROFILES: readonly PartnerProfile[] = [
         event: "Hack4Safety",
         // TODO(owner): Hack4Safety dates and a public link, if there is one.
         detail:
-          "The Lumbini Province Police invited two Butwal Hacks organisers, Prarambha Bashyal and Rabin Chudali, to join the core organising team of Hack4Safety. They organised it alongside the police and organisers from several other groups. Hack4Safety is the police's own event, not a Butwal Hacks event.",
+          "Lumbini Province Police first asked Butwal Hacks to co-organise Hack4Safety. We were not registered yet and short of people, so two of us joined the core team with members of the CSIT BMC club. Hack4Safety is the police's own event, not a Butwal Hacks event.",
       },
     ],
     whyItMatters:
