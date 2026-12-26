@@ -21,7 +21,7 @@ export const GET = withRateLimit(async (
 
   const { data: marker, error } = await supabase
     .from("trust_markers")
-    .select("*, profiles!trust_markers_profile_id_fkey(full_name, bh_id)")
+    .select("*, profiles!trust_markers_profile_id_fkey(full_name, bh_id, is_listed)")
     .eq("id", markerId)
     .single()
 
@@ -48,7 +48,8 @@ export const GET = withRateLimit(async (
       url: siteUrl,
     },
     credentialSubject: {
-      id: `${siteUrl}/p/${marker.profiles?.bh_id ?? ""}`,
+      // A private profile has no public page to point at.
+      ...(marker.profiles?.is_listed ? { id: `${siteUrl}/p/${marker.profiles.bh_id}` } : {}),
       type: ["AchievementSubject"],
       name: marker.profiles?.full_name ?? "A Mysterious Hacker",
       achievement: {
@@ -90,7 +91,7 @@ export const GET = withRateLimit(async (
     headers: {
       "Access-Control-Allow-Origin": "*",
       "Content-Type": "application/ld+json",
-      "Cache-Control": "public, max-age=3600, s-maxage=3600",
+      "Cache-Control": "no-store",
     },
   })
 }, "frequent")

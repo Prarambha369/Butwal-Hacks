@@ -59,6 +59,7 @@ export async function findTeammates(): Promise<TeamMatchResult> {
     `)
     .neq("id", myId)
     .eq("is_claimed", true)
+    .eq("is_listed", true)
     .limit(50);
 
   if (!others || others.length === 0) {

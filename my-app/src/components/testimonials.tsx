@@ -11,15 +11,20 @@ export async function TestimonialsSection() {
 
   const items: CarouselTestimonial[] = rows
     .filter((r) => (r.comment ?? "").trim().length > 0)
-    .map((r) => ({
-      quote: (r.comment ?? "").trim(),
-      name: r.guest_name || r.profile?.full_name || "A Mysterious Hacker",
-      sub: r.guest_title || (r.profile?.bh_id ? `BH-ID ${r.profile.bh_id}` : null),
-      avatarUrl: r.profile?.avatar_url ?? null,
-      rating: r.rating,
-      vip: r.author_type === "maintainer",
-      source: r.source,
-    }))
+    .map((r) => {
+      // shortcut: a name built into the static page stays until the next deploy
+      // after its owner goes private; load these at run time once members are quoted.
+      const member = r.profile?.is_listed ? r.profile : null
+      return {
+        quote: (r.comment ?? "").trim(),
+        name: r.guest_name || member?.full_name || "A Mysterious Hacker",
+        sub: r.guest_title || (member?.bh_id ? `BH-ID ${member.bh_id}` : null),
+        avatarUrl: member?.avatar_url ?? null,
+        rating: r.rating,
+        vip: r.author_type === "maintainer",
+        source: r.source,
+      }
+    })
 
   return (
     <section className="border-b border-border bg-background/30 px-6 py-28" aria-label="Testimonials">

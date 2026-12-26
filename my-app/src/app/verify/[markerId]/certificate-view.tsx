@@ -13,9 +13,9 @@ import { formatDualDate } from "@/lib/nepali-date";
  */
 export function CertificateView({ certificate }: { certificate: VerifiedCertificate }) {
   const active = isCertificateActive(certificate.status);
-  const profile = certificate.profile as { full_name?: string; bh_id?: string } | null;
+  const profile = certificate.profile;
   const holderName = profile?.full_name ?? null;
-  const holderBhId = profile?.bh_id ?? null;
+  const holderBhId = profile?.is_listed ? profile.bh_id : null;
   const eventTitle = (certificate.events as { title?: string })?.title ?? null;
 
   return (

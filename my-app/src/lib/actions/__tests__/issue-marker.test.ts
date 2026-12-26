@@ -3,7 +3,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 vi.mock("@/utils/supabase", () => ({ createServiceClient: vi.fn() }));
 vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
 vi.mock("@/lib/profile-resolver", () => ({ resolveProfileId: vi.fn() }));
-vi.mock("@/lib/cache", () => ({ bustCache: vi.fn().mockResolvedValue(undefined) }));
 // The claim page calls this while rendering, where Next refuses to revalidate.
 vi.mock("next/cache", () => ({ revalidatePath: () => { throw new Error("can't be called during render"); } }));
 
@@ -43,7 +42,6 @@ describe("claimTrustMarker", () => {
     });
     // First select reads the token; the second returns the row the update claimed.
     db.select.mockImplementationOnce(() => db).mockResolvedValueOnce({ data: [{ id: "marker-1" }], error: null });
-    db.single.mockResolvedValueOnce({ data: { bh_id: "BH-24-001" }, error: null });
 
     const { claimTrustMarker } = await import("../issue-marker");
     const result = await claimTrustMarker("valid-token");

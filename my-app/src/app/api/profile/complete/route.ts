@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/utils/supabase';
 import { auth0 } from '@/lib/auth0';
 import { z } from 'zod';
-import { normalizeSocialUrl, validateSocialUrl, sanitizeString } from '@/lib/validation';
+import { getBioContactError, normalizeSocialUrl, validateSocialUrl, sanitizeString } from '@/lib/validation';
 import { logger } from '@/lib/logger';
 import { withRateLimit } from '@/lib/rate-limiter';
 
@@ -27,6 +27,8 @@ export const POST = withRateLimit(async (request: Request) => {
       return NextResponse.json({ error: 'Invalid profile data' }, { status: 400 });
     }
     const body = parsed.data;
+    const bioError = body.bio ? getBioContactError(body.bio) : null;
+    if (bioError) return NextResponse.json({ error: bioError }, { status: 400 });
     const { error } = await supabase
       .from('profiles')
       .update(body)

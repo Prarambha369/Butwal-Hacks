@@ -118,6 +118,20 @@ describe("own data", () => {
   });
 });
 
+describe("inviting someone whose profile is private", () => {
+  it("finds them by their full BH-ID, without their name or photo", async () => {
+    queue = { profiles: [me, [], { id: "p3", bh_id: "BH-26-012", full_name: "Hidden Name" }] };
+    expect(await reads.searchHackers("bh-26-012")).toEqual([
+      { id: "p3", bh_id: "BH-26-012", full_name: "BH-26-012", avatar_url: null },
+    ]);
+  });
+
+  it.each(["Hidden", "BH-26"])("does not find them by %j", async (term) => {
+    queue = { profiles: [me, [], card] };
+    expect(await reads.searchHackers(term)).toEqual([]);
+  });
+});
+
 describe("getRecentAuditLogs", () => {
   it("reads nothing when the maintainer check fails", async () => {
     vi.mocked(requireMaintainer).mockRejectedValueOnce(new Error("redirect"));

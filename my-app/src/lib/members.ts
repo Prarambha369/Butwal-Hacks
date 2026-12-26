@@ -24,6 +24,25 @@ export interface ExplorerMember {
 // Falls back to empty array when DB is unreachable.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { MentorProfile } from "@/lib/mentor-types";
+
+/** What GET /api/members returns: public profiles only. */
+export interface Directory {
+  members: ExplorerMember[]
+  mentors: MentorProfile[]
+}
+
+export async function fetchMentors(supabase: SupabaseClient): Promise<MentorProfile[]> {
+  const { data } = await supabase
+    .from("profiles")
+    .select("bh_id, full_name, avatar_url, bio, skills, cal_com_url, socials")
+    .eq("open_to_mentor", true)
+    .eq("is_listed", true)
+    .not("bh_id", "is", null)
+    .order("full_name", { ascending: true })
+    .limit(50);
+  return (data ?? []) as MentorProfile[];
+}
 
 /**
  * DB roles are lowercase ('hacker', 'mentor', 'organizer', 'maintainer').

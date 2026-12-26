@@ -10,7 +10,6 @@ vi.mock("@/utils/supabase", () => ({ createServiceClient: vi.fn() }));
 vi.mock("@/lib/profile-resolver", () => ({ resolveProfileId: vi.fn(), resolveProfileIdFromSub: vi.fn() }));
 vi.mock("@/lib/actions/admin", () => ({ requireMaintainer: vi.fn() }));
 vi.mock("@/lib/rate-limiter", () => ({ withRateLimit: <T>(h: T) => h }));
-vi.mock("@/lib/cache", () => ({ withCache: (_k: string, f: () => unknown) => f(), bustCache: vi.fn() }));
 vi.mock("@/lib/discord", () => ({ notifyEventCreated: vi.fn() }));
 vi.mock("@/lib/ai/pitch-generator", () => ({ generatePitch: vi.fn() }));
 vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
@@ -31,7 +30,9 @@ import { createEvent } from "@/lib/actions/events";
 import { linkProjectToTeam, submitProject } from "@/lib/actions/projects";
 import { acceptTeamInvite, denyTeamInvite, getUnassignedAttendees, requestToJoinTeam } from "@/lib/actions/teams";
 import { claimTrustMarker } from "@/lib/actions/issue-marker";
-import { GET as getPublicProfile } from "@/app/api/v1/profile/[slugId]/route";
+import { setProfileListed } from "@/lib/actions/profile";
+import { GET as getMembers } from "@/app/api/members/route";
+import { revalidatePath } from "next/cache";
 import { POST as postPitch } from "@/app/api/ai/pitch-generator/route";
 import { POST as postProject } from "@/app/api/projects/route";
 
@@ -305,12 +306,43 @@ it("requestToJoinTeam records a request, not an invite", async () => {
   expect(writes[0][2]).toMatchObject({ profile_id: "me", status: "pending_approval" });
 });
 
-it("the public profile API reads listed profiles only", async () => {
-  const res = await getPublicProfile(new NextRequest("https://x"), {
-    params: Promise.resolve({ slugId: "BH-1" }),
+it("the members API reads listed profiles only, for the marketing site only", async () => {
+  const res = await getMembers();
+  expect(await res.json()).toEqual({ members: [], mentors: [] });
+  expect(filters.filter(([, col, value]) => col === "is_listed" && value === true)).toHaveLength(2);
+  expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://www.butwalhacks.com");
+});
+
+describe("setProfileListed", () => {
+  it("refuses signed out and anything but true or false", async () => {
+    expect((await setProfileListed(true)).success).toBe(false);
+    signIn();
+    expect((await setProfileListed("yes" as never)).success).toBe(false);
+    expect(writes).toEqual([]);
   });
-  expect(res.status).toBe(404);
-  expect(filters).toContainEqual(["profiles", "is_listed", true]);
+
+  it("switches only the signed-in member's profile and clears the cached pages", async () => {
+    signIn("auth0|me");
+    queue = { profiles: [{ id: "me" }] };
+    expect(await setProfileListed(false)).toEqual({ success: true });
+    expect(writes).toEqual([["profiles", "update", { is_listed: false }]]);
+    expect(filters).toEqual([["profiles", "auth0_user_id", "auth0|me"]]);
+    expect(revalidatePath).toHaveBeenCalledWith("/api/members");
+    expect(revalidatePath).toHaveBeenCalledWith("/p/[slug_id]", "page");
+  });
+
+  it("does not publish an old bio with contact details in it", async () => {
+    signIn();
+    queue = { profiles: [{ bio: "Reach me at asha@example.com" }] };
+    expect(await setProfileListed(true)).toEqual({ success: false, error: expect.stringContaining("email address") });
+    expect(writes).toEqual([]);
+  });
+
+  it("says so when nothing was saved", async () => {
+    signIn();
+    expect((await setProfileListed(false)).success).toBe(false);
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
 });
 
 describe("POST /api/ai/pitch-generator", () => {

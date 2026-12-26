@@ -121,7 +121,7 @@ export default function InviteHackerModal({ teamId, onClose, onSuccess }: Invite
               <div className="text-center py-8 text-muted-foreground text-sm">
                 {searchQuery.length < 2 
                   ? "Start typing to search for hackers..." 
-                  : "No matching hackers found."}
+                  : "No public profile matches. To invite someone whose profile is private, type their full BH-ID."}
               </div>
             )}
           </div>

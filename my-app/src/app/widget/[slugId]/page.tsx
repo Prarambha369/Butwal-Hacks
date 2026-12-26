@@ -53,12 +53,11 @@ export default async function WidgetPage({ params, searchParams }: Props) {
     .select(`
       full_name, bh_id, role, bio, avatar_url,
       trust_markers!trust_markers_profile_id_fkey (
-        id, title, description, type, is_revoked,
-        issuer:profiles!trust_markers_issuer_id_fkey ( full_name )
+        id, title, description, type, is_revoked
       )
     `)
     .eq("bh_id", slugId)
-    // Unlisted (test/internal) accounts are hidden like a missing ID.
+    // Private profiles are hidden like a missing ID.
     .eq("is_listed", true)
     .single();
 
@@ -66,7 +65,6 @@ export default async function WidgetPage({ params, searchParams }: Props) {
 
   const typedMarkers = (profile.trust_markers ?? []) as unknown as {
     id: string; title: string; type: string; is_revoked: boolean;
-    issuer?: { full_name: string } | null;
   }[];
   const activeMarkers = typedMarkers.filter((m) => !m.is_revoked);
   const revokedCount = typedMarkers.length - activeMarkers.length;
@@ -342,7 +340,7 @@ export default async function WidgetPage({ params, searchParams }: Props) {
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
                 {activeMarkers.slice(0, 6).map((m) => (
-                  <span key={m.id} className="wc-marker" title={m.issuer?.full_name ? `Issued by ${m.issuer.full_name}` : undefined}>
+                  <span key={m.id} className="wc-marker">
                     {m.title}
                   </span>
                 ))}

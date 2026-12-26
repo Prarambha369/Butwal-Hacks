@@ -22,7 +22,8 @@ vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
 }));
 
-vi.mock("@/lib/validation", () => ({
+vi.mock("@/lib/validation", async (original) => ({
+  ...(await original<typeof import("@/lib/validation")>()),
   sanitizeString: vi.fn((v: string, max: number) => v.slice(0, max)),
   normalizeSocialUrl: vi.fn((v: string) => {
     // Return null for invalid URLs, trimmed URL for valid ones
@@ -133,6 +134,15 @@ describe("updateProfile", () => {
     const updateData = db.update.mock.calls[0][0];
     expect(updateData.full_name).toBe("Test User");
     expect(updateData.bio).toBe("A short bio");
+  });
+
+  it("refuses a phone number in the bio with a message, and saves nothing", async () => {
+    setAuthenticated();
+    const db = mockSupabase();
+    const { updateProfile } = await import("../profile");
+    const result = await updateProfile({ bio: "Call me on 98470-12345" });
+    expect(result).toEqual({ success: false, error: expect.stringContaining("phone number") });
+    expect(db.update).not.toHaveBeenCalled();
   });
 
   it("targets the session's own profile, never a caller-supplied identity", async () => {

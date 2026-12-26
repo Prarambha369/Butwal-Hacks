@@ -6,7 +6,6 @@ import { redirect } from "next/navigation";
 import { logger } from '@/lib/logger'
 import { createServiceClient } from '@/utils/supabase';
 import { revalidatePath } from 'next/cache';
-import { bustCache } from '@/lib/cache';
 import { accessSubjectFor, isMaintainer } from '@/lib/dashboard-access';
 
 export async function requireMaintainer() {
@@ -126,9 +125,6 @@ export async function revokeTrustMarker(markerId: string, reason: string) {
     throw new Error('Failed to revoke trust marker');
   }
 
-  // Bust Redis cache for the affected profile
-  await bustMarkerProfileCache(markerId);
-
   revalidatePath('/dashboard/maintainer/trust-override');
   revalidatePath('/dashboard/maintainer/users');
   // Public profile pages are ISR-cached. The profile's slug is not known here,
@@ -157,35 +153,12 @@ export async function reinstateTrustMarker(markerId: string) {
     throw new Error('Failed to reinstate trust marker');
   }
 
-  // Bust Redis cache for the affected profile
-  await bustMarkerProfileCache(markerId);
-
   revalidatePath('/dashboard/maintainer/trust-override');
   revalidatePath('/dashboard/maintainer/users');
   // Public profile pages are ISR-cached. The profile's slug is not known here,
   // and this is a rare maintainer action, so the whole route is refreshed.
   revalidatePath('/p/[slug_id]', 'page');
   return { success: true };
-}
-
-/**
- * Look up the profile_id from a trust marker and bust its Redis cache.
- */
-async function bustMarkerProfileCache(markerId: string) {
-  try {
-    const supabase = createServiceClient();
-    const { data: marker } = await supabase
-      .from('trust_markers')
-      .select('profile_id')
-      .eq('id', markerId)
-      .single();
-    if (marker?.profile_id) {
-      const { data: p } = await supabase.from('profiles').select('bh_id').eq('id', marker.profile_id).single();
-      if (p?.bh_id) await bustCache(`profile:bh_id:${p.bh_id}`);
-    }
-  } catch {
-    // Graceful degradation
-  }
 }
 
 export async function getAdminUserStats() {

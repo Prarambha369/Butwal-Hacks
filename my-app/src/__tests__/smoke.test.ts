@@ -188,7 +188,7 @@ const apiRoutes = [
   { name: "GET /api/verify/[bhId]", path: "@/app/api/verify/[bhId]/route", method: "GET" },
   { name: "GET /api/verify/[bhId]/embed", path: "@/app/api/verify/[bhId]/embed/route", method: "GET" },
   { name: "POST /api/v1/issue-marker", path: "@/app/api/v1/issue-marker/route", method: "POST" },
-  { name: "GET /api/v1/profile/[slugId]", path: "@/app/api/v1/profile/[slugId]/route", method: "GET" },
+  { name: "GET /api/members", path: "@/app/api/members/route", method: "GET" },
   { name: "GET /api/health", path: "@/app/api/health/route", method: "GET" },
   { name: "POST /api/github/deep-sync", path: "@/app/api/github/deep-sync/route", method: "POST" },
   { name: "GET /api/admin/annual-report", path: "@/app/api/admin/annual-report/route", method: "GET" },

@@ -72,7 +72,7 @@ export function ExploreHero({ totalMembers, totalBuilders, totalProjects, totalE
             <span className="text-primary-red">building here</span>
           </h1>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
-            Every profile is a real member of the Butwal Hacks community — students, mentors, and
+            Every profile is a real member of the Butwal Hacks community: students, mentors, and
             organizers across Lumbini Province. Look someone up by name or BH-ID and start a thread.
           </p>
           {/* One primary action. The mentor strip further down owns /mentors, and
@@ -114,8 +114,8 @@ export function ExploreHero({ totalMembers, totalBuilders, totalProjects, totalE
 
         {isEarly && (
           <p className="mt-8 max-w-xl text-xs leading-relaxed text-muted-foreground">
-            The directory is small because it is new. Profiles appear here after a member joins and
-            completes onboarding — nothing is seeded or invented.
+            Profiles are private until a member chooses to make theirs public, so this counts only the
+            people who did.
           </p>
         )}
       </div>

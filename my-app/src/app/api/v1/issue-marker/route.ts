@@ -8,7 +8,6 @@ import { withRateLimit } from "@/lib/rate-limiter"
 import { ghostMarkerNotificationHtml } from "@/lib/ghost-marker-email"
 import { sendResendEmail } from "@/lib/resend"
 import { signTrustMarker } from "@/lib/crypto-sign"
-import { bustCache } from "@/lib/cache"
 import { z } from "zod"
 
 const DISCORD_WEBHOOK_URL = process.env.DISCORD_WEBHOOK_URL ?? ""
@@ -113,9 +112,6 @@ export const POST = withRateLimit(async (req: NextRequest) => {
           .update({ crypto_signature: signature })
           .eq("id", marker.id)
       }
-
-      // Bust Redis cache for the recipient's profile
-      await bustCache(`profile:bh_id:${targetProfile.bh_id}`);
 
       logger.info('Marker issued to known user', {
         recipient_email: normalizedEmail,

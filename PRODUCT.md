@@ -125,7 +125,7 @@ The high-traffic and security-relevant ones, all verified present under `my-app/
 | `/api/contact` | Contact form |
 | `/api/events/register` | Event registration |
 | `/api/events/[eventId]/registrations` | Roster; organizer or maintainer only, carries PII, served `Cache-Control: private` |
-| `/api/v1/profile/[slugId]` | Profile data |
+| `/api/members` | Public profiles for /explore and /mentors; read by the static marketing site |
 | `/api/v1/issue-marker` | Trust marker issuance |
 | `/api/verify/[bhId]`, `/api/badges/*` | Credential verification and badge issuance |
 | `/api/webhooks/auth0` | User sync webhook |

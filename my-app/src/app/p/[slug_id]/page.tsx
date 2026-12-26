@@ -11,6 +11,10 @@ import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld";
 // data fresh enough for recent Trust Marker changes.
 export const revalidate = 60;
 
+// Public means "people can open it", not "search engines keep a copy": many
+// members are under 18, and a page they switch off must not live on in Google.
+const robots = { index: false, follow: false };
+
 type Props = {
   params: Promise<{ slug_id: string }>;
 };
@@ -31,6 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: "Profile Not Found",
       description: "No Hacker ID like that here. Double-check the link.",
       path: `/p/${slug_id}`,
+      robots,
     });
   }
 
@@ -38,6 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${profile.full_name} | Hacker ID ${profile.bh_id}`,
     description: `Verified work profile of ${profile.full_name} (${profile.bh_id}), Butwal Hacks member.`,
     path: `/p/${slug_id}`,
+    robots,
   });
 }
 
@@ -54,12 +60,11 @@ export default async function ProfilePage({ params }: Props) {
       id, full_name, bh_id, role, bio, avatar_url, socials, ai_summary, github_username,
       trust_markers!trust_markers_profile_id_fkey (
         id, title, description, type, is_revoked, revocation_reason, created_at,
-        events ( title, start_date ),
-        issuer:profiles!trust_markers_issuer_id_fkey ( full_name, bh_id )
+        events ( title, start_date )
       )
     `)
     .eq("bh_id", slug_id)
-    // Unlisted (test/internal) accounts 404 exactly like a missing ID.
+    // Private profiles 404 exactly like a missing ID.
     .eq("is_listed", true)
     .single();
 

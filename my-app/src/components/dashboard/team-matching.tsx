@@ -188,7 +188,7 @@ export default function TeamMatching() {
         <div className="bh-card p-8 text-center">
           <p className="text-sm font-bold text-primary mb-1">No matches found</p>
           <p className="text-xs text-muted-foreground max-w-xs mx-auto">
-            Add skills to your profile and participate in events to get better matching results.
+            Only members with a public profile are suggested. Add skills to your own profile to get better matches.
           </p>
         </div>
       ) : null}

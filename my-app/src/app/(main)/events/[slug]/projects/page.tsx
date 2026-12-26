@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Code2, Calendar, MapPin, Users } from "lucide-react";
+import { ArrowLeft, Code2, Calendar, MapPin } from "lucide-react";
 import { createServiceClient } from "@/utils/supabase";
 import { getEventBySlug } from "@/lib/content";
 import { eventSlugParams } from "@/lib/static-params";
@@ -43,26 +43,15 @@ export default async function EventExpoPage({ params }: Props) {
   const supabase = createServiceClient();
   const { data: dbEvent } = await supabase
     .from("events")
-    .select("id, title, slug, start_date, end_date, location, organizer_id, is_published")
+    .select("id, title, slug, start_date, end_date, location, is_published")
     .eq("slug", slug)
     .single();
 
   if (dbEvent ? !dbEvent.is_published : !staticEvent) notFound();
 
   let projects: ExpoProject[] = [];
-  let organizerName: string | null = null;
 
   if (dbEvent) {
-    // Fetch organizer profile
-    if (dbEvent.organizer_id) {
-      const { data: orgProfile } = await supabase
-        .from("profiles")
-        .select("full_name")
-        .eq("id", dbEvent.organizer_id)
-        .single();
-      organizerName = orgProfile?.full_name || null;
-    }
-
     // Fetch projects
     const { data: projectData } = await supabase
       .from("projects")
@@ -75,12 +64,12 @@ export default async function EventExpoPage({ params }: Props) {
         github_url,
         demo_url,
         created_at,
-        profiles!inner(id, full_name, avatar_url, bh_id)
+        profile_id
       `)
       .eq("event_id", dbEvent.id)
       .order("created_at", { ascending: false });
 
-    projects = (projectData ?? []) as unknown as ExpoProject[];
+    projects = (projectData ?? []) as ExpoProject[];
   }
 
   const eventTitle = dbEvent?.title || staticEvent?.title || "Event";
@@ -90,7 +79,7 @@ export default async function EventExpoPage({ params }: Props) {
   const uniqueParticipants = new Set<string>();
   projects.forEach((p) => {
     p.tech_stack?.forEach((t) => uniqueTechs.add(t));
-    if (p.profiles?.id) uniqueParticipants.add(p.profiles.id);
+    if (p.profile_id) uniqueParticipants.add(p.profile_id);
   });
 
   return (
@@ -143,17 +132,6 @@ export default async function EventExpoPage({ params }: Props) {
                 <div className="flex items-start gap-3">
                   <MapPin className="w-4 h-4 text-primary-red mt-0.5 shrink-0" />
                   <span className="text-sm text-primary">{dbEvent.location}</span>
-                </div>
-              )}
-
-              {/* Organizer */}
-              {organizerName && (
-                <div className="flex items-start gap-3">
-                  <Users className="w-4 h-4 text-primary-red mt-0.5 shrink-0" />
-                  <div className="text-sm">
-                    <span className="text-primary font-medium">Organized by</span>
-                    <span className="text-muted-foreground"> {organizerName}</span>
-                  </div>
                 </div>
               )}
             </div>

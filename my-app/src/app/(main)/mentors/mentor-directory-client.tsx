@@ -18,11 +18,10 @@ import {
 } from "lucide-react"
 import { cn, getAvatarUrl } from "@/lib/utils"
 import type { MentorProfile } from "@/lib/mentor-types";
+import { useDirectory } from "@/hooks/use-directory";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 
-interface MentorDirectoryClientProps {
-  mentors: MentorProfile[]
-}
+const NOBODY: MentorProfile[] = []
 
 const SOCIAL_ICONS: Record<string, typeof Github> = {
   github: Github,
@@ -49,7 +48,9 @@ function getSocialUrl(platform: string, value: string): string {
 
 type SortKey = "activity" | "name" | "skills"
 
-export function MentorDirectoryClient({ mentors }: MentorDirectoryClientProps) {
+export function MentorDirectoryClient() {
+  const { directory, failed } = useDirectory()
+  const mentors = directory?.mentors ?? NOBODY
   const [search, setSearch] = useState("")
   const [selectedSkills, setSelectedSkills] = useState<string[]>([])
   const [sortBy, setSortBy] = useState<SortKey>("activity")
@@ -133,7 +134,7 @@ export function MentorDirectoryClient({ mentors }: MentorDirectoryClientProps) {
         {/* Result count */}
         <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono self-center">
           <Users className="w-3.5 h-3.5" />
-          {filtered.length} mentor{filtered.length !== 1 ? "s" : ""}
+          {directory ? `${filtered.length} mentor${filtered.length !== 1 ? "s" : ""}` : "Mentors"}
         </div>
       </div>
 
@@ -172,14 +173,18 @@ export function MentorDirectoryClient({ mentors }: MentorDirectoryClientProps) {
       )}
 
       {/* Mentor grid */}
-      {filtered.length === 0 ? (
+      {!directory ? (
+        <p role="status" className="py-16 text-center text-sm text-muted-foreground">
+          {failed ? "The mentor list could not be loaded. Please try again in a minute." : "Loading mentors..."}
+        </p>
+      ) : filtered.length === 0 ? (
         <div className="text-center py-16">
           <p className="text-lg font-bold text-primary">
             {mentors.length === 0 ? "No mentors available yet" : "No mentors match your search"}
           </p>
           <p className="text-sm text-muted-foreground mt-1 max-w-xs mx-auto">
             {mentors.length === 0
-              ? "Mentors who mark themselves as available in their profile settings will appear here."
+              ? "Members who make their profile public and mark themselves as available for mentorship are listed here."
               : "Try adjusting your search or filter criteria."}
           </p>
           {mentors.length === 0 && (

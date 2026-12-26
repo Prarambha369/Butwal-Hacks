@@ -10,6 +10,10 @@ type Props = {
   params: Promise<{ markerId: string }>;
 };
 
+// The page names the person who earned the credential: for whoever holds the
+// link, not for search engines.
+const robots = { index: false, follow: false };
+
 /** One lookup for the title and the page. */
 const findCredential = cache((id: string) => resolveVerifiable(createServiceClient(), id));
 
@@ -25,13 +29,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { markerId } = await params;
   const found = await findCredential(markerId);
 
-  if (!found) return { title: "Credential Not Found" };
+  if (!found) return { title: "Credential Not Found", robots };
 
   if (found.kind === "marker") {
     const { marker } = found;
     return {
       title: `${marker.title} — Trust Marker${marker.is_revoked ? " (Revoked)" : ""}`,
       description: `Check a Butwal Hacks achievement marker. See who earned it and who signed it.`,
+      robots,
     };
   }
 
@@ -41,6 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `Certificate of Participation${eventTitle ? ` — ${eventTitle}` : ""}`,
     description:
       "Verify the authenticity of a Butwal Hacks certificate of participation.",
+    robots,
   };
 }
 
