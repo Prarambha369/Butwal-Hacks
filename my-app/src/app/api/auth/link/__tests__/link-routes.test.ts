@@ -198,6 +198,15 @@ describe("POST /api/auth/link/unlink", () => {
     expect(unlinkIdentity).not.toHaveBeenCalled();
   });
 
+  it.each(["facebook", "github|1/../../x", "constructor", 7])("refuses the unknown provider %s", async (provider) => {
+    signedIn();
+    const { POST } = await import("../unlink/route");
+    const res = await POST(post("http://localhost:3000/api/auth/link/unlink", { provider, user_id: "42" }));
+
+    expect(res.status).toBe(400);
+    expect(unlinkIdentity).not.toHaveBeenCalled();
+  });
+
   it("blocks unlinking when Auth0 reports only one identity left", async () => {
     signedIn();
     db.maybeSingle.mockResolvedValue({ data: { linked_accounts: [{ provider: "github", user_id: "42" }] }, error: null });
@@ -363,13 +372,13 @@ describe("GET /api/auth/link/status", () => {
     ]);
   });
 
-  it("does not bring saved entries back when Auth0 says nothing is linked", async () => {
+  it("clears the saved entries when Auth0 says nothing is linked", async () => {
     signedIn();
     vi.mocked(getLinkedIdentities).mockResolvedValue([]);
     db.single.mockResolvedValue({ data: { linked_accounts: SAVED }, error: null });
 
     expect((await status()).accounts).toEqual([]);
-    expect(db.update).not.toHaveBeenCalled();
+    expect(db.update).toHaveBeenCalledWith({ linked_accounts: [] });
   });
 
   it("answers with an empty list when the saved column holds {}", async () => {

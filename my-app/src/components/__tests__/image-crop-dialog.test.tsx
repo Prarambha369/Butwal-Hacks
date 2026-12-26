@@ -110,6 +110,14 @@ describe("ImageCropDialog", () => {
     expect(savedPart()).toEqual([750, 0, 1500, 1500]);
   });
 
+  it("does not submit the form behind it when Enter is pressed on the zoom slider", () => {
+    open(LANDSCAPE);
+    const slider = screen.getByRole("slider");
+    // fireEvent returns false when the browser's own action was prevented.
+    expect(fireEvent.keyDown(slider, { key: "Enter" })).toBe(false);
+    expect(fireEvent.keyDown(slider, { key: "ArrowRight" })).toBe(true);
+  });
+
   it("is a named dialog without the ratio label or the pixel size", () => {
     open(LANDSCAPE);
     expect(screen.getByRole("dialog", { name: "Adjust Profile Photo" })).toBeInTheDocument();

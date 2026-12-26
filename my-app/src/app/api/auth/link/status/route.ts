@@ -49,8 +49,6 @@ export const GET = withRateLimit(async () => {
 
     if (!auth0Identities) {
       linkedAccounts = cachedLinkedAccounts.filter((c) => identitySubject(c.provider, c.user_id) !== userId);
-    } else if (auth0Identities.length === 0) {
-      linkedAccounts = [];
     } else {
       // Convert Auth0 identities to LinkedAccount format
       linkedAccounts = auth0Identities.map((id) => {
@@ -67,18 +65,16 @@ export const GET = withRateLimit(async () => {
         };
       });
 
-      // Update Supabase cache in the background
-      supabase
+      // Awaited, because Vercel can stop the function once the answer is sent.
+      const { error } = await supabase
         .from("profiles")
         .update({ linked_accounts: structuredClone(linkedAccounts) })
-        .eq("auth0_user_id", userId)
-        .then(({ error }) => {
-          if (error) {
-            logger.warn("[auth/link/status] Failed to sync linked accounts cache", {
-              error: error.message,
-            });
-          }
+        .eq("auth0_user_id", userId);
+      if (error) {
+        logger.warn("[auth/link/status] Failed to sync linked accounts cache", {
+          error: error.message,
         });
+      }
     }
 
     return NextResponse.json({ linkedAccounts }, {

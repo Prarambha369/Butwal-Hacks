@@ -11,7 +11,7 @@ import {
   identitySubject,
 } from "@/lib/auth0-management";
 import { withRateLimit } from "@/lib/rate-limiter";
-import { identityId, readLinkedAccounts } from "@/lib/auth0-providers";
+import { identityId, isKnownProvider, readLinkedAccounts } from "@/lib/auth0-providers";
 
 /**
  * POST /api/auth/link/unlink
@@ -39,7 +39,7 @@ export const POST = withRateLimit(async (request: Request) => {
     const { provider, user_id } = (body ?? {}) as { provider?: unknown; user_id?: unknown };
     const identityUserId = identityId(user_id);
 
-    if (typeof provider !== "string" || !provider || !identityUserId) {
+    if (!isKnownProvider(provider) || !identityUserId) {
       return NextResponse.json(
         { error: "We could not tell which account to disconnect. Reload the page and try again." },
         { status: 400 }

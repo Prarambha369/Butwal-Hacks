@@ -103,7 +103,7 @@ export default function ProjectsViewWrapper({
                   >
                     <Edit3 size={16} />
                   </Link>}
-                  <DeleteProjectButton projectId={project.id} />
+                  {project.is_own && <DeleteProjectButton projectId={project.id} />}
                 </div>
               </div>
               <div>

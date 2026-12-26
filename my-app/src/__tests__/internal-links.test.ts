@@ -5,8 +5,9 @@ import { describe, expect, it, vi } from "vitest";
 const DAY = 864e5;
 const rows: Record<string, object[]> = {
   events: [
-    { slug: "started-event", start_date: new Date(Date.now() - DAY).toISOString() },
-    { slug: "coming-event", start_date: new Date(Date.now() + DAY).toISOString() },
+    { slug: "started-event", start_date: new Date(Date.now() - DAY).toISOString(), projects: [{ count: 2 }] },
+    { slug: "hackday-butwal", start_date: new Date(Date.now() - DAY).toISOString(), projects: [{ count: 0 }] },
+    { slug: "coming-event", start_date: new Date(Date.now() + DAY).toISOString(), projects: [{ count: 1 }] },
   ],
   blog_posts: [{ slug: "a-post", published_at: "2026-01-01", updated_at: null, cover_image: null }],
 };
@@ -61,15 +62,12 @@ function hasPage(path: string): boolean {
 const AUTH_ROUTES = ["/auth/login", "/auth/logout", "/auth/profile"];
 // `/dashboard/${role}`, where the role is one that has a dashboard.
 const ROLE_DASHBOARD = "/dashboard/*";
-// Fixed in pull request 128. Remove once that is merged.
-const FIXED_IN_128 = ["/docs/getting-started", "/api-docs"];
 
 describe("internal links", () => {
   it("every fixed link in the code has a page or a redirect", async () => {
     const known = [
       ...(await nextConfig.redirects!()).map((r) => r.source),
       ...AUTH_ROUTES,
-      ...FIXED_IN_128,
       ROLE_DASHBOARD,
     ];
     // href, router.push/replace, redirect(), revalidatePath(), appUrl() and
@@ -113,18 +111,18 @@ describe("sitemap", () => {
     expect(paths.filter((path) => !hasPage(path))).toEqual([]);
   });
 
-  it("lists an event's projects only once it has started", async () => {
+  it("lists an event's projects only once it has started and has some", async () => {
     const paths = (await sitemap()).map((e) => new URL(e.url).pathname);
     expect(paths).toEqual(
       expect.arrayContaining([
-        "/events/hackday-butwal/projects",
-        "/events/daydream-butwal/projects",
+        "/events/hackday-butwal",
+        "/events/daydream-butwal",
         "/events/started-event/projects",
         "/events/coming-event",
         "/docs/engineering/environment-setup",
       ]),
     );
-    expect(paths).not.toContain("/events/coming-event/projects");
+    expect(paths.filter((path) => path.endsWith("/projects"))).toEqual(["/projects", "/events/started-event/projects"]);
     expect(new Set(paths).size).toBe(paths.length);
   });
 

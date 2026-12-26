@@ -73,6 +73,7 @@ export default async function EventDetailsPage({
               <li>
                 <Link
                   href="/dashboard/organizer/events"
+                  prefetch={false}
                   className="transition-colors hover:text-bh-red-action"
                 >
                   Events

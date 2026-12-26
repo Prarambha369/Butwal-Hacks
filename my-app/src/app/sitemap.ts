@@ -121,7 +121,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // loops would emit the same URL. Emit each URL once, preferring the
   // content.ts metadata (which knows the completion state).
   const seenEventUrls = new Set<string>()
-  // An event's project page is empty until the event starts, so it is listed after that.
+  // An event's project page is listed once the event has started and has a project to show.
   const addEventProjects = (slug: string) => {
     const url = `${siteUrl}/events/${slug}/projects`
     if (seenEventUrls.has(url)) return
@@ -139,7 +139,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: event.status === 'completed' ? 'monthly' : 'weekly',
       priority: 0.8,
     })
-    if (event.status === 'completed') addEventProjects(event.slug)
   }
 
   // ─── Dynamic: DB-driven routes ────────────────────────────
@@ -156,13 +155,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Events from DB
     const { data: dbEvents } = await supabase
       .from('events')
-      .select('slug, start_date')
+      .select('slug, start_date, projects(count)')
       .eq('is_published', true)
       .not('slug', 'is', null)
       .limit(200)
 
     for (const event of dbEvents ?? []) {
-      if (hasStarted(event)) addEventProjects(event.slug)
+      if (hasStarted(event) && event.projects[0]?.count > 0) addEventProjects(event.slug)
       const url = `${siteUrl}/events/${event.slug}`
       if (seenEventUrls.has(url)) continue
       seenEventUrls.add(url)
