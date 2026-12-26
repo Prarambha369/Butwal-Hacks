@@ -2,7 +2,7 @@
 
 > Deploy, rollback, environment variables, and incident notes. Assumes access to the Cloudflare account, the Vercel project, the Auth0 tenant, the Supabase project, and the GitHub repository.
 
-**Hosting at a glance:** the marketing site is static on Cloudflare Pages (project `butwal-hacks-site`) at `https://www.butwalhacks.com`, deployed on every push to `main`; the apex forwards to `www` at Porkbun, which manages DNS. `app.butwalhacks.com` is the Next.js app on Vercel, **paused until 26 December 2026**. Until then the static site shows an "Under maintenance" page on every app path plus a banner; to end it, set `APP_MAINTENANCE` to `null` in `my-app/src/lib/app-maintenance.ts` and merge. Full detail: [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md).
+**Hosting at a glance:** the marketing site is static on Cloudflare Pages (project `butwal-hacks-site`) at `https://www.butwalhacks.com`, deployed on every push to `main`; the apex forwards to `www` at Porkbun, which manages DNS. `app.butwalhacks.com` is the Next.js app on Vercel. If it has to be paused, set `APP_MAINTENANCE` in `my-app/src/lib/app-maintenance.ts` and merge: the static site then shows an "Under maintenance" page on every app path plus a banner, until you set it back to `null`. Full detail: [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md).
 
 This is a **single-maintainer** handbook. There is no on-call rotation and no duty roster; if that changes, restore the full apparatus here. It documents what exists so the next maintainer can verify it — it does not describe a team that does not exist yet.
 

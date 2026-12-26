@@ -52,7 +52,7 @@ The contact form on /contact sets no cookies and saves nothing in your browser. 
 
 ## When accounts return
 
-The app (app.butwalhacks.com) is under maintenance until 26 December 2026. When it returns, it also uses the following:
+The app (app.butwalhacks.com) also uses the following:
 
 | Name | Provider | What it does | How long |
 |---|---|---|---|
@@ -66,7 +66,7 @@ The app (app.butwalhacks.com) is under maintenance until 26 December 2026. When 
 | Error monitoring | Sentry | Error reports and sampled session replays, with all text masked, so we can fix faults | As set by Sentry |
 | Calendar connection | Google | Only if you choose to connect Google Calendar | As set by Google |
 
-The `__session` and `__txn_*` cookies are strictly necessary: you cannot sign in without them. We will update this notice before the app returns if anything here changes.
+The `__session` and `__txn_*` cookies are strictly necessary: you cannot sign in without them.
 
 ## Your choices
 

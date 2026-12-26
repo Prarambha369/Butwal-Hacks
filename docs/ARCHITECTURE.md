@@ -58,7 +58,7 @@ Browser ──► www.butwalhacks.com ──► Cloudflare Pages (static export;
 ```
 
 - **Hosting split:** the marketing site is a static export on Cloudflare Pages at `www.butwalhacks.com` (the apex forwards to `www` at Porkbun, which manages DNS); `app.butwalhacks.com` is the Next.js app on Vercel, where `my-app/src/proxy.ts` enforces sessions and routing. The split is defined once in `my-app/src/lib/static-site.ts`. See [CLOUDFLARE.md](CLOUDFLARE.md).
-- **App maintenance:** the app is paused until 26 December 2026. While `APP_MAINTENANCE` in `my-app/src/lib/app-maintenance.ts` is set, app paths on the static site show an "Under maintenance" page instead of redirecting, and every page shows a banner.
+- **App maintenance:** off while the app is up. While `APP_MAINTENANCE` in `my-app/src/lib/app-maintenance.ts` is set, app paths on the static site show an "Under maintenance" page instead of redirecting, and every page shows a banner.
 - **Auth:** Auth0 v4. Supabase Auth is disabled; the database is reached with the Service Role Key only.
 - **RBAC:** five roles enforced through the predicates in `my-app/src/lib/dashboard-access.ts`, called from the proxy and from API routes.
 
@@ -145,7 +145,7 @@ Two targets, one codebase:
 
 | Setting | Marketing site | App |
 |---------|----------------|-----|
-| Host | Cloudflare Pages, project `butwal-hacks-site` (Free plan, direct upload) | Vercel project `butwal-hacks` (Hobby; paused until 26 Dec 2026) |
+| Host | Cloudflare Pages, project `butwal-hacks-site` (Free plan, direct upload) | Vercel project `butwal-hacks` (Hobby) |
 | Domains | `www.butwalhacks.com` (apex forwards to it at Porkbun) | `app.butwalhacks.com` |
 | Build | `node my-app/scripts/build-static.mjs` (`BUILD_TARGET=static`, `output: "export"`) | `npm run build`, which runs `cd my-app && npm run build` |
 | Deploys | `.github/workflows/static-site.yml` (`wrangler pages deploy`): push to `main`, on demand | `.github/workflows/deploy.yml` on push to `main` |

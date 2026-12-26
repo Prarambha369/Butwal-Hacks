@@ -36,6 +36,7 @@ export default async function BlogPage() {
         <div className="mx-auto mb-8 flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <Link
             href="/dashboard/blog"
+            prefetch={false}
             className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-xs font-bold text-primary transition-colors hover:border-primary-red/40"
           >
             <PenLine className="h-3.5 w-3.5 text-primary-red" aria-hidden="true" />

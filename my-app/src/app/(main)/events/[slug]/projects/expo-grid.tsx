@@ -145,7 +145,7 @@ function ProjectCard({ project }: { project: ExpoProject }) {
   return (
     <article className="group bh-card overflow-hidden transition-all hover:border-primary-red/30 hover:-translate-y-1">
       {/* Cover image */}
-      <Link href={`/projects/${project.id}`} className="block relative h-48 overflow-hidden bg-surface-hover">
+      <Link href={`/projects/${project.id}`} prefetch={false} className="block relative h-48 overflow-hidden bg-surface-hover">
         {project.cover_image ? (
           <Image
             src={project.cover_image}
@@ -162,7 +162,7 @@ function ProjectCard({ project }: { project: ExpoProject }) {
 
       <div className="p-6 space-y-4">
         {/* Title + description */}
-        <Link href={`/projects/${project.id}`} className="block space-y-2">
+        <Link href={`/projects/${project.id}`} prefetch={false} className="block space-y-2">
           <h2 className="text-xl font-bold text-primary group-hover:text-primary-red transition-colors">
             {project.title}
           </h2>
@@ -226,6 +226,7 @@ function ProjectCard({ project }: { project: ExpoProject }) {
             )}
             <Link
               href={`/projects/${project.id}`}
+              prefetch={false}
               className="p-1.5 rounded-lg hover:bg-surface-hover text-muted-foreground hover:text-primary transition-all"
             >
               <Users className="w-4 h-4" />

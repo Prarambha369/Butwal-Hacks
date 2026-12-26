@@ -153,10 +153,7 @@ export default function CookieNoticePage() {
       title: "7. When accounts return",
       content: (
         <>
-          <p>
-            The app (app.butwalhacks.com) is under maintenance until 26 December 2026. When it
-            returns it also uses:
-          </p>
+          <p>The app (app.butwalhacks.com) also uses the following:</p>
           <StorageTable
             head={["Name", "Provider", "What it does"]}
             rows={[
@@ -169,7 +166,6 @@ export default function CookieNoticePage() {
               ["Calendar connection", "Google", "Only if you connect Google Calendar"],
             ]}
           />
-          <p>We will update this notice before the app returns if anything here changes.</p>
         </>
       ),
     },

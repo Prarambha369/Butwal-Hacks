@@ -71,7 +71,7 @@ A youth technology initiative in Butwal, Nepal: ORCID-style credential verificat
 | Email | Resend | Transactional mail |
 | Analytics | Vercel Analytics and PostHog | Traffic plus behavioral funnels |
 | Error monitoring | Sentry | Production error tracking |
-| Hosting | Cloudflare Pages and Vercel | `www.butwalhacks.com` is a static export on Cloudflare Pages (free, deployed on every push to `main`); `app.butwalhacks.com` runs on Vercel, paused until 26 Dec 2026 with an "Under maintenance" notice on the static site |
+| Hosting | Cloudflare Pages and Vercel | `www.butwalhacks.com` is a static export on Cloudflare Pages (free, deployed on every push to `main`); `app.butwalhacks.com` runs on Vercel |
 | CSS | Tailwind CSS v4 | `@theme` directives plus a custom `@layer utilities` |
 
 ### Hosts and subdomain routing
@@ -186,7 +186,7 @@ Audited against the tree. Four items previously listed as backlog had already sh
 | Symptom | Likely cause | Fix |
 |---------|--------------|-----|
 | A new route has no clear home | It does not fit one of the eight zones | Re-scope it, or add it to an existing zone |
-| `butwalhacks.com/dashboard` shows "Under maintenance" | The app is paused until 26 Dec 2026 (`APP_MAINTENANCE` in `my-app/src/lib/app-maintenance.ts`) | Expected; set the flag to `null` when the app is back |
+| `butwalhacks.com/dashboard` shows "Under maintenance" | `APP_MAINTENANCE` in `my-app/src/lib/app-maintenance.ts` is set | Set it to `null` when the app is up |
 | A maintainer sees a redirect loop | Auth0 email is not `@butwalhacks.com` | Maintainer access fails closed on both role and verified email |
 
 ## See also
