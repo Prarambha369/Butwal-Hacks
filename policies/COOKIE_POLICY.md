@@ -2,9 +2,9 @@
 
 > The cookies and browser storage Butwal Hacks uses, why, and how to control them.
 >
-> Policy version: 2026-12-25
+> Policy version: 2026-12-26
 >
-> Effective date: 25 December 2026
+> Effective date: 26 December 2026
 
 ## Summary
 
@@ -66,7 +66,7 @@ The app (app.butwalhacks.com) is under maintenance until 26 December 2026. When 
 | Error monitoring | Sentry | Error reports and sampled session replays, with all text masked, so we can fix faults | As set by Sentry |
 | Calendar connection | Google | Only if you choose to connect Google Calendar | As set by Google |
 
-The sign-in cookies are strictly necessary: you cannot sign in without them. We will update this notice before the app returns if anything here changes.
+The `__session` and `__txn_*` cookies are strictly necessary: you cannot sign in without them. We will update this notice before the app returns if anything here changes.
 
 ## Your choices
 
