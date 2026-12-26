@@ -791,6 +791,7 @@ describe("signed-in hint cookie", () => {
   });
 
   it("is cleared on logout and once the session is gone", async () => {
+    expect(await hintFor("/auth/logout", "__session=abc; bh_signed_in=1")).toContain("Max-Age=0");
     expect(await hintFor("/transparency", "bh_signed_in=1")).toContain("Max-Age=0");
   });
 
