@@ -2,7 +2,6 @@
 
 import { PROFILE_SETTINGS_PATH } from "@/lib/routes";
 import { useState, useMemo } from "react"
-import Image from "next/image"
 import Link from "next/link"
 import {
   ExternalLink,
@@ -19,6 +18,7 @@ import {
 } from "lucide-react"
 import { cn, getAvatarUrl } from "@/lib/utils"
 import type { MentorProfile } from "@/lib/mentor-types";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 
 interface MentorDirectoryClientProps {
   mentors: MentorProfile[]
@@ -210,14 +210,7 @@ export function MentorDirectoryClient({ mentors }: MentorDirectoryClientProps) {
                 <div className="flex items-start gap-4">
                   {/* Avatar */}
                   <div className="relative w-14 h-14 shrink-0 rounded-full overflow-hidden ring-2 ring-primary-red/20">
-                    <Image
-                      src={getAvatarUrl(mentor.avatar_url, mentor.full_name ?? mentor.bh_id)}
-                      alt={mentor.full_name ?? "Mentor"}
-                      width={56}
-                      height={56}
-                      className="object-cover w-full h-full"
-                      unoptimized
-                    />
+                    <PersonAvatar src={getAvatarUrl(mentor.avatar_url, mentor.full_name ?? mentor.bh_id)} name={mentor.full_name} size={56} className="text-sm" />
                   </div>
 
                   <div className="min-w-0 flex-1 space-y-2">

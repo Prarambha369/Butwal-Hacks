@@ -5,7 +5,7 @@
  * which lives under the hacker layout. That layout bounces organizer and
  * sponsor users to their own dashboards, so those roles could never open
  * their own profile settings. `/dashboard/profile` is the role-neutral alias
- * (see `app/(main)/dashboard/profile/page.tsx`) and requires only that the
+ * (see `app/(main)/dashboard/(member)/profile/page.tsx`) and requires only that the
  * visitor is authenticated.
  *
  * There are now two URLs serving the same page, which is exactly the setup

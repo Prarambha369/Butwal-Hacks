@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 import Image from 'next/image';
 import { Heart, Calendar, Users, Code2, ArrowLeft, Trophy } from 'lucide-react';
 import Link from 'next/link';
@@ -8,6 +7,7 @@ import { formatDualDate } from '@/lib/nepali-date';
 import type { Contributor } from '@/lib/actions/project-details';
 import type { Project } from '@/lib/supabase-types';
 import ReportProjectButton from '@/components/projects/report-project-button';
+import { PersonAvatar } from '@/components/ui/person-avatar';
 
 interface ProjectDetailProps {
   project: Project & { contributors: Contributor[]; contributorCount: number };
@@ -156,17 +156,7 @@ export default function ProjectDetailView({ project }: ProjectDetailProps) {
             <div className="space-y-4">
               {contributors.map((person) => (
                 <div key={person.id} className="flex items-center gap-3">
-                  {person.avatar_url ? (
-                    <img
-                      src={person.avatar_url}
-                      className="w-11 h-11 rounded-full border border-border object-cover"
-                      alt=""
-                    />
-                  ) : (
-                    <div className="w-11 h-11 rounded-full border border-border bg-surface-hover flex items-center justify-center text-xs text-muted-foreground">
-                      {(person.full_name || '?')[0]}
-                    </div>
-                  )}
+                  <PersonAvatar src={person.avatar_url} name={person.full_name} size={44} className="h-11 w-11 shrink-0 border border-border" />
                   <div>
                     <p className="text-sm font-bold text-primary">{person.full_name}</p>
                     <p className="text-xs text-muted-foreground font-mono">{person.bh_id}</p>

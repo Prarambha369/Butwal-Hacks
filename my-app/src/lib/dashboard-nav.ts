@@ -211,11 +211,4 @@ export const maintainerNav: NavItem[] = [
     icon: createElement(BookOpen, { className: "w-4 h-4" }),
     section: "Content",
   },
-  {
-    href: "/api-docs",
-    label: "API Docs",
-    shortcut: "d",
-    icon: createElement(BookOpen, { className: "w-4 h-4" }),
-    section: "Off-site",
-  },
 ];

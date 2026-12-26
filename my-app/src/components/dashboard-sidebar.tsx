@@ -28,7 +28,7 @@ export default function DashboardSidebar({
   }: DashboardSidebarProps & {
     /**
      * When supplied, the sidebar renders as a plain rail and defers its mobile
-     * drawer to the caller -- DashboardShell, whose topbar owns the hamburger.
+     * drawer to the caller -- DashboardShell, which owns the hamburger.
      * Two triggers driving one drawer is how you get a hamburger that opens a
      * drawer someone else already closed. Omitted, the sidebar keeps managing
      * its own, which is what the portal layout still relies on.

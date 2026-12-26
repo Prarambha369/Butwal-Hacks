@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
 import {Search, UserPlus, X} from 'lucide-react';
 import { searchHackers } from '@/lib/actions/my-reads';
 import { Profile } from '@/lib/supabase-types';
@@ -9,6 +8,7 @@ import { getAvatarUrl } from '@/lib/utils';
 
 import { RoseSpinner } from '@/components/ui/rose-loader';
 import { toast } from 'sonner';
+import { PersonAvatar } from '@/components/ui/person-avatar';
 
 interface InviteHackerModalProps {
   teamId: string;
@@ -96,13 +96,7 @@ export default function InviteHackerModal({ teamId, onClose, onSuccess }: Invite
                 <div key={profile.id} className="flex items-center justify-between p-3 rounded-lg bg-surface-hover border border-border hover:border-primary-red/50 transition-all group">
                   <div className="flex items-center gap-3">
                     <div className="relative w-10 h-10 overflow-hidden rounded-full bg-surface-hover">
-                      <Image 
-                        src={getAvatarUrl(profile.avatar_url, profile.full_name)}
-                        alt={profile.full_name}
-                        fill
-                        className="object-cover"
-                        unoptimized={!profile.avatar_url}
-                      />
+                      <PersonAvatar src={getAvatarUrl(profile.avatar_url, profile.full_name)} name={profile.full_name} size={40} />
                     </div>
                     <div>
                       <p className="text-sm font-bold">{profile.full_name}</p>

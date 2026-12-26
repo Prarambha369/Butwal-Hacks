@@ -3,10 +3,10 @@
 import { useState, useEffect } from "react";
 import { Zap, RefreshCw, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
-import Image from "next/image";
 import { Skeleton, FeedSkeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import type { TeamMatchResult } from "@/lib/actions/team-matching";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 
 export default function TeamMatching() {
   const [data, setData] = useState<TeamMatchResult | null>(null);
@@ -91,18 +91,7 @@ export default function TeamMatching() {
                 <div className="flex items-start gap-3">
                   {/* Avatar */}
                   <div className="relative w-10 h-10 rounded-full overflow-hidden bg-surface/20 ring-2 ring-border/30 shrink-0">
-                    {candidate.avatar_url ? (
-                      <Image
-                        src={candidate.avatar_url}
-                        alt={candidate.full_name}
-                        fill
-                        className="object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-sm font-bold text-muted-foreground">
-                        {candidate.full_name.charAt(0)}
-                      </div>
-                    )}
+                    <PersonAvatar src={candidate.avatar_url} name={candidate.full_name} size={40} className="text-sm" />
                   </div>
 
                   {/* Info */}

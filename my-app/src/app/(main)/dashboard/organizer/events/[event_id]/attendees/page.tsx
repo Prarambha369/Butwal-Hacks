@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { createServiceClient } from "@/utils/supabase";
 import { notFound, redirect } from "next/navigation";
 import { getAvatarUrl } from "@/lib/utils";
@@ -10,6 +9,7 @@ import { CheckInButton } from "./checkin-button";
 import { buildPageMetadata } from "@/lib/seo"
 import { EmptyState } from "@/components/ui/empty-state";
 import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 
 
 export async function generateMetadata() {
@@ -171,13 +171,7 @@ export default async function AttendeesPage({ params }: Props) {
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
                           <div className="relative w-8 h-8 overflow-hidden rounded-full bg-surface-hover border border-border">
-                            <Image
-                              src={getAvatarUrl(p?.avatar_url, p?.full_name)}
-                              alt={p?.full_name || 'Hacker'}
-                              fill
-                              className="object-cover"
-                              unoptimized={!p?.avatar_url}
-                            />
+                            <PersonAvatar src={getAvatarUrl(p?.avatar_url, p?.full_name)} name={p?.full_name} size={32} />
                           </div>
                           <span className="text-sm font-semibold text-primary">{p?.full_name || 'Unknown'}</span>
                         </div>

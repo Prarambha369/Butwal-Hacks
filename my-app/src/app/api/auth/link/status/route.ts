@@ -4,7 +4,7 @@ import { createServiceClient } from "@/utils/supabase";
 import { withRateLimit } from "@/lib/rate-limiter";
 import { logger } from "@/lib/logger";
 import { getLinkedIdentities } from "@/lib/auth0-management";
-import type { LinkedAccount } from "@/lib/auth0-management";
+import { identitySubject, readLinkedAccounts, type LinkedAccount } from "@/lib/auth0-providers";
 
 /**
  * GET /api/auth/link/status
@@ -23,7 +23,7 @@ export const GET = withRateLimit(async () => {
     const userId = session.user.sub;
 
     // Fetch linked identities from Auth0 Management API
-    let auth0Identities: Awaited<ReturnType<typeof getLinkedIdentities>> = [];
+    let auth0Identities: Awaited<ReturnType<typeof getLinkedIdentities>> | null = null;
     try {
       auth0Identities = await getLinkedIdentities(userId);
     } catch (mgmtErr) {
@@ -41,12 +41,17 @@ export const GET = withRateLimit(async () => {
       .eq("auth0_user_id", userId)
       .single();
 
-    const cachedLinkedAccounts: LinkedAccount[] = (profile?.linked_accounts as LinkedAccount[]) ?? [];
+    const cachedLinkedAccounts = readLinkedAccounts(profile?.linked_accounts);
 
-    // Merge: prefer Auth0 API data (it's authoritative), fallback to cache
+    // Auth0's answer is the truth, even when it is an empty list. The saved
+    // copy is only shown when Auth0 could not be asked.
     let linkedAccounts: LinkedAccount[];
 
-    if (auth0Identities.length > 0) {
+    if (!auth0Identities) {
+      linkedAccounts = cachedLinkedAccounts.filter((c) => identitySubject(c.provider, c.user_id) !== userId);
+    } else if (auth0Identities.length === 0) {
+      linkedAccounts = [];
+    } else {
       // Convert Auth0 identities to LinkedAccount format
       linkedAccounts = auth0Identities.map((id) => {
         const cached = cachedLinkedAccounts.find(
@@ -74,8 +79,6 @@ export const GET = withRateLimit(async () => {
             });
           }
         });
-    } else {
-      linkedAccounts = cachedLinkedAccounts;
     }
 
     return NextResponse.json({ linkedAccounts }, {

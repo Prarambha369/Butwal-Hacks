@@ -37,7 +37,6 @@ const EXPECTED: Record<string, string[]> = {
     "/dashboard/maintainer/photos",
     "/dashboard/maintainer/partners",
     "/dashboard/maintainer/blog",
-    "/api-docs",
   ],
 };
 

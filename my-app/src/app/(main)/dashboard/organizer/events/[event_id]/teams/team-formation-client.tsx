@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useCallback, useRef } from "react";
-import Image from "next/image";
 import { Plus, Trash2, UserPlus, Loader2, Check, X } from "lucide-react";
 import { cn, getAvatarUrl } from "@/lib/utils";
 import { toast } from "sonner";
@@ -10,6 +9,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FormField, focusFirstInvalidField } from "@/components/ui/form-field";
 import { AsyncStatus } from "@/components/ui/async-status";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 
 interface TeamFormationClientProps {
   eventId: string;
@@ -230,14 +230,7 @@ export function TeamFormationClient({
                       )}
                     >
                       <div className="relative w-8 h-8 rounded-full overflow-hidden shrink-0 ring-1 ring-border">
-                        <Image
-                          src={getAvatarUrl(attendee.avatar_url, attendee.full_name)}
-                          alt={attendee.full_name}
-                          width={32}
-                          height={32}
-                          className="object-cover w-full h-full"
-                          unoptimized
-                        />
+                        <PersonAvatar src={getAvatarUrl(attendee.avatar_url, attendee.full_name)} name={attendee.full_name} size={32} />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-bold text-primary truncate">
@@ -331,14 +324,7 @@ export function TeamFormationClient({
                   >
                     <div className="flex items-center gap-3">
                       <div className="relative w-8 h-8 rounded-full overflow-hidden shrink-0 ring-1 ring-border">
-                        <Image
-                          src={getAvatarUrl(member.avatar_url, member.full_name)}
-                          alt={member.full_name}
-                          width={32}
-                          height={32}
-                          className="object-cover w-full h-full"
-                          unoptimized
-                        />
+                        <PersonAvatar src={getAvatarUrl(member.avatar_url, member.full_name)} name={member.full_name} size={32} />
                       </div>
                       <div>
                         <p className="text-xs font-bold text-primary">{member.full_name}</p>

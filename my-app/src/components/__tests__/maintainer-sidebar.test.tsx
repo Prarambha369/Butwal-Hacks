@@ -4,6 +4,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import MaintainerSidebar from "@/components/maintainer-sidebar";
+import { SITE_URL } from "@/lib/constants";
 
 /**
  * Nav highlighting in the maintainer rail.
@@ -116,22 +117,19 @@ describe("MaintainerSidebar section grouping", () => {
       { href: "/dashboard/maintainer", label: "Command Center", icon: <span />, section: "Admin" },
       { href: "/dashboard/maintainer/users", label: "Users", icon: <span />, section: "Admin" },
       { href: "/dashboard/maintainer/blog", label: "Blog", icon: <span />, section: "Content" },
-      { href: "/api-docs", label: "API Docs", icon: <span />, section: "Off-site" },
     ];
     mockPathname.mockReturnValue(ROOT);
     render(<MaintainerSidebar choices={{ open: ["hacker"], organizerRequest: null }} slugId="BH-1" links={sectioned} />);
 
     expect(screen.getByText("Admin")).toBeInTheDocument();
     expect(screen.getByText("Content")).toBeInTheDocument();
-    expect(screen.getByText("Off-site")).toBeInTheDocument();
     // Every link still renders once, grouped in array order.
     const hrefs = screen.getAllByRole("link").map((el) => el.getAttribute("href"));
     expect(hrefs).toEqual([
       "/dashboard/maintainer",
       "/dashboard/maintainer/users",
       "/dashboard/maintainer/blog",
-      "/api-docs",
-      "/docs/getting-started", // the always-present Help & Docs footer link
+      `${SITE_URL}/learn`, // the always-present Help & Docs footer link
     ]);
   });
 

@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
-import { ZoomIn, ZoomOut, Check, X, Crop } from "lucide-react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { ZoomIn, ZoomOut } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { cropRect, maxZoom, type Size } from "@/lib/crop";
 
-// ponytail: Image optimization skipped for crop preview — img ref is required for canvas drawImage()
-/* eslint-disable @next/next/no-img-element */
+/* eslint-disable @next/next/no-img-element -- a local file, and canvas.drawImage needs the element */
 
 interface ImageCropDialogProps {
   file: File;
@@ -14,294 +15,205 @@ interface ImageCropDialogProps {
   onCancel: () => void;
   /** Aspect ratio for the crop box. Defaults to 16/9 for banners/covers. */
   aspectRatio?: number;
+  /** Shows a round frame, for photos that are displayed round. The saved file keeps its corners. */
+  round?: boolean;
 }
 
-export default function ImageCropDialog({ file, onConfirm, onCancel, aspectRatio = 16 / 9 }: ImageCropDialogProps) {
+const OUTPUT_WIDTH = 1200;
+/** How far one arrow key press moves the photo, as a share of the frame. */
+const KEY_STEP = 0.05;
+const ARROWS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+
+export default function ImageCropDialog({ file, onConfirm, onCancel, aspectRatio = 16 / 9, round = false }: ImageCropDialogProps) {
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const drag = useRef<{ pointerId: number; x: number; y: number } | null>(null);
 
-  // Image natural dimensions
-  const [natW, setNatW] = useState(0);
-  const [natH, setNatH] = useState(0);
-  // Image object URL
   const [src, setSrc] = useState("");
-
-  // Pan offset (px relative to the image top-left, before scale)
-  const [panX, setPanX] = useState(0);
-  const [panY, setPanY] = useState(0);
-  // Zoom (1 = fit-to-width of the crop box)
-  const [zoom, setZoom] = useState(1);
-  // Drag state
-  const dragging = useRef(false);
-  const dragStart = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
-
-  // Derive the aspect ratio from the prop (defaults to 16/9 for banners)
-  const ASPECT = aspectRatio;
-
-  // Compute the crop-box dimensions in the container
-  const [boxPx, setBoxPx] = useState({ w: 480, h: 270 });
-  const containerRefCallback = useCallback((el: HTMLDivElement | null) => {
-    containerRef.current = el;
-    if (el) {
-      // Fit the crop box inside both the container width and its height
-      // (the preview is capped at 50vh, so width alone can overflow it).
-      const containerW = el.clientWidth > 0 ? el.clientWidth : window.innerWidth;
-      const containerH =
-        el.clientHeight > 0 ? el.clientHeight : window.innerHeight * 0.5;
-      const maxW = Math.min(containerW - 48, 640);
-      const maxH = Math.max(120, containerH - 32);
-      const w = Math.min(maxW, maxH * ASPECT);
-      setBoxPx({ w, h: w / ASPECT });
-    }
-  }, []);
+  const [photo, setPhoto] = useState<Size | null>(null);
+  const [unreadable, setUnreadable] = useState(false);
+  const [view, setView] = useState({ zoom: 1, x: 0, y: 0 });
 
   useEffect(() => {
     const url = URL.createObjectURL(file);
     setSrc(url);
-    const img = new Image();
-    img.onload = () => {
-      setNatW(img.naturalWidth);
-      setNatH(img.naturalHeight);
-    };
-    img.src = url;
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  // Reset zoom/pan when image loads
-  useEffect(() => {
-    if (natW && natW > 0) {
-      // Initial zoom: fit the image width to the crop box width
-      const fit = boxPx.w / natW;
-      setZoom(fit);
-      setPanX(0);
-      setPanY(0);
-    }
-  }, [natW, natH, boxPx.w]);
+  // A layout effect, because its cleanup runs while the dialog is still in the
+  // page: only then does close() give focus back to the button that opened it.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
 
-  // --- Mouse/Touch pan handlers ---
-  const onPointerDown = (e: React.PointerEvent) => {
-    dragging.current = true;
-    dragStart.current = { x: e.clientX, y: e.clientY, panX, panY };
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
-  };
+  const rect = photo && cropRect(photo, aspectRatio, view.zoom, view);
+
+  /** Moves the frame over the photo (in photo pixels) or zooms, never past the photo's edge. */
+  const change = (next: { dx?: number; dy?: number; zoom?: number }) =>
+    setView((prev) => {
+      if (!photo) return prev;
+      const zoom = Math.min(Math.max(next.zoom ?? prev.zoom, 1), maxZoom(photo, aspectRatio));
+      const r = cropRect(photo, aspectRatio, zoom, { x: prev.x + (next.dx ?? 0), y: prev.y + (next.dy ?? 0) });
+      return { zoom, x: r.x + r.w / 2, y: r.y + r.h / 2 };
+    });
 
   const onPointerMove = (e: React.PointerEvent) => {
-    if (!dragging.current) return;
-    const dx = e.clientX - dragStart.current.x;
-    const dy = e.clientY - dragStart.current.y;
-    setPanX(dragStart.current.panX + dx);
-    setPanY(dragStart.current.panY + dy);
+    const from = drag.current;
+    const frameWidth = frameRef.current?.clientWidth;
+    if (!from || from.pointerId !== e.pointerId || !rect || !frameWidth) return;
+    const photoPixels = rect.w / frameWidth;
+    change({ dx: (from.x - e.clientX) * photoPixels, dy: (from.y - e.clientY) * photoPixels });
+    drag.current = { pointerId: e.pointerId, x: e.clientX, y: e.clientY };
   };
 
-  const onPointerUp = () => {
-    dragging.current = false;
+  const endDrag = () => {
+    drag.current = null;
   };
 
-  // --- Zoom ---
-  const handleZoomIn = () => setZoom(z => Math.min(z * 1.2, 5));
-  const handleZoomOut = () => setZoom(z => Math.max(z / 1.2, 0.1));
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const arrow = ARROWS[e.key];
+    if (!arrow || !rect) return;
+    e.preventDefault();
+    // The photo follows the arrow, as it follows a finger, so the frame goes the other way.
+    change({ dx: -arrow[0] * rect.w * KEY_STEP, dy: -arrow[1] * rect.h * KEY_STEP });
+  };
 
-  // --- Confirm: render cropped region to canvas ---
   const handleConfirm = () => {
-    const canvas = canvasRef.current;
-    const img = imgRef.current;
-    if (!canvas || !img) return;
-
-    // The displayed image dimensions
-    const dispW = natW * zoom;
-    const dispH = natH * zoom;
-
-    // The crop box is centered in the container
-    const container = containerRef.current;
-    if (!container) return;
-    const cw = container.clientWidth;
-    const ch = container.clientHeight;
-    const boxW = boxPx.w;
-    const boxH = boxPx.h;
-    const boxLeft = (cw - boxW) / 2;
-    const boxTop = (ch - boxH) / 2;
-
-    // Image top-left position (centered + panned)
-    const imgLeft = (cw - dispW) / 2 + panX;
-    const imgTop = (ch - dispH) / 2 + panY;
-
-    // Intersection of crop box with image bounds
-    const cropLeft = Math.max(0, boxLeft - imgLeft);
-    const cropTop = Math.max(0, boxTop - imgTop);
-    const cropRight = Math.min(dispW, boxLeft + boxW - imgLeft);
-    const cropBottom = Math.min(dispH, boxTop + boxH - imgTop);
-    const cropW = Math.max(1, cropRight - cropLeft);
-    const cropH = Math.max(1, cropBottom - cropTop);
-
-    // Map to source coordinates
-    const srcX = cropLeft / zoom;
-    const srcY = cropTop / zoom;
-    const srcW = cropW / zoom;
-    const srcH = cropH / zoom;
-
-    // Output at 1200px wide
-    const outW = 1200;
-    const outH = outW / ASPECT;
-
-    canvas.width = outW;
-    canvas.height = outH;
+    if (!imgRef.current || !rect) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = OUTPUT_WIDTH;
+    canvas.height = Math.round(OUTPUT_WIDTH / aspectRatio);
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-
-    ctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, outW, outH);
-
-    canvas.toBlob(
-      (blob) => {
-        if (blob) onConfirm(blob);
-      },
-      file.type,
-      0.92,
-    );
+    ctx.drawImage(imgRef.current, rect.x, rect.y, rect.w, rect.h, 0, 0, canvas.width, canvas.height);
+    // No dialog any more means it was cancelled while the file was being made.
+    canvas.toBlob((blob) => blob && dialogRef.current && onConfirm(blob), file.type, 0.92);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80">
-      <div
-        className="bh-card shadow-2xl w-full max-w-2xl overflow-hidden animate-[fadeInUp_0.2s_ease-out]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-border">
-          <div className="flex items-center gap-2">
-            <Crop className="w-5 h-5 text-primary-red" />
-            <h3 className="text-lg font-bold">{ASPECT === 1 ? "Adjust Profile Photo" : "Adjust Cover Image"}</h3>
-          </div>
-          <span className="text-[10px] font-mono text-secondary uppercase tracking-wider">
-            {natW}×{natH}px
-          </span>
-        </div>
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onCancel={onCancel} // Escape, or Back on Android
+      className="m-auto w-[min(42rem,calc(100vw-2rem))] max-w-none overflow-hidden rounded-xl border border-border bg-surface text-primary shadow-lg backdrop:bg-black/60"
+    >
+      <h2 id={titleId} className="border-b border-border p-4 text-lg font-bold">
+        {round ? "Adjust Profile Photo" : aspectRatio === 1 ? "Adjust Logo" : "Adjust Cover Image"}
+      </h2>
 
-        {/* Image preview area */}
+      {unreadable ? (
+        <p role="alert" className="p-6 text-sm text-secondary">
+          This picture could not be opened. Choose a JPG, PNG or WebP file.
+        </p>
+      ) : (
         <div
-          ref={containerRefCallback}
-          className={`relative w-full overflow-hidden bg-black/40 select-none max-h-[50vh] min-h-[240px] ${ASPECT === 1 ? "aspect-square" : "aspect-video"}`}
+          role="application"
+          tabIndex={0}
+          aria-label="Photo position. Drag the photo, or use the arrow keys to move it."
+          onPointerDown={(e) => {
+            if (drag.current) return; // a second finger must not make the photo jump
+            drag.current = { pointerId: e.pointerId, x: e.clientX, y: e.clientY };
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onKeyDown={onKeyDown}
+          className="grid h-[min(50dvh,26rem)] min-h-48 cursor-grab touch-none select-none place-items-center overflow-hidden bg-black outline-none [container-type:size] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-red active:cursor-grabbing"
         >
-          {src && (
-            <img
-              ref={imgRef}
-              src={src}
-              alt="Crop preview"
-              draggable={false}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerUp}
-              onPointerLeave={onPointerUp}
-              className="absolute top-0 left-0 cursor-grab active:cursor-grabbing"
-              style={{
-                width: natW * zoom,
-                height: natH * zoom,
-                transform: `translate(${panX}px, ${panY}px)`,
-                left: `calc(50% - ${(natW * zoom) / 2}px)`,
-                top: `calc(50% - ${(natH * zoom) / 2}px)`,
-              }}
-            />
-          )}
-
-          {/* 16:9 crop overlay — dark outside, clear inside */}
-          <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox={`0 0 ${boxPx.w} ${boxPx.h}`} preserveAspectRatio="xMidYMid meet">
-            <defs>
-              <mask id="cropMask">
-                <rect width="100%" height="100%" fill="white" />
-                <rect x={0} y={0} width={boxPx.w} height={boxPx.h} fill="black" rx={12} ry={12} />
-              </mask>
-            </defs>
-            <rect width="100%" height="100%" fill="rgba(0,0,0,0.5)" mask="url(#cropMask)" />
-          </svg>
-
-          {/* Crop box border */}
           <div
-            className="absolute pointer-events-none border-2 border-white/60 rounded-xl"
-            style={{
-              width: boxPx.w,
-              height: boxPx.h,
-              left: `calc(50% - ${boxPx.w / 2}px)`,
-              top: `calc(50% - ${boxPx.h / 2}px)`,
-            }}
-          />
-
-          {/* Guides */}
-          <div
-            className="absolute pointer-events-none"
-            style={{
-              width: boxPx.w,
-              height: boxPx.h,
-              left: `calc(50% - ${boxPx.w / 2}px)`,
-              top: `calc(50% - ${boxPx.h / 2}px)`,
-            }}
+            ref={frameRef}
+            className="relative"
+            style={{ aspectRatio, width: `min(100cqw - 2.5rem, (100cqh - 2.5rem) * ${aspectRatio})` }}
           >
-            {/* Rule-of-thirds grid */}
-            <svg viewBox={`0 0 ${boxPx.w} ${boxPx.h}`} className="w-full h-full opacity-30">
-              <line x1={boxPx.w / 3} y1={0} x2={boxPx.w / 3} y2={boxPx.h} stroke="white" strokeWidth={1} />
-              <line x1={(boxPx.w * 2) / 3} y1={0} x2={(boxPx.w * 2) / 3} y2={boxPx.h} stroke="white" strokeWidth={1} />
-              <line x1={0} y1={boxPx.h / 3} x2={boxPx.w} y2={boxPx.h / 3} stroke="white" strokeWidth={1} />
-              <line x1={0} y1={(boxPx.h * 2) / 3} x2={boxPx.w} y2={(boxPx.h * 2) / 3} stroke="white" strokeWidth={1} />
-            </svg>
-            {/* "16:9" label */}
-            <div className="absolute top-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-black/40 text-[10px] font-mono text-white/80 border border-white/20">
-              {ASPECT === 1 ? "1:1" : ASPECT >= 1.7 ? "16:9" : "4:3"}
-            </div>
-          </div>
-        </div>
-
-        {/* Controls */}
-        <div className="flex items-center justify-between gap-4 p-4 border-t border-border">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleZoomOut}
-              className="p-2 rounded-lg hover:bg-surface/10 text-secondary hover:text-primary transition-colors"
-              title="Zoom out"
-            >
-              <ZoomOut className="w-4 h-4" />
-            </button>
-            <input
-              type="range"
-              min={10}
-              max={200}
-              value={Math.round(zoom * 100)}
-              onChange={(e) => setZoom(Number(e.target.value) / 100)}
-              className="w-24 h-1 accent-bh-red-500 cursor-pointer"
+            {src && (
+              <img
+                ref={imgRef}
+                src={src}
+                alt=""
+                draggable={false}
+                onLoad={(e) => {
+                  const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+                  if (!w || !h) return setUnreadable(true);
+                  setPhoto({ w, h });
+                  setView({ zoom: 1, x: w / 2, y: h / 2 });
+                }}
+                onError={() => setUnreadable(true)}
+                className={cn("absolute max-w-none", !rect && "invisible")}
+                style={
+                  rect && photo
+                    ? {
+                        width: `${(photo.w / rect.w) * 100}%`,
+                        height: `${(photo.h / rect.h) * 100}%`,
+                        left: `${(-rect.x / rect.w) * 100}%`,
+                        top: `${(-rect.y / rect.h) * 100}%`,
+                      }
+                    : undefined
+                }
+              />
+            )}
+            {/* The frame's own shadow dims everything outside it, so the two always have the same shape. */}
+            <div
+              className={cn("pointer-events-none absolute inset-0 shadow-[0_0_0_100vmax_rgb(0_0_0/0.6)] ring-2 ring-white/80", round && "rounded-full")}
             />
-            <button
-              type="button"
-              onClick={handleZoomIn}
-              className="p-2 rounded-lg hover:bg-surface/10 text-secondary hover:text-primary transition-colors"
-              title="Zoom in"
-            >
-              <ZoomIn className="w-4 h-4" />
-            </button>
-            <span className="text-[10px] font-mono text-secondary w-12 text-right">
-              {Math.round(zoom * 100)}%
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onCancel}
-              className="px-4 py-2 rounded-xl bg-surface/10 hover:bg-surface/20 text-secondary font-medium transition-all text-sm"
-            >
-              <X className="w-4 h-4 inline mr-1" /> Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleConfirm}
-              className="px-4 py-2 rounded-xl bg-bh-red-action hover:bg-deep-red text-white font-bold transition-all text-sm flex items-center gap-1"
-            >
-              <Check className="w-4 h-4" /> Apply &amp; Upload
-            </button>
           </div>
         </div>
+      )}
 
-        {/* Hidden canvas for crop output */}
-        <canvas ref={canvasRef} className="hidden" />
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-4">
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => change({ zoom: view.zoom / 1.2 })}
+            aria-label="Zoom out"
+            className="grid h-11 w-11 place-items-center rounded-lg text-secondary transition-colors hover:bg-surface-hover hover:text-primary"
+          >
+            <ZoomOut className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <input
+            type="range"
+            aria-label="Zoom"
+            aria-valuetext={`${Math.round(view.zoom * 100)}%`}
+            min={1}
+            max={photo ? maxZoom(photo, aspectRatio) : 4}
+            step={0.01}
+            value={view.zoom}
+            onChange={(e) => change({ zoom: Number(e.target.value) })}
+            className="h-11 w-32 cursor-pointer accent-bh-red-500"
+          />
+          <button
+            type="button"
+            onClick={() => change({ zoom: view.zoom * 1.2 })}
+            aria-label="Zoom in"
+            className="grid h-11 w-11 place-items-center rounded-lg text-secondary transition-colors hover:bg-surface-hover hover:text-primary"
+          >
+            <ZoomIn className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="ml-auto flex items-center gap-2">
+          <button type="button" onClick={onCancel} className="bh-btn-ghost text-sm">
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirm}
+            disabled={!rect || unreadable}
+            className="bh-btn-primary text-sm disabled:opacity-50"
+          >
+            Apply &amp; Upload
+          </button>
+        </div>
       </div>
-    </div>
+    </dialog>
   );
 }

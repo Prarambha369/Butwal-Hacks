@@ -1,4 +1,4 @@
-import HackerProfileSettingsPage from "../hacker/profile/page";
+import HackerProfileSettingsPage from "../../hacker/profile/page";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = {

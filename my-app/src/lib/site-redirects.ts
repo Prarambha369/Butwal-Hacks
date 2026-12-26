@@ -64,6 +64,8 @@ export const SITE_REDIRECTS: SiteRedirect[] = [
   // /resources + /docs index folded into /learn (docs subpages stay).
   { source: "/resources", destination: "/learn#resources", permanent: true },
   { source: "/docs", destination: "/learn#guides", permanent: true },
+  // The dashboard's Help & Docs link pointed here; the page never existed.
+  { source: "/docs/getting-started", destination: "/learn", permanent: true },
   // Placeholder blog posts removed (stock covers, template copy). Each slug
   // is listed on its own rather than a /blog/:slug wildcard so real posts are
   // never caught. These reserve the slugs: never publish a post under them.

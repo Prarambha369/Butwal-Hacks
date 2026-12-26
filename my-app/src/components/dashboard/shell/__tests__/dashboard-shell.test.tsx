@@ -1,9 +1,13 @@
 // @vitest-environment happy-dom
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
+import { readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { DashboardShell } from "@/components/dashboard/shell/dashboard-shell";
+import { hackerNav, maintainerNav, organizerNav } from "@/lib/dashboard-nav";
+import { SITE_URL } from "@/lib/constants";
 
 /**
  * The dashboard shell's mobile drawer.
@@ -61,14 +65,14 @@ const links = [
 
 function renderShell() {
   return render(
-    <DashboardShell choices={{ open: ["hacker"], organizerRequest: null }} role="hacker" slugId="BH-1234" title="Hacker" links={links}>
+    <DashboardShell choices={{ open: ["hacker"], organizerRequest: null }} role="hacker" slugId="BH-1234" links={links}>
       <p>page content</p>
     </DashboardShell>,
   );
 }
 
 function openButton() {
-  return screen.getByRole("button", { name: /open navigation/i });
+  return screen.getByRole("button", { name: "Dashboard menu" });
 }
 function closeButton() {
   return screen.getByRole("button", { name: /close navigation/i });
@@ -80,6 +84,67 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+describe("DashboardShell chrome", () => {
+  it("adds no second search or account area under the site's main bar", () => {
+    renderShell();
+    expect(screen.queryByRole("button", { name: /search/i })).toBeNull();
+    // The old bar drew the first two letters of the BH-ID as if they were initials.
+    expect(screen.queryByText("BH")).toBeNull();
+    expect(screen.queryByRole("banner")).toBeNull();
+  });
+
+  it.each(["hacker", "organizer", "maintainer"] as const)("shows the BH-ID in the %s rail and in the phone menu row", (role) => {
+    render(
+      <DashboardShell choices={{ open: ["hacker"], organizerRequest: null }} role={role} slugId="BH-1234" links={links}>
+        <p>page content</p>
+      </DashboardShell>,
+    );
+    const menuRow = openButton().parentElement!;
+    expect(menuRow).toHaveTextContent("BH-1234");
+    expect(menuRow).toHaveClass("md:hidden");
+    expect(within(screen.getByRole("complementary")).getByText("BH-1234")).toBeInTheDocument();
+  });
+});
+
+describe("side menu links", () => {
+  // Every address with its own page.tsx, without the (group) folders. The
+  // dashboard's catch-all keeps its [...missing] name here, so it matches nothing.
+  const pages = new Set(
+    readdirSync(join(process.cwd(), "src/app"), { recursive: true, encoding: "utf8" })
+      .filter((file) => file.endsWith("/page.tsx"))
+      .map((file) => `/${dirname(file).split("/").filter((part) => !part.startsWith("(")).join("/")}`),
+  );
+
+  it.each([
+    ["hacker", hackerNav],
+    ["organizer", organizerNav],
+    ["maintainer", maintainerNav],
+  ] as const)("every link in the %s menu has a page", (role, nav) => {
+    render(
+      <DashboardShell
+        choices={{ open: ["hacker"], organizerRequest: "available" }}
+        role={role}
+        slugId="BH-1234"
+        links={nav}
+        onboardingProfile={role === "hacker" ? { full_name: null, bio: null, socials: null } : undefined}
+      >
+        <p>page content</p>
+      </DashboardShell>,
+    );
+    const menuLinks = screen.getAllByRole<HTMLAnchorElement>("link");
+    expect(menuLinks.length).toBeGreaterThan(nav.length);
+    const dead = menuLinks
+      .map((link) => new URL(link.getAttribute("href")!, SITE_URL).pathname)
+      .filter((path) => !pages.has(path));
+    expect(dead).toEqual([]);
+
+    const help = screen.getByRole("link", { name: /Help & Docs/ });
+    expect(help).toHaveAttribute("href", `${SITE_URL}/learn`);
+    expect(help).toHaveAttribute("target", "_blank");
+    expect(help).toHaveAttribute("rel", "noopener");
+  });
+});
+
 describe("DashboardShell sidebar mounting", () => {
   it("puts the maintainer rail in the drawer for the maintainer role", () => {
     render(
@@ -87,7 +152,6 @@ describe("DashboardShell sidebar mounting", () => {
         choices={{ open: ["hacker", "maintainer"], organizerRequest: null }}
         role="maintainer"
         slugId="BH-9999"
-        title="Maintainer"
         links={links}
       >
         <p>page content</p>
@@ -150,7 +214,7 @@ describe("DashboardShell drawer accessibility", () => {
 
   it("cycles Tab within the drawer instead of letting it reach the page behind it", () => {
     // Trapping the outer shell row instead of the drawer passed a containment
-    // assertion while letting Tab walk into the topbar and <main> behind the
+    // assertion while letting Tab walk into the menu row and <main> behind the
     // scrim -- the one thing a modal must not do. A containment check cannot
     // see the difference, because moving a ref does not move any DOM, so this
     // asserts the trap's actual behaviour instead.

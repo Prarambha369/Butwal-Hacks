@@ -19,6 +19,7 @@
 
 import { logger } from "@/lib/logger";
 import {
+  identityId,
   identitySubject,
   type Auth0Identity,
   type LinkedAccount,
@@ -193,7 +194,7 @@ export async function getUserIdentities(
   await assertOk(res, { op: "getUserIdentities", userId: auth0UserId }, "Failed to get user");
 
   const user = (await res.json()) as { identities?: Auth0Identity[] };
-  return user.identities ?? [];
+  return (user.identities ?? []).map((id) => ({ ...id, user_id: identityId(id.user_id) }));
 }
 
 /**

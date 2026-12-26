@@ -15,7 +15,7 @@ import { buildStaticCsp, CSP_REPORT_GROUP, CSP_REPORT_PATH } from "./csp";
 import { TRANSPORT_HEADERS } from "./security-headers";
 import { SITE_REDIRECTS } from "./site-redirects";
 import { POLICIES, unpublishedPolicyRedirect } from "./policy-registry";
-import { isAppMaintenance, MAINTENANCE_PATH } from "./app-maintenance";
+import { APP_MAINTENANCE, isAppMaintenance, MAINTENANCE_PATH } from "./app-maintenance";
 import { CALENDAR_ORIGIN } from "./constants";
 
 export { isAppMaintenance } from "./app-maintenance";
@@ -63,7 +63,10 @@ export function isAppPath(pathname: string): boolean {
  * Route directories (under src/app) that the static export leaves out. Must
  * cover every app path above, plus anything that cannot be exported.
  */
-export const STATIC_EXCLUDED_ROUTE_DIRS = [
+export const STATIC_EXCLUDED_ROUTE_DIRS: readonly string[] = [
+  // Its notFound() exports as an ordinary file that answers 200, so while there
+  // is no maintenance the page must not be there at all.
+  ...(APP_MAINTENANCE ? [] : ["(main)/maintenance"]),
   "api",
   "(auth)",
   "calendar",
@@ -77,7 +80,7 @@ export const STATIC_EXCLUDED_ROUTE_DIRS = [
   "(main)/projects/[id]",
   "(main)/teams",
   "(main)/transparency",
-] as const;
+];
 
 /**
  * `_redirects` for the static site. Consolidation redirects first (308, as

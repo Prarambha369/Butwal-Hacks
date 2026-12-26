@@ -1,10 +1,10 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
 import { ExternalLink, Github, Globe, Linkedin } from "lucide-react"
 import type { ExplorerMember } from "@/lib/members"
 import { cn } from "@/lib/utils"
+import { PersonAvatar } from "@/components/ui/person-avatar"
 
 // ponytail: Shared between explore/page.tsx (server) and explore/explorer-client.tsx (client).
 // Marked "use client" because it renders via the client component. Server page imports it fine.
@@ -38,20 +38,7 @@ export function MemberCard({
       <div className="flex items-start gap-4">
         {/* Avatar */}
         <Link prefetch={false} href={`/p/${member.bhId}`} className="relative w-14 h-14 shrink-0 rounded-full overflow-hidden ring-2 ring-primary-red/20">
-          {member.avatarUrl ? (
-            <Image
-              src={member.avatarUrl}
-              alt={member.name}
-              className="object-cover w-full h-full"
-              loading="lazy"
-              width={512}
-              height={512}
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-sm font-bold bg-primary-red/10 text-primary-red">
-              {member.avatar}
-            </div>
-          )}
+          <PersonAvatar src={member.avatarUrl} name={member.name} size={56} alt={member.name} initialsClassName="bg-primary-red/10 text-sm text-primary-red" />
         </Link>
 
         {/* Content */}

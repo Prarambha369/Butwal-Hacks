@@ -8,6 +8,7 @@ import ProfileOnboardingGuide from '@/components/dashboard/hacker/profile-onboar
 import { PublicProfileToggle } from '@/components/dashboard/hacker/public-profile-toggle';
 import LinkedAccounts from '@/components/dashboard/hacker/linked-accounts';
 import GoogleCalendarSettings from '@/components/dashboard/google-calendar-settings';
+import { readLinkedAccounts } from '@/lib/auth0-providers';
 import { buildPageMetadata } from "@/lib/seo"
 
 
@@ -47,6 +48,10 @@ export default async function HackerProfileSettingsPage() {
         bio={bio}
         avatarUrl={avatarUrl}
         socials={socials}
+        connectedProviders={[
+          userId.split('|')[0], // the account they sign in with
+          ...readLinkedAccounts(profile?.linked_accounts).map((account) => account.provider),
+        ]}
         bhId={bhId}
       />
 

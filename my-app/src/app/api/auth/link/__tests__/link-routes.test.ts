@@ -23,6 +23,7 @@ vi.mock("@/lib/auth0-management", async () => {
     buildLinkAuthUrl: vi.fn(() => "https://auth.example.com/authorize?x=1"),
     unlinkIdentity: vi.fn(),
     getUserIdentities: vi.fn(),
+    getLinkedIdentities: vi.fn(),
     linkIdentity: vi.fn(),
     exchangeCodeForTokens: vi.fn(),
   };
@@ -48,6 +49,7 @@ import { auth0 } from "@/lib/auth0";
 import {
   unlinkIdentity,
   getUserIdentities,
+  getLinkedIdentities,
   linkIdentity,
   exchangeCodeForTokens,
 } from "@/lib/auth0-management";
@@ -284,6 +286,101 @@ describe("POST /api/auth/link/unlink", () => {
   });
 });
 
+describe("POST /api/auth/link/unlink with ids that are not plain text", () => {
+  const unlink = async (body: unknown) =>
+    (await import("../unlink/route")).POST(post("http://localhost:3000/api/auth/link/unlink", body));
+
+  it("disconnects an account whose id is a number, and drops the saved copy", async () => {
+    signedIn();
+    db.maybeSingle.mockResolvedValue({
+      data: { linked_accounts: [{ provider: "github", user_id: 42 }, { provider: "linkedin", user_id: "7" }] },
+      error: null,
+    });
+    vi.mocked(getUserIdentities).mockResolvedValue([
+      { provider: "auth0", connection: "db", user_id: "primary", isSocial: false },
+      { provider: "github", connection: "github", user_id: "42", isSocial: true },
+    ]);
+    vi.mocked(unlinkIdentity).mockResolvedValue(undefined);
+
+    const res = await unlink({ provider: "github", user_id: 42 });
+
+    expect(res.status).toBe(200);
+    expect(unlinkIdentity).toHaveBeenCalledWith("auth0|primary", "github", "42");
+    expect(db.update).toHaveBeenCalledWith({ linked_accounts: [{ provider: "linkedin", user_id: "7" }] });
+  });
+
+  it("still refuses the account the person signs in with when its id is a number", async () => {
+    mockedGetSession.mockResolvedValue({ user: { sub: "github|42" } });
+    const res = await unlink({ provider: "github", user_id: 42 });
+
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toMatch(/the account you sign in with/i);
+    expect(unlinkIdentity).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["no id", { provider: "github" }],
+    ["an empty id", { provider: "github", user_id: "  " }],
+    ["an id too large to be exact", { provider: "google-oauth2", user_id: 114512345678901234567 }],
+    ["an object as id", { provider: "github", user_id: { a: 1 } }],
+    ["no provider", { user_id: "42" }],
+  ])("asks for a reload in plain words when there is %s", async (_label, body) => {
+    signedIn();
+    const res = await unlink(body);
+    const { error } = await res.json();
+
+    expect(res.status).toBe(400);
+    expect(error).toMatch(/could not tell which account/i);
+    expect(error).not.toMatch(/user_id|provider/);
+    expect(unlinkIdentity).not.toHaveBeenCalled();
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════
+// GET /api/auth/link/status
+// ═══════════════════════════════════════════════════════════════════════
+
+describe("GET /api/auth/link/status", () => {
+  const SAVED = [
+    { provider: "auth0", connection: "db", user_id: "primary" },
+    { provider: "github", connection: "github", user_id: 42 },
+    { provider: "linkedin", connection: "linkedin" },
+  ];
+  const status = async () => {
+    const { GET } = await import("../status/route");
+    const res = await GET();
+    return { code: res.status, accounts: (await res.json()).linkedAccounts };
+  };
+
+  it("shows the saved list when Auth0 cannot be asked: ids as text, without the sign-in account", async () => {
+    signedIn();
+    vi.mocked(getLinkedIdentities).mockRejectedValue(new Error("M2M not configured"));
+    db.single.mockResolvedValue({ data: { linked_accounts: SAVED }, error: null });
+
+    expect((await status()).accounts).toEqual([
+      { provider: "github", connection: "github", user_id: "42" },
+      { provider: "linkedin", connection: "linkedin", user_id: "" },
+    ]);
+  });
+
+  it("does not bring saved entries back when Auth0 says nothing is linked", async () => {
+    signedIn();
+    vi.mocked(getLinkedIdentities).mockResolvedValue([]);
+    db.single.mockResolvedValue({ data: { linked_accounts: SAVED }, error: null });
+
+    expect((await status()).accounts).toEqual([]);
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it("answers with an empty list when the saved column holds {}", async () => {
+    signedIn();
+    vi.mocked(getLinkedIdentities).mockRejectedValue(new Error("down"));
+    db.single.mockResolvedValue({ data: { linked_accounts: {} }, error: null });
+
+    expect(await status()).toEqual({ code: 200, accounts: [] });
+  });
+});
+
 // ═══════════════════════════════════════════════════════════════════════
 // GET /api/auth/link/callback
 // ═══════════════════════════════════════════════════════════════════════
@@ -383,6 +480,19 @@ describe("GET /api/auth/link/callback", () => {
     expect(linkIdentity).toHaveBeenCalledWith("auth0|primary", expect.any(String));
     const loc = new URL(res.headers.get("location")!);
     expect(decodeURIComponent(loc.searchParams.get("linked")!)).toBe("success:GitHub");
+  });
+
+  it("saves the first linked account when the saved column holds {}", async () => {
+    cookieStore.get.mockReturnValue({ value: STATE });
+    db.single.mockResolvedValue({ data: { linked_accounts: {}, socials: {} }, error: null });
+
+    const { GET } = await import("../callback/route");
+    const res = await GET(callbackUrl(STATE));
+
+    expect(decodeURIComponent(new URL(res.headers.get("location")!).searchParams.get("linked")!)).toBe("success:GitHub");
+    expect(db.update).toHaveBeenCalledWith(
+      expect.objectContaining({ linked_accounts: [expect.objectContaining({ provider: "github", user_id: "42" })] })
+    );
   });
 
   it("treats an Auth0 auto-linked identity as success, not an error", async () => {

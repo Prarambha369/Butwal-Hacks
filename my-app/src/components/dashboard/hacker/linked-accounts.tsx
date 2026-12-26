@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import {
   Link2,
-  Link2Off,
   Github,
   Linkedin,
   Loader2,
@@ -76,6 +76,7 @@ function getProviderUi(provider: string) {
 }
 
 export default function LinkedAccounts({ className }: LinkedAccountsProps) {
+  const router = useRouter();
   const [linkedAccounts, setLinkedAccounts] = useState<LinkedAccount[]>([]);
   const [loading, setLoading] = useState(true);
   const [pendingUnlink, setPendingUnlink] = useState<PendingUnlink>(null);
@@ -166,6 +167,8 @@ export default function LinkedAccounts({ className }: LinkedAccountsProps) {
       setStatus({ type: "success", message: data.message, source: "unlink" });
       toast.success(data.message);
       setTimeout(() => setStatus({ type: "idle" }), 3000);
+      // The profile guide above reads the saved list from the server.
+      router.refresh();
     } catch (err) {
       const message = err instanceof Error ? err.message : "Failed to unlink account";
       setStatus({ type: "error", message });
@@ -215,7 +218,7 @@ export default function LinkedAccounts({ className }: LinkedAccountsProps) {
 
   if (loading) {
     return (
-      <div className={cn("bh-card p-6 space-y-4", className)}>
+      <div id="linked-accounts" tabIndex={-1} className={cn("bh-card p-6 space-y-4 scroll-mt-24", className)}>
         <div className="flex items-center gap-2">
           <Link2 className="w-5 h-5 text-primary-red" />
           <h3 className="font-bold text-sm">Linked Accounts</h3>
@@ -236,7 +239,7 @@ export default function LinkedAccounts({ className }: LinkedAccountsProps) {
   }
 
   return (
-    <div className={cn("bh-card p-6 space-y-5", className)}>
+    <div id="linked-accounts" tabIndex={-1} className={cn("bh-card p-6 space-y-5 scroll-mt-24", className)}>
       {/* Header */}
       <div className="flex items-center gap-2">
         <div>
@@ -285,8 +288,8 @@ export default function LinkedAccounts({ className }: LinkedAccountsProps) {
             const displayName = getProviderDisplayName(account.provider);
             return (
               <div
-                key={`${account.provider}-${account.user_id}`}
-                className="flex items-center gap-3 p-3 rounded-lg border border-border hover:border-border/60 transition-all group"
+                key={`${account.provider}-${account.user_id || account.email}`}
+                className="flex items-center gap-3 p-3 rounded-lg border border-border"
               >
                 <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0", ui.bgClass)}>
                   {ui.icon}
@@ -296,19 +299,26 @@ export default function LinkedAccounts({ className }: LinkedAccountsProps) {
                     {account.name || displayName}
                   </p>
                   <p className="text-[10px] font-mono text-muted-foreground truncate">
-                    {account.email || `${displayName} · ${account.provider}`}
+                    {account.email || displayName}
                   </p>
+                  {!account.user_id && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      This account can&apos;t be disconnected right now. Try again later.
+                    </p>
+                  )}
                 </div>
-                <button
-                  onClick={() => setPendingUnlink(account)}
-                  disabled={status.type === "loading" || status.type === "linking"}
-                  aria-busy={status.type === "loading"}
-                  className="p-2 rounded-lg opacity-0 group-hover:opacity-100 hover:bg-status-red/10 text-muted-foreground hover:text-status-red transition-all disabled:opacity-40"
-                  title={`Disconnect ${displayName}`}
-                  aria-label={`Disconnect ${displayName}`}
-                >
-                  <Link2Off className="w-4 h-4" />
-                </button>
+                {account.user_id && (
+                  <button
+                    type="button"
+                    onClick={() => setPendingUnlink(account)}
+                    disabled={status.type === "loading" || status.type === "linking"}
+                    aria-busy={status.type === "loading"}
+                    className="min-h-11 shrink-0 rounded-lg px-2 text-xs font-semibold text-secondary underline-offset-4 transition-colors hover:text-status-red hover:underline disabled:opacity-40"
+                    aria-label={`Disconnect ${displayName} account ${account.email || account.name || ""}`.trim()}
+                  >
+                    Disconnect
+                  </button>
+                )}
               </div>
             );
           })}

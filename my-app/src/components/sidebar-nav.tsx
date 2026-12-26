@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HelpCircle, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SITE_URL } from "@/lib/constants";
 import { sectionGroups } from "@/lib/dashboard-nav";
 import type { NavLink as NavLinkType, RoleStyle } from "@/components/sidebar-config";
 
@@ -60,16 +61,17 @@ export default function SidebarNav({ links, roleStyle, onLinkClick }: SidebarNav
       </nav>
 
       <div className="px-2 py-2 border-t border-border">
-        <Link
-          href="/docs/getting-started"
-          prefetch={false}
+        <a
+          href={`${SITE_URL}/learn`}
+          target="_blank"
+          rel="noopener"
           onClick={onLinkClick}
           className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-200 text-text-secondary hover:text-primary hover:bg-surface-hover"
         >
           <HelpCircle className="w-4 h-4 shrink-0" />
-          <span className="flex-1">Help &amp; Docs</span>
+          <span className="flex-1">Help &amp; Docs<span className="sr-only"> (opens in a new tab)</span></span>
           <ExternalLink className="w-3 h-3 text-muted-foreground" />
-        </Link>
+        </a>
       </div>
     </>
   );

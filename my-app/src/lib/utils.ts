@@ -63,3 +63,10 @@ export function getAvatarUrl(
   if (avatarUrl) return avatarUrl;
   return getDiceBearPlaceholder(seed, "avataaars");
 }
+
+/** First letters of the first and last word of a name, for when there is no picture. */
+export function getInitials(name: string | null | undefined): string {
+  const words = (name ?? "").trim().split(/\s+/);
+  const ends = words.length > 1 ? [words[0], words[words.length - 1]] : words;
+  return ends.map((word) => Array.from(word)[0] ?? "").join("").toUpperCase() || "?";
+}

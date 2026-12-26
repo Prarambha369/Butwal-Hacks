@@ -47,7 +47,7 @@ Off (`null`) while the app is up. If `app.butwalhacks.com` has to be paused, set
 - every page shows a site-wide banner linking to `/maintenance`;
 - browser calls a marketing page makes to the app (session probe, search, chat, gallery paging past the first page, event registration, likes) fail quietly, and the page falls back to its signed-out or static state.
 
-Only the static export is affected; Vercel builds never render the banner, and `/maintenance` is a 404 there.
+Only the static export is affected; Vercel builds never render the banner, and `/maintenance` is a 404 there. While maintenance is off, the static build leaves the page out, so `/maintenance` is a 404 on www too.
 
 **To end maintenance:** set `APP_MAINTENANCE` to `null`, merge to `main` and let the workflow redeploy. App paths then 302 to `app.butwalhacks.com` again (307 for `/api`). Check sign-in end to end before announcing it.
 

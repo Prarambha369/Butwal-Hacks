@@ -13,7 +13,7 @@ import {
   subjectToUserId,
   Auth0UserError,
 } from "@/lib/auth0-management";
-import type { LinkedAccount } from "@/lib/auth0-providers";
+import { readLinkedAccounts, type LinkedAccount } from "@/lib/auth0-providers";
 import {
   LINK_STATE_COOKIE,
   LINK_RETURN_PATH,
@@ -156,8 +156,7 @@ export const GET = withRateLimit(async (request: Request) => {
       return NextResponse.redirect(linkResultRedirect("error", userMessage));
     }
 
-    const existingLinked: LinkedAccount[] =
-      (profile?.linked_accounts as LinkedAccount[]) ?? [];
+    const existingLinked = readLinkedAccounts(profile?.linked_accounts);
     const existingSocials: Record<string, string> =
       (profile?.socials as Record<string, string> | null) ?? {};
 
