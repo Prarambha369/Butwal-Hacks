@@ -68,9 +68,9 @@ export default function TermsOfUsePage() {
       content: (
         <p>
           The public website is open to everyone. Accounts, sign-in, event registration and the
-          dashboard are paused while app.butwalhacks.com is under maintenance until 26 December
-          2026. The parts of these Terms about accounts apply once those features return. When
-          they do, give accurate information, keep your login secure, and tell us at{" "}
+          dashboard are on app.butwalhacks.com. The parts of these Terms about accounts apply when
+          you use those features. When you do, give accurate information, keep your login secure,
+          and tell us at{" "}
           <a href="mailto:tech@butwalhacks.com" className={linkClass}>tech@butwalhacks.com</a> if
           you think someone else has used your account.
         </p>

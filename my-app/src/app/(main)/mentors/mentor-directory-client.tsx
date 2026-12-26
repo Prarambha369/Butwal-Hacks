@@ -185,6 +185,7 @@ export function MentorDirectoryClient({ mentors }: MentorDirectoryClientProps) {
           {mentors.length === 0 && (
             <Link
               href={PROFILE_SETTINGS_PATH}
+              prefetch={false}
               className="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary-red/10 text-primary-red text-xs font-bold hover:bg-primary-red/20 transition-all"
             >
               <MessageSquare className="w-3.5 h-3.5" />

@@ -27,7 +27,7 @@ export default function DownloadButton({ url }: { url: string }) {
     );
   }
   return (
-    <Link href="/sign-in" className="bh-btn-secondary">
+    <Link href="/sign-in" prefetch={false} className="bh-btn-secondary">
       <LogIn className="h-4 w-4" aria-hidden="true" />
       Sign in to download
     </Link>

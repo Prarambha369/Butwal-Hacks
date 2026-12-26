@@ -41,7 +41,7 @@ The few things a marketing page does in the browser go to the app with `fetch(ap
 
 ## App maintenance mode
 
-`app.butwalhacks.com` is paused on Vercel until **26 December 2026**. While `APP_MAINTENANCE` in [`my-app/src/lib/app-maintenance.ts`](../my-app/src/lib/app-maintenance.ts) is set:
+Off (`null`) while the app is up. If `app.butwalhacks.com` has to be paused, set `APP_MAINTENANCE` in [`my-app/src/lib/app-maintenance.ts`](../my-app/src/lib/app-maintenance.ts) to `{ backBy: "<date>" }`. While it is set:
 
 - every app path (`APP_PREFIXES` and `APP_DETAIL_PARENTS`, including `/sign-in`, `/dashboard`, `/p/*`, `/teams`, `/transparency`, `/api/*`) serves the "Under maintenance" page in place. It is a 200 rewrite in `_redirects`, so nothing redirects to the app;
 - every page shows a site-wide banner linking to `/maintenance`;
