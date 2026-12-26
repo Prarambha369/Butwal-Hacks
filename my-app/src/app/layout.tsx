@@ -35,6 +35,8 @@ import MobileBottomNav from "@/components/mobile-bottom-nav";
 import SwipeNavigator from "@/components/swipe-navigator";
 import CookieConsentBanner from "@/components/cookie-consent-banner";
 import AppMaintenanceBanner from "@/components/app-maintenance-banner";
+import PolicyNotice from "@/components/policy-notice";
+import { isPolicyNoticeOn } from "@/lib/policy-notice";
 import PromoPopup from "@/components/promo-popup";
 
 const baseUrl = SITE_URL;
@@ -217,6 +219,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <PostHogProvider>
             <div id="app-content" tabIndex={-1} className="relative flex min-h-dvh flex-col overflow-x-hidden outline-none">
               <AppMaintenanceBanner />
+              {isPolicyNoticeOn() && <PolicyNotice />}
               <LanguageProvider>{children}</LanguageProvider>
             </div>
             </PostHogProvider>
