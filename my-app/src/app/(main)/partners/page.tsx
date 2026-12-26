@@ -4,7 +4,7 @@ import { Mail } from "lucide-react"
 import Breadcrumbs from "@/components/breadcrumbs"
 import { buildPageMetadata } from "@/lib/seo"
 import { Ballu } from "@/components/mascot/ballu"
-import { SPONSOR_EMAIL, SPONSOR_PROPOSAL_MAILTO } from "@/lib/constants"
+import { SPONSOR_EMAIL, SPONSOR_GETS, SPONSOR_NEEDS, SPONSOR_PROPOSAL_MAILTO } from "@/lib/constants"
 import { PROMO_CONTEXT_LINE, PROMO_EVENT_PATH } from "@/lib/promo-popup"
 import { getActivePartners } from "@/lib/public-reads/partners"
 import { fallbackPartnerLogoSrc, logoDisplayHeight, partnerLogoFor } from "@/lib/partner-logos"
@@ -20,11 +20,6 @@ export const metadata: Metadata = buildPageMetadata({
 })
 
 export const revalidate = 300;
-
-const SPONSOR_NEEDS = [
-  { term: "What we need", detail: "Cash, printing, internet and mentors." },
-  { term: "What you get", detail: "Your brand shown at the event and on our social media." },
-]
 
 /**
  * Every organisation that supports Butwal Hacks, once each (the same list as
@@ -132,7 +127,10 @@ export default async function PartnersPage() {
             </div>
 
             <dl className="mt-10 space-y-5 rounded-xl border border-border bg-surface p-6 sm:p-8">
-              {SPONSOR_NEEDS.map(({ term, detail }) => (
+              {[
+                ["What we need", SPONSOR_NEEDS],
+                ["What you get", SPONSOR_GETS],
+              ].map(([term, detail]) => (
                 <div key={term}>
                   <dt className="text-sm font-bold text-primary">{term}</dt>
                   <dd className="mt-1 text-sm leading-relaxed text-secondary">{detail}</dd>

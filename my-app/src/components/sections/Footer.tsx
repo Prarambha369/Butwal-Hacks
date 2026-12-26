@@ -29,17 +29,16 @@ const sitemapGroups = [
       { nameKey: 'footer.explore_members', href: '/explore' },
       { nameKey: 'footer.mentors', href: '/mentors' },
       { nameKey: 'footer.partners', href: '/partners' },
-      { nameKey: 'footer.donors', href: '/partners#donors' },
+      { nameKey: 'footer.sponsor_prospectus', href: '/support' },
     ],
   },
   {
     id: 'resources',
     labelKey: 'footer.resources',
     links: [
-      { nameKey: 'footer.blog_insights', href: '/blog' },
-      { nameKey: 'footer.resources_page', href: '/learn#resources' },
-      { nameKey: 'footer.documentation', href: '/learn#guides' },
-      { nameKey: 'footer.guides', href: '/guides' },
+      { nameKey: 'footer.learn', href: '/learn' },
+      { nameKey: 'footer.first_hackathon_guide', href: '/guides/how-to-join-a-hackathon-in-nepal' },
+      { nameKey: 'footer.blog', href: '/blog' },
       { nameKey: 'footer.sitemap', href: '/sitemap' },
     ],
   },
@@ -48,9 +47,7 @@ const sitemapGroups = [
     labelKey: 'footer.about_section',
     links: [
       { nameKey: 'footer.about_us', href: '/about' },
-      { nameKey: 'footer.philosophy', href: '/about#philosophy' },
       { nameKey: 'footer.governance', href: '/governance' },
-      { nameKey: 'footer.sponsor_prospectus', href: '/support' },
       { nameKey: 'footer.contact_us', href: '/contact' },
     ],
   },
@@ -97,9 +94,9 @@ export default function Footer() {
 
   return (
     <footer className="w-full border-t border-border bg-background">
-      <div className="mx-auto max-w-7xl px-6 py-16 md:py-20 md:px-20">
+      <div className="mx-auto max-w-7xl px-6 pt-12 pb-6 md:px-20">
         {/* Brand Statement */}
-        <div className="mb-16 text-center space-y-4">
+        <div className="mb-10 text-center space-y-3">
           <p className="text-2xl md:text-4xl font-bold text-primary">
             {t('footer.brand_statement', locale)}
           </p>
@@ -111,13 +108,13 @@ export default function Footer() {
         {/* Sitemap Grid */}
         <nav
           aria-label={t('footer.nav_label', locale)}
-          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-10 mb-16"
+          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-8 mb-10"
         >
           {sitemapGroups.map((group) => (
-            <div key={group.id} className="space-y-5">
+            <div key={group.id} className="space-y-2">
               <h2
                 id={`footer-${group.id}`}
-                className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground"
+                className="text-sm font-bold text-primary"
               >
                 {t(group.labelKey, locale)}
               </h2>
@@ -138,29 +135,23 @@ export default function Footer() {
           ))}
         </nav>
 
-        {/* Brand Mark — mascot sits above the wordmark so the two marks are
-            never fighting for the same optical baseline. */}
-        <div className="flex flex-col items-center gap-2 border-t border-border py-12 text-center">
-          <Ballu emotion="flag" size={96} className="mb-1" alt={t("mascot.alt.flag", locale)} />
-          <span className="font-black text-4xl md:text-6xl tracking-tighter text-primary">
-            Butwal<span className="text-primary-red">Hacks</span>
-          </span>
-          <p className="mt-2 font-mono text-[10px] font-semibold uppercase tracking-[0.3em] text-primary-red">
-            {t('footer.ignite_unite_lead', locale)}
-          </p>
-        </div>
-
-        {/* Bottom Bar */}
-        <div className="pt-8 border-t border-border flex flex-col items-center gap-6">
-          <div className="flex flex-col items-center gap-3">
-            <p className="text-xs font-mono text-muted-foreground text-center">
-              {t('footer.copyright', locale).replace('{year}', String(currentYear))}
-            </p>
-            <ReportProblemLink label={t('footer.report_problem', locale)} className="text-muted-foreground" />
-            <div className="flex items-center gap-3">
-              <ThemeToggle />
-              <LanguageToggle />
+        <div className="flex flex-col items-center gap-3 border-t border-border pt-5 text-center md:flex-row md:justify-between md:text-left">
+          <div className="flex items-center gap-3 text-left">
+            <Ballu emotion="flag" size={48} alt={t("mascot.alt.flag", locale)} />
+            <div>
+              <p className="text-xl font-black leading-tight tracking-tight text-primary">
+                Butwal<span className="text-primary-red">Hacks</span>
+              </p>
+              <p className="text-xs text-muted-foreground">{t('footer.ignite_unite_lead', locale)}</p>
             </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {t('footer.copyright', locale).replace('{year}', String(currentYear))}
+          </p>
+          <div className="flex items-center gap-3">
+            <ReportProblemLink label={t('footer.report_problem', locale)} className="text-muted-foreground" />
+            <ThemeToggle />
+            <LanguageToggle />
           </div>
         </div>
       </div>
