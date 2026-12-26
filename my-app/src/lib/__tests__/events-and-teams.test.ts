@@ -214,6 +214,8 @@ describe("setEventPublished", () => {
     answers.event_registrations = { count: registered };
     await setEventPublished("e1", true);
     expect(notifyEventCreated).toHaveBeenCalledTimes(messages);
+    // Title, date and link only: profiles are private, so no organiser name.
+    if (messages) expect(Object.keys(vi.mocked(notifyEventCreated).mock.calls[0][0]).sort()).toEqual(["eventUrl", "startDate", "title"]);
   });
 });
 

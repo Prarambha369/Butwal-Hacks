@@ -286,6 +286,42 @@ describe("POST /api/v1/issue-marker", () => {
     expect(body.claim_url).toMatch(new RegExp(`/claim/${tokenInsert![0].token}$`))
   })
 
+  it.each([
+    ["a member", { id: "target-uuid", bh_id: "BH-24-001", full_name: "Target User", auth0_user_id: "auth0|target" }],
+    ["someone without an account", null],
+  ])("tells Discord the marker's title and type, not who got it: %s", async (_who, target) => {
+    vi.resetModules() // lib/discord.ts reads the webhook address once, when it loads
+    vi.stubEnv("DISCORD_WEBHOOK_URL", "https://discord.com/api/webhooks/1/test")
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => new Response(null, { status: 204 }))
+    vi.stubGlobal("fetch", fetchMock)
+
+    const db = buildMockDb()
+    db.single
+      .mockResolvedValueOnce({ data: { role: "organizer" }, error: null })
+      .mockResolvedValueOnce({ data: { id: "issuer-uuid" }, error: null })
+      .mockResolvedValueOnce({ data: { id: "marker-uuid", created_at: "2025-01-01T00:00:00Z" }, error: null })
+    db.maybeSingle.mockResolvedValue({ data: target, error: null })
+    const { createServiceClient: freshClient } = await import("@/utils/supabase")
+    vi.mocked(freshClient).mockReturnValue(db as never)
+    const { auth0: freshAuth0 } = await import("@/lib/auth0")
+    vi.mocked(freshAuth0.getSession).mockResolvedValue({ user: { sub: "auth0|issuer-123" } } as never)
+
+    const { POST } = await import("../v1/issue-marker/route")
+    const res = await POST(mockRequest({ email: "sita@example.com", title: "Hackathon Winner", type: "award" }))
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+
+    expect(res.status).toBe(200)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toContain("https://discord.com/")
+    const sent = String(init.body)
+    expect(sent).toContain("Hackathon Winner")
+    expect(sent).toContain("award")
+    expect(sent).not.toContain("@")
+    expect(sent).not.toContain("Target User")
+  })
+
   it("handles ghost marker insert failure", async () => {
     const db = buildMockDb()
     db.single

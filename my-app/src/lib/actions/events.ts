@@ -31,24 +31,14 @@ interface CreateEventInput {
 async function announceEvent(opts: {
   title: string
   start_date: string
-  location?: string | null
-  organizerId: string
   isPublished?: boolean
 }) {
   if (!opts.isPublished) return
   try {
-    const supabase = createServiceClient()
-    const { data: organizer } = await supabase
-      .from("profiles")
-      .select("full_name")
-      .eq("id", opts.organizerId)
-      .single()
     notifyEventCreated({
       title: opts.title,
       startDate: opts.start_date,
-      location: opts.location,
       eventUrl: `${SITE_URL}/events`,
-      organizerName: organizer?.full_name || "A Mysterious Hacker",
     })
   } catch (error) {
     logger.warn("Error announcing event:", error)
@@ -197,8 +187,6 @@ export async function createEvent(input: CreateEventInput) {
     announceEvent({
       title: input.title,
       start_date: times.value.start_date,
-      location: input.location,
-      organizerId: profileId,
       isPublished: input.is_published,
     })
 

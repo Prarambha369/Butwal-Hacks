@@ -58,6 +58,11 @@ function calendarOrigin(): string {
   );
 }
 
+/** False means the connect button could only fail, so the profile page leaves it out. */
+export function isGoogleCalendarConfigured(): boolean {
+  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+}
+
 export function getOAuthConfig(): GoogleOAuthConfig {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
