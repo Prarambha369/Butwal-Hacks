@@ -161,7 +161,7 @@ Audited against the tree. Four items previously listed as backlog had already sh
 
 | Item | What is missing |
 |------|-----------------|
-| Discord Bot | `src/lib/discord.ts` exists and a webhook proxy references it, but there is no bot process, gateway connection, or notification consumer. Treat it as a library, not a shipped bot |
+| Discord Bot | `src/lib/discord.ts` exists, but there is no bot process, gateway connection, or notification consumer. Treat it as a library, not a shipped bot |
 
 **Known defects from that audit:**
 

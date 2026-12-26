@@ -175,7 +175,6 @@ const apiRoutes = [
   { name: "GET /api/badges/assertions/[markerId]", path: "@/app/api/badges/assertions/[markerId]/route", method: "GET" },
   { name: "POST /api/cloudinary-signature", path: "@/app/api/cloudinary-signature/route", method: "POST" },
   { name: "POST /api/webhooks/auth0", path: "@/app/api/webhooks/auth0/route", method: "POST" },
-  { name: "POST /api/webhooks/proxy", path: "@/app/api/webhooks/proxy/route", method: "POST" },
   { name: "POST /api/profile/complete", path: "@/app/api/profile/complete/route", method: "POST" },
   { name: "GET /api/certificates", path: "@/app/api/certificates/route", method: "GET" },
   { name: "POST /api/certificates/extract", path: "@/app/api/certificates/extract/route", method: "POST" },
