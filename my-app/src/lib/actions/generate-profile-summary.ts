@@ -4,7 +4,7 @@ import { createServiceClient } from "@/utils/supabase";
 import { auth0 } from "@/lib/auth0";
 import { logger } from "@/lib/logger";
 import { revalidatePath } from "next/cache";
-import { GROQ_TEXT_MODEL } from "@/lib/ai/groq-client";
+import { callGroq } from "@/lib/ai/groq-client";
 
 function buildPrompt(profile: {
   full_name: string
@@ -42,11 +42,6 @@ function buildPrompt(profile: {
 }
 
 export async function generateProfileSummary(profileId: string) {
-  const apiKey = process.env.GROQ_API_KEY
-  if (!apiKey) {
-    throw new Error("GROQ_API_KEY not configured. Set it in your .env.local file.")
-  }
-
   const session = await auth0.getSession()
   if (!session?.user) throw new Error("Unauthorized")
 
@@ -82,32 +77,13 @@ export async function generateProfileSummary(profileId: string) {
   let summary: string
 
   try {
-    // 30s timeout — AI inference takes longer. Falls back gracefully with error message.
-    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      signal: AbortSignal.timeout(30_000),
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: GROQ_TEXT_MODEL,
-        messages: [{ role: "user", content: prompt }],
-        max_tokens: 150,
-        temperature: 0.7,
-      }),
+    const result = await callGroq({
+      messages: [{ role: "user", content: prompt }],
+      maxTokens: 150,
+      temperature: 0.7,
+      timeout: 30_000,
     })
-
-    if (!res.ok) {
-      const errorText = await res.text()
-      logger.error("[generate-profile-summary] Groq API error:", { status: res.status, body: errorText })
-      throw new Error(`Groq API returned ${res.status}`)
-    }
-
-    const json = await res.json()
-    summary = json.choices?.[0]?.message?.content?.trim()
-
-    if (!summary) throw new Error("Empty response from Groq")
+    summary = result.content
   } catch (err) {
     logger.error("[generate-profile-summary] Failed:", err)
     throw new Error("Failed to generate profile summary. Check your GROQ_API_KEY and try again.")

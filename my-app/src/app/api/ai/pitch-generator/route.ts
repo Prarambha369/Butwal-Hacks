@@ -3,6 +3,7 @@ import { logger } from "@/lib/logger";
 import { withRateLimit } from "@/lib/rate-limiter";
 import { generatePitch } from "@/lib/ai/pitch-generator";
 import { auth0 } from "@/lib/auth0";
+import { PITCH_GENERATOR_ENABLED } from "@/lib/constants";
 import { z } from "zod";
 
 /**
@@ -28,6 +29,12 @@ const PitchSchema = z.object({
 });
 
 export const POST = withRateLimit(async (req: NextRequest) => {
+  if (!PITCH_GENERATOR_ENABLED) {
+    return NextResponse.json(
+      { error: "Writing a pitch with AI is turned off for now. Please describe your project in your own words." },
+      { status: 503 },
+    );
+  }
   try {
     const session = await auth0.getSession();
     if (!session?.user) {
