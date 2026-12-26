@@ -2,9 +2,9 @@
 
 > The rules for using the Butwal Hacks website and services.
 >
-> Policy version: 2026-12-26
+> Policy version: 2026-12-27
 >
-> Effective date: 26 December 2026
+> Effective date: 27 December 2026
 
 ## About these Terms
 
@@ -35,7 +35,7 @@ The public website is open to everyone. Accounts, sign-in, event registration an
 
 ## Accounts
 
-When accounts are available:
+When you use an account:
 
 - **Give accurate information** and keep it up to date.
 - **Keep your login secure.** You are responsible for activity on your account. Tell us at tech@butwalhacks.com if you think someone else has used it.
