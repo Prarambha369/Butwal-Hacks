@@ -1,12 +1,11 @@
 "use client";
 
 import { Suspense, useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import DashboardSidebar from "@/components/dashboard-sidebar";
 import MaintainerSidebar from "@/components/maintainer-sidebar";
-import { DashboardTopbar } from "@/components/dashboard/shell/dashboard-topbar";
 import { roleConfig, type NavLink } from "@/components/sidebar-config";
 import type { Role } from "@/lib/supabase-types";
 import type { DashboardChoices } from "@/lib/dashboard-choices";
@@ -24,13 +23,15 @@ import type { SlimProfile } from "@/components/sidebar-config";
  * The sidebar keeps its own widgets (role switcher, onboarding progress, skill
  * tree, org switcher) -- the redesign changes the layout around them, not the
  * functionality inside. Its private mobile toggle is suppressed here because
- * the topbar owns the hamburger, so two triggers would fight over one drawer.
+ * the shell owns the hamburger, so two triggers would fight over one drawer.
+ *
+ * There is no dashboard top bar: search and the account menu are in the site's
+ * main bar, which every dashboard page has, and `/` opens the page palette.
  */
 export function DashboardShell({
   role,
   slugId,
   links,
-  title,
   onboardingProfile,
   onboardingProjectCount,
   choices,
@@ -40,7 +41,6 @@ export function DashboardShell({
   role: Role;
   slugId: string;
   links: NavLink[];
-  title?: string;
   onboardingProfile?: SlimProfile | null;
   onboardingProjectCount?: number;
   children: React.ReactNode;
@@ -49,7 +49,7 @@ export function DashboardShell({
   const config = roleConfig[role];
 
   // The trap must be the drawer, not the shell row. Trapping the row meant Tab
-  // walked out of the open drawer and into the topbar and <main> behind the
+  // walked out of the open drawer and into the menu row and <main> behind the
   // scrim -- the one thing the trap exists to prevent. So the ref goes on the
   // drawer container, which holds the sidebar and the close button and nothing
   // else.
@@ -133,12 +133,18 @@ export function DashboardShell({
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <DashboardTopbar
-          role={role}
-          title={title}
-          slugId={slugId}
-          onOpenNav={() => setNavOpen(true)}
-        />
+        {/* Phones only: from md up the rail shows both the links and the BH-ID. */}
+        <div className="flex items-center justify-between gap-3 border-b border-border bg-surface px-4 md:hidden">
+          <button
+            type="button"
+            onClick={() => setNavOpen(true)}
+            className="-ml-2 flex min-h-[44px] items-center gap-2 rounded-lg px-2 text-sm font-medium text-secondary hover:bg-surface-hover hover:text-primary bh-touch-manipulation"
+          >
+            <Menu className="h-5 w-5" aria-hidden="true" />
+            Dashboard menu
+          </button>
+          <span className="truncate font-mono text-xs text-muted-foreground">{slugId}</span>
+        </div>
         <main
           className={cn(
             "flex-1 px-4 py-6 md:px-6 lg:px-8",

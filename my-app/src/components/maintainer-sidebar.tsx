@@ -20,7 +20,7 @@ interface MaintainerSidebarProps {
   links: NavLink[];
   choices: DashboardChoices;
   /**
-   * Drawer state owned by DashboardShell, whose topbar renders the hamburger.
+   * Drawer state owned by DashboardShell, which renders the hamburger.
    * This rail previously had no small-screen affordance at all -- a fixed
    * w-56 column and nothing to open it with -- so a maintainer on a phone had
    * no navigation to the eleven admin surfaces.
