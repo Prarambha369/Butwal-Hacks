@@ -73,6 +73,8 @@ app.butwalhacks.com collects the following:
 | Technical and security data | IP address, request logs, error reports | Security, abuse prevention and fixing faults |
 | Analytics linked to your account, **only if you accepted analytics** | Your account identifier, name and email address, attached to your PostHog analytics so we can see which features members use | Improving the app |
 
+If you connect Google Calendar, we store your Google email address and an encrypted access key, and use them only to add and update Butwal Hacks events in your calendar. You can disconnect at any time. Events already added stay until you delete them.
+
 ### Information we do not want
 
 Please do not send us government ID numbers, health records, or information about caste, ethnicity, religion, political views or sexual orientation. We do not ask for them. If you put any of this in a public profile, you can remove it at any time.
