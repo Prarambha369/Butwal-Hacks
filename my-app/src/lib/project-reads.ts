@@ -42,6 +42,8 @@ export interface ProjectListItem {
   created_at: string
   profile_name: string | null
   profile_initials: string
+  /** False for a teammate's project, which only they can edit. */
+  is_own: boolean
 }
 
 export interface ProjectQuery {
@@ -83,6 +85,7 @@ export async function queryProjects(params: ProjectQuery): Promise<PaginatedResu
       tech_stack,
       category,
       created_at,
+      profile_id,
       profile:profiles(full_name)
     `, { count: "exact" })
 
@@ -130,6 +133,7 @@ export async function queryProjects(params: ProjectQuery): Promise<PaginatedResu
     tech_stack: string[]
     category: string | null
     created_at: string
+    profile_id: string
     profile: { full_name: string | null } | { full_name: string | null }[] | null
   }
 
@@ -148,6 +152,7 @@ export async function queryProjects(params: ProjectQuery): Promise<PaginatedResu
       created_at: p.created_at,
       profile_name: profileName,
       profile_initials: initials,
+      is_own: p.profile_id === profileId,
     }
   })
 

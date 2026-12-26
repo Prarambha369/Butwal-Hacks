@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Code2, Calendar, MapPin, Users } from "lucide-react";
 import { createServiceClient } from "@/utils/supabase";
-import { events as staticEvents, getEventBySlug } from "@/lib/content";
+import { getEventBySlug } from "@/lib/content";
+import { eventSlugParams } from "@/lib/static-params";
 import { formatEventDateRange } from "@/lib/event-status";
 import { buildPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -13,16 +14,23 @@ type Props = {
   params: Promise<{ slug: string }>;
 };
 
+// The same events as the event page, so its "Submitted projects" link always has a page.
 export async function generateStaticParams() {
-  return staticEvents.map((event) => ({ slug: event.slug }));
+  return eventSlugParams();
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const event = getEventBySlug(slug);
+  const { data: dbEvent } = await createServiceClient()
+    .from("events")
+    .select("title")
+    .eq("slug", slug)
+    .eq("is_published", true)
+    .maybeSingle();
+  const title = dbEvent?.title || getEventBySlug(slug)?.title;
   return buildPageMetadata({
-    title: `${event?.title || "Event"} — Projects`,
-    description: `Browse projects submitted by participants at ${event?.title || "this event"}.`,
+    title: `${title || "Event"} — Projects`,
+    description: `Browse projects submitted by participants at ${title || "this event"}.`,
     path: `/events/${slug}/projects`,
   });
 }

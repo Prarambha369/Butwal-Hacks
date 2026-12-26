@@ -136,7 +136,7 @@ export async function submitProject(formData: {
   }
 
   revalidatePath('/projects');
-  revalidatePath('/dashboard/projects');
+  revalidatePath('/dashboard/hacker/projects');
 
   return { success: true, project: data };
 }
@@ -162,7 +162,7 @@ export async function linkProjectToTeam(projectId: string, teamId: string) {
 
   revalidatePath('/projects');
   revalidatePath(`/projects/${projectId}`);
-  revalidatePath('/dashboard/projects');
+  revalidatePath('/dashboard/hacker/projects');
 
   return { success: true };
 }
@@ -396,7 +396,6 @@ export async function updateProject(projectId: string, formData: {
 
   revalidatePath('/projects');
   revalidatePath(`/projects/${projectId}`);
-  revalidatePath('/dashboard/projects');
   revalidatePath(`/dashboard/hacker/projects`);
 
   return { success: true, project: updated };
@@ -434,7 +433,6 @@ export async function deleteProject(projectId: string) {
 
   revalidatePath('/projects');
   revalidatePath(`/projects/${projectId}`);
-  revalidatePath('/dashboard/projects');
   revalidatePath('/dashboard/hacker/projects');
 
   return { success: true };

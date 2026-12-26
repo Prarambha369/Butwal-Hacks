@@ -95,14 +95,14 @@ export default function ProjectsViewWrapper({
                   >
                     <Eye size={16} />
                   </Link>
-                  <Link
+                  {project.is_own && <Link
                     prefetch={false}
                     href={`/dashboard/projects/${project.id}/edit`}
                     className="p-2 rounded-lg hover:bg-surface-hover text-muted-foreground hover:text-primary-red transition-colors"
                     title="Edit project"
                   >
                     <Edit3 size={16} />
-                  </Link>
+                  </Link>}
                   <DeleteProjectButton projectId={project.id} />
                 </div>
               </div>

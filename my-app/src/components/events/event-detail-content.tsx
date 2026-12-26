@@ -5,7 +5,6 @@ import {
   Camera,
   CheckCircle2,
   ExternalLink,
-  FolderGit2,
   Globe,
   MapPin,
   Play,
@@ -18,6 +17,7 @@ import {
   formatEventBsDate,
   formatEventDateRange,
   formatEventTimeRange,
+  hasStarted,
   isOnlineLocation,
   mapSearchUrl,
 } from "@/lib/event-status";
@@ -37,6 +37,7 @@ import {
   RegistrationMessage,
   ShareEventButton,
   StickyEventBar,
+  SubmittedProjectsLink,
 } from "./event-actions";
 import { EventRegistrationProvider } from "./event-registration";
 import type { PublicEvent } from "./event-types";
@@ -402,9 +403,7 @@ export default function EventDetailContent({ event, photos = [] }: Props) {
           <section id="recap" aria-labelledby="recap-heading" className="scroll-mt-24 space-y-6">
             <SectionHeading id="recap-heading">Projects &amp; photos</SectionHeading>
             <div className="flex flex-wrap gap-3">
-              <Link href={`/events/${event.slug}/projects`} prefetch={false} className="bh-btn-secondary text-sm">
-                <FolderGit2 aria-hidden="true" className="h-4 w-4" /> Submitted projects
-              </Link>
+              <SubmittedProjectsLink started={hasStarted(event)} />
               <Link href="/teams" prefetch={false} className="bh-btn-ghost text-sm">
                 Teams
               </Link>

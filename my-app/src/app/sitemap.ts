@@ -5,6 +5,7 @@ import { blogPosts, initiatives, events } from '@/lib/content'
 import { PUBLISHED_POLICIES } from '@/lib/policy-registry'
 import { isAppPath } from '@/lib/static-site'
 import { PARTNER_PROFILES } from '@/lib/partner-profiles'
+import { hasStarted } from '@/lib/event-status'
 
 // Explicit so the static marketing export (scripts/build-static.mjs) can emit
 // it; on Vercel metadata routes were already static by default.
@@ -43,6 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/learn`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${siteUrl}/guides`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${siteUrl}/guides/how-to-join-a-hackathon-in-nepal`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${siteUrl}/docs/engineering/environment-setup`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${siteUrl}/contact`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${siteUrl}/join`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${siteUrl}/credentials/hackday`, changeFrequency: 'yearly', priority: 0.5 },
@@ -119,6 +121,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // loops would emit the same URL. Emit each URL once, preferring the
   // content.ts metadata (which knows the completion state).
   const seenEventUrls = new Set<string>()
+  // An event's project page is empty until the event starts, so it is listed after that.
+  const addEventProjects = (slug: string) => {
+    const url = `${siteUrl}/events/${slug}/projects`
+    if (seenEventUrls.has(url)) return
+    seenEventUrls.add(url)
+    entries.push({ url, changeFrequency: 'monthly', priority: 0.6 })
+  }
 
   // ─── Dynamic: Events from content ─────────────────────────
   for (const event of events) {
@@ -130,6 +139,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: event.status === 'completed' ? 'monthly' : 'weekly',
       priority: 0.8,
     })
+    if (event.status === 'completed') addEventProjects(event.slug)
   }
 
   // ─── Dynamic: DB-driven routes ────────────────────────────
@@ -146,12 +156,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Events from DB
     const { data: dbEvents } = await supabase
       .from('events')
-      .select('slug, created_at')
+      .select('slug, start_date')
       .eq('is_published', true)
       .not('slug', 'is', null)
       .limit(200)
 
     for (const event of dbEvents ?? []) {
+      if (hasStarted(event)) addEventProjects(event.slug)
       const url = `${siteUrl}/events/${event.slug}`
       if (seenEventUrls.has(url)) continue
       seenEventUrls.add(url)

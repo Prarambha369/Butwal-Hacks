@@ -690,18 +690,19 @@ describe("queryProjects", () => {
         {
           id: "p1", title: "Project 1", description: "Desc",
           tech_stack: ["React"], category: "web", created_at: "2026-01-01",
-          profile: { full_name: "Jane Doe" },
+          profile_id: "user-1", profile: { full_name: "Jane Doe" },
         },
+        { id: "p2", title: "A teammate's", created_at: "2026-01-01", profile_id: "user-2", profile: null },
       ],
-      count: 1,
+      count: 2,
       error: null,
     });
 
     const { queryProjects } = await import("@/lib/project-reads");
     const result = await queryProjects({ profileId: "user-1", teamIds: [] });
 
-    expect(result.data).toHaveLength(1);
-    expect(result.totalCount).toBe(1);
+    expect(result.data.map((p) => p.is_own)).toEqual([true, false]);
+    expect(result.totalCount).toBe(2);
     expect(result.page).toBe(0);
     expect(result.pageSize).toBe(10);
     expect(result.totalPages).toBe(1);

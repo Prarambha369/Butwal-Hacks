@@ -97,7 +97,19 @@ const nextConfig: NextConfig = {
   // Static export cannot serve redirects or headers; the static build writes
   // them to _redirects and _headers instead (src/lib/static-site.ts).
   async redirects() {
-    return isStaticExport ? [] : SITE_REDIRECTS
+    if (isStaticExport) return []
+    return [
+      ...SITE_REDIRECTS,
+      // The app would repeat the main site's sitemap. By host, and not in
+      // SITE_REDIRECTS, because on www this file is the real one. The full www
+      // address: the apex would add a second hop.
+      {
+        source: "/sitemap.xml",
+        has: [{ type: "host", value: "app\\.butwalhacks\\.com" }],
+        destination: "https://www.butwalhacks.com/sitemap.xml",
+        permanent: true,
+      },
+    ]
   },
   async headers() {
     if (isStaticExport) return []

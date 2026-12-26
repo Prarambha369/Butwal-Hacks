@@ -8,17 +8,34 @@ import {
   Check,
   ChevronDown,
   ExternalLink,
+  FolderGit2,
   Link2,
   LogIn,
   Share2,
 } from "lucide-react";
 import { RoseSpinner } from "@/components/ui/rose-loader";
 import { useEventRegistration } from "./event-registration";
+import { registrationOpen } from "@/lib/event-status";
 import { cn } from "@/lib/utils";
 
 interface CalendarTarget {
   slug: string;
   googleUrl: string;
+}
+
+/**
+ * Hidden until the event starts, because nothing can be submitted before then.
+ * `started` is as of when the page was built; after that the browser's clock
+ * decides, so the link appears on time without a new build.
+ */
+export function SubmittedProjectsLink({ started }: { started: boolean }) {
+  const { phase, eventSlug } = useEventRegistration();
+  if (!started && (phase === null || registrationOpen(phase))) return null;
+  return (
+    <Link href={`/events/${eventSlug}/projects`} prefetch={false} className="bh-btn-secondary text-sm">
+      <FolderGit2 aria-hidden="true" className="h-4 w-4" /> Submitted projects
+    </Link>
+  );
 }
 
 /**
