@@ -38,14 +38,8 @@ async function sendEmbed(embed: Record<string, unknown>) {
   }
 }
 
-/** Notify when a new event is created. */
-export function notifyEventCreated(opts: {
-  title: string;
-  startDate: string;
-  location?: string | null;
-  eventUrl: string;
-  organizerName: string;
-}) {
+/** A new event: title, date and link. No organiser name, because profiles are private. */
+export function notifyEventCreated(opts: { title: string; startDate: string; eventUrl: string }) {
   const dateStr = new Date(opts.startDate).toLocaleDateString("en-US", {
     timeZone: "Asia/Kathmandu",
     weekday: "long",
@@ -56,12 +50,20 @@ export function notifyEventCreated(opts: {
 
   return sendEmbed({
     title: "📅 New Event Created",
-    description: `**${opts.title}**\n${dateStr}${opts.location ? ` · ${opts.location}` : ""}`,
+    description: `**${opts.title}**\n${dateStr}`,
     color: 0x2563eb,
     url: opts.eventUrl,
-    fields: [
-      { name: "Organizer", value: opts.organizerName, inline: true },
-    ],
+    timestamp: new Date().toISOString(),
+  });
+}
+
+/** A new trust marker: title and type only, never who received it. */
+export function notifyMarkerIssued(opts: { title: string; type: string }) {
+  return sendEmbed({
+    title: "🏅 Trust Marker Issued",
+    description: `**${opts.title}**`,
+    color: 0x6744b4,
+    fields: [{ name: "Type", value: opts.type, inline: true }],
     timestamp: new Date().toISOString(),
   });
 }
