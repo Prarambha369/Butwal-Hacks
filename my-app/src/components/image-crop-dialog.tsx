@@ -95,7 +95,8 @@ export default function ImageCropDialog({ file, onConfirm, onCancel, aspectRatio
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.drawImage(imgRef.current, rect.x, rect.y, rect.w, rect.h, 0, 0, canvas.width, canvas.height);
-    canvas.toBlob((blob) => blob && onConfirm(blob), file.type, 0.92);
+    // No dialog any more means it was cancelled while the file was being made.
+    canvas.toBlob((blob) => blob && dialogRef.current && onConfirm(blob), file.type, 0.92);
   };
 
   return (

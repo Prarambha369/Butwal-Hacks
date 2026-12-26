@@ -50,6 +50,16 @@ describe("ImageCropDialog", () => {
     expect(onConfirm).toHaveBeenCalledOnce();
   });
 
+  it("does not upload when it is closed while the file is still being made", () => {
+    let finish: BlobCallback = () => {};
+    vi.mocked(HTMLCanvasElement.prototype.toBlob).mockImplementation((done) => void (finish = done));
+    const { onConfirm } = open(LANDSCAPE);
+    savedPart();
+    cleanup(); // the parent removes the dialog on cancel
+    finish(new Blob(["out"]));
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
   it("draws the photo at its own proportions, covering the frame", () => {
     const { img } = open(LANDSCAPE);
     expect(img.style.width).toBe("200%");
