@@ -22,7 +22,7 @@ import { buildId, buildManifest, MANIFEST_FILE, SITES } from "./indexnow.mjs";
 const ORIGIN = SITES.calendar.origin;
 const FREE_PLAN_ASSET_FILES = 20_000;
 // Brand files shared with the main site. Everything else in public/ belongs to it.
-const SHARED_PUBLIC = ["favicon.ico", "favicon.svg", "favicon-96x96.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "og-image.png"];
+const SHARED_PUBLIC = ["favicon.ico", "favicon.svg", "favicon-96x96.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "og-image-hoodie.png"];
 
 const appDir = process.cwd();
 const repoRoot = path.resolve(appDir, "..");
