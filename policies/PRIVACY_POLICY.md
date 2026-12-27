@@ -54,7 +54,7 @@ Mapping each commitment here onto Nepali law is an open item for a Nepal-qualifi
 | Problem reports | What you write, your email address only if you choose to give it, the address of the page without anything after `?` or `#`, your browser and device details, screen size and the time | When you press "Report a problem" and send the form. It is posted to our team's Slack. It is not stored in our database, and your member account is not attached to it |
 | Crash reports | The error message, the page address without anything after `?` or `#`, your browser and device details, screen size and the time | Sent automatically when a page shows our error screen. Email addresses and anything that looks like a secret link or token are removed before it reaches Slack |
 | A scrambled version of your IP address, from problem and crash reports | A salted SHA-256 hash of your IP address (never the address itself) and a hit count | Used only to limit how many reports one address can send. Deleted once it is more than a day old |
-| Messages you send us | Your name, email address, and what you write | When you email us or message us on social media |
+| Messages you send us | Your name, email address, and what you write | When you email us or message us on social media. If you use /report on our Discord server, your report and your Discord name go to a private channel that only our organisers and moderators can read. |
 
 Accounts and sign-in are on app.butwalhacks.com. Apart from the contact form and problem reports, the website stores nothing you type into it unless you are signed in. If you are signed in, event registrations, project likes and any testimonial you send from the website are saved in our database with your account.
 
