@@ -24,7 +24,7 @@ async function allowPlainHttpLocalhost(page: Page): Promise<void> {
     (url) => url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname),
     async (route) => {
       if (route.request().resourceType() !== "document") return route.continue();
-      const response = await route.fetch();
+      const response = await route.fetch({ maxRetries: 2 }); // CI sometimes drops the connection
       const headers = { ...response.headers() };
       const csp = headers["content-security-policy"];
       if (csp) headers["content-security-policy"] = csp.replace(/upgrade-insecure-requests;?\s*/, "");
