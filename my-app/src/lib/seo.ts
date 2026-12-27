@@ -9,11 +9,12 @@ export const siteUrl = SITE_URL
 export const siteKeywords = DEFAULT_KEYWORDS
 
 /**
- * The site-wide share card (designed in Figma, exported to public/og-image.png).
+ * The site-wide share card (public/og-image-hoodie.png). New art gets a new
+ * file name, because chat apps keep the old picture for the old address.
  * Every page falls back to it so a link preview never renders without an image.
  */
 export const SITE_OG_IMAGE = {
-  url: `${SITE_URL}/og-image.png`,
+  url: `${SITE_URL}/og-image-hoodie.png`,
   width: 1200,
   height: 630,
   alt: "Butwal Hacks: Lumbini's youth tech hub. Free tech events in Western Nepal.",
