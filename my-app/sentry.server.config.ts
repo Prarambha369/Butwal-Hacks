@@ -37,7 +37,8 @@ Sentry.init({
   // Instrument outgoing HTTP requests (fetch, etc.) for downstream span visibility.
   // Captures calls to Supabase, Groq, Cloudinary, Auth0, GitHub, Resend, etc.
   integrations: [
-    Sentry.httpIntegration(),
+    // Without this, Sentry copies up to 10 KB of every request body: registrations, reports, messages.
+    Sentry.httpIntegration({ maxIncomingRequestBodySize: "none" }),
   ],
 
   environment: process.env.NODE_ENV ?? "development",
