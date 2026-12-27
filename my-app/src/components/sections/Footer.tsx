@@ -30,6 +30,7 @@ const sitemapGroups = [
       { nameKey: 'footer.mentors', href: '/mentors' },
       { nameKey: 'footer.partners', href: '/partners' },
       { nameKey: 'footer.sponsor_prospectus', href: '/support' },
+      { nameKey: 'footer.discord', href: 'https://discord.butwalhacks.com' },
     ],
   },
   {

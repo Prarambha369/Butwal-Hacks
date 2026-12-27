@@ -17,9 +17,6 @@ import type { Scope } from "./types";
  * is a *sensitive* scope and triggers OAuth verification.
  */
 const GOOGLE_SCOPES: Scope[] = [
-  "openid",
-  "email",
-  "profile",
   "https://www.googleapis.com/auth/calendar.events.owned",
 ];
 

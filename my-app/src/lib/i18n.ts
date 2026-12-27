@@ -120,6 +120,7 @@ const translations: Record<string, { en: string; ne: string }> = {
   'footer.cookie_notice': { en: 'Cookie Notice', ne: 'कुकी सूचना' },
   'footer.hackathon_rules': { en: 'Hackathon Rules', ne: 'ह्याकाथन नियमहरू' },
   'footer.all_policies': { en: 'All Policies', ne: 'सबै नीतिहरू' },
+  'footer.discord': { en: 'Join our Discord', ne: 'हाम्रो Discord मा सामेल हुनुहोस्' },
   'footer.mentors': { en: 'Mentors', ne: 'मेन्टरहरू' },
   'footer.sitemap': { en: 'Sitemap', ne: 'साइटम्याप' },
 

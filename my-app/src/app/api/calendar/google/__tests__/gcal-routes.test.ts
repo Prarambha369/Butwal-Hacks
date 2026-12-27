@@ -85,11 +85,10 @@ describe("GET /api/calendar/google/connect", () => {
     expect(url).toContain("accounts.google.com/o/oauth2/v2/auth");
     // access_type=offline is what produces a refresh token.
     expect(url).toContain("access_type=offline");
-    // The narrow, verifiable scope -- not calendar.events.
-    expect(url).toContain(
-      encodeURIComponent("https://www.googleapis.com/auth/calendar.events.owned")
+    // Only the narrow calendar scope: not calendar.events, and no name or email.
+    expect(new URL(url).searchParams.get("scope")).toBe(
+      "https://www.googleapis.com/auth/calendar.events.owned"
     );
-    expect(url).not.toContain(encodeURIComponent("auth/calendar.events&"));
 
     const [name, , options] = cookieStore.set.mock.calls[0];
     expect(name).toBe(GOOGLE_OAUTH_STATE_COOKIE);

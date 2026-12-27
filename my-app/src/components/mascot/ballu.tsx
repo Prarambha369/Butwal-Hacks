@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
  * Mr. Ballu — the Butwal Hacks mascot.
  *
  * Mr. Ballu is a sloth bear, the shaggy black bear rare in the forests around
- * Butwal, rendered in brand red with the "bh" chest badge. He ships as
- * transparent 384×384 WebP files in `/public/mascot/`. Every pose is available
+ * Butwal, drawn in street ink with a red "bh" hoodie. He ships as transparent
+ * 384×384 WebP files in `/public/mascot/`. Every pose is available
  * through the `emotion` prop so a surface can express state (thinking, error,
  * success) instead of always showing the same face.
  *
@@ -48,32 +48,32 @@ export type BalluEmotion =
   | "standing"
   | "confused-x";
 
-/** Source map — one entry per file in `/public/mascot/`. */
+/** Source map. Several poses share one drawing in `/public/mascot/`. */
 export const BALLU_POSES: Record<BalluEmotion, string> = {
-  "calm-neutral": "/mascot/calm-neutral-v2.webp",
-  "happy-excited": "/mascot/happy-excited-v2.webp",
-  "thinking-puzzled": "/mascot/thinking-puzzled-v2.webp",
-  "confused-frustrated": "/mascot/confused-frustrated-v2.webp",
-  "celebrating-proud": "/mascot/celebrating-proud-v2.webp",
-  welcome: "/mascot/welcome-v2.webp",
-  explain: "/mascot/explain-v2.webp",
-  "think-loading": "/mascot/think-loading-v2.webp",
-  "error-calm": "/mascot/error-calm-v2.webp",
-  success: "/mascot/success-v2.webp",
-  flag: "/mascot/flag-v3.webp",
-  "ai-logo": "/mascot/ai-logo.webp",
-  waving: "/mascot/waving.webp",
-  pointing: "/mascot/pointing-right.webp",
-  festive: "/mascot/festive-diya.webp",
-  reading: "/mascot/reading-policy.webp",
-  question: "/mascot/question.webp",
-  tablet: "/mascot/tablet.webp",
-  cookies: "/mascot/cookies.webp",
-  "arms-up": "/mascot/arms-up.webp",
-  "celebrating-arms-up": "/mascot/celebrating-arms-up.webp",
-  sitting: "/mascot/sitting-calm.webp",
-  standing: "/mascot/standing.webp",
-  "confused-x": "/mascot/confused-x.webp",
+  "calm-neutral": "/mascot/hoodie-standing.webp",
+  "happy-excited": "/mascot/hoodie-arms-up.webp",
+  "thinking-puzzled": "/mascot/hoodie-thinking.webp",
+  "confused-frustrated": "/mascot/hoodie-confused.webp",
+  "celebrating-proud": "/mascot/hoodie-jump.webp",
+  welcome: "/mascot/hoodie-wave.webp",
+  explain: "/mascot/hoodie-pointing.webp",
+  "think-loading": "/mascot/hoodie-laptop.webp",
+  "error-calm": "/mascot/hoodie-confused.webp",
+  success: "/mascot/hoodie-jump.webp",
+  flag: "/mascot/hoodie-flag.webp",
+  "ai-logo": "/mascot/hoodie-avatar.webp",
+  waving: "/mascot/hoodie-wave.webp",
+  pointing: "/mascot/hoodie-pointing.webp",
+  festive: "/mascot/hoodie-festive.webp",
+  reading: "/mascot/hoodie-reading.webp",
+  question: "/mascot/hoodie-thinking.webp",
+  tablet: "/mascot/hoodie-laptop.webp",
+  cookies: "/mascot/hoodie-cookies.webp",
+  "arms-up": "/mascot/hoodie-arms-up.webp",
+  "celebrating-arms-up": "/mascot/hoodie-arms-up.webp",
+  sitting: "/mascot/hoodie-sitting.webp",
+  standing: "/mascot/hoodie-standing.webp",
+  "confused-x": "/mascot/hoodie-confused.webp",
 };
 
 export interface BalluProps {

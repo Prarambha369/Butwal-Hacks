@@ -99,6 +99,7 @@ const jsonLd = {
         "https://github.com/Prarambha369/Butwal-Hacks",
         "https://www.instagram.com/butwal.hacks/",
         "https://www.linkedin.com/company/butwalhacks/",
+        "https://discord.butwalhacks.com",
       ],
       "contactPoint": {
         "@type": "ContactPoint",
