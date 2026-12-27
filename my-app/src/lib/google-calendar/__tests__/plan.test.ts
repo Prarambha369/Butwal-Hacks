@@ -17,7 +17,6 @@ function ev(overrides: Partial<BhEvent> = {}): BhEvent {
     location: "Butwal",
     startDate: "2026-02-18T04:15:00.000Z", // 10:00 Nepal
     endDate: "2026-02-18T09:15:00.000Z", // 15:00 Nepal
-    updatedAt: "2026-01-01T00:00:00.000Z",
     ...overrides,
   };
 }
@@ -105,11 +104,8 @@ describe("managedHashFor", () => {
     expect(managedHashFor(ev())).toBe(managedHashFor(ev()));
   });
 
-  it("ignores id and updatedAt, which are not pushed to Google", () => {
+  it("ignores id, which is not pushed to Google", () => {
     expect(managedHashFor(ev({ id: "a" }))).toBe(managedHashFor(ev({ id: "b" })));
-    expect(managedHashFor(ev({ updatedAt: "2020-01-01" }))).toBe(
-      managedHashFor(ev({ updatedAt: "2026-12-31" }))
-    );
   });
 
   it("changes when any managed field changes", () => {

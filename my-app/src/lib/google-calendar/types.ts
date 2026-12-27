@@ -13,7 +13,6 @@ export interface BhEvent {
   location: string | null;
   startDate: string;
   endDate: string | null;
-  updatedAt: string | null;
 }
 
 export interface GoogleTokens {

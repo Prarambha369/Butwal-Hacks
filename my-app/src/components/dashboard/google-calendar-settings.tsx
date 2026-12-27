@@ -118,6 +118,8 @@ export default function GoogleCalendarSettings({ className }: { className?: stri
     try {
       const res = await fetch("/api/calendar/google/sync", { method: "POST" });
       const data = await res.json().catch(() => ({}));
+      // Also after a failed sync: the card then shows the error it recorded.
+      await load();
       if (!res.ok) throw new Error(data.error || "Sync failed.");
 
       if (data.fatal === "revoked") {
@@ -130,7 +132,6 @@ export default function GoogleCalendarSettings({ className }: { className?: stri
           `Synced: ${c.create ?? 0} added, ${c.update ?? 0} updated, ${c.skip ?? 0} unchanged.`
         );
       }
-      await load();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Sync failed.");
     } finally {

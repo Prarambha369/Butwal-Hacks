@@ -172,7 +172,6 @@ export function buildSyncPlan(
         location: null,
         startDate: "",
         endDate: null,
-        updatedAt: null,
       },
       googleEventId: ref.id,
     });

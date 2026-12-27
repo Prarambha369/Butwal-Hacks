@@ -136,6 +136,22 @@ describe("GoogleCalendarSettings", () => {
     );
   });
 
+  it("shows the recorded error on the card when a manual sync fails", async () => {
+    const routes: Record<string, RouteResponse> = {
+      "/status": { connected: true, lastSyncError: null },
+      "/sync": { status: 500, error: "Sync failed" },
+    };
+    mockFetch(routes);
+    render(<GoogleCalendarSettings />);
+
+    const button = await screen.findByRole("button", { name: /sync now/i });
+    routes["/status"] = { connected: true, lastSyncError: "Sync did not finish" };
+    fireEvent.click(button);
+
+    expect(await screen.findByText("Sync did not finish")).toBeInTheDocument();
+    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith("Sync failed"));
+  });
+
   it("prompts to reconnect when the grant was revoked and disables syncing", async () => {
     mockFetch({ "/status": { connected: true, lastSyncError: "revoked", googleEmail: "a@b.c" } });
     render(<GoogleCalendarSettings />);

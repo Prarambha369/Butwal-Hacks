@@ -211,6 +211,19 @@ export async function recordSyncResult(params: {
   }
 }
 
+/** For a sync that stopped early: keeps the event map and the time of the last sync. */
+export async function recordSyncError(auth0UserId: string, message: string): Promise<void> {
+  const { error } = await db
+    .from(RPC)
+    .update({ last_sync_error: message })
+    .eq("auth0_user_id", auth0UserId);
+
+  if (error) {
+    const { diagnostic } = describeSupabaseError(error);
+    logger.error(`[gcal] Failed to record sync error: ${diagnostic}`);
+  }
+}
+
 export async function appendSyncLog(rows: Array<{
   auth0UserId: string;
   slug: string;
