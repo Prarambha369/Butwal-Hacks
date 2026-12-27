@@ -2,69 +2,25 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import Hero from "@/components/sections/Hero";
 import LiveStatsCounter from "@/components/home/live-stats-counter";
-
-// AuthAwareCta reads an auth context that has no default, so it throws when
-// rendered outside a provider. It is irrelevant to the regressions below.
-vi.mock("@/components/auth-aware-cta", () => ({
-  default: () => <a href="/get-started">Get started</a>,
-}));
 
 /**
  * Regression guard for the site's dominant Cumulative Layout Shift.
  *
  * Lighthouse attributed the shift to `div.bh-bg-grid`, but that overlay is
  * `absolute inset-0` — it only moved because content above it resized after
- * hydration. Two real causes:
+ * hydration. The stats skeleton omitted the footnote paragraph entirely, so
+ * the section grew ~55px once the real numbers replaced it.
  *
- *  1. TerminalTyper rendered a variable number of <p> lines (1, then 2, then 3)
- *     as its `count` advanced, and `w-fit` made the box change width every
- *     frame. Both reflow the Hero, which moves every absolutely-positioned
- *     child. Worse, the typer loops forever (reset to 0 after a 4s hold), so
- *     the shift never settled — CLS was measured at 0.302 on mobile.
- *  2. The stats skeleton omitted the footnote paragraph entirely, so the
- *     section grew ~55px once the real numbers replaced it.
- *
- * The fix makes both layouts structurally invariant rather than pixel-tuned,
- * so these assertions check structure: a constant line count, and a footnote
- * that is present in both states.
+ * The fix makes the layout structurally invariant rather than pixel-tuned, so
+ * these assertions check structure: a footnote that is present in both states.
  */
-function terminalParagraphs(container: HTMLElement): number {
-  // Ancestors precede descendants in document order, so the last match is the
-  // deepest div wrapping the title-bar text; its parent is the terminal shell.
-  const matches = Array.from(container.querySelectorAll("div")).filter((d) =>
-    d.textContent?.includes("butwal-hacks"),
-  );
-  const shell = matches[matches.length - 1]?.parentElement;
-  return shell ? shell.querySelectorAll("p").length : -1;
-}
-
 afterEach(() => {
   cleanup();
-  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
-describe("homepage layout stability (CLS)", () => {
-  it("keeps the terminal line count constant across the entire typing loop", async () => {
-    vi.useFakeTimers();
-    const { container } = render(<Hero />);
-
-    const observed = new Set<number>();
-    // 20s of animation covers multiple full loop iterations
-    // (type ~42ms/char, 500ms pause at the newline, 4s hold, then reset).
-    for (let i = 0; i < 400; i++) {
-      await act(async () => {
-        vi.advanceTimersByTime(50);
-      });
-      observed.add(terminalParagraphs(container));
-    }
-
-    expect(observed.size).toBe(1);
-    expect([...observed]).toEqual([3]);
-  });
-
+describe("stats layout stability (CLS)", () => {
   it("reserves the stats footnote line box while the skeleton is showing", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
     const { container } = render(<LiveStatsCounter />);

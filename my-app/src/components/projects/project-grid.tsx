@@ -27,6 +27,8 @@ export default function ProjectGrid() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<'newest' | 'trending' | 'top'>('newest');
   const [loading, setLoading] = useState(true);
+  // Hidden until there is something to search, so an empty list shows no controls.
+  const [showGrid, setShowGrid] = useState(false);
   const [page, setPage] = useState(0);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_hasMore, setHasMore] = useState(true);
@@ -94,9 +96,11 @@ export default function ProjectGrid() {
       }
 
       setAllProjects(results);
+      if (!searchQuery && !selectedTech && !selectedCategory) setShowGrid(results.length > 0);
       setHasMore(results.length > PAGE_SIZE);
       setPage(0);
     } catch {
+      setShowGrid(true); // the controls are the way to try again
       toast.error('Failed to load projects');
     } finally {
       setLoading(false);
@@ -111,6 +115,8 @@ export default function ProjectGrid() {
   // Slice for client-side pagination
   const displayedProjects = allProjects.slice(0, (page + 1) * PAGE_SIZE);
   const totalPages = Math.ceil(allProjects.length / PAGE_SIZE);
+
+  if (!showGrid) return null;
 
   return (
     <div className="space-y-8">

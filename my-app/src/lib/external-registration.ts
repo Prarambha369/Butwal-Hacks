@@ -16,3 +16,9 @@ export function externalRegistrationUrl(slug: string | null | undefined): string
   if (!slug) return null;
   return Object.hasOwn(EXTERNAL_REGISTRATION_URLS, slug) ? EXTERNAL_REGISTRATION_URLS[slug] : null;
 }
+
+/**
+ * The home page leads with CyberUtsav Lumbini until it is over, 17 January 2027 in Nepal.
+ * shortcut: one hard-coded event; for the next one, change this date and the hero's link and words.
+ */
+export const nextEventOn = () => Date.now() < Date.parse("2027-01-18T00:00:00+05:45");

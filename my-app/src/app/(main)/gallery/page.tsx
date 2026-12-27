@@ -52,6 +52,13 @@ export default async function GalleryPage() {
             Photos from hackathons, workshops, game jams, and community meetups
             across Butwal and Lumbini Province.
           </p>
+          <p className="text-sm text-muted-foreground">
+            Want a photo removed? Email{" "}
+            <a href="mailto:tech@butwalhacks.com" className="font-semibold text-primary-red hover:underline">
+              tech@butwalhacks.com
+            </a>
+            .
+          </p>
         </div>
 
         {galleryEmpty ? (

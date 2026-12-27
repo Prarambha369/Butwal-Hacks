@@ -1,13 +1,13 @@
 import Navbar from '@/components/sections/Navbar';
 import Hero from '@/components/sections/Hero';
 import ImpactMetrics from '@/components/home/impact-metrics';
-import LiveStatsCounter from '@/components/home/live-stats-counter';
 import NonProfitFAQ from '@/components/home/non-profit-faq';
 import SafeJsonLd from '@/lib/json-ld';
 import { faqPageJsonLd } from '@/lib/schema';
 import { homeFaqEntries } from '@/lib/home-faq';
 import { t } from '@/lib/i18n';
 import { SITE_URL } from '@/lib/constants';
+import { nextEventOn } from '@/lib/external-registration';
 import StaggeredFeatures from '@/components/home/staggered-features';
 import FeaturedProjects from '@/components/home/featured-projects';
 import StepsStrip from '@/components/home/steps-strip';
@@ -34,8 +34,8 @@ export const revalidate = 300;
 
 /**
  * Landing page — one calm narrative, no filler:
- *   belong (Hero) → proof (live stats) → values → tools →
- *   real work (featured builds) → how it goes (steps) →
+ *   belong (Hero) → values → tools →
+ *   real work (featured builds, once there are any) → how it goes (steps) →
  *   answers (FAQ) → one invitation (ContactCTA).
  *
  * Restored with real data: event-calendar (published events plotted,
@@ -77,25 +77,22 @@ export default async function LandingPage() {
       <Navbar />
       <main id="main-content" tabIndex={-1} className="scroll-mt-24 outline-none">
         {/* 1. Belong */}
-        <Hero />
+        <Hero eventOn={nextEventOn()} />
 
-        {/* 2. Proof — live from the database */}
-        <LiveStatsCounter />
-
-        {/* 3. Values */}
+        {/* 2. Values */}
         <ImpactMetrics />
 
-        {/* 4. Tools */}
+        {/* 3. Tools */}
         <div>
           <StaggeredFeatures />
         </div>
 
-        {/* 5. Real work — community builds, honest empty state */}
+        {/* 4. Real work — community builds, hidden while there are none */}
         <div>
           <FeaturedProjects projects={projects} />
         </div>
 
-        {/* 5b. When — published events on the calendar, with .ics sync */}
+        {/* 5. When — published events on the calendar, with .ics sync */}
         <CalendarErrorBoundary>
           <EventCalendar events={calendarEvents} />
         </CalendarErrorBoundary>

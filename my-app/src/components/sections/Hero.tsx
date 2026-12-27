@@ -2,87 +2,29 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import { ExternalLink } from "lucide-react"
 import AuthAwareCta from "@/components/auth-aware-cta"
 import { Ballu } from "@/components/mascot/ballu"
 import { useLanguage } from "@/components/language-provider"
 import { t } from "@/lib/i18n"
 import { useSiteContent } from "@/components/site-content"
+import { externalRegistrationUrl, nextEventOn } from "@/lib/external-registration"
 
-/**
- * TerminalTyper — a tiny terminal that types two honest lines on loop:
- * a command, then the punchline. Blinking caret included.
- * Pure React state, no deps. Typing is content, so it runs even for
- * reduced-motion users (the caret blink is CSS-gated instead).
- */
-function TerminalTyper({ locale }: { locale: "en" | "ne" }) {
-  const line1 = t("home.hero.terminal.line1", locale);
-  const line2 = t("home.hero.terminal.line2", locale);
-  const script = `${line1}\n${line2}`;
-  const [count, setCount] = useState(0);
-
-  useEffect(() => {
-    setCount(0);
-  }, [script]);
-
-  useEffect(() => {
-    if (count >= script.length) {
-      const hold = setTimeout(() => setCount(0), 4000);
-      return () => clearTimeout(hold);
-    }
-    const timer = setTimeout(() => setCount((c) => c + 1), count === line1.length ? 500 : 42);
-    return () => clearTimeout(timer);
-  }, [count, script, line1.length]);
-
-  // Split the FULL script, not the typed prefix, so the number of rendered
-  // lines is constant. Rendering a variable number of <p>s made this box grow
-  // mid-loop, which reflowed the Hero and moved every absolutely-positioned
-  // child (including the .bh-bg-grid backdrop) on every cycle. Because the
-  // typer loops forever, CLS never settled — it was the site's dominant score.
-  const fullLines = script.split("\n");
-  const typedLines = script.slice(0, count).split("\n");
-  const typedFirst = typedLines[0] ?? "";
-  const typedSecond = typedLines[1] ?? "";
-
-  const done = count >= script.length;
-  const onLineOne = count <= line1.length;
-
-  return (
-    // The box is dark in both themes, so `dark` gives its text the dark palette.
-    <div
-      aria-hidden="true"
-      className="dark mx-auto w-full max-w-md overflow-hidden rounded-xl border border-border bg-surface-inverse text-[var(--bh-text-body)] shadow-sm"
-    >
-      {/* Terminal title bar */}
-      <div className="flex items-center gap-1.5 border-b border-border/60 px-4 py-2">
-        <span className="h-2.5 w-2.5 rounded-full bg-primary-red/80" />
-        <span className="h-2.5 w-2.5 rounded-full bg-status-yellow/80" />
-        <span className="h-2.5 w-2.5 rounded-full bg-status-green/80" />
-        <span className="ml-2 font-mono text-[10px]">butwal-hacks — zsh</span>
-      </div>
-      <div className="px-4 py-3 text-left font-mono text-xs sm:text-sm">
-        <p className="break-all">
-          <span className="text-[var(--bh-status-green)]">$</span> {typedFirst}
-          {onLineOne && !done && <span className="bh-caret text-primary-red">▍</span>}
-        </p>
-        <p className="text-[var(--bh-status-green)] break-words">
-          {typedSecond || <span className="invisible">{fullLines[1]}</span>}
-          {!onLineOne && !done && <span className="bh-caret text-primary-red">▍</span>}
-        </p>
-        <p aria-hidden="true" className={done ? undefined : "invisible"}>
-          <span className="text-[var(--bh-status-green)]">$</span> <span className="bh-caret text-primary-red">▍</span>
-        </p>
-      </div>
-    </div>
-  );
-}
-
-export default function Hero() {
+/** `eventOn` is as of the build; after that the browser's clock switches the event off. */
+export default function Hero({ eventOn }: { eventOn: boolean }) {
   const { locale } = useLanguage();
+  const [showEvent, setShowEvent] = useState(eventOn);
+  useEffect(() => {
+    const check = () => { if (!nextEventOn()) setShowEvent(false); };
+    check();
+    const timer = setInterval(check, 60_000);
+    return () => clearInterval(timer);
+  }, []);
   const title = useSiteContent("hero.title", "home.hero.title");
   const subtext = useSiteContent("hero.subtext", "home.hero.subtext");
   return (
-    <section className="relative w-full overflow-hidden bg-surface py-20 md:py-32">
-      {/* Blueprint grid wash + soft red glow behind the terminal */}
+    <section className="relative w-full overflow-hidden bg-surface pb-20 pt-12 md:py-32">
+      {/* Blueprint grid wash + soft red glow */}
       <div aria-hidden="true" className="bh-bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_70%_80%_at_50%_30%,black,transparent)]" />
       <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-primary-red/8 blur-3xl" />
       <div className="bh-container relative">
@@ -114,24 +56,37 @@ export default function Hero() {
           </p>
 
           {/* CTAs */}
-          <div className="mt-10 flex flex-col sm:flex-row items-center gap-3 animate-bh-pop-in [animation-delay:240ms]">
-            <AuthAwareCta
-              actionHref="/dashboard/hacker"
-              actionLabel={t('action.go_to_dashboard', locale)}
-              variant="primary"
-              className="bh-btn-primary bh-wiggle-hover"
-            />
-            <Link
-              href="/explore"
-              className="bh-btn-secondary inline-flex items-center gap-2 px-8 py-3.5 text-base"
-            >
-              <span>{t('action.explore_projects', locale)}</span>
-            </Link>
-          </div>
-
-          {/* Terminal — supporting visual under the headline */}
-          <div className="mt-10 animate-bh-pop-in [animation-delay:360ms]">
-            <TerminalTyper locale={locale} />
+          <div className="mt-10 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-3 animate-bh-pop-in [animation-delay:240ms]">
+            {showEvent ? (
+              <>
+                {/* On phones, narrow enough that the floating chat button never covers it. */}
+                <a href={externalRegistrationUrl("cyberutsav-lumbini")!} target="_blank" rel="noopener noreferrer" className="bh-btn-primary text-center max-sm:max-w-52">
+                  {t('home.hero.event.register', locale)}
+                  <ExternalLink aria-hidden="true" className="h-4 w-4 max-sm:hidden" />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+                {/* Under the main button on phones, under both on wider screens. */}
+                <p className="text-sm text-text-secondary max-sm:max-w-52 sm:order-last sm:basis-full">{t('home.hero.event.when', locale)}</p>
+                <Link prefetch={false} href="/events/cyberutsav-lumbini" className="bh-btn-secondary">
+                  {t('home.hero.event.details', locale)}
+                </Link>
+              </>
+            ) : (
+              <>
+                <AuthAwareCta
+                  actionHref="/dashboard/hacker"
+                  actionLabel={t('action.go_to_dashboard', locale)}
+                  variant="primary"
+                  className="bh-btn-primary bh-wiggle-hover"
+                />
+                <Link
+                  href="/explore"
+                  className="bh-btn-secondary inline-flex items-center gap-2 px-8 py-3.5 text-base"
+                >
+                  <span>{t('action.explore_projects', locale)}</span>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>
