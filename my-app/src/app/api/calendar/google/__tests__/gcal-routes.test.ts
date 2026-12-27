@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const cookieStore = { get: vi.fn(), set: vi.fn(), delete: vi.fn() };
 vi.mock("next/headers", () => ({ cookies: vi.fn(async () => cookieStore) }));
@@ -10,7 +10,9 @@ vi.mock("@/lib/logger", () => ({
 vi.mock("@/lib/rate-limiter", () => ({ withRateLimit: (fn: unknown) => fn }));
 vi.mock("@/utils/supabase", () => ({ createServiceClient: vi.fn() }));
 
-vi.mock("@/lib/google-calendar/client", () => ({
+vi.mock("@/lib/google-calendar/client", async (importActual) => ({
+  // Real, so the tests see the request that goes to Google.
+  revokeToken: (await importActual<typeof import("@/lib/google-calendar/client")>()).revokeToken,
   exchangeCode: vi.fn(),
   refreshAccessToken: vi.fn(),
   createEvent: vi.fn(),
@@ -39,6 +41,8 @@ import { exchangeCode } from "@/lib/google-calendar/client";
 import { getConnection, upsertConnection, deleteConnection } from "@/lib/google-calendar/tokens";
 import { syncUserCalendar } from "@/lib/google-calendar/sync";
 import { GOOGLE_OAUTH_STATE_COOKIE, GOOGLE_OAUTH_STATE_PATH } from "@/lib/google-calendar/oauth-state";
+
+const CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.events.owned";
 
 const mockedGetSession = auth0.getSession as ReturnType<typeof vi.fn>;
 
@@ -132,7 +136,7 @@ describe("GET /api/calendar/google/callback", () => {
       access_token: "at",
       refresh_token: "rt",
       expires_in: 3600,
-      scope: "s",
+      scope: CALENDAR_SCOPE,
     });
 
     const { GET } = await import("../callback/route");
@@ -163,7 +167,7 @@ describe("GET /api/calendar/google/callback", () => {
       access_token: "at",
       refresh_token: "rt",
       expires_in: 3600,
-      scope: "s",
+      scope: CALENDAR_SCOPE,
     });
     (upsertConnection as ReturnType<typeof vi.fn>).mockResolvedValue(true);
 
@@ -207,7 +211,7 @@ describe("GET /api/calendar/google/callback", () => {
       access_token: "at",
       refresh_token: "rt",
       expires_in: 3600,
-      scope: "scope-a",
+      scope: CALENDAR_SCOPE,
     });
     (upsertConnection as ReturnType<typeof vi.fn>).mockResolvedValue(false);
 
@@ -227,7 +231,7 @@ describe("GET /api/calendar/google/callback", () => {
     (exchangeCode as ReturnType<typeof vi.fn>).mockResolvedValue({
       access_token: "at2",
       expires_in: 3600,
-      scope: "scope-a",
+      scope: CALENDAR_SCOPE,
     });
     (getConnection as ReturnType<typeof vi.fn>).mockResolvedValue({
       tokens: { refreshToken: "existing-rt" },
@@ -249,7 +253,7 @@ describe("GET /api/calendar/google/callback", () => {
       access_token: "at",
       refresh_token: "rt",
       expires_in: 3600,
-      scope: "scope-a",
+      scope: CALENDAR_SCOPE,
     });
     (upsertConnection as ReturnType<typeof vi.fn>).mockResolvedValue(true);
     const { GET } = await import("../callback/route");
@@ -272,6 +276,7 @@ describe("GET /api/calendar/google/callback", () => {
     (exchangeCode as ReturnType<typeof vi.fn>).mockResolvedValue({
       access_token: "at",
       expires_in: 3600,
+      scope: CALENDAR_SCOPE,
     });
     (getConnection as ReturnType<typeof vi.fn>).mockResolvedValue({
       tokens: { refreshToken: "existing-rt" },
@@ -293,6 +298,7 @@ describe("GET /api/calendar/google/callback", () => {
     (exchangeCode as ReturnType<typeof vi.fn>).mockResolvedValue({
       access_token: "at",
       expires_in: 3600,
+      scope: CALENDAR_SCOPE,
     });
     (getConnection as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
@@ -302,6 +308,59 @@ describe("GET /api/calendar/google/callback", () => {
     const loc = new URL(res.headers.get("location")!);
     expect(decodeURIComponent(loc.searchParams.get("linked")!)).toMatch(/offline access/i);
     expect(upsertConnection).not.toHaveBeenCalled();
+  });
+
+  describe("when Google does not grant exactly the calendar scope", () => {
+    const fetchMock = vi.fn();
+
+    beforeEach(() => {
+      stateCookie("nonce123:auth0|primary");
+      fetchMock.mockReset().mockResolvedValue(new Response("{}"));
+      vi.stubGlobal("fetch", fetchMock);
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    async function messageFor(scope: string | undefined) {
+      (exchangeCode as ReturnType<typeof vi.fn>).mockResolvedValue({
+        access_token: "at",
+        refresh_token: "rt",
+        expires_in: 3600,
+        scope,
+      });
+      const { GET } = await import("../callback/route");
+      const res = await GET(get(`${base}?code=abc&state=nonce123`));
+
+      expect(upsertConnection).not.toHaveBeenCalled();
+      expect(syncUserCalendar).not.toHaveBeenCalled();
+      const loc = new URL(res.headers.get("location")!);
+      return decodeURIComponent(loc.searchParams.get("linked")!);
+    }
+
+    const TOO_MUCH =
+      "error:Google gave us more access than we asked for, so we did not connect. Please try again.";
+
+    it("gives a token with more access back to Google and stores nothing", async () => {
+      expect(await messageFor(`${CALENDAR_SCOPE} https://mail.google.com/`)).toBe(TOO_MUCH);
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(url).toBe("https://oauth2.googleapis.com/revoke");
+      expect(init.method).toBe("POST");
+      expect(String(init.body)).toBe("token=at");
+    });
+
+    it.each([
+      ["refuses", () => fetchMock.mockResolvedValue(new Response("no", { status: 400 }))],
+      ["cannot be reached", () => fetchMock.mockRejectedValue(new Error("offline"))],
+    ])("says the same and stores nothing when the revoke call %s", async (_name, arrange) => {
+      arrange();
+      expect(await messageFor(`${CALENDAR_SCOPE} https://mail.google.com/`)).toBe(TOO_MUCH);
+    });
+
+    it.each([undefined, ""])("stores nothing when the calendar scope is missing (%j)", async (scope) => {
+      expect(await messageFor(scope)).toBe("error:Google Calendar was not connected.");
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
   });
 
   it("handles a user declining consent", async () => {
@@ -399,6 +458,18 @@ describe("GET /api/calendar/google/cron", () => {
     const res = await GET(get("http://localhost:3000/api/calendar/google/cron"));
 
     expect(res.status).toBe(503);
+  });
+});
+
+// ── The consent page asks for the calendar and nothing else ──
+
+describe("buildConsentUrl", () => {
+  it("asks for exactly calendar.events.owned, without older grants", async () => {
+    const { buildConsentUrl } = await import("@/lib/google-calendar/config");
+    const params = new URL(buildConsentUrl("state")).searchParams;
+
+    expect(params.get("scope")).toBe("https://www.googleapis.com/auth/calendar.events.owned");
+    expect(params.has("include_granted_scopes")).toBe(false);
   });
 });
 

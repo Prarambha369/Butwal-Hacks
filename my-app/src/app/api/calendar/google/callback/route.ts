@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { auth0 } from "@/lib/auth0";
 import { logger } from "@/lib/logger";
 import { withRateLimit } from "@/lib/rate-limiter";
-import { exchangeCode, GoogleApiError } from "@/lib/google-calendar/client";
+import { exchangeCode, GoogleApiError, revokeToken } from "@/lib/google-calendar/client";
+import { GOOGLE_SCOPES } from "@/lib/google-calendar/config";
 import { consumeOAuthState } from "@/lib/google-calendar/oauth-state";
 import { getConnection, upsertConnection } from "@/lib/google-calendar/tokens";
 import { syncUserCalendar } from "@/lib/google-calendar/sync";
@@ -68,6 +69,24 @@ export const GET = withRateLimit(async (request: Request) => {
 
   try {
     const tokens = await exchangeCode(code);
+
+    // Keep a token only if it can do exactly what we asked for.
+    const granted = (tokens.scope ?? "").split(" ").filter(Boolean);
+    const extra = granted.filter((scope) => !GOOGLE_SCOPES.includes(scope));
+    if (extra.length > 0) {
+      logger.error("[gcal] Google granted more than we asked for", { extra });
+      try {
+        await revokeToken(tokens.access_token);
+      } catch (err) {
+        // Nothing is stored either way, so the person gets the same answer.
+        logger.error("[gcal] Could not revoke the token", err);
+      }
+      return fail("Google gave us more access than we asked for, so we did not connect. Please try again.");
+    }
+    if (!GOOGLE_SCOPES.every((scope) => granted.includes(scope))) {
+      logger.warn("[gcal] Calendar permission was not granted");
+      return fail("Google Calendar was not connected.");
+    }
 
     if (!tokens.refresh_token) {
       // Should not happen with access_type=offline + prompt=consent, but if it

@@ -10,6 +10,7 @@ import { getOAuthConfig } from "./config";
 import type { GoogleTokens } from "./types";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
+const REVOKE_URL = "https://oauth2.googleapis.com/revoke";
 const API_BASE = "https://www.googleapis.com/calendar/v3";
 
 export class GoogleApiError extends Error {
@@ -104,6 +105,24 @@ export async function refreshAccessToken(refreshToken: string): Promise<TokenRes
   }
 
   return res.json();
+}
+
+/**
+ * Give a grant back to Google. The refresh token that belongs to the access token goes with it.
+ *
+ * Google drops everything the person granted to our whole Google Cloud project, so our other
+ * clients in that project lose their access for this person too.
+ */
+export async function revokeToken(accessToken: string): Promise<void> {
+  const res = await fetch(REVOKE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ token: accessToken }),
+  });
+
+  if (!res.ok) {
+    throw new GoogleApiError("Token revocation failed", res.status, await res.text());
+  }
 }
 
 function authHeaders(accessToken: string): HeadersInit {
