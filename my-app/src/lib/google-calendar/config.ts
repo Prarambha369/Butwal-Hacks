@@ -16,7 +16,7 @@ import type { Scope } from "./types";
  * sufficient and far easier to justify to Google, which matters because this
  * is a *sensitive* scope and triggers OAuth verification.
  */
-const GOOGLE_SCOPES: Scope[] = [
+export const GOOGLE_SCOPES: Scope[] = [
   "https://www.googleapis.com/auth/calendar.events.owned",
 ];
 
@@ -82,6 +82,9 @@ export function getOAuthConfig(): GoogleOAuthConfig {
  * `access_type=offline` is what produces a refresh token. `prompt=consent`
  * forces one on every connect so a user who revoked access can re-grant it
  * without clearing app data.
+ *
+ * Never add `include_granted_scopes`: Google then adds everything the person
+ * ever gave to any other client of our Google Cloud project, such as Gmail.
  */
 export function buildConsentUrl(state: string): string {
   const { clientId, redirectUri } = getOAuthConfig();
@@ -92,7 +95,6 @@ export function buildConsentUrl(state: string): string {
     response_type: "code",
     scope: GOOGLE_SCOPE_STRING,
     access_type: "offline",
-    include_granted_scopes: "true",
     prompt: "consent",
     state,
   });
