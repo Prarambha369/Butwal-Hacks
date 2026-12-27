@@ -147,7 +147,8 @@ export default function Footer() {
               <p className="text-xs text-muted-foreground">{t('footer.ignite_unite_lead', locale)}</p>
             </div>
           </div>
-          <p className="text-xs text-muted-foreground">
+          {/* A page built in December is read in January: keep its year, do not re-render the page. */}
+          <p suppressHydrationWarning className="text-xs text-muted-foreground">
             {t('footer.copyright', locale).replace('{year}', String(currentYear))}
           </p>
           <div className="flex items-center gap-3">
