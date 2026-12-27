@@ -315,9 +315,6 @@ const translations: Record<string, { en: string; ne: string }> = {
   'pwa.install_title': { en: 'Install Butwal Hacks', ne: 'बुटवल ह्याक्स स्थापना गर्नुहोस्' },
   'pwa.install_desc': { en: 'Add to your home screen for quick access', ne: 'द्रुत पहुँचको लागि आफ्नो होम स्क्रिनमा थप्नुहोस्' },
   'pwa.install_button': { en: 'Install', ne: 'स्थापना गर्नुहोस्' },
-  'pwa.update_title': { en: 'Update Available', ne: 'अपडेट उपलब्ध' },
-  'pwa.update_desc': { en: 'A new version is ready', ne: 'नयाँ संस्करण तयार छ' },
-  'pwa.refresh_button': { en: 'Refresh', ne: 'ताजा गर्नुहोस्' },
   'pwa.dismiss': { en: 'Dismiss', ne: 'खारेज गर्नुहोस्' },
 
   /* ── Camera Capture ── */

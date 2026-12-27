@@ -59,8 +59,8 @@ export default async function OnboardingPage() {
 
   return (
     <div className="min-h-dvh bg-bg-base flex flex-col">
-      {/* Navbar-style top bar (light, matches marketing shell) */}
-      <header className="flex items-center justify-between px-6 py-4 border-b border-border bg-white">
+      {/* Navbar-style top bar */}
+      <header className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface">
         <div className="flex items-center gap-2">
                     <span className="text-sm font-bold uppercase tracking-widest text-primary-red">
             Butwal Hacks
@@ -76,7 +76,7 @@ export default async function OnboardingPage() {
           {/* Welcome + track cards */}
           <WelcomeSection />
 
-          <RoleSelector email={email} emailVerified={emailVerified} />
+          <RoleSelector email={email} emailVerified={emailVerified} hideWelcome />
 
           {/* Persistent BH Bot helper — flow-aware suggestions for this path */}
           <AssistantPanel context="hacker" />

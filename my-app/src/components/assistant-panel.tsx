@@ -212,6 +212,8 @@ export default function AssistantPanel({
           "fixed bottom-24 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full shadow-lg transition-all duration-300 md:bottom-6 md:right-6",
           // Above the cookie bar on phones; on md+ the bar leaves the corner free.
           "max-md:[body:has(#cookie-bar)_&]:bottom-48",
+          // The same for the install box, which goes away while the chat is open.
+          !isOpen && "max-md:[body:has(#install-box)_&]:bottom-48",
           isOpen
             ? "scale-90 bg-bh-red-action text-white ring-2 ring-bh-red-500/40"
             : "bg-surface border border-border text-primary hover:scale-110 hover:border-primary-red/50 outline-none focus-visible:ring-2 focus-visible:ring-bh-red-500/50 focus-visible:ring-offset-2"
@@ -223,6 +225,7 @@ export default function AssistantPanel({
       {/* Backdrop */}
       {isOpen && (
         <div
+          id="chat-backdrop"
           className={cn(
             "fixed inset-0 z-40 bg-black/30",
             reducedMotion ? "" : "animate-in fade-in duration-200"

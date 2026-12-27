@@ -207,7 +207,7 @@ export default async function HackerDashboardPage() {
             <h2 className="text-lg font-bold text-primary">Upcoming Events</h2>
             <div className="mt-2 text-sm text-muted-foreground">
               <p className="mb-4">
-                Attend hackathons, meet other hackers, and win prizes.
+                Attend hackathons, meet other hackers and build something real.
               </p>
               <Link
                 href="/events"

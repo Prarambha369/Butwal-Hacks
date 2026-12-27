@@ -217,6 +217,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <LanguageProvider>{children}</LanguageProvider>
             </div>
             </PostHogProvider>
+          <PWAInstallPrompt />
           <AssistantPanel />
           <CommandSearch />
           </AuthUserProvider>
@@ -234,7 +235,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {process.env.VERCEL === "1" && <Analytics />}
         {process.env.VERCEL === "1" && <SpeedInsights />}
         <PWARegister />
-        <PWAInstallPrompt />
         <NetworkStatus />
         <CookieConsentBanner />
         <PromoPopup />

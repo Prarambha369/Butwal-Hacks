@@ -24,6 +24,8 @@ interface RoleSelectorProps {
   emailVerified: boolean;
   /** Show only this role's request form, for someone already on a dashboard. */
   requestOnly?: "organizer";
+  /** For a page that already says welcome above the picker. */
+  hideWelcome?: boolean;
 }
 
 export const ROLE_SELECTED_KEY = "bh:role-selected";
@@ -34,7 +36,7 @@ export const ROLE_SELECTED_KEY = "bh:role-selected";
  * The verification banner renders independently of the role gate so an
  * established but unverified user is still told to check their inbox.
  */
-export function RoleSelector({ email, emailVerified, requestOnly }: RoleSelectorProps) {
+export function RoleSelector({ email, emailVerified, requestOnly, hideWelcome }: RoleSelectorProps) {
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -321,15 +323,17 @@ export function RoleSelector({ email, emailVerified, requestOnly }: RoleSelector
       )}
 
       {/* Header */}
-      <div className="text-center space-y-3 max-w-xl mx-auto">
-        <h1 className="text-3xl md:text-4xl font-black tracking-tight text-primary">
-          Welcome to Butwal Hacks
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Pick who you are for now. Hackers build, organizers run events.
-          You can change this anytime.
-        </p>
-      </div>
+      {!hideWelcome && (
+        <div className="text-center space-y-3 max-w-xl mx-auto">
+          <h1 className="text-3xl md:text-4xl font-black tracking-tight text-primary">
+            Welcome to Butwal Hacks
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Pick who you are for now. Hackers build, organizers run events.
+            You can change this anytime.
+          </p>
+        </div>
+      )}
 
       {/* Role cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
@@ -347,7 +351,7 @@ export function RoleSelector({ email, emailVerified, requestOnly }: RoleSelector
                 "relative bh-card p-5 md:p-6 text-left transition-all duration-200 group",
                 "hover:border-primary-red/30 hover:-translate-y-0.5",
                 isSelected && "ring-2 ring-primary-red border-primary-red",
-                isDisabled && "opacity-50 cursor-not-allowed hover:border-border hover:-translate-y-0",
+                isDisabled && "cursor-not-allowed hover:border-border hover:-translate-y-0",
                 needsRequest && "cursor-pointer"
               )}
             >
