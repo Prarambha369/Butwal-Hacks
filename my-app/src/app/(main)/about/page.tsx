@@ -3,7 +3,6 @@ import Image from "next/image"
 import Link from "next/link"
 
 import Breadcrumbs from "@/components/breadcrumbs"
-import LiveStatsCounter from "@/components/home/live-stats-counter"
 import { buildPageMetadata } from "@/lib/seo"
 
 export const dynamic = "force-static";
@@ -118,9 +117,6 @@ export default function AboutPage() {
           </dl>
         </section>
       </div>
-
-      {/* Live platform metrics from the database */}
-      <LiveStatsCounter />
 
     </main>
   )
