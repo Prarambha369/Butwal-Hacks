@@ -1,4 +1,6 @@
 import type { Metadata } from "next"
+import Image from "next/image"
+import Link from "next/link"
 
 import Breadcrumbs from "@/components/breadcrumbs"
 import LiveStatsCounter from "@/components/home/live-stats-counter"
@@ -13,125 +15,109 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/about",
 })
 
-function CrispUnderline() {
-  return (
-    <span
-      aria-hidden="true"
-      className="pointer-events-none absolute -bottom-1.5 left-0 h-[3px] w-full rounded-full bg-primary-red"
-    />
-  )
-}
+const HEADING = "text-2xl sm:text-3xl font-bold font-heading tracking-tight text-primary"
 
-const beliefs = [
+/** One list instead of three sections saying the same: "How we work", "Transparency" and the philosophy. */
+const PRINCIPLES = [
   {
-    title: "We are not building a corporate brand.",
-    body: "We are building a home for young builders in Butwal and across Nepal who want to learn by doing, ship with friends, and solve local problems with technology that feels human.",
+    title: "Student-run",
+    body: "Students lead, build, and teach. Young people are contributors now, not \u201Cfuture contributors\u201D.",
   },
   {
-    title: "Youth-led innovation",
-    body: "Not as a slogan, but as an operating rule. Young people are not \u201Cfuture contributors.\u201D They are contributors now. They deserve responsibility, ownership, and room to build in public.",
-    underline: true,
-    prefix: "We believe in",
+    title: "Community-funded",
+    body: "No salaries. Money left after an event is saved for the next one.",
   },
   {
-    title: "Radical transparency",
-    body: "We clearly label what is active, what is planned, and what is still a proposal. We do not inflate impact claims. We do not pretend roadmaps are reality. Trust is earned by saying what is true, even when it is not impressive.",
-    underline: true,
-    prefix: "We commit to",
+    title: "Build-first",
+    body: "We ship projects, not slide decks. Every event ends with something real you can show.",
   },
   {
-    title: "Simplicity is a discipline.",
-    body: "We choose clarity over noise. We write plainly. We document what we do. We keep our systems understandable so new community members can participate without needing permission from gatekeepers.",
+    title: "Honest about where we are",
+    body: "We clearly label what is active, what is planned, and what is still a proposal. We do not inflate impact claims.",
   },
   {
-    title: "If this feels raw, that is intentional.",
-    body: "Butwal Hacks is a living community effort. We are learning in public. We are building carefully. We are accountable to the people we serve in Butwal, Rupandehi, and beyond. Honest work, open process, community-first technology.",
+    title: "Easy to join in",
+    body: "We write plainly and document what we do, so new members can take part without needing permission from gatekeepers.",
   },
 ];
 
 export default function AboutPage() {
-  const lastUpdated = "2026-12-16";
-
   return (
     <main className="min-h-dvh bg-background">
+      <div className="mx-auto max-w-4xl space-y-14 px-4 py-8 sm:py-16">
+        <section>
+          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "About" }]} />
+          <h1 className="text-4xl sm:text-5xl font-bold font-heading tracking-tight text-primary">About Butwal Hacks</h1>
+          <p className="mt-3 max-w-2xl text-base sm:text-lg text-secondary">
+            We run free hackathons, workshops, and project-based learning programs for students across Lumbini Province, Nepal.
+            No fees. No experience required. Just people who show up to build.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <Link prefetch={false} href="/events" className="bh-btn-primary text-sm">
+              See upcoming events
+            </Link>
+            <Link prefetch={false} href="/support" className="bh-btn-ghost text-sm">
+              Become a sponsor
+            </Link>
+          </div>
+        </section>
 
-      <section className="mx-auto max-w-4xl px-4 py-14 sm:py-16">
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "About" }]} />
-        <h1 className="text-4xl sm:text-5xl font-bold font-heading tracking-tight text-primary">About Butwal Hacks</h1>
-        <p className="mt-2 text-xs font-mono text-muted-foreground">
-          Last updated: {lastUpdated}
-        </p>
-        <p className="mt-5 text-base sm:text-lg text-muted-foreground">
-          We run free hackathons, workshops, and project-based learning programs for students across Lumbini Province, Nepal.
-          No fees. No experience required. Just people who show up to build.
-        </p>
-        <h2 className="mt-10 text-2xl sm:text-3xl font-bold font-heading text-primary">Mission</h2>
-        <p className="mt-3 text-muted-foreground leading-relaxed">
-          Give every young technologist in Nepal a way to prove what they can build: a verified identity, a portfolio they own, and a community that shows up.
-        </p>
-        <h2 className="mt-8 text-2xl sm:text-3xl font-bold font-heading text-primary">Our story</h2>
-        <p className="mt-3 text-muted-foreground leading-relaxed">
-          Prarambha Bashyal founded Butwal Hacks in Butwal in 2025. Rabin Chudali and Hardik Chapagain later joined as co-founders.
-          Our first event, Daydream Butwal, ran on October 10–12, 2025 at Arambha Resort, Butwal.
-        </p>
-        <h2 className="mt-8 text-2xl sm:text-3xl font-bold font-heading text-primary">How we work</h2>
-        <ul className="mt-4 space-y-3 text-muted-foreground leading-relaxed">
-          <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-red" />
-            <span><strong className="text-primary">Student-run.</strong> We organize events, not the other way around. Students lead, build, and teach.</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-red" />
-            <span><strong className="text-primary">Community-funded.</strong> No salaries. Money left after an event is saved for the next one.</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-red" />
-            <span><strong className="text-primary">Build-first.</strong> We ship projects, not slide decks. Every event ends with something real you can show.</span>
-          </li>
-        </ul>
-        <h2 className="mt-10 text-2xl sm:text-3xl font-bold font-heading text-primary">Transparency</h2>
-        <p className="mt-3 text-muted-foreground leading-relaxed">
-          Our code is open-source on GitHub.
-          How we think about honesty is written down in our <a href="#philosophy" className="font-semibold text-primary underline underline-offset-4 hover:text-primary-red">philosophy</a> below.
-        </p>
-      </section>
+        <section className="grid items-start gap-8 md:grid-cols-2">
+          <div>
+            <h2 className={HEADING}>Our story</h2>
+            <p className="mt-3 text-secondary leading-relaxed">
+              Prarambha Bashyal founded Butwal Hacks in Butwal in 2025. Rabin Chudali and Hardik Chapagain later joined as co-founders.
+              Our first event, Daydream Butwal, ran on October 10–12, 2025 at Arambha Resort, Butwal.
+            </p>
+            <h2 className={`mt-10 ${HEADING}`}>Mission</h2>
+            <p className="mt-3 text-secondary leading-relaxed">
+              Give every young technologist in Nepal a way to prove what they can build: a verified identity, a portfolio they own, and a community that shows up.
+            </p>
+          </div>
+          <figure>
+            {/* A selfie, so a_hflip makes the text on the shirts readable. The caption is for the flipped picture. */}
+            <Image
+              src="https://res.cloudinary.com/rs6xky5b/image/upload/a_hflip/grp-pic_krbvrs.jpg"
+              alt="Prarambha Bashyal, Rabin Chudali and Hardik Chapagain, the founders of Butwal Hacks"
+              width={640}
+              height={640}
+              sizes="(min-width: 768px) 416px, 100vw"
+              className="aspect-square w-full rounded-xl"
+            />
+            <figcaption className="mt-3 text-sm text-secondary">
+              From left: Prarambha Bashyal, Rabin Chudali and Hardik Chapagain
+            </figcaption>
+          </figure>
+        </section>
 
-      {/* Philosophy — merged from /philosophy: the definition of us.
-          Airier than the old manifesto wall: numbered beliefs, one
-          underline motif, no arrows. */}
-      <section id="philosophy" aria-labelledby="philosophy-heading" className="border-y border-border bg-surface scroll-mt-20">
-        <div className="mx-auto max-w-3xl px-4 py-16 sm:py-20">
-          <h2 id="philosophy-heading" className="text-3xl sm:text-4xl font-bold font-heading tracking-tight text-primary">
-            The definition of us
-          </h2>
-          <ol className="mt-10 space-y-10">
-            {beliefs.map((b, i) => (
-              <li key={b.title} className="flex gap-4 sm:gap-5">
-                <span aria-hidden="true" className="font-mono text-sm font-bold text-muted-foreground pt-1.5">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h3 className="text-xl sm:text-2xl font-bold font-heading leading-tight text-primary">
-                    {b.prefix ? (
-                      <>{b.prefix}{" "}
-                        <span className="relative inline-block">
-                          {b.title}
-                          <CrispUnderline />
-                        </span>
-                      </>
-                    ) : (
-                      b.title
-                    )}
-                  </h3>
-                  <p className="mt-3 leading-relaxed text-secondary">
-                    {b.body}
-                  </p>
-                </div>
-              </li>
+        {/* /philosophy and older links point at #philosophy. */}
+        <section id="philosophy" className="scroll-mt-24">
+          <h2 className={HEADING}>How we work</h2>
+          <dl className="mt-5 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+            {PRINCIPLES.map((p) => (
+              <div key={p.title}>
+                <dt className="font-bold text-primary">{p.title}</dt>
+                <dd className="mt-1 leading-relaxed text-secondary">{p.body}</dd>
+              </div>
             ))}
-          </ol>
-        </div>
-      </section>
+            <div>
+              <dt className="font-bold text-primary">Open source</dt>
+              <dd className="mt-1 leading-relaxed text-secondary">
+                The code of this website is public.{" "}
+                <a
+                  href="https://github.com/Prarambha369/Butwal-Hacks"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-primary underline underline-offset-4 hover:text-primary-red"
+                >
+                  See it on GitHub
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </section>
+      </div>
 
       {/* Live platform metrics from the database */}
       <LiveStatsCounter />

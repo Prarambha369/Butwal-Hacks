@@ -18,12 +18,15 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, locale);
     document.documentElement.lang = locale;
   }, [locale]);
 
   const setLocale = useCallback((l: string) => {
-    if (l === 'en' || l === 'ne') setLocaleState(l);
+    if (l !== 'en' && l !== 'ne') return;
+    setLocaleState(l);
+    // Saved here, not in an effect: an effect also runs on load, and wrote
+    // 'en' over the visitor's choice before it had been read.
+    localStorage.setItem(STORAGE_KEY, l);
   }, []);
 
   return (

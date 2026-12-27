@@ -56,6 +56,21 @@ if (!hasUrl || !hasKey) {
   );
 }
 
+// The footer leaves Blog out while nothing is published. Asked once per build,
+// so no page or visitor pays for it. If the question fails, the link stays.
+async function blogIsEmpty() {
+  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+  try {
+    const res = await fetch(`${url}/rest/v1/blog_posts?select=id&is_published=eq.true&limit=1`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+    });
+    return res.ok && (await res.json()).length === 0;
+  } catch {
+    return false;
+  }
+}
+
 // ── 1. Load the route split from src/lib/static-site.ts ─────────────────
 const bundled = path.join(repoRoot, ".static-build-meta.mjs");
 await esbuild({
@@ -94,6 +109,7 @@ for (const dir of site.STATIC_EXCLUDED_ROUTE_DIRS) {
 fs.rmSync(path.join(work, "src/proxy.ts"), { force: true }); // no per-request code on a static site
 
 // ── 3. Static export ────────────────────────────────────────────────────
+const blogEmpty = await blogIsEmpty();
 const logLines = [];
 const code = await new Promise((resolve) => {
   const child = spawn("npx", ["next", "build"], {
@@ -103,6 +119,7 @@ const code = await new Promise((resolve) => {
       BUILD_TARGET: "static",
       NEXT_PUBLIC_APP_ORIGIN: appOrigin,
       NEXT_PUBLIC_SITE_URL: siteUrl,
+      NEXT_PUBLIC_BLOG_EMPTY: blogEmpty ? "1" : "",
       VERCEL: "",
     },
     stdio: ["ignore", "pipe", "pipe"],

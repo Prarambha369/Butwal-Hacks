@@ -20,9 +20,9 @@ export const metadata: Metadata = buildPageMetadata({
 export default function GovernancePage() {
   return (
     <main className="min-h-dvh bg-background text-primary">
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:py-16">
+      <section className="mx-auto max-w-3xl px-4 py-8 sm:py-16">
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Governance" }]} />
-        <div className="mt-8">
+        <div className="mt-4 sm:mt-8">
           <ComingSoon
             title="Governance is being written down"
             description="We are turning how Butwal Hacks actually runs into a published charter: who holds which decision, what a maintainer can approve alone, and how a member can challenge a call. Until that is ratified there is nothing official to show."
@@ -34,9 +34,19 @@ export default function GovernancePage() {
             ]}
             status="No board, officer list, or charter is in force on this page."
             mascot="reading"
-            primary={{ label: "Financial transparency", href: "/transparency" }}
-            secondary={{ label: "Privacy policy", href: "/policies/privacy" }}
-          />
+          >
+            <div className="mt-6 flex flex-wrap items-center gap-2">
+              <Link href="/policies" prefetch={false} className="bh-btn-primary text-sm">
+                All policies
+              </Link>
+              <Link href="/transparency" prefetch={false} className="bh-btn-secondary text-sm">
+                Financial transparency
+              </Link>
+              <Link href="/contact" prefetch={false} className="bh-btn-ghost text-sm">
+                Contact us
+              </Link>
+            </div>
+          </ComingSoon>
         </div>
 
         <p className="mx-auto mt-10 max-w-3xl text-sm leading-relaxed text-muted-foreground">

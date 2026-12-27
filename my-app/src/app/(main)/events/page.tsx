@@ -135,7 +135,7 @@ export default async function EventsPage() {
         {past.length > 0 && (
           <section aria-labelledby="past-heading" className="mt-16 border-t border-border pt-12">
             <div className="mb-6 flex items-baseline justify-between gap-3">
-              <h2 id="past-heading" className="text-2xl font-extrabold tracking-[-0.02em] text-text-primary">
+              <h2 id="past-heading" className="scroll-mt-24 text-2xl font-extrabold tracking-[-0.02em] text-text-primary">
                 Past events
               </h2>
               <p className="text-sm text-muted-foreground tabular-nums">
