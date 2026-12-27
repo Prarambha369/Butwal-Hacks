@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("@/components/auth-aware-cta", () => ({ default: () => <a href="/sign-in">Sign in</a> }));
@@ -41,4 +41,11 @@ it.each([
   render(<Hero eventOn={eventOn} />);
   expect(screen.queryByText(/CyberUtsav|15 to 17 January/)).toBeNull();
   expect(screen.getByRole("link", { name: "Sign in" })).toBeTruthy();
+});
+
+it("switches itself off in a tab that stays open past midnight", () => {
+  vi.setSystemTime(new Date(LAST_MINUTE));
+  render(<Hero eventOn />);
+  act(() => void vi.advanceTimersByTime(60_000));
+  expect(screen.queryByText(/CyberUtsav|15 to 17 January/)).toBeNull();
 });

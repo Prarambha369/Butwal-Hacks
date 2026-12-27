@@ -167,7 +167,7 @@ export async function fetchGalleryPage(
         .select(select)
         .eq("status", "approved")
         // Photos before videos ("image" sorts before "video"), newest event first,
-        // and each event from its start to its end.
+        // and each event in the order it was uploaded.
         .order("media_type", { ascending: true })
         .order("events(start_date)", { ascending: false })
         .order("created_at", { ascending: true })

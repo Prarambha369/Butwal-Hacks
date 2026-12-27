@@ -15,7 +15,10 @@ export default function Hero({ eventOn }: { eventOn: boolean }) {
   const { locale } = useLanguage();
   const [showEvent, setShowEvent] = useState(eventOn);
   useEffect(() => {
-    if (!nextEventOn()) setShowEvent(false);
+    const check = () => { if (!nextEventOn()) setShowEvent(false); };
+    check();
+    const timer = setInterval(check, 60_000);
+    return () => clearInterval(timer);
   }, []);
   const title = useSiteContent("hero.title", "home.hero.title");
   const subtext = useSiteContent("hero.subtext", "home.hero.subtext");

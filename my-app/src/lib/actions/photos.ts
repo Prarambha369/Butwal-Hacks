@@ -130,6 +130,7 @@ export async function addEventPhotos(
         uploader_id: profileId,
         url: item.url,
         cloudinary_public_id: item.publicId,
+        media_type: isVideoUrl(item.url) ? 'video' : 'image',
         status: 'pending',
       })),
     );
