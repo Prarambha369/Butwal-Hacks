@@ -50,19 +50,11 @@ export default function GovernancePage() {
         </div>
 
         <p className="mx-auto mt-10 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          The documents that <em>are</em> in force live in{" "}
-          <Link href="/legal/terms" className="font-semibold text-primary-red hover:underline">
-            Terms
+          The documents that are in force are listed under{" "}
+          <Link href="/policies" prefetch={false} className="font-semibold text-primary-red hover:underline">
+            All policies
           </Link>
-          ,{" "}
-          <Link href="/policies/privacy" className="font-semibold text-primary-red hover:underline">
-            Privacy
-          </Link>
-          , and{" "}
-          <Link href="/cookie-policy" className="font-semibold text-primary-red hover:underline">
-            Cookies
-          </Link>
-          . Anything not linked from there is not policy.
+          . Anything not listed there is not policy.
         </p>
       </section>
     </main>
