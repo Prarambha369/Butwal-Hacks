@@ -1,6 +1,6 @@
 import Navbar from '@/components/sections/Navbar';
 import Hero from '@/components/sections/Hero';
-import ImpactMetrics from '@/components/home/impact-metrics';
+import EventPhotos from '@/components/home/event-photos';
 import NonProfitFAQ from '@/components/home/non-profit-faq';
 import SafeJsonLd from '@/lib/json-ld';
 import { faqPageJsonLd } from '@/lib/schema';
@@ -34,7 +34,7 @@ export const revalidate = 300;
 
 /**
  * Landing page — one calm narrative, no filler:
- *   belong (Hero) → values → tools →
+ *   belong (Hero) → event photos → tools →
  *   real work (featured builds, once there are any) → how it goes (steps) →
  *   answers (FAQ) → one invitation (ContactCTA).
  *
@@ -79,8 +79,8 @@ export default async function LandingPage() {
         {/* 1. Belong */}
         <Hero eventOn={nextEventOn()} />
 
-        {/* 2. Values */}
-        <ImpactMetrics />
+        {/* 2. Photos from our events */}
+        <EventPhotos />
 
         {/* 3. Tools */}
         <div>

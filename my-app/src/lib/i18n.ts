@@ -22,8 +22,6 @@ const translations: Record<string, { en: string; ne: string }> = {
   'home.hero.event.when': { en: '15 to 17 January, Lumbini World School, teams of 3', ne: '१५ देखि १७ जनवरी, Lumbini World School, ३ जनाको टोली' },
   'home.hero.cta_primary': { en: 'Start Building', ne: 'निर्माण सुरु गर्नुहोस्' },
   'home.hero.cta_secondary': { en: 'Explore the Hub', ne: 'हब अन्वेषण गर्नुहोस्' },
-  'home.impact.title': { en: 'Our Impact', ne: 'हाम्रो प्रभाव' },
-  'home.impact.subtitle': { en: 'Growing across Lumbini Province', ne: 'लुम्बिनी प्रदेशभर विस्तार हुँदै' },
   'home.initiatives.title': { en: 'Featured Initiatives', ne: 'विशेष पहलहरू' },
   'home.initiatives.subtitle': { en: 'Hands-on programs designed for youth in Nepal', ne: 'नेपालका युवाहरूको लागि डिजाइन गरिएको व्यावहारिक कार्यक्रमहरू' },
   'home.blog.title': { en: 'Latest Updates', ne: 'पछिल्लो अपडेटहरू' },
@@ -415,14 +413,11 @@ const translations: Record<string, { en: string; ne: string }> = {
   'home.excuses.9': { en: 'My team only meets at the chiya pasal. Decisions pending since Tuesday.', ne: 'मेरो टोली चिया पसलमा मात्र भेट्छ। मंगलबारदेखि निर्णय अड्केको छ।' },
   'home.excuses.10': { en: 'I have 47 tabs open. Each one is load-bearing.', ne: 'मेरा ४७ वटा ट्याब खुला छन्। हरेक ट्याबले धानकै काम गरेको छ।' },
 
-  /* ── Impact metrics (values) ── */
-  'home.impact.badge': { en: 'what we stand for', ne: 'हाम्रा मान्यताहरू' },
-  'home.impact.values.free.label': { en: 'Free for Students', ne: 'विद्यार्थीका लागि निःशुल्क' },
-  'home.impact.values.free.desc': { en: 'No registration fees, no hidden costs. Every event is free to attend.', ne: 'कुनै दर्ता शुल्क छैन, कुनै लुकेको खर्च छैन। हरेक कार्यक्रम सहभागी हुन निःशुल्क छ।' },
-  'home.impact.values.mentorship.label': { en: 'Mentorship Built In', ne: 'मेन्टरशिप समावेश' },
-  'home.impact.values.mentorship.desc': { en: 'Experienced developers guide first-time learners through workshops and build sessions.', ne: 'अनुभवी विकासकर्ताहरूले कार्यशाला र निर्माण सत्रहरूमा पहिलो पटक सिक्नेहरूलाई मार्गदर्शन गर्छन्।' },
-  'home.impact.values.community.label': { en: 'Community Driven', ne: 'समुदाय-संचालित' },
-  'home.impact.values.community.desc': { en: 'Built by students, for students: projects, events, and everything in between.', ne: 'विद्यार्थीहरूद्वारा, विद्यार्थीहरूका लागि: परियोजना, कार्यक्रम, र बीचका सबै कुरा।' },
+  /* ── Event photos ── */
+  'home.photos.title': { en: 'From our events', ne: 'हाम्रा कार्यक्रमहरूबाट' },
+  'home.photos.hackday': { en: 'HackDay Butwal, 17 January 2026', ne: 'HackDay Butwal, १७ जनवरी २०२६' },
+  'home.photos.daydream': { en: 'Daydream Butwal, 10 to 12 October 2025', ne: 'Daydream Butwal, १० देखि १२ अक्टोबर २०२५' },
+  'home.photos.all': { en: 'See all photos', ne: 'सबै फोटो हेर्नुहोस्' },
 
   /* ── FAQ ── */
   'home.faq.subtitle': { en: 'Short answers about who we are and how things work.', ne: 'हामी को हौं र काम कसरी हुन्छ भन्ने छोटा उत्तरहरू।' },
