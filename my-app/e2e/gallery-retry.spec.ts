@@ -48,7 +48,7 @@ async function blockable(context: BrowserContext): Promise<Blocks> {
       }
       // WebKit enforces upgrade-insecure-requests on plain-http localhost.
       if (request.resourceType() !== "document") return route.continue();
-      const response = await route.fetch();
+      const response = await route.fetch({ maxRetries: 2 }); // CI sometimes drops the connection
       const headers = { ...response.headers() };
       const csp = headers["content-security-policy"];
       if (csp) headers["content-security-policy"] = csp.replace(/upgrade-insecure-requests;?\s*/, "");

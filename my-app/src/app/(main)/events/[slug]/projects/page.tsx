@@ -14,7 +14,7 @@ type Props = {
   params: Promise<{ slug: string }>;
 };
 
-// The same events as the event page, so its "Submitted projects" link always has a page.
+// The same events as the event page.
 export async function generateStaticParams() {
   return eventSlugParams();
 }

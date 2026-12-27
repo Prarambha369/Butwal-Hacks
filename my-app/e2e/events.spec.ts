@@ -29,7 +29,7 @@ async function allowPlainHttpLocalhost(page: Page): Promise<void> {
     (url) => url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname),
     async (route) => {
       if (route.request().resourceType() !== "document") return route.continue();
-      const response = await route.fetch();
+      const response = await route.fetch({ maxRetries: 2 }); // CI sometimes drops the connection
       const headers = { ...response.headers() };
       const csp = headers["content-security-policy"];
       if (csp) headers["content-security-policy"] = csp.replace(/upgrade-insecure-requests;?\s*/, "");
@@ -245,7 +245,7 @@ test.describe("/events/<slug> detail", () => {
     await expect(recap).toBeVisible();
     await recap.click();
     await expect(page).toHaveURL(/#recap$/);
-    await expect(page.getByRole("heading", { name: "Projects & photos" })).toBeInViewport();
+    await expect(page.getByRole("heading", { name: "Teams and photos" })).toBeInViewport();
   });
 
   test("keyboard: calendar menu opens with Enter and Escape returns focus", async ({ page }) => {

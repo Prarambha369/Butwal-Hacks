@@ -17,7 +17,6 @@ import {
   formatEventBsDate,
   formatEventDateRange,
   formatEventTimeRange,
-  hasStarted,
   isOnlineLocation,
   mapSearchUrl,
 } from "@/lib/event-status";
@@ -37,7 +36,6 @@ import {
   RegistrationMessage,
   ShareEventButton,
   StickyEventBar,
-  SubmittedProjectsLink,
 } from "./event-actions";
 import { EventRegistrationProvider } from "./event-registration";
 import type { PublicEvent } from "./event-types";
@@ -401,9 +399,8 @@ export default function EventDetailContent({ event, photos = [] }: Props) {
           {/* Recap: what the event produced. Always present so /events
               "See recap" links have a target. */}
           <section id="recap" aria-labelledby="recap-heading" className="scroll-mt-24 space-y-6">
-            <SectionHeading id="recap-heading">Projects &amp; photos</SectionHeading>
+            <SectionHeading id="recap-heading">Teams and photos</SectionHeading>
             <div className="flex flex-wrap gap-3">
-              <SubmittedProjectsLink started={hasStarted(event)} />
               <Link href="/teams" prefetch={false} className="bh-btn-ghost text-sm">
                 Teams
               </Link>
