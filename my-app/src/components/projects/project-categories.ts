@@ -11,6 +11,3 @@ export const CATEGORY_COLORS: Record<string, string> = {
   'Open Source Tool': 'bg-status-teal/20 text-status-teal border-status-teal/30',
   'Other': 'bg-surface-hover text-muted-foreground border-border',
 };
-
-/** Project categories in display order (server-safe; no client code). */
-export const PROJECT_CATEGORIES = Object.keys(CATEGORY_COLORS);

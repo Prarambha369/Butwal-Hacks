@@ -123,7 +123,9 @@ export default async function EventDetailPage({ params }: Props) {
     .select("id, url, media_type")
     .eq("event_id", event.id)
     .eq("status", "approved")
-    .order("created_at", { ascending: false })
+    // Photos before videos, from the start of the event, like the gallery.
+    .order("media_type", { ascending: true })
+    .order("created_at", { ascending: true })
     .limit(8)
   if (photoError) {
     logger.error("Error fetching event photos:", photoError)

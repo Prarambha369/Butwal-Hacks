@@ -1,7 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { Heart, ArrowUpRight } from 'lucide-react'
-import { Ballu } from '@/components/mascot/ballu'
 import { cloudinaryUrl } from '@/lib/utils'
 
 interface FeaturedProject {
@@ -14,25 +13,7 @@ interface FeaturedProject {
 }
 
 export default function FeaturedProjects({ projects }: { projects: FeaturedProject[] }) {
-  if (projects.length === 0) {
-    return (
-      <section className="py-16 md:py-24 bg-surface border-b border-border">
-        <div className="mx-auto max-w-6xl px-4">
-          <div className="text-center space-y-4">
-            <div className="bh-wiggle-hover mx-auto flex h-24 w-24 items-center justify-center cursor-default">
-              <Ballu emotion="sitting" size={96} alt="Mr. Ballu, the Butwal Hacks mascot, sitting calmly" />
-            </div>
-            <p className="text-sm text-muted-foreground font-mono">
-              Nothing featured yet. Your half-broken demo could live here.
-            </p>
-            <p className="text-xs text-muted-foreground font-mono">
-              Be the first legend. Ship something at the next hackathon.
-            </p>
-          </div>
-        </div>
-      </section>
-    );
-  }
+  if (projects.length === 0) return null
 
   // Bento layout: pick the most-liked project as the hero (spans 2 cols)
   const sorted = [...projects].sort((a, b) => {

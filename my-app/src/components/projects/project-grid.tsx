@@ -112,6 +112,9 @@ export default function ProjectGrid() {
   const displayedProjects = allProjects.slice(0, (page + 1) * PAGE_SIZE);
   const totalPages = Math.ceil(allProjects.length / PAGE_SIZE);
 
+  // Nothing to search or filter yet.
+  if (allProjects.length === 0 && !searchQuery && !selectedTech && !selectedCategory) return null;
+
   return (
     <div className="space-y-8">
       {/* Results count bar */}

@@ -764,10 +764,6 @@
     from { opacity: 0; transform: translateY(8px) scale(0.96); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
-  @keyframes bh-blink {
-    0%, 49% { opacity: 1; }
-    50%, 100% { opacity: 0; }
-  }
   @keyframes bh-spin-once {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
@@ -778,11 +774,6 @@
   }
   .animate-bh-pop-in {
     animation: bh-pop-in 0.35s ease both;
-  }
-  .bh-caret {
-    display: inline-block;
-    width: 0.55em;
-    animation: bh-blink 1s step-end infinite;
   }
   .bh-wiggle-hover:hover {
     animation: bh-wiggle 0.4s ease;
@@ -803,7 +794,6 @@
   @media (prefers-reduced-motion: reduce) {
     .animate-bh-float,
     .animate-bh-pop-in,
-    .bh-caret,
     .bh-wiggle-hover:hover,
     .bh-play-hover:hover .bh-play-target,
     .bh-play-hover:hover .bh-play-spin {

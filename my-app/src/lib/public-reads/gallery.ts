@@ -166,7 +166,11 @@ export async function fetchGalleryPage(
         .from("photos")
         .select(select)
         .eq("status", "approved")
-        .order("created_at", { ascending: false })
+        // Photos before videos ("image" sorts before "video"), newest event first,
+        // and each event from its start to its end.
+        .order("media_type", { ascending: true })
+        .order("events(start_date)", { ascending: false })
+        .order("created_at", { ascending: true })
         // Defensive tie-break. Every row currently has a distinct created_at,
         // but an unstable sort is what makes paged UIs drop or duplicate rows
         // at the page boundary when a future upload lands in the same ms.
