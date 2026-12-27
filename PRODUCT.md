@@ -161,7 +161,7 @@ Audited against the tree. Four items previously listed as backlog had already sh
 
 | Item | What is missing |
 |------|-----------------|
-| Discord Bot | `src/lib/discord.ts` exists, but there is no bot process, gateway connection, or notification consumer. Treat it as a library, not a shipped bot |
+| Discord Bot | Slash commands are answered by `/api/discord/interactions` once its public key is set and the commands are registered. There is no bot process or gateway connection, so nothing reads messages |
 
 **Known defects from that audit:**
 
