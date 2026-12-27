@@ -12,10 +12,11 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
  */
 
 const rows: Array<Record<string, unknown>> = [];
+let dbError: { code: string } | null = null;
 const dbQuery = {
   select: vi.fn(() => dbQuery),
   eq: vi.fn(() => dbQuery),
-  then: (resolve: (v: unknown) => void) => resolve({ data: rows, error: null }),
+  then: (resolve: (v: unknown) => void) => resolve(dbError ? { data: null, error: dbError } : { data: rows, error: null }),
 };
 
 vi.mock("@/utils/supabase", () => ({
@@ -58,11 +59,12 @@ vi.mock("@/lib/google-calendar/tokens", () => ({
   getConnection: vi.fn(),
   updateAccessToken: vi.fn(),
   recordSyncResult: vi.fn(),
+  recordSyncError: vi.fn(),
   appendSyncLog: vi.fn(),
 }));
 
 import { createEvent, patchEvent, GoogleApiError } from "@/lib/google-calendar/client";
-import { getConnection, recordSyncResult } from "@/lib/google-calendar/tokens";
+import { getConnection, recordSyncError, recordSyncResult } from "@/lib/google-calendar/tokens";
 import { googleEventIdForSlug } from "@/lib/google-calendar/plan";
 import { syncUserCalendar } from "@/lib/google-calendar/sync";
 
@@ -93,13 +95,13 @@ function eventRow(slug: string, title = "Event") {
     location: "Butwal",
     start_date: "2026-03-01T10:00:00Z",
     end_date: "2026-03-01T12:00:00Z",
-    updated_at: "2026-02-01T00:00:00Z",
   };
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
   rows.length = 0;
+  dbError = null;
   mockedRecord.mockResolvedValue(undefined);
 });
 
@@ -125,6 +127,19 @@ describe("syncUserCalendar — disconnect during an in-flight sync", () => {
     // Nothing may be written to a calendar the user just unlinked.
     expect(mockedCreate).not.toHaveBeenCalled();
     expect(mockedPatch).not.toHaveBeenCalled();
+  });
+});
+
+describe("syncUserCalendar — a sync that cannot run", () => {
+  it("records the error, keeps the event map and still throws", async () => {
+    connected({ a: { id: "g1", managedHash: "h" } });
+    dbError = { code: "42703" };
+
+    await expect(syncUserCalendar("auth0|primary")).rejects.toThrow("Failed to load events");
+
+    expect(recordSyncError).toHaveBeenCalledWith("auth0|primary", "Sync did not finish");
+    // This one would set "Last synced" to now.
+    expect(mockedRecord).not.toHaveBeenCalled();
   });
 });
 

@@ -131,7 +131,11 @@ export const GET = withRateLimit(async (request: Request) => {
     }
 
     // First sync inline so the calendar is populated on arrival.
-    const outcome = await syncUserCalendar(parsed.auth0UserId);
+    // It logs and records its own errors; the connection is stored by now either way.
+    const outcome = await syncUserCalendar(parsed.auth0UserId).catch(() => null);
+    if (!outcome) {
+      return fail('Google Calendar is connected, but the events could not be added yet. Press "Sync now" to try again.');
+    }
     logger.info("[gcal] Initial sync complete", {
       userId: parsed.auth0UserId,
       counts: outcome.counts,

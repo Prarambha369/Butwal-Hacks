@@ -15,6 +15,7 @@ import {
   getConnection,
   updateAccessToken,
   recordSyncResult,
+  recordSyncError,
   appendSyncLog,
   type StoredConnection,
 } from "./tokens";
@@ -43,7 +44,7 @@ async function loadPublishedEvents(): Promise<BhEvent[]> {
   // an event is the single switch that makes it appear everywhere.
   const { data, error } = await db
     .from("events")
-    .select("id, title, description, location, slug, start_date, end_date, updated_at")
+    .select("id, title, description, location, slug, start_date, end_date")
     .eq("is_published", true);
 
   if (error) {
@@ -61,7 +62,6 @@ async function loadPublishedEvents(): Promise<BhEvent[]> {
       location: (r.location as string | null) ?? null,
       startDate: String(r.start_date),
       endDate: (r.end_date as string | null) ?? null,
-      updatedAt: (r.updated_at as string | null) ?? null,
     }));
 }
 
@@ -102,9 +102,18 @@ async function ensureAccessToken(
   }
 }
 
-export async function syncUserCalendar(
-  auth0UserId: string
-): Promise<SyncOutcome> {
+/** Runs one sync. A sync that throws is noted on the connection, so the settings card shows it. */
+export async function syncUserCalendar(auth0UserId: string): Promise<SyncOutcome> {
+  try {
+    return await runSync(auth0UserId);
+  } catch (err) {
+    logger.error("[gcal-sync] Sync did not finish", err);
+    await recordSyncError(auth0UserId, "Sync did not finish");
+    throw err;
+  }
+}
+
+async function runSync(auth0UserId: string): Promise<SyncOutcome> {
   const emptyCounts = { create: 0, update: 0, skip: 0, orphan: 0 };
   const connection = await getConnection(auth0UserId);
 

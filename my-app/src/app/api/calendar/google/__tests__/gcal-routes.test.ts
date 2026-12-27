@@ -271,6 +271,27 @@ describe("GET /api/calendar/google/callback", () => {
     expect(loc.searchParams.get("gcal")).toBe("connected");
   });
 
+  it("says the calendar is connected when only the first sync fails", async () => {
+    stateCookie("nonce123:auth0|primary");
+    (exchangeCode as ReturnType<typeof vi.fn>).mockResolvedValue({
+      access_token: "at",
+      refresh_token: "rt",
+      expires_in: 3600,
+      scope: CALENDAR_SCOPE,
+    });
+    (upsertConnection as ReturnType<typeof vi.fn>).mockResolvedValue(true);
+    (syncUserCalendar as ReturnType<typeof vi.fn>).mockRejectedValue(new Error("no events"));
+
+    const { GET } = await import("../callback/route");
+    const res = await GET(get(`${base}?code=abc&state=nonce123`));
+
+    const loc = new URL(res.headers.get("location")!);
+    expect(decodeURIComponent(loc.searchParams.get("linked")!)).toBe(
+      'error:Google Calendar is connected, but the events could not be added yet. Press "Sync now" to try again.'
+    );
+    expect(deleteConnection).not.toHaveBeenCalled();
+  });
+
   it("keeps the stored refresh token when Google returns none", async () => {
     stateCookie("nonce123:auth0|primary");
     (exchangeCode as ReturnType<typeof vi.fn>).mockResolvedValue({
