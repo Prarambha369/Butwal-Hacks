@@ -20,6 +20,12 @@ export interface PartnerLogo {
   /** The logo spells the name itself, so the visible name label is dropped. */
   wordmark?: boolean;
   /**
+   * Smallest height in px the brand allows the mark to be drawn at; the
+   * shrink rule in logoDisplayHeight never goes below it. Prelint's rules, for
+   * example, ask for at least 24 px.
+   */
+  minHeight?: number;
+  /**
    * Full-colour raster emblem whose dark outlines vanish on a dark surface:
    * it sits on a light plate in dark mode (`.bh-partner-logo-plate`).
    */
@@ -55,18 +61,29 @@ const LOGOS: Record<string, PartnerLogo> = {
     plate: true,
   },
   "lumbinilions.com.np": { light: "/partners/lumbini-lions.webp", width: 128, height: 128, plate: true },
+  // Prelint's own brand files. Their default size for a wordmark this wide is
+  // below the 24 px minimum their rules ask for, so it is never drawn smaller.
+  "prelint.com": {
+    light: "/partners/prelint.svg",
+    dark: "/partners/prelint-white.svg",
+    width: 1913,
+    height: 390,
+    wordmark: true,
+    minHeight: 24,
+  },
 };
 
 /**
  * Display height for a logo in a slot whose square logos are `base` px tall,
  * so logos look the same size side by side: a wide wordmark at full height
  * would dwarf a square mark, so wider shapes get proportionally less height.
+ * Never below the brand's own minimum (`minHeight`), when it sets one.
  */
 export function logoDisplayHeight(logo: PartnerLogo, base: number): number {
   // Height falls with the square root of the aspect ratio, so logo area stays
   // roughly constant: square marks get `base`, a 10:1 lockup about 40% of it.
   const ratio = logo.width / logo.height;
-  return Math.round(base * Math.min(1, Math.sqrt(1.6 / ratio)));
+  return Math.max(logo.minHeight ?? 0, Math.round(base * Math.min(1, Math.sqrt(1.6 / ratio))));
 }
 
 /** mlh.io and mlh.com are the same organisation. */
