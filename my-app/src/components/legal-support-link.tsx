@@ -1,5 +1,5 @@
 /** Where the legal-support credit links. Followed on purpose: it is a credit. */
-export const LEGAL_SUPPORT_NAME = "Nagendra Basyal";
+export const LEGAL_SUPPORT_NAME = "Advocate Nagendra Basyal";
 export const LEGAL_SUPPORT_URL = "https://nagendrabasyal.com.np";
 
 /**

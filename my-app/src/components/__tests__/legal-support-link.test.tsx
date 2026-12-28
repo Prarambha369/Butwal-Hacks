@@ -14,7 +14,7 @@ import { loadPolicy } from "@/lib/policy-content";
  * The legal-support credit must be a real, followed link wherever the name
  * appears: the notices and the canonical Privacy Policy.
  */
-const ANCHOR = /<a [^>]*href="https:\/\/nagendrabasyal\.com\.np"[^>]*>Nagendra Basyal<\/a>/;
+const ANCHOR = /<a [^>]*href="https:\/\/nagendrabasyal\.com\.np"[^>]*>Advocate Nagendra Basyal<\/a>/;
 
 function anchorTag(html: string): string {
   const match = ANCHOR.exec(html);
@@ -25,7 +25,7 @@ function anchorTag(html: string): string {
 describe("legal support credit", () => {
   it("is a followed https link with the plain name as its text", () => {
     expect(LEGAL_SUPPORT_URL).toBe("https://nagendrabasyal.com.np");
-    expect(LEGAL_SUPPORT_NAME).toBe("Nagendra Basyal");
+    expect(LEGAL_SUPPORT_NAME).toBe("Advocate Nagendra Basyal");
     const tag = anchorTag(renderToStaticMarkup(<LegalSupportLink />));
     expect(tag).toContain('target="_blank"');
     expect(tag).toContain('rel="noopener"');
