@@ -17,6 +17,11 @@ export function CertificateView({ certificate }: { certificate: VerifiedCertific
   const holderName = profile?.full_name ?? null;
   const holderBhId = profile?.is_listed ? profile.bh_id : null;
   const eventTitle = (certificate.events as { title?: string })?.title ?? null;
+  const certNumber = certificate.certificate_number?.trim() || null;
+  const award = certificate.award?.trim() || null;
+  const teamName = certificate.team_name?.trim() || null;
+  const heading = award ? "Certificate of Achievement" : "Certificate of Participation";
+  const pdfKey = certNumber ?? certificate.id;
 
   return (
     <main className="min-h-dvh bg-background pt-24 pb-16 px-6 md:px-20">
@@ -36,7 +41,7 @@ export function CertificateView({ certificate }: { certificate: VerifiedCertific
               active ? "text-primary" : "text-muted-foreground line-through"
             }`}
           >
-            Certificate of Participation
+            {heading}
           </h1>
           {eventTitle && <p className="text-text-body max-w-md mx-auto">{eventTitle}</p>}
 
@@ -46,7 +51,7 @@ export function CertificateView({ certificate }: { certificate: VerifiedCertific
           {active && (
             <p className="pt-2">
               <a
-                href={`/api/certificates/${certificate.id}/pdf`}
+                href={`/api/certificates/${pdfKey}/pdf`}
                 // The route serves Content-Disposition: inline so the PDF can be
                 // read and printed in place, which means the browser navigates
                 // the current tab into its viewer. New tab keeps the
@@ -149,12 +154,30 @@ export function CertificateView({ certificate }: { certificate: VerifiedCertific
             </p>
           </div>
 
+          {award && (
+            <div className="bh-card p-5 space-y-2">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                Award
+              </p>
+              <p className="text-sm font-bold text-primary">{award}</p>
+            </div>
+          )}
+
+          {teamName && (
+            <div className="bh-card p-5 space-y-2">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                Team
+              </p>
+              <p className="text-sm font-bold text-primary">{teamName}</p>
+            </div>
+          )}
+
           <div className="bh-card p-5 space-y-2">
             <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
               Certificate ID
             </p>
-            <p className="text-[11px] font-mono text-muted-foreground break-all">
-              {certificate.id}
+            <p className={`font-mono break-all ${certNumber ? "text-sm font-bold text-primary" : "text-[11px] text-muted-foreground"}`}>
+              {certNumber ?? certificate.id}
             </p>
           </div>
         </div>

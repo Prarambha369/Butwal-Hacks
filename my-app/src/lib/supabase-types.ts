@@ -162,6 +162,26 @@ export interface ApiKey {
   created_at: string
 }
 
+export type CertificateDesign = 'hackday-2026'
+
+export interface CertificateRow {
+  id: string
+  profile_id: string | null
+  event_id: string | null
+  issue_date: string
+  status: string | null
+  auth0_user_id?: string | null
+  /** Human-readable unique ID, format BH-<EVENTCODE>-<6 chars> (migration 160). */
+  certificate_number: string | null
+  /** Award title for achievement certificates; null for participation (migration 160). */
+  award: string | null
+  /** Team name printed on fixed-design certificates (migration 160). */
+  team_name: string | null
+  /** Fixed PDF renderer key, or null to use the event template (migration 160). */
+  design: CertificateDesign | null
+  created_at: string
+}
+
 // ─── Display Types (UI-facing, not DB schema) ─────────────────
 
 interface GitHubMeta {

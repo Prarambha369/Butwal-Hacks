@@ -13,6 +13,7 @@ const h = vi.hoisted(() => ({
   mockResolve: vi.fn(),
   mockTemplate: vi.fn(),
   mockRender: vi.fn(),
+  mockHackdayRender: vi.fn(),
   rpc: vi.fn(),
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
@@ -35,6 +36,9 @@ vi.mock("@/lib/verify/resolve", () => ({
 // resolved-template path at all.
 vi.mock("@/lib/certificates/templates", () => ({ resolveTemplateForEvent: h.mockTemplate }));
 vi.mock("@/lib/certificates/render", () => ({ renderCertificate: h.mockRender }));
+vi.mock("@/lib/certificates/hackday-2026", () => ({
+  renderHackday2026Certificate: h.mockHackdayRender,
+}));
 vi.mock("@/lib/certificates/template", () => ({
   normaliseTemplate: (r: Record<string, unknown>) => ({ ...r, fields: [], name: "Built-in" }),
 }));
@@ -63,6 +67,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.mockTemplate.mockResolvedValue({ id: "tpl-1", fields: [], pageWidth: 1056, pageHeight: 816, backgroundUrl: null });
   h.mockRender.mockResolvedValue({ bytes: new Uint8Array([37, 80, 68, 70, 45, 49, 46, 55]), warnings: [] });
+  h.mockHackdayRender.mockResolvedValue({ bytes: new Uint8Array([37, 80, 68, 70, 45, 49, 46, 55]), warnings: [] });
   h.rpc.mockResolvedValue({ data: null, error: null });
 });
 
@@ -211,5 +216,46 @@ describe("certificate PDF route", () => {
         verifyUrl: `https://www.butwalhacks.com/verify/${ID}`,
       }),
     );
+  });
+
+  it("uses the hackday-2026 renderer and accepts certificate numbers in any case", async () => {
+    h.mockResolve.mockResolvedValue(
+      cert({
+        certificate_number: "BH-HD26-7K4QXM",
+        award: "1st Prize",
+        team_name: "Team Aurora",
+        design: "hackday-2026",
+        issue_date: "2026-01-17T06:00:00Z",
+      }),
+    );
+    const res = await GET(req, ctx("bh-hd26-7k4qxm"));
+    expect(res.status).toBe(200);
+    expect(h.mockResolve).toHaveBeenCalledWith(expect.anything(), "BH-HD26-7K4QXM");
+    expect(h.mockRender).not.toHaveBeenCalled();
+    expect(h.mockHackdayRender).toHaveBeenCalledWith({
+      fullName: "Asha Sharma",
+      teamName: "Team Aurora",
+      award: "1st Prize",
+      certificateNumber: "BH-HD26-7K4QXM",
+      issueDate: "2026-01-17T06:00:00Z",
+      verifyUrl: "https://www.butwalhacks.com/verify/BH-HD26-7K4QXM",
+    });
+    expect(h.rpc).toHaveBeenCalledWith("record_certificate_download", {
+      p_certificate_id: ID,
+      p_event_id: "evt-1",
+    });
+  });
+
+  it("keeps revoked hackday-2026 certificates non-printable by certificate number", async () => {
+    h.mockResolve.mockResolvedValue(
+      cert({
+        status: "revoked",
+        certificate_number: "BH-HD26-7K4QXM",
+        design: "hackday-2026",
+      }),
+    );
+    const res = await GET(req, ctx("BH-HD26-7K4QXM"));
+    expect(res.status).toBe(410);
+    expect(h.mockHackdayRender).not.toHaveBeenCalled();
   });
 });

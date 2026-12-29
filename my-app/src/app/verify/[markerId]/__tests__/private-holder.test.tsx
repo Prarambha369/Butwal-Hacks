@@ -41,4 +41,25 @@ describe("checking a credential of a member with a private profile", () => {
     expect(screen.getAllByText("Asha K")).toHaveLength(2);
     expect(screen.queryByText("A Butwal Hacks organizer")).toBeNull();
   });
+
+  it("shows certificate number, award, team name, and issue date, and keeps revoked state", () => {
+    render(
+      <CertificateView
+        certificate={{
+          ...certificate(false),
+          certificate_number: "BH-HD26-7K4QXM",
+          award: "1st Prize",
+          team_name: "Team Aurora",
+          status: "revoked",
+        }}
+      />,
+    );
+    expect(screen.getByText("Certificate of Achievement")).toBeInTheDocument();
+    expect(screen.getByText("BH-HD26-7K4QXM")).toBeInTheDocument();
+    expect(screen.getByText("1st Prize")).toBeInTheDocument();
+    expect(screen.getByText("Team Aurora")).toBeInTheDocument();
+    expect(screen.getByText("Revoked")).toBeInTheDocument();
+    expect(screen.queryByText("BH-1")).toBeNull();
+    expect(screen.queryByRole("link", { name: /View or print certificate/i })).toBeNull();
+  });
 });
