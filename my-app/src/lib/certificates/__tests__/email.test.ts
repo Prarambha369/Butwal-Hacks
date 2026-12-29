@@ -125,7 +125,7 @@ describe("sendCertificateEmail", () => {
     expect(signInLine).toBeDefined();
     const signIn = new URL(signInLine as string);
     expect(signIn.searchParams.get("login_hint")).toBe(to);
-    expect(signIn.searchParams.get("returnTo")).toBe("/verify/cert-1");
+    expect(signIn.searchParams.get("returnTo")).toBe("/dashboard/hacker/certificates");
   });
 
   it("omits the claim section for a claimed profile", async () => {

@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from '@/utils/supabase';
-;
+import { isCertificateActive } from "@/lib/verify/resolve";
 import { EmptyState } from '@/components/ui/empty-state';
 import { buildPageMetadata } from "@/lib/seo"
 
@@ -16,11 +17,47 @@ export default async function AchievementsPage() {
   if (!userId) return <div className="p-12 text-center">Please log in to view achievements.</div>;
 
   const supabase = createServiceClient();
-  await supabase
+  const { data: profile } = await supabase
     .from('profiles')
     .select('id')
     .eq('auth0_user_id', userId)
     .single();
+
+  type CertificateListItem = {
+    id: string;
+    status: string | null;
+    eventTitle: string;
+  };
+  let certificates: CertificateListItem[] = [];
+  let certificatesUnavailable = false;
+
+  if (profile?.id) {
+    const { data: rows, error: certificatesError } = await supabase
+      .from('certificates')
+      .select('id, status, events ( title )')
+      .eq('profile_id', profile.id)
+      .order('issue_date', { ascending: false });
+
+    if (certificatesError) {
+      certificatesUnavailable = true;
+    } else {
+      certificates = ((rows ?? []) as Array<Record<string, unknown>>).flatMap((row) => {
+        if (typeof row.id !== 'string') return [];
+        const event = Array.isArray(row.events) ? row.events[0] : row.events;
+        const title =
+          event &&
+          typeof event === 'object' &&
+          typeof (event as { title?: unknown }).title === 'string'
+            ? (event as { title: string }).title
+            : '';
+        return [{
+          id: row.id,
+          status: typeof row.status === 'string' ? row.status : null,
+          eventTitle: title.trim() || 'Butwal Hacks event',
+        }];
+      });
+    }
+  }
 
   const { data: userBadges } = await supabase
     .from('trust_markers')
@@ -39,6 +76,52 @@ export default async function AchievementsPage() {
 
   return (
     <div className="flex-1 space-y-8">
+      {certificatesUnavailable ? (
+        <p className="text-sm text-muted-foreground">
+          We couldn&apos;t load your certificates right now. Please try again later.
+        </p>
+      ) : certificates.length > 0 ? (
+        <section className="space-y-4">
+          <h2 className="text-xl font-bold text-primary">Your Certificates</h2>
+          <ul className="space-y-3">
+            {certificates.map((certificate) => {
+              const active = isCertificateActive(certificate.status);
+              return (
+                <li
+                  key={certificate.id}
+                  className="bh-card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                >
+                  <div className="space-y-1">
+                    <p className="text-base font-bold text-primary">{certificate.eventTitle}</p>
+                    <p className={`text-sm ${active ? "text-status-green" : "text-primary-red"}`}>
+                      {active ? "Issued" : "Revoked"}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <Link
+                      href={`/verify/${certificate.id}`}
+                      className="text-sm font-semibold text-primary-red hover:underline"
+                    >
+                      View certificate
+                    </Link>
+                    {active && (
+                      <a
+                        href={`/api/certificates/${certificate.id}/pdf`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm font-semibold text-primary hover:underline"
+                      >
+                        Download PDF
+                      </a>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
 

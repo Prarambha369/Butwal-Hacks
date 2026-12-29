@@ -37,18 +37,15 @@ type CertificateEmailResult = { ok: boolean; error?: string; status?: number };
 
 /**
  * Normal sign-in on the app host, with the recipient address prefilled and the
- * certificate verification path as the same-origin return destination. Auth0's
- * SDK only accepts a returnTo on its own origin, so the path is relative.
+ * certificates page as the return destination. The claim runs in the dashboard
+ * layout, not on /verify, so returning to the certificate alone would leave the
+ * profile unclaimed (and an unverified login would never reach the verification
+ * message). Auth0's SDK only accepts a same-origin returnTo.
  */
-function signInUrlFor(to: string, verifyUrl: string): string {
+function signInUrlFor(to: string): string {
   const url = new URL("/auth/login", APP_URL);
   url.searchParams.set("login_hint", to);
-  try {
-    const target = new URL(verifyUrl);
-    url.searchParams.set("returnTo", `${target.pathname}${target.search}`);
-  } catch {
-    // Leave the default post-login destination.
-  }
+  url.searchParams.set("returnTo", "/dashboard/hacker/certificates");
   return url.toString();
 }
 
@@ -61,7 +58,7 @@ function buildCertificateEmail(input: CertificateEmailInput): {
   const certificateName = greetingName || "Not set";
   const subject = "Your Butwal Hacks certificate";
   const needsClaim = input.isClaimed === false;
-  const signInUrl = needsClaim ? signInUrlFor(input.to, input.verifyUrl) : "";
+  const signInUrl = needsClaim ? signInUrlFor(input.to) : "";
   const claimHtml = needsClaim
     ? `
                 <div style="margin:0 0 24px;padding:16px 18px;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;">
