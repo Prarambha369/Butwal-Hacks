@@ -40,6 +40,8 @@ const nextConfig: NextConfig = {
       "./src/lib/certificates/assets/*.pdf",
     ],
     "/api/events/**": ["./src/lib/certificates/fonts/*.ttf"],
+    // The certificate preview measures its text with the PDF fonts.
+    "/verify/**": ["./src/lib/certificates/fonts/*.ttf"],
   },
   ...(isStaticExport ? { output: "export" as const } : {}),
   // Pin the Turbopack root to the workspace root (repo root — one level up

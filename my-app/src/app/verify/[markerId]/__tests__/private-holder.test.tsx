@@ -1,11 +1,14 @@
 // @vitest-environment happy-dom
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import type { VerifiedCertificate, VerifiedMarker } from "@/lib/verify/resolve";
 import { CertificateView } from "../certificate-view";
 import { MarkerView } from "../marker-view";
+
+// An async server component; certificate-view.test.tsx covers its layout.
+vi.mock("../certificate-preview", () => ({ CertificatePreview: () => null }));
 
 afterEach(cleanup);
 
@@ -20,10 +23,11 @@ const marker = (issuer: VerifiedMarker["issuer"]): VerifiedMarker => ({
 });
 
 describe("checking a credential of a member with a private profile", () => {
-  it("still proves the certificate: name, event, status and ID, but no BH-ID and no profile link", () => {
+  it("still proves the certificate: name, event, validity and ID, but no BH-ID and no profile link", () => {
     render(<CertificateView certificate={certificate(false)} />);
-    for (const text of ["Asha K", "Active / Verified", "c1"]) expect(screen.getByText(text)).toBeInTheDocument();
-    expect(screen.getAllByText("HackDay Butwal").length).toBeGreaterThan(0);
+    for (const text of ["Asha K", "c1", "For taking part in HackDay Butwal.", "Butwal Hacks issued this certificate, and it is valid."]) {
+      expect(screen.getByText(text)).toBeInTheDocument();
+    }
     expect(screen.queryByText("BH-1")).toBeNull();
   });
 
@@ -54,12 +58,12 @@ describe("checking a credential of a member with a private profile", () => {
         }}
       />,
     );
-    expect(screen.getByText("Certificate of Achievement")).toBeInTheDocument();
+    expect(screen.getByText("Certificate of Achievement, formerly issued to")).toBeInTheDocument();
     expect(screen.getByText("BH-HD26-7K4QXM")).toBeInTheDocument();
-    expect(screen.getByText("1st Prize")).toBeInTheDocument();
+    expect(screen.getByText("Awarded 1st Prize at HackDay Butwal.")).toBeInTheDocument();
     expect(screen.getByText("Team Aurora")).toBeInTheDocument();
-    expect(screen.getByText("Revoked")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "This certificate has been revoked" })).toBeInTheDocument();
     expect(screen.queryByText("BH-1")).toBeNull();
-    expect(screen.queryByRole("link", { name: /View or print certificate/i })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Download PDF|LinkedIn/ })).toBeNull();
   });
 });

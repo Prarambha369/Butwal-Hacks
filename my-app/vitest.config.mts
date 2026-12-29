@@ -13,6 +13,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      "next/font/local": fileURLToPath(new URL("./src/test/next-font-local.ts", import.meta.url)),
       "@": fileURLToPath(new URL("./src", import.meta.url)),
       // `server-only` throws outside the react-server condition, which Vitest
       // does not set; its no-op build lets tests import guarded modules.
