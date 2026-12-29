@@ -13,6 +13,8 @@ export interface ResendEmail {
   html?: string;
   text?: string;
   reply_to?: string;
+  /** `content` is base64; `content_id` is what the HTML points at with `cid:`. */
+  attachments?: { filename: string; content: string; content_id?: string }[];
 }
 
 export interface SendOptions {

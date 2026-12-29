@@ -6,9 +6,7 @@ import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access";
 import { logger } from "@/lib/logger";
 import { isCertificateActive } from "@/lib/verify/resolve";
 import { createServiceClient } from "@/utils/supabase";
-import { SITE_URL } from "@/lib/constants";
 import { normaliseTemplate } from "@/lib/certificates/template";
-import { buildLinkedInCertUrl } from "@/lib/certificates/linkedin";
 import { matchRoster, parseRosterCsv, type ImportRow } from "@/lib/certificates/csv";
 import { dedupeEmails, domainsIn, filterByDomain } from "@/lib/certificates/email-filter";
 
@@ -588,7 +586,7 @@ export async function sendCertificateEmails(
     (from, to) =>
       supabase
         .from("certificates")
-        .select("id, status, certificate_number, award, issue_date, events ( title ), profile:profiles!inner(id, full_name, email, bh_id, is_claimed)", {
+        .select("id, status, certificate_number, award, team_name, design, issue_date, events ( title ), profile:profiles!inner(id, full_name, email, bh_id, is_claimed)", {
           count: "exact",
         })
         .eq("event_id", eventId)
@@ -616,6 +614,8 @@ export async function sendCertificateEmails(
         certificateId: c.id as string,
         certificateNumber: rawCertNumber || null,
         award: rawAward || null,
+        teamName: typeof c.team_name === "string" ? c.team_name.trim() || null : null,
+        design: typeof c.design === "string" ? c.design : null,
         issueDate: typeof c.issue_date === "string" ? c.issue_date : "",
         eventTitle,
         name: profile?.full_name ?? "",
@@ -685,27 +685,17 @@ export async function sendCertificateEmails(
   let failed = 0;
 
   for (const recipient of pending) {
-    const verifyKey = recipient.certificateNumber ?? recipient.certificateId;
-    const verifyUrl = `${SITE_URL}/verify/${verifyKey}`;
-    const linkedInUrl = recipient.eventTitle
-      ? buildLinkedInCertUrl({
-          eventTitle: recipient.eventTitle,
-          award: recipient.award,
-          issueDate: recipient.issueDate,
-          certId: verifyKey,
-          verifyUrl,
-        })
-      : null;
     const result = await sendCertificateEmail({
       to: recipient.email,
       name: recipient.name,
-      verifyUrl,
       eventId,
       eventTitle: recipient.eventTitle || null,
       certificateId: recipient.certificateId,
       certificateNumber: recipient.certificateNumber,
       award: recipient.award,
-      linkedInUrl,
+      teamName: recipient.teamName,
+      design: recipient.design,
+      issueDate: recipient.issueDate,
       isClaimed: recipient.isClaimed,
     });
 

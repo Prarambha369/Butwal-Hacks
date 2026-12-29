@@ -43,6 +43,11 @@ const nextConfig: NextConfig = {
     // The certificate preview measures its text with the PDF fonts.
     "/verify/**": ["./src/lib/certificates/fonts/*.ttf"],
     "/dashboard/hacker/certificates": ["./src/lib/certificates/fonts/*.ttf"],
+    // The certificate email renders its small preview when it is sent.
+    "/dashboard/organizer/events/**": [
+      "./src/lib/certificates/fonts/*.ttf",
+      "./public/certificates/*.webp",
+    ],
   },
   ...(isStaticExport ? { output: "export" as const } : {}),
   // Pin the Turbopack root to the workspace root (repo root — one level up
