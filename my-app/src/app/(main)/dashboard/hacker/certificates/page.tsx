@@ -17,11 +17,11 @@ export default async function AchievementsPage() {
   if (!userId) return <div className="p-12 text-center">Please log in to view achievements.</div>;
 
   const supabase = createServiceClient();
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from('profiles')
     .select('id')
     .eq('auth0_user_id', userId)
-    .single();
+    .maybeSingle();
 
   type CertificateListItem = {
     id: string;
@@ -29,9 +29,9 @@ export default async function AchievementsPage() {
     eventTitle: string;
   };
   let certificates: CertificateListItem[] = [];
-  let certificatesUnavailable = false;
+  let certificatesUnavailable = Boolean(profileError);
 
-  if (profile?.id) {
+  if (!profileError && profile?.id) {
     const { data: rows, error: certificatesError } = await supabase
       .from('certificates')
       .select('id, status, events ( title )')

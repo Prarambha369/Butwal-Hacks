@@ -33,7 +33,12 @@ const CERTIFICATES = [
   },
 ];
 
-function mockDb() {
+function mockDb(
+  profileResult: { data: { id: string } | null; error: { message: string } | null } = {
+    data: { id: "profile-me" },
+    error: null,
+  },
+) {
   vi.mocked(createServiceClient).mockReturnValue({
     from(table: string) {
       if (table === "profiles") {
@@ -43,7 +48,7 @@ function mockDb() {
             eqs.push({ table, column, value });
             return q;
           },
-          single: async () => ({ data: { id: "profile-me" }, error: null }),
+          maybeSingle: async () => profileResult,
         };
         return q;
       }
@@ -105,5 +110,14 @@ describe("dashboard certificates page", () => {
     expect(html).toContain("Issued");
     expect(html).not.toContain("Someone Else Event");
     expect(html).not.toContain("cert-other");
+  });
+
+  it("shows the unavailable message when the profile lookup fails", async () => {
+    mockDb({ data: null, error: { message: "boom" } });
+
+    const html = renderToStaticMarkup(await AchievementsPage());
+
+    expect(html).toContain("We couldn&#x27;t load your certificates right now. Please try again later.");
+    expect(eqs.some((call) => call.table === "certificates")).toBe(false);
   });
 });
