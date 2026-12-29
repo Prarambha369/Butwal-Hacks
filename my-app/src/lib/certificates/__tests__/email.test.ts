@@ -137,6 +137,18 @@ describe("sendCertificateEmail", () => {
     vi.useRealTimers();
   });
 
+  it("wishes a happy new year only before 1 January 2027 in Nepal", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-31T23:59:00+05:45"));
+    const before = await send();
+    expect(before.html).toContain("<b>Happy New Year in advance</b> from all of us");
+    expect(before.text).toContain("Happy New Year in advance from all of us at Butwal Hacks.");
+    vi.setSystemTime(new Date("2027-01-01T00:00:00+05:45"));
+    const after = await send();
+    expect(after.html + after.text).not.toContain("Happy New Year");
+    vi.useRealTimers();
+  });
+
   it("escapes every personal value in the HTML", async () => {
     const mail = await send({
       name: '<img src=x onerror="alert(1)">',
