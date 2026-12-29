@@ -86,7 +86,7 @@ export default async function OnboardingPage() {
               </h2>
               <PublicProfileToggle
                 initialListed={profile.is_listed === true}
-                profileUrl={`${SITE_URL}/p/${profile.slug_id || profile.bh_id}`}
+                profileUrl={profile.bh_id ? `${SITE_URL}/p/${profile.bh_id}` : undefined}
               />
             </section>
           )}

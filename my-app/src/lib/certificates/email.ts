@@ -117,7 +117,8 @@ function buildCertificateEmail(input: CertificateEmailInput, hasPreview: boolean
         : ["You were at ", "HackDay Butwal", " on 17 January 2026. Thank you for being part of it."]
       : ["You took part in ", where, ". Thank you for being part of it."];
 
-  const won = hackday ? HACKDAY_PRIZES[award] : undefined;
+  // Awards are free text: "constructor" must not find an inherited property.
+  const won = hackday && Object.hasOwn(HACKDAY_PRIZES, award) ? HACKDAY_PRIZES[award] : undefined;
 
   const claimUrl = claimed
     ? appUrl(CERTIFICATES_PATH, {})

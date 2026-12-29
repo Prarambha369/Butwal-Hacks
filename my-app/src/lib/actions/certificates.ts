@@ -7,6 +7,7 @@ import { logger } from "@/lib/logger";
 import { isCertificateActive } from "@/lib/verify/resolve";
 import { createServiceClient } from "@/utils/supabase";
 import { normaliseTemplate } from "@/lib/certificates/template";
+import { matchEmail } from "@/lib/gmail";
 import { matchRoster, parseRosterCsv, type ImportRow } from "@/lib/certificates/csv";
 import { dedupeEmails, domainsIn, filterByDomain } from "@/lib/certificates/email-filter";
 
@@ -418,52 +419,50 @@ export async function previewRosterCsv(eventId: string, csv: string) {
 /** Build the match candidates for a set of addresses, scoped to one event. */
 async function lookupCandidates(emails: string[], eventId: string) {
   const supabase = createServiceClient();
-  if (emails.length === 0) return new Map();
-
-
-  // Chunked so a 5,000-row import cannot build a URL Postgres or PostgREST
-  // will reject.
-  const chunkSize = 200;
   const found = new Map<
     string,
     { profileId: string; bhId: string | null; hasCertificate: boolean }
   >();
+  if (emails.length === 0) return found;
 
-  for (let i = 0; i < emails.length; i += chunkSize) {
-    const chunk = emails.slice(i, i + chunkSize);
-    const { data: registrations } = await supabase
-      .from("event_registrations")
-      .select("profile:profiles!inner(id, bh_id, email)")
-      .in("profile.email", chunk)
-      .eq("event_id", eventId);
+  // Every registration is read and matched here: a claim may have rewritten the
+  // stored Gmail spelling, which an exact `in` filter would no longer find.
+  type Registration = { id: string; profile: unknown };
+  const registrations = await readAllPages<Registration>(
+    "registrations",
+    (r) => r.id,
+    (from, to) =>
+      supabase
+        .from("event_registrations")
+        .select("id, profile:profiles!inner(id, bh_id, email)", { count: "exact" })
+        .eq("event_id", eventId)
+        .order("id")
+        .range(from, to),
+  );
+  const profiles = registrations.map(
+    (r) => r.profile as { id?: string; bh_id?: string; email?: string } | null,
+  );
 
-    const profileIds = (registrations ?? [])
-      .map((r) => (r.profile as { id?: string } | null)?.id)
-      .filter((id): id is string => Boolean(id));
+  const matched = emails.flatMap((email) => {
+    const matches = matchEmail(email, profiles, (p) => p?.email);
+    // Two possible people is no match: the organiser has to fix the address.
+    const profile = matches.length === 1 ? matches[0] : null;
+    return profile?.id ? [{ email, id: profile.id, bhId: profile.bh_id ?? null }] : [];
+  });
 
-    if (profileIds.length === 0) continue;
-
+  const already = new Set<string>();
+  for (let i = 0; i < matched.length; i += CHUNK_SIZE) {
     const { data: existing } = await supabase
       .from("certificates")
       .select("profile_id")
       .eq("event_id", eventId)
-      .in("profile_id", profileIds);
-
-    const already = new Set((existing ?? []).map((c) => c.profile_id as string));
-
-    for (const reg of registrations ?? []) {
-      const profile = reg.profile as
-        | { id?: string; bh_id?: string; email?: string }
-        | null;
-      if (!profile?.id || !profile.email) continue;
-      found.set(profile.email.trim().toLowerCase(), {
-        profileId: profile.id,
-        bhId: profile.bh_id ?? null,
-        hasCertificate: already.has(profile.id),
-      });
-    }
+      .in("profile_id", matched.slice(i, i + CHUNK_SIZE).map((m) => m.id));
+    for (const c of existing ?? []) already.add(c.profile_id as string);
   }
 
+  for (const m of matched) {
+    found.set(m.email, { profileId: m.id, bhId: m.bhId, hasCertificate: already.has(m.id) });
+  }
   return found;
 }
 
