@@ -8,6 +8,12 @@ export interface AccountExistsContext {
   email: string | null;
 }
 
+/** As gmail_match_key in migration 161: null for any address that is not Gmail. */
+function gmailKey(email: string): string | null {
+  const [local, domain] = email.toLowerCase().split("@");
+  return domain === "gmail.com" || domain === "googlemail.com" ? local.split("+")[0].replaceAll(".", "") : null;
+}
+
 /**
  * Decide what /account-exists should tell the visitor.
  *
@@ -28,13 +34,12 @@ export async function getAccountExistsContext(): Promise<AccountExistsContext> {
 
   try {
     const db = createServiceClient();
-    const { data } = await db
-      .from("profiles")
-      .select("id")
-      .is("auth0_user_id", null)
-      .eq("email", email)
-      .maybeSingle();
-    if (data) return { reason: "verify-prepared-profile", email };
+    const key = gmailKey(email);
+    const prepared = db.from("profiles").select("email").is("auth0_user_id", null);
+    const found = key
+      ? (await prepared.ilike("email", "%@g%mail.com")).data?.some((row) => gmailKey(row.email ?? "") === key)
+      : (await prepared.eq("email", email).maybeSingle()).data;
+    if (found) return { reason: "verify-prepared-profile", email };
   } catch {
     // Fall through to the generic explanation; the page must still render.
   }
