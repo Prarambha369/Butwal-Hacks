@@ -1,6 +1,7 @@
 import { redirect, notFound } from "next/navigation";
 import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from "@/utils/supabase";
+import { accessSubjectFor, isMaintainer, maintainerRedirect } from "@/lib/dashboard-access";
 import { roleRedirect } from "@/lib/role-gate";
 import { EventTabs } from "./event-tabs";
 
@@ -38,10 +39,18 @@ export default async function EventChildrenLayout({
     .eq("auth0_user_id", session.user.sub)
     .maybeSingle();
 
-  // Shared predicate, fail-closed — not an inline role comparison.
-  const blocked = roleRedirect(profile?.role, ["organizer"]);
-  if (blocked) {
-    redirect(blocked);
+  // Shared predicates, fail-closed: verified staff maintainers pass the role
+  // check using the same rule as the parent organizer layout, and still have to
+  // pass the event ownership check below.
+  const subject = accessSubjectFor(session.user, profile);
+  if (!isMaintainer(subject)) {
+    const blocked =
+      subject.role === "maintainer"
+        ? maintainerRedirect(subject)
+        : roleRedirect(subject.role, ["organizer"]);
+    if (blocked) {
+      redirect(blocked);
+    }
   }
 
   const { data: event } = await supabase
