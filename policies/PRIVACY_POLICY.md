@@ -65,7 +65,7 @@ app.butwalhacks.com collects the following:
 | What | Examples | Why |
 |---|---|---|
 | Account data | Name, email address and profile photo from the sign-in provider you choose; an account identifier; your role | To sign you in and control what you can access |
-| Profile data | Your public handle, bio, skills, school or college, social links, projects | To show the public profile you choose to publish |
+| Profile data | Your public handle, bio, skills, school or college, social links, projects, and a profile banner picture if you upload one (stored by Cloudinary, outside Nepal). A public profile also shows the events you took part in, your teams, prizes, certificates and your approved photos | To show the public profile you choose to publish |
 | Participation data | Event registrations, teams, check-in status, certificates and trust markers | To run events and issue credentials |
 | Consent records | Which rules you accepted at registration (Code of Conduct, Hackathon Rules, Privacy Policy), the version, the time, and whether you opted in to emails | To show which rules you agreed to |
 | Reports | A conduct or cheating report you file. You can file it anonymously | To handle the concern |

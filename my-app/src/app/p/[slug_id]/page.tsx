@@ -3,7 +3,7 @@ import { createServiceClient } from "@/utils/supabase";
 import { buildPageMetadata } from "@/lib/seo";
 import { Metadata } from "next";
 import ProfileClient from "@/components/hacker-id/profile-client";
-import { getUserProjects } from "@/lib/project-reads";
+import { getPublicProfile } from "@/lib/profile-public";
 import BreadcrumbJsonLd from "@/components/seo/breadcrumb-json-ld";
 
 // ISR: cache profile for 60s, revalidate on next request if stale.
@@ -49,43 +49,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProfilePage({ params }: Props) {
   const { slug_id } = await params;
-  const supabase = createServiceClient();
-
-  // Explicit public allowlist — never select("*") on profiles with the service
-  // role key: email, is_suspended, and other private columns would be shipped
-  // to the browser. Only fields the public profile renders belong here.
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select(`
-      id, full_name, bh_id, role, bio, avatar_url, socials, ai_summary, github_username,
-      trust_markers!trust_markers_profile_id_fkey (
-        id, title, description, type, is_revoked, revocation_reason, created_at,
-        events ( title, start_date )
-      )
-    `)
-    .eq("bh_id", slug_id)
-    // Private profiles 404 exactly like a missing ID.
-    .eq("is_listed", true)
-    .single();
-
-  if (error || !profile) {
-    notFound();
-  }
-
-  const projects = await getUserProjects(profile.id);
-
-  // No GitHub activity fetch here: ProfileClient never rendered it, so the
-  // await only sat in front of first paint -- up to five seconds of GitHub
-  // latency on a page whose whole job is to render quickly for recruiters.
+  const profile = await getPublicProfile(slug_id);
+  if (!profile) notFound();
 
   return (
-    <main className="min-h-dvh bg-background pt-24 pb-12 px-6 md:px-20">
+    <main className="min-h-dvh bg-background px-4 pb-16 sm:px-6">
       {/* No /p index page: the trail is Home > profile. */}
-      <BreadcrumbJsonLd crumbs={[{ name: profile.full_name?.trim() || profile.bh_id, path: `/p/${profile.bh_id}` }]} />
-      <ProfileClient
-        profile={profile}
-        projects={projects}
-      />
+      <BreadcrumbJsonLd crumbs={[{ name: profile.name, path: `/p/${profile.bhId}` }]} />
+      <ProfileClient profile={profile} />
     </main>
   );
 }
