@@ -76,7 +76,7 @@ async function definedMetadataIds(
  * Requires authentication — only logged-in users can upload media.
  *
  * Request body (JSON):
- *   entity_type?: "avatar" | "event_banner" | "project_cover" | "blog_cover" | "gallery_photo" | "gallery_video"
+ *   entity_type?: "avatar" | "profile_banner" | "event_banner" | "project_cover" | "blog_cover" | "gallery_photo" | "gallery_video"
  *   bh_id?: string          — BH-ID of the user (e.g. "BH-24-001"); kept only
  *                             when it matches the signed-in profile
  *   event_slug?: string     — Event slug for event-related uploads
@@ -118,7 +118,7 @@ export const POST = withRateLimit(async (request: Request) => {
 
     // Parse and validate optional metadata fields
     const metadataSchema = z.object({
-      entity_type: z.enum(["avatar", "event_banner", "project_cover", "blog_cover", "gallery_photo", "gallery_video", "sponsor_logo"]).optional(),
+      entity_type: z.enum(["avatar", "event_banner", "project_cover", "blog_cover", "gallery_photo", "gallery_video", "sponsor_logo", "profile_banner"]).optional(),
       bh_id: z.string().max(20).optional(),
       event_slug: z.string().max(200).optional(),
       project_id: z.string().uuid().optional(),
@@ -268,7 +268,7 @@ export const POST = withRateLimit(async (request: Request) => {
     // Banners: Cloudinary itself refuses anything but jpg/png/webp. Signed, so
     // the browser cannot widen it. No incoming or eager transform: banners are
     // resized at delivery (w_/q_auto/f_auto), which costs nothing at upload.
-    const bannerParams = metadata.entity_type === "event_banner"
+    const bannerParams = metadata.entity_type === "event_banner" || metadata.entity_type === "profile_banner"
       ? { allowed_formats: BANNER_FORMATS.join(",") }
       : undefined
 

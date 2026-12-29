@@ -51,7 +51,7 @@ export async function generateProfileSummary(profileId: string) {
   // Verify the profile belongs to the current user
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("*, trust_markers(*), auth0_user_id")
+    .select("*, trust_markers!trust_markers_profile_id_fkey(*), auth0_user_id")
     .eq("id", profileId)
     .single()
 
@@ -103,4 +103,21 @@ export async function generateProfileSummary(profileId: string) {
   revalidatePath(`/p/${profile.bh_id}`)
 
   return { summary }
+}
+
+export async function removeProfileSummary(profileId: string) {
+  const session = await auth0.getSession()
+  if (!session?.user) throw new Error("Unauthorized")
+
+  // Both filters on the write itself: a member can only clear their own.
+  const { data, error } = await createServiceClient()
+    .from("profiles")
+    .update({ ai_summary: null })
+    .eq("id", profileId)
+    .eq("auth0_user_id", session.user.sub)
+    .select("bh_id")
+    .maybeSingle()
+  if (error || !data) throw new Error("Failed to remove summary")
+
+  revalidatePath(`/p/${(data as { bh_id: string }).bh_id}`)
 }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from '@/utils/supabase';
 import { buildPageMetadata } from "@/lib/seo"
@@ -16,7 +17,7 @@ export default async function CertificatesPage() {
   const supabase = createServiceClient();
   const { data: profile, error: profileError } = await supabase
     .from('profiles')
-    .select('id, full_name')
+    .select('id, full_name, is_listed')
     .eq('auth0_user_id', userId)
     .maybeSingle();
 
@@ -71,11 +72,21 @@ export default async function CertificatesPage() {
   ].filter((badge) => earned.has(badge.key));
 
   return (
-    <CertificateList
-      certificates={certificates}
-      holderName={profile?.full_name ?? ''}
-      badges={badges}
-      unavailable={certificatesUnavailable}
-    />
+    <>
+      {profile?.is_listed === true && (
+        <p className="mb-4 text-sm text-text-body">
+          Your profile is public.{' '}
+          <Link href="/dashboard/hacker/profile#visibility" className="inline-flex min-h-11 items-center font-semibold text-bh-red-text underline">
+            Change this
+          </Link>
+        </p>
+      )}
+      <CertificateList
+        certificates={certificates}
+        holderName={profile?.full_name ?? ''}
+        badges={badges}
+        unavailable={certificatesUnavailable}
+      />
+    </>
   );
 } // ponytail: Uses Auth0 authentication for all user and role data.

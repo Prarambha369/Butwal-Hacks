@@ -10,6 +10,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
 export type CloudinaryEntityType =
   | "avatar"
+  | "profile_banner"
   | "event_banner"
   | "project_cover"
   | "blog_cover"
@@ -547,7 +548,7 @@ export function CloudinaryUpload({
           file={cropFile}
           onConfirm={handleCropConfirm}
           onCancel={handleCropCancel}
-          aspectRatio={entityType === "avatar" || entityType === "sponsor_logo" ? 1 : 16 / 9}
+          aspectRatio={entityType === "avatar" || entityType === "sponsor_logo" ? 1 : entityType === "profile_banner" ? 3 : 16 / 9}
           round={entityType === "avatar"}
         />
       )}

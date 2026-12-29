@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { eventSlugParams } from "@/lib/static-params"
 
 import { createServiceClient } from "@/utils/supabase"
+import { countCheckedIn } from "@/lib/event-checkins"
 import { logger } from "@/lib/logger"
 import { degradeOnReadError } from "@/lib/build-phase"
 import { buildPageMetadata } from "@/lib/seo"
@@ -140,6 +141,8 @@ export default async function EventDetailPage({ params }: Props) {
     media_type: r.media_type ?? "image",
   }))
 
+  const checkedIn = await countCheckedIn(event.id)
+
   const locale = 'en' as Locale;
 
   const eventUrl = `${SITE_URL}/events/${eventData.slug}`;
@@ -161,7 +164,7 @@ export default async function EventDetailPage({ params }: Props) {
           below is the same three questions rather than a parallel copy. */}
       <SafeJsonLd data={faqPageJsonLd(EVENT_FAQS, eventUrl)} />
 
-      <EventDetailContent event={eventData} photos={photos} />
+      <EventDetailContent event={eventData} photos={photos} checkedIn={checkedIn} />
 
       {/* Related links: initiatives + blog posts tagged to this event */}
       <div className="mx-auto max-w-6xl px-4 pb-16">
