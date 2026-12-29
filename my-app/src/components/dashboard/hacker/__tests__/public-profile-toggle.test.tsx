@@ -36,6 +36,11 @@ describe("PublicProfileToggle", () => {
     expect(screen.queryByRole("link")).toBeNull();
   });
 
+  it("shows no link for a public profile without a BH ID", () => {
+    render(<PublicProfileToggle initialListed />);
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
   it("stays off and shows the reason when the save is refused", async () => {
     save.mockResolvedValue({ success: false, error: "Please take the phone number out of your bio." });
     render(<PublicProfileToggle initialListed={false} profileUrl="https://x/p/BH-1" />);

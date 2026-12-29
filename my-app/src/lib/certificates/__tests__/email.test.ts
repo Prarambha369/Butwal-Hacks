@@ -116,6 +116,11 @@ describe("sendCertificateEmail", () => {
     expect(mail.text).not.toContain("What your team won");
   });
 
+  it("treats an award named like an object property as one it does not know", async () => {
+    const mail = await send({ award: "constructor" });
+    expect(mail.text).toContain("You won constructor");
+  });
+
   it("leaves HackDay's prizes, sponsors and data line off other events", async () => {
     const mail = await send({ design: null, eventTitle: "Build In Public", award: null });
     expect(mail.subject).toBe("Your Build In Public certificate is here");

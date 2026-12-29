@@ -7,7 +7,7 @@ import { setProfileListed } from "@/lib/actions/profile";
 import { cn } from "@/lib/utils";
 
 /** The switch that makes a member's profile public. Off until they turn it on. */
-export function PublicProfileToggle({ initialListed, profileUrl }: { initialListed: boolean; profileUrl: string }) {
+export function PublicProfileToggle({ initialListed, profileUrl }: { initialListed: boolean; profileUrl?: string }) {
   const [listed, setListed] = useState(initialListed);
   const [saving, setSaving] = useState(false);
 
@@ -71,7 +71,7 @@ export function PublicProfileToggle({ initialListed, profileUrl }: { initialList
         </p>
       </div>
 
-      {listed && (
+      {listed && profileUrl && (
         <a
           href={profileUrl}
           target="_blank"

@@ -53,6 +53,17 @@ describe("getAccountExistsContext", () => {
     await expect(getAccountExistsContext()).resolves.toMatchObject({ reason: "verify-prepared-profile" });
   });
 
+  it.each([
+    [["f.gurung@gmail.com", "fg.urung@gmail.com"], "ambiguous-prepared-profile"],
+    [["f.gurung@gmail.com", "fgurung@gmail.com"], "verify-prepared-profile"],
+  ])("with prepared rows %j says %s", async (emails, reason) => {
+    mockedSession.mockResolvedValue({ user: { email: "fgurung@gmail.com", email_verified: false } });
+    const q = { from: () => q, select: () => q, is: () => q, ilike: async () => ({ data: emails.map((email) => ({ email })) }) };
+    mockedClient.mockReturnValue(q);
+
+    await expect(getAccountExistsContext()).resolves.toMatchObject({ reason });
+  });
+
   it("keeps the different-sign-in-method message when the email is verified", async () => {
     mockedSession.mockResolvedValue({
       user: { email: "taken@example.com", email_verified: true },
