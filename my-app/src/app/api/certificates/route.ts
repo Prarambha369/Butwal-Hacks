@@ -14,10 +14,31 @@ export const GET = withRateLimit(async (request: Request) => {
     const limit = Math.min(200, Math.max(1, parseInt(u.searchParams.get("limit") ?? "", 10) || 50));
     const offset = Math.max(0, parseInt(u.searchParams.get("offset") ?? "", 10) || 0);
 
+    // Resolve the caller's profile first and filter certificates by profile_id.
+    // Certificates are issued from a roster, often before the person has signed
+    // up. Those rows have a profile_id but no auth0_user_id, so filtering by
+    // auth0_user_id hid every certificate issued before the profile was claimed.
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('auth0_user_id', userId)
+      .maybeSingle();
+
+    if (profileError) throw profileError;
+
+    if (!profile) {
+      return NextResponse.json({
+        certificates: [],
+        pagination: { limit, offset, hasMore: false },
+      }, {
+        headers: { "Cache-Control": "private, max-age=60" },
+      });
+    }
+
     const { data, error } = await supabase
       .from('certificates')
       .select('*')
-      .eq('auth0_user_id', userId)
+      .eq('profile_id', profile.id)
       .range(offset, offset + limit - 1);
 
     if (error) throw error;

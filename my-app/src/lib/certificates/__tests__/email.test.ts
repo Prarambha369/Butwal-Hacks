@@ -14,7 +14,10 @@ const sendResendEmail = vi.fn();
 
 vi.mock("@/lib/resend", () => ({ sendResendEmail }));
 vi.mock("@/lib/logger", () => ({ logger: mockLogger }));
-vi.mock("@/lib/constants", () => ({ SITE_URL: "https://butwalhacks.com" }));
+vi.mock("@/lib/constants", () => ({
+  SITE_URL: "https://butwalhacks.com",
+  APP_URL: "https://app.butwalhacks.com",
+}));
 
 const RECIPIENT = "recipient.person@butwalhacks.com";
 
@@ -91,5 +94,82 @@ describe("sendCertificateEmail", () => {
     // into an email body.
     expect(call.html ?? "").not.toContain("<img src=x");
     expect(call.html ?? "").toContain("&lt;img");
+  });
+
+  it("tells an unclaimed profile owner how to claim, in HTML and text", async () => {
+    const { sendCertificateEmail } = await load();
+    const to = "claim.me@example.com";
+
+    await sendCertificateEmail({
+      to,
+      name: "Test Person",
+      verifyUrl: "https://butwalhacks.com/verify/cert-1",
+      eventId: "evt-1",
+      certificateId: "cert-1",
+      isClaimed: false,
+    });
+
+    const call = sendResendEmail.mock.calls[0][0] as { html?: string; text?: string };
+    const html = call.html ?? "";
+    const text = call.text ?? "";
+
+    for (const body of [html, text]) {
+      expect(body).toContain("Your Butwal Hacks account is ready with your team and project.");
+      expect(body).toContain(to);
+      expect(body).toContain("Sign in to claim your certificate");
+    }
+
+    const signInLine = text
+      .split("\n")
+      .find((line) => line.startsWith("https://app.butwalhacks.com/auth/login"));
+    expect(signInLine).toBeDefined();
+    const signIn = new URL(signInLine as string);
+    expect(signIn.searchParams.get("login_hint")).toBe(to);
+    expect(signIn.searchParams.get("returnTo")).toBe("/verify/cert-1");
+  });
+
+  it("omits the claim section for a claimed profile", async () => {
+    const { sendCertificateEmail } = await load();
+
+    await sendCertificateEmail({
+      to: "claimed@example.com",
+      name: "Test Person",
+      verifyUrl: "https://butwalhacks.com/verify/cert-1",
+      eventId: "evt-1",
+      certificateId: "cert-1",
+      isClaimed: true,
+    });
+
+    const call = sendResendEmail.mock.calls[0][0] as { html?: string; text?: string };
+    for (const body of [call.html ?? "", call.text ?? ""]) {
+      expect(body).not.toContain("Your Butwal Hacks account is ready");
+      expect(body).not.toContain("Sign in to claim your certificate");
+      expect(body).not.toContain("login_hint");
+    }
+  });
+
+  it("shows the certificate name and how to correct it, and sets Reply-To", async () => {
+    const { sendCertificateEmail } = await load();
+
+    await sendCertificateEmail({
+      to: "named@example.com",
+      name: "Test Person",
+      verifyUrl: "https://butwalhacks.com/verify/cert-1",
+      eventId: "evt-1",
+      certificateId: "cert-1",
+      isClaimed: true,
+    });
+
+    const call = sendResendEmail.mock.calls[0][0] as {
+      html?: string;
+      text?: string;
+      reply_to?: string;
+    };
+    expect(call.reply_to).toBe("contact@butwalhacks.com");
+    expect(call.html ?? "").toContain("Certificate name: <strong>Test Person</strong>");
+    expect(call.text ?? "").toContain(
+      "Certificate name: Test Person. If this name is wrong, reply to this email with the correct one.",
+    );
+    expect(call.html ?? "").toContain("If this name is wrong");
   });
 });

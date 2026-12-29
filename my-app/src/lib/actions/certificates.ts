@@ -427,14 +427,14 @@ async function lookupCandidates(emails: string[], eventId: string) {
   const chunkSize = 200;
   const found = new Map<
     string,
-    { profileId: string; bhId: string | null; auth0UserId: string | null; hasCertificate: boolean }
+    { profileId: string; bhId: string | null; hasCertificate: boolean }
   >();
 
   for (let i = 0; i < emails.length; i += chunkSize) {
     const chunk = emails.slice(i, i + chunkSize);
     const { data: registrations } = await supabase
       .from("event_registrations")
-      .select("profile:profiles!inner(id, bh_id, email, auth0_user_id)")
+      .select("profile:profiles!inner(id, bh_id, email)")
       .in("profile.email", chunk)
       .eq("event_id", eventId);
 
@@ -454,13 +454,12 @@ async function lookupCandidates(emails: string[], eventId: string) {
 
     for (const reg of registrations ?? []) {
       const profile = reg.profile as
-        | { id?: string; bh_id?: string; email?: string; auth0_user_id?: string | null }
+        | { id?: string; bh_id?: string; email?: string }
         | null;
       if (!profile?.id || !profile.email) continue;
       found.set(profile.email.trim().toLowerCase(), {
         profileId: profile.id,
         bhId: profile.bh_id ?? null,
-        auth0UserId: profile.auth0_user_id ?? null,
         hasCertificate: already.has(profile.id),
       });
     }
@@ -498,9 +497,9 @@ export async function issueCertificatesFromRoster(
   const payload = matched.map((r) => ({
     profile_id: r.profileId,
     event_id: eventId,
-    // Not left null: api/certificates/route.ts filters on this column, so a
-    // null here made every bulk-issued certificate invisible to its recipient.
-    auth0_user_id: r.auth0UserId ?? null,
+    // Recipient lookup goes through profile_id. A roster is imported before the
+    // person claims their profile, so copying the login id here would leave it
+    // null and hide the certificate from its owner.
     status: "issued",
   }));
 
@@ -588,7 +587,7 @@ export async function sendCertificateEmails(
     (from, to) =>
       supabase
         .from("certificates")
-        .select("id, status, profile:profiles!inner(id, full_name, email, bh_id)", {
+        .select("id, status, profile:profiles!inner(id, full_name, email, bh_id, is_claimed)", {
           count: "exact",
         })
         .eq("event_id", eventId)
@@ -600,11 +599,14 @@ export async function sendCertificateEmails(
 
   const roster = certs
     .map((c) => {
-      const profile = c.profile as { full_name?: string; email?: string; bh_id?: string } | null;
+      const profile = c.profile as
+        | { full_name?: string; email?: string; bh_id?: string; is_claimed?: boolean }
+        | null;
       return {
         certificateId: c.id as string,
         name: profile?.full_name ?? "",
         email: profile?.email ?? "",
+        isClaimed: profile?.is_claimed === true,
         status: (c.status as string | null) ?? null,
       };
     })
@@ -676,6 +678,7 @@ export async function sendCertificateEmails(
       verifyUrl,
       eventId,
       certificateId: recipient.certificateId,
+      isClaimed: recipient.isClaimed,
     });
 
     if (result.ok) {
