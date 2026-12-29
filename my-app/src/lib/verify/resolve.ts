@@ -15,6 +15,7 @@ type VerifiedProfile = {
   email?: string | null;
   /** False: show the name a check needs, but no BH-ID and no profile link. */
   is_listed?: boolean | null;
+  is_claimed?: boolean | null;
 } | null;
 
 type VerifiedEvent = { id: string; title?: string | null } | null;
@@ -62,6 +63,14 @@ export function isCertificateActive(status?: string | null): boolean {
 }
 
 /**
+ * Claim first: nobody sees or downloads a certificate, or its holder's name,
+ * until the holder has claimed their profile. Anything but a clear yes is no.
+ */
+export function isClaimed(profile: VerifiedProfile): boolean {
+  return profile?.is_claimed === true;
+}
+
+/**
  * Resolve an id printed on a credential to the row that backs it.
  *
  * Markers are checked first because they are the credential type with the
@@ -74,7 +83,7 @@ export function isCertificateActive(status?: string | null): boolean {
 const CERTIFICATE_SELECT = `
       id, issue_date, status, certificate_number, award, team_name, design, created_at,
       events ( id, title ),
-      profile:profiles!certificates_profile_id_fkey ( id, full_name, bh_id, avatar_url, is_listed )
+      profile:profiles!certificates_profile_id_fkey ( id, full_name, bh_id, avatar_url, is_listed, is_claimed )
     `;
 
 export async function resolveVerifiable(

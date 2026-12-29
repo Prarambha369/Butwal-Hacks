@@ -106,12 +106,12 @@ function CertificateRow({ certificate, holderName }: { certificate: CertificateL
             View
           </Link>
           {active && (
-            <a href={`/api/certificates/${publicId}/pdf`} download className="bh-btn-ink">
+            <a href={`/api/certificates/${publicId}/pdf`} download className="bh-btn-secondary border border-border">
               Download PDF
             </a>
           )}
           {linkedInUrl && (
-            <a href={linkedInUrl} target="_blank" rel="noopener noreferrer" className="bh-btn-secondary border border-border">
+            <a href={linkedInUrl} target="_blank" rel="noopener noreferrer" className="bh-btn-ink">
               Add to LinkedIn
               <span className="sr-only"> (opens in a new tab)</span>
             </a>

@@ -13,7 +13,7 @@ const mockedCreateServiceClient = createServiceClient as unknown as ReturnType<t
 
 type Filters = Record<string, Array<[string, unknown]>>;
 
-function db(profile: { id: string } | null, certificates: unknown[] = []) {
+function db(profile: { id: string; is_claimed?: boolean } | null, certificates: unknown[] = []) {
   const filters: Filters = {};
   const rangeArgs: number[][] = [];
   let certificateQueries = 0;
@@ -61,7 +61,7 @@ describe("GET /api/certificates", () => {
       // was never written.
       auth0_user_id: null,
     };
-    const mock = db({ id: "profile-1" }, [cert]);
+    const mock = db({ id: "profile-1", is_claimed: true }, [cert]);
 
     const res = await GET(request());
     const body = await res.json();

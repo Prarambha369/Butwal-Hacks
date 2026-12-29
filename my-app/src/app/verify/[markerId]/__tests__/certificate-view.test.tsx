@@ -19,7 +19,7 @@ const base: VerifiedCertificate = {
   award: null,
   team_name: "Byte Builders",
   events: { id: "e1", title: "HackDay Butwal" },
-  profile: { id: "p1", full_name: "Asha Thapa", bh_id: "BH-1234", is_listed: true },
+  profile: { id: "p1", full_name: "Asha Thapa", bh_id: "BH-1234", is_listed: true, is_claimed: true },
 };
 
 const view = (over: Partial<VerifiedCertificate> = {}) =>
@@ -51,9 +51,24 @@ describe("CertificateView", () => {
   });
 
   it("gives a private holder no BH-ID or profile link", () => {
-    const html = view({ profile: { id: "p1", full_name: "Asha Thapa", bh_id: "BH-1234", is_listed: false } });
+    const html = view({ profile: { id: "p1", full_name: "Asha Thapa", bh_id: "BH-1234", is_listed: false, is_claimed: true } });
     expect(html).toContain("Asha Thapa");
     expect(html).not.toContain("BH-1234");
+  });
+
+  it.each([false, null, undefined])("shows nothing about the holder while is_claimed is %s", (is_claimed) => {
+    const html = view({ award: "1st Prize", profile: { ...base.profile!, is_claimed } });
+    expect(html).toContain("This certificate has not been claimed yet");
+    expect(html).toContain("HackDay Butwal");
+    expect(html).toContain("Claim my certificate");
+    expect(html).toContain("returnTo=/dashboard/hacker/certificates");
+    expect(html).not.toMatch(/Asha|Byte Builders|1st Prize|BH-1234|Achievement|role="img"|\/pdf|linkedin/);
+  });
+
+  it("still says revoked for an unclaimed certificate, with no claim button", () => {
+    const html = view({ status: "revoked", profile: null });
+    expect(html).toContain("This certificate has been revoked");
+    expect(html).not.toContain("Claim my certificate");
   });
 
   it("has no preview for a certificate without the new design", () => {

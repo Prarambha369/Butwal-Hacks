@@ -12,7 +12,7 @@ vi.mock("../certificate-preview", () => ({ CertificatePreview: () => null }));
 
 afterEach(cleanup);
 
-const person = (id: string, full_name: string, is_listed: boolean) => ({ id, full_name, bh_id: `BH-${id}`, is_listed });
+const person = (id: string, full_name: string, is_listed: boolean) => ({ id, full_name, bh_id: `BH-${id}`, is_listed, is_claimed: true });
 const certificate = (is_listed: boolean): VerifiedCertificate => ({
   id: "c1", issue_date: "2026-01-17", created_at: "2026-01-17", status: "issued",
   profile: person("1", "Asha K", is_listed), events: { id: "e", title: "HackDay Butwal" },
