@@ -74,7 +74,7 @@ export default async function HackerProfileSettingsPage() {
             </h3>
             <PublicProfileToggle
               initialListed={profile?.is_listed === true}
-              profileUrl={`${SITE_URL}/p/${profile?.slug_id || profile?.bh_id}`}
+              profileUrl={bhId ? `${SITE_URL}/p/${bhId}` : undefined}
             />
           </div>
         </div>

@@ -7,6 +7,8 @@ import AssistantPanel from "@/components/assistant-panel";
 ;
 import { Ballu } from "@/components/mascot/ballu";
 import { buildPageMetadata } from "@/lib/seo"
+import { PublicProfileToggle } from "@/components/dashboard/hacker/public-profile-toggle";
+import { SITE_URL } from "@/lib/constants";
 
 export const metadata = { ...buildPageMetadata({title: "Onboarding", description: "Complete your onboarding", path: "/dashboard/onboarding", keywords: []}) };
 
@@ -41,7 +43,7 @@ export default async function OnboardingPage() {
   const db = createServiceClient();
   const { data: profile } = await db
     .from("profiles")
-    .select("id, role")
+    .select("id, role, is_listed, bh_id, slug_id")
     .eq("auth0_user_id", userId)
     .single();
 
@@ -75,6 +77,18 @@ export default async function OnboardingPage() {
         <div className="w-full max-w-2xl">
           {/* Welcome + track cards */}
           <WelcomeSection />
+
+          {profile && (
+            <section aria-labelledby="visibility-heading" className="bh-card mb-6 p-5">
+              <h2 id="visibility-heading" className="mb-3 font-bold text-primary">
+                Who can see your profile
+              </h2>
+              <PublicProfileToggle
+                initialListed={profile.is_listed === true}
+                profileUrl={profile.bh_id ? `${SITE_URL}/p/${profile.bh_id}` : undefined}
+              />
+            </section>
+          )}
 
           <RoleSelector email={email} emailVerified={emailVerified} hideWelcome />
 

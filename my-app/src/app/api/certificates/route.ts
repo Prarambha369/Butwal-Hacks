@@ -20,13 +20,13 @@ export const GET = withRateLimit(async (request: Request) => {
     // auth0_user_id hid every certificate issued before the profile was claimed.
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
-      .select('id')
+      .select('id, is_claimed')
       .eq('auth0_user_id', userId)
       .maybeSingle();
 
     if (profileError) throw profileError;
 
-    if (!profile) {
+    if (profile?.is_claimed !== true) {
       return NextResponse.json({
         certificates: [],
         pagination: { limit, offset, hasMore: false },

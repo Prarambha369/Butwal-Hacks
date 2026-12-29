@@ -230,6 +230,7 @@ type Candidate = {
  */
 export function matchRoster(rows: ImportRow[], candidates: Map<string, Candidate>): MatchResult {
   const seen = new Set<string>();
+  const people = new Set<string>();
   const matched: MatchResult["matched"] = [];
   const unmatched: ImportRow[] = [];
   const duplicate: ImportRow[] = [];
@@ -247,6 +248,12 @@ export function matchRoster(rows: ImportRow[], candidates: Map<string, Candidate
       unmatched.push(row);
       continue;
     }
+    // Two spellings of one Gmail address are one person.
+    if (people.has(candidate.profileId)) {
+      duplicate.push(row);
+      continue;
+    }
+    people.add(candidate.profileId);
     if (candidate.hasCertificate) {
       alreadyIssued.push(row);
       continue;

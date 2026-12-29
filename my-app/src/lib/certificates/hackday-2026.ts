@@ -374,3 +374,62 @@ export async function renderHackday2026Certificate(
     nameFontSizePx,
   };
 }
+
+/**
+ * The same layout for the on-screen preview on `/verify/[id]`, in the 1280x905
+ * design pixels. No artwork is loaded and nothing is saved, so it is cheap
+ * enough to run on each visit.
+ */
+export async function layoutHackday2026Preview(input: Omit<Hackday2026Input, "verifyUrl">) {
+  const doc = await PDFDocument.create();
+  doc.registerFontkit(fontkit);
+  const [golos400, golos700, golos800, handlee] = await Promise.all(
+    ["GolosText-wght-400", "GolosText-wght-700", "GolosText-wght-800", "Handlee"].map((name) =>
+      doc.embedFont(loadCached(path.join(FONTS_DIR, `${name}.ttf`))),
+    ),
+  );
+  const ink = hexToRgb(INK_HEX);
+  const copy = getHackdayCopy(input.award);
+
+  const name = await layoutLine(doc, formatHackdayNameLine(input.fullName, input.teamName), {
+    font: handlee,
+    color: ink,
+  });
+  const nameScale = Math.min(1, NAME_MAX_WIDTH_PX / (name.widthAt(46) || 1));
+
+  let bodyWidth = 0;
+  for (const [i, part] of copy.leadParts.entries()) {
+    const font = part.bold ? golos700 : golos400;
+    if (HAS_DEVANAGARI.test(part.text)) {
+      bodyWidth += (await layoutLine(doc, part.text, { font, bold: part.bold, color: ink })).widthAt(21.5);
+    } else {
+      bodyWidth += measureTracked(part.text, font, 21.5, 0.35);
+      if (i < copy.leadParts.length - 1) bodyWidth += 0.35;
+    }
+  }
+  const bodyScale = Math.min(1, BODY_MAX_WIDTH_PX / bodyWidth);
+
+  return {
+    background: selectHackdayBackground(input.award),
+    ink: INK_HEX,
+    title: {
+      text: copy.title,
+      width: measureTracked(copy.title, golos800, 28.5, 2.6),
+      y: cssBaselineFromTop(226, 28.5, 1.2 * 28.5, 0.98, 1.2),
+    },
+    name: {
+      text: name.text,
+      size: 46 * nameScale,
+      width: name.widthAt(46) * nameScale,
+      y: cssBaselineFromTop(352, 46, 58, 0.934, 1.335),
+    },
+    body: {
+      parts: copy.leadParts,
+      size: 21.5 * bodyScale,
+      width: bodyWidth * bodyScale,
+      y: cssBaselineFromTop(440, 21.5, 36, 0.98, 1.2),
+    },
+    certNumber: { text: input.certificateNumber.trim(), y: cssBaselineFromTop(720, 16, 17, 0.98, 1.2) },
+    issueDate: { text: formatHackdayIssueDate(input.issueDate), y: cssBaselineFromTop(762, 16, 17, 0.98, 1.2) },
+  };
+}

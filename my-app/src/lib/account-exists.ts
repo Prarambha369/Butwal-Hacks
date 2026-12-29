@@ -1,7 +1,11 @@
 import { auth0 } from "@/lib/auth0";
+import { matchEmail } from "@/lib/gmail";
 import { createServiceClient } from "@/utils/supabase";
 
-export type AccountExistsReason = "verify-prepared-profile" | "other-sign-in-method";
+export type AccountExistsReason =
+  | "verify-prepared-profile"
+  | "ambiguous-prepared-profile"
+  | "other-sign-in-method";
 
 export interface AccountExistsContext {
   reason: AccountExistsReason;
@@ -28,13 +32,14 @@ export async function getAccountExistsContext(): Promise<AccountExistsContext> {
 
   try {
     const db = createServiceClient();
-    const { data } = await db
-      .from("profiles")
-      .select("id")
-      .is("auth0_user_id", null)
-      .eq("email", email)
-      .maybeSingle();
-    if (data) return { reason: "verify-prepared-profile", email };
+    const prepared = db.from("profiles").select("email").is("auth0_user_id", null);
+    const rows = /@(gmail|googlemail)\.com$/.test(email)
+      ? ((await prepared.ilike("email", "%@g%mail.com")).data ?? [])
+      : [(await prepared.eq("email", email).maybeSingle()).data].filter((row) => row !== null);
+    const matches = matchEmail(email, rows as { email?: string | null }[], (row) => row.email ?? email).length;
+    if (matches === 1) return { reason: "verify-prepared-profile", email };
+    // Verifying would claim neither row, so do not promise it.
+    if (matches > 1) return { reason: "ambiguous-prepared-profile", email };
   } catch {
     // Fall through to the generic explanation; the page must still render.
   }

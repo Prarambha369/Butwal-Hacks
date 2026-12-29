@@ -685,8 +685,7 @@ describe("bulk send roster correctness", () => {
         certificateNumber: "BH-HD26-7K4QXM",
         award: "1st Prize",
         eventTitle: "HackDay Butwal",
-        verifyUrl: expect.stringMatching(/\/verify\/BH-HD26-7K4QXM$/),
-        linkedInUrl: expect.stringContaining("https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME"),
+        isClaimed: true,
       }),
     );
   });

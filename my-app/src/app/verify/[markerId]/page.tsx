@@ -2,7 +2,7 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import { createServiceClient } from "@/utils/supabase";
 import { Metadata } from "next";
-import { resolveVerifiable } from "@/lib/verify/resolve";
+import { isCertificateActive, isClaimed, resolveVerifiable } from "@/lib/verify/resolve";
 import { MarkerView } from "./marker-view";
 import { CertificateView } from "./certificate-view";
 
@@ -42,6 +42,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const { certificate } = found;
   const eventTitle = (certificate.events as { title?: string } | null)?.title ?? null;
+  // Says nothing about the holder or their prize, in the title or in a link preview.
+  if (!isClaimed(certificate.profile)) {
+    const title = `${isCertificateActive(certificate.status) ? "Certificate not claimed yet" : "Revoked certificate"}${eventTitle ? ` — ${eventTitle}` : ""}`;
+    const description = "A certificate issued by Butwal Hacks.";
+    return { title, description, openGraph: { title, description }, twitter: { title, description }, robots };
+  }
+
   const titleLabel = certificate.award?.trim()
     ? "Certificate of Achievement"
     : "Certificate of Participation";

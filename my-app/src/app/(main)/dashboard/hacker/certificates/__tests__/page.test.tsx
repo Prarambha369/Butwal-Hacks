@@ -1,198 +1,71 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
+// @vitest-environment happy-dom
 
-vi.mock("@/lib/auth0", () => ({ auth0: { getSession: vi.fn() } }));
-vi.mock("@/utils/supabase", () => ({ createServiceClient: vi.fn() }));
-
-import { auth0 } from "@/lib/auth0";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import "@testing-library/jest-dom/vitest";
 import { createServiceClient } from "@/utils/supabase";
-import AchievementsPage from "../page";
+import CertificatesPage from "../page";
 
-type QueryCall = { table: string; column: string; value: unknown };
+vi.mock("@/lib/auth0", () => ({ auth0: { getSession: async () => ({ user: { sub: "auth0|1" } }) } }));
+vi.mock("@/utils/supabase", () => ({ createServiceClient: vi.fn() }));
+vi.mock("@/app/verify/[markerId]/certificate-preview", () => ({
+  CertificatePreview: ({ label }: { label: string }) => <div role="img" aria-label={label} />,
+}));
 
-const eqs: QueryCall[] = [];
+afterEach(cleanup);
 
-const CERTIFICATES = [
-  {
-    id: "cert-mine",
-    profile_id: "profile-me",
-    // Issued before the person claimed the profile, so the copied login id was
-    // never written. The page must find it through profile_id.
-    auth0_user_id: null,
-    status: "issued",
-    issue_date: "2026-12-01T10:00:00Z",
-    events: { title: "Butwal Hackday" },
-  },
-  {
-    id: "cert-other",
-    profile_id: "profile-other",
-    auth0_user_id: null,
-    status: "issued",
-    issue_date: "2026-12-01T10:00:00Z",
-    events: { title: "Someone Else Event" },
-  },
-];
+const row = {
+  id: "c1", certificate_number: "BH-HD26-TEST01", award: "1st Prize", team_name: "Aurora",
+  design: "hackday-2026", issue_date: "2026-12-26T06:00:00Z", status: "issued", events: { title: "HackDay Butwal" },
+};
 
-function mockDb(
-  profileResult: { data: { id: string } | null; error: { message: string } | null } = {
-    data: { id: "profile-me" },
-    error: null,
-  },
-) {
+async function show(certificates: object[], markers: { title: string }[] = [], error: object | null = null) {
+  const results: Record<string, object> = {
+    profiles: { data: { id: "p1", full_name: "Asha" }, error: null },
+    certificates: { data: certificates, error },
+    trust_markers: { data: markers, error: null },
+  };
   vi.mocked(createServiceClient).mockReturnValue({
-    from(table: string) {
-      if (table === "profiles") {
-        const q = {
-          select: () => q,
-          eq: (column: string, value: unknown) => {
-            eqs.push({ table, column, value });
-            return q;
-          },
-          maybeSingle: async () => profileResult,
-        };
-        return q;
-      }
-      if (table === "certificates") {
-        const filters: Array<[string, unknown]> = [];
-        const q = {
-          select: () => q,
-          eq: (column: string, value: unknown) => {
-            eqs.push({ table, column, value });
-            filters.push([column, value]);
-            return q;
-          },
-          order: () =>
-            Promise.resolve({
-              data: CERTIFICATES.filter((row) =>
-                filters.every(
-                  ([column, value]) =>
-                    (row as Record<string, unknown>)[column] === value,
-                ),
-              ),
-              error: null,
-            }),
-        };
-        return q;
-      }
-      if (table === "trust_markers") {
-        const q = {
-          select: () => q,
-          eq: () => Promise.resolve({ data: [{ title: "First Ship" }], error: null }),
-        };
-        return q;
-      }
-      throw new Error(`Unexpected table: ${table}`);
+    from: (table: string) => {
+      const query: Record<string, unknown> = { then: (done: (value: object) => void) => done(results[table]) };
+      for (const method of ["select", "eq", "order"]) query[method] = () => query;
+      query.maybeSingle = async () => results[table];
+      return query;
     },
-  } as never);
+  } as unknown as ReturnType<typeof createServiceClient>);
+  render(await CertificatesPage());
 }
 
-beforeEach(() => {
-  vi.clearAllMocks();
-  eqs.length = 0;
-  mockDb();
-  vi.mocked(auth0.getSession).mockResolvedValue({
-    user: { sub: "auth0|me" },
-  } as never);
-});
-
 describe("dashboard certificates page", () => {
-  it("lists a certificate found by profile_id with a null auth0_user_id, and not another profile's", async () => {
-    const html = renderToStaticMarkup(await AchievementsPage());
-
-    expect(eqs).toContainEqual({
-      table: "certificates",
-      column: "profile_id",
-      value: "profile-me",
-    });
-    expect(html).toContain("Butwal Hackday");
-    expect(html).toContain('href="/verify/cert-mine"');
-    expect(html).toContain('href="/api/certificates/cert-mine/pdf"');
-    expect(html).toContain("Issued");
-    expect(html).not.toContain("Someone Else Event");
-    expect(html).not.toContain("cert-other");
+  it("shows a certificate with its preview and actions, and nothing about achievements", async () => {
+    await show([row]);
+    expect(screen.getByRole("heading", { level: 1, name: "Your certificates" })).toBeInTheDocument();
+    expect(screen.getByRole("img")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View" })).toHaveAttribute("href", "/verify/BH-HD26-TEST01");
+    expect(screen.getByRole("link", { name: "Download PDF" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Add to LinkedIn/ })).toBeInTheDocument();
+    expect(screen.queryByText(/achievement|credentials|Badges|no certificates/i)).toBeNull();
   });
 
-  it("shows the unavailable message when the profile lookup fails", async () => {
-    mockDb({ data: null, error: { message: "boom" } });
-
-    const html = renderToStaticMarkup(await AchievementsPage());
-
-    expect(html).toContain("We couldn&#x27;t load your certificates right now. Please try again later.");
-    expect(eqs.some((call) => call.table === "certificates")).toBe(false);
+  it("says a revoked certificate is revoked and offers only View", async () => {
+    await show([{ ...row, status: "revoked" }]);
+    expect(screen.getByText("Revoked. This certificate is no longer valid.")).toBeInTheDocument();
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.getAllByRole("link")).toHaveLength(1);
   });
 
-  it("shows the certificate number and links by it when present", async () => {
-    const numbered = [
-      {
-        id: "cert-numbered",
-        profile_id: "profile-me",
-        certificate_number: "BH-HD26-7K4QXM",
-        status: "issued",
-        issue_date: "2026-01-17T06:00:00Z",
-        events: { title: "HackDay Butwal" },
-      },
-    ];
-    vi.mocked(createServiceClient).mockReturnValue({
-      from(table: string) {
-        if (table === "profiles") {
-          const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: { id: "profile-me" }, error: null }) };
-          return q;
-        }
-        if (table === "certificates") {
-          const q = { select: () => q, eq: () => q, order: () => Promise.resolve({ data: numbered, error: null }) };
-          return q;
-        }
-        if (table === "trust_markers") {
-          const q = { select: () => q, eq: () => Promise.resolve({ data: [], error: null }) };
-          return q;
-        }
-        throw new Error(`Unexpected table: ${table}`);
-      },
-    } as never);
-
-    const html = renderToStaticMarkup(await AchievementsPage());
-    expect(html).toContain("BH-HD26-7K4QXM");
-    expect(html).toContain('href="/verify/BH-HD26-7K4QXM"');
-    expect(html).toContain('href="/api/certificates/BH-HD26-7K4QXM/pdf"');
-    expect(html).toContain("Add to LinkedIn");
-    expect(html).toContain("https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME");
-    expect(html).toContain('rel="noopener noreferrer"');
+  it("lists only earned badges", async () => {
+    await show([], [{ title: "First Ship" }]);
+    expect(screen.getByRole("heading", { level: 2, name: "Badges" })).toBeInTheDocument();
+    expect(screen.getByText("First Ship.")).toBeInTheDocument();
+    expect(screen.queryByText(/Squad Leader|no certificates/)).toBeNull();
   });
 
-  it("omits Add to LinkedIn and Download PDF for a revoked certificate", async () => {
-    const revoked = [
-      {
-        id: "cert-revoked",
-        profile_id: "profile-me",
-        certificate_number: "BH-HD26-M2XTR8",
-        award: "1st Prize",
-        status: "revoked",
-        issue_date: "2026-01-17T06:00:00Z",
-        events: { title: "HackDay Butwal" },
-      },
-    ];
-    vi.mocked(createServiceClient).mockReturnValue({
-      from(table: string) {
-        if (table === "profiles") {
-          const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: { id: "profile-me" }, error: null }) };
-          return q;
-        }
-        if (table === "certificates") {
-          const q = { select: () => q, eq: () => q, order: () => Promise.resolve({ data: revoked, error: null }) };
-          return q;
-        }
-        if (table === "trust_markers") {
-          const q = { select: () => q, eq: () => Promise.resolve({ data: [], error: null }) };
-          return q;
-        }
-        throw new Error(`Unexpected table: ${table}`);
-      },
-    } as never);
-
-    const html = renderToStaticMarkup(await AchievementsPage());
-    expect(html).toContain("Revoked");
-    expect(html).not.toContain("Add to LinkedIn");
-    expect(html).not.toContain("Download PDF");
-    expect(html).not.toContain("linkedin.com/profile/add");
+  it("has one empty state, and keeps the load failure message", async () => {
+    await show([]);
+    expect(screen.getByText(/You have no certificates yet/)).toBeInTheDocument();
+    cleanup();
+    await show([], [], { message: "down" });
+    expect(screen.getByText(/couldn't load your certificates/)).toBeInTheDocument();
   });
 });

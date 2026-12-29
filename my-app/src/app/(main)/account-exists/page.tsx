@@ -63,6 +63,28 @@ export default async function AccountExistsPage() {
     );
   }
 
+  if (reason === "ambiguous-prepared-profile") {
+    return (
+      <main className="min-h-dvh bg-background pt-28 pb-20 px-6">
+        <div className="bh-card mx-auto max-w-lg p-8 md:p-10 text-center space-y-6">
+          <div className="space-y-3">
+            <h1 className="text-2xl font-bold text-primary">We need to check which profile is yours</h1>
+            <p className="text-muted-foreground">
+              More than one prepared profile is on an address like {email}, so we cannot attach
+              one automatically. Write to us and we will connect the right one.
+            </p>
+          </div>
+          <Link
+            href="/support"
+            className="inline-flex items-center justify-center rounded-full bg-bh-red-action px-6 py-3 text-sm font-bold text-white hover:bg-deep-red transition-colors"
+          >
+            Get help
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="min-h-dvh bg-background pt-28 pb-20 px-6">
       <div className="bh-card mx-auto max-w-lg p-8 md:p-10 text-center space-y-6">

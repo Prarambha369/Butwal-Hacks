@@ -1,5 +1,7 @@
 import { createServiceClient } from "@/utils/supabase";
-import { resolveVerifiable, isCertificateActive } from "@/lib/verify/resolve";
+import { resolveVerifiable, isCertificateActive, isClaimed } from "@/lib/verify/resolve";
+import { auth0 } from "@/lib/auth0";
+import { accessSubjectFor, canManageEvent } from "@/lib/dashboard-access";
 import { resolveTemplateForEvent } from "@/lib/certificates/templates";
 import { renderCertificate } from "@/lib/certificates/render";
 import { normaliseTemplate } from "@/lib/certificates/template";
@@ -16,9 +18,10 @@ import { logger } from "@/lib/logger";
  * rendered fresh from the current template, so a design fix reaches everyone
  * who has not printed yet, and a revoked certificate cannot be printed at all.
  *
- * No authentication. A certificate is a credential whose whole purpose is to
- * be shown to a third party, and `[id]` is either an unguessable UUID or a
- * validated `certificate_number`. The PDF is also `no-store`, so it is never
+ * No authentication once claimed. A certificate is a credential whose whole
+ * purpose is to be shown to a third party, and `[id]` is either an unguessable
+ * UUID or a validated `certificate_number`. Until its owner claims it, only the
+ * event's managers may print it. The PDF is also `no-store`, so it is never
  * served from a CDN cache -- a cached copy would outlive a revocation.
  */
 
@@ -29,6 +32,18 @@ function errorResponse(status: number, message: string, extra?: Record<string, s
     status,
     headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
+}
+
+/** The event's own organizer or a maintainer may print a certificate before it is claimed. */
+async function mayManage(supabase: ReturnType<typeof createServiceClient>, eventId: string) {
+  const session = await auth0.getSession().catch(() => null);
+  if (!session?.user) return false;
+  const [{ data: caller }, { data: event }] = await Promise.all([
+    supabase.from("profiles").select("id, role").eq("auth0_user_id", session.user.sub).maybeSingle(),
+    supabase.from("events").select("organizer_id").eq("id", eventId).maybeSingle(),
+  ]);
+  if (!caller || !event) return false;
+  return canManageEvent(accessSubjectFor(session.user, caller), event.organizer_id === caller.id);
 }
 
 export async function GET(
@@ -68,6 +83,10 @@ export async function GET(
 
   const eventId = (certificate.events as { id?: string } | null)?.id;
   if (!eventId) return errorResponse(422, "This certificate is not linked to an event");
+
+  if (!isClaimed(certificate.profile) && !(await mayManage(supabase, eventId))) {
+    return errorResponse(403, "This certificate has not been claimed by its owner yet");
+  }
 
   const recipientName = certificate.profile?.full_name ?? "";
   // Pinned to Nepal time, not the server's zone. Without this the printed day
