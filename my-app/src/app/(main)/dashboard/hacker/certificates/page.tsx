@@ -2,6 +2,8 @@ import Link from "next/link";
 import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from '@/utils/supabase';
 import { isCertificateActive } from "@/lib/verify/resolve";
+import { buildLinkedInCertUrl } from "@/lib/certificates/linkedin";
+import { SITE_URL } from "@/lib/constants";
 import { EmptyState } from '@/components/ui/empty-state';
 import { buildPageMetadata } from "@/lib/seo"
 
@@ -25,6 +27,9 @@ export default async function AchievementsPage() {
 
   type CertificateListItem = {
     id: string;
+    certificateNumber: string | null;
+    award: string | null;
+    issueDate: string;
     status: string | null;
     eventTitle: string;
   };
@@ -34,7 +39,7 @@ export default async function AchievementsPage() {
   if (!profileError && profile?.id) {
     const { data: rows, error: certificatesError } = await supabase
       .from('certificates')
-      .select('id, status, events ( title )')
+      .select('id, certificate_number, award, issue_date, status, events ( title )')
       .eq('profile_id', profile.id)
       .order('issue_date', { ascending: false });
 
@@ -50,8 +55,13 @@ export default async function AchievementsPage() {
           typeof (event as { title?: unknown }).title === 'string'
             ? (event as { title: string }).title
             : '';
+        const rawNumber = typeof row.certificate_number === 'string' ? row.certificate_number.trim() : '';
+        const rawAward = typeof row.award === 'string' ? row.award.trim() : '';
         return [{
           id: row.id,
+          certificateNumber: rawNumber || null,
+          award: rawAward || null,
+          issueDate: typeof row.issue_date === 'string' ? row.issue_date : '',
           status: typeof row.status === 'string' ? row.status : null,
           eventTitle: title.trim() || 'Butwal Hacks event',
         }];
@@ -86,6 +96,16 @@ export default async function AchievementsPage() {
           <ul className="space-y-3">
             {certificates.map((certificate) => {
               const active = isCertificateActive(certificate.status);
+              const linkKey = certificate.certificateNumber ?? certificate.id;
+              const linkedInUrl = active
+                ? buildLinkedInCertUrl({
+                    eventTitle: certificate.eventTitle,
+                    award: certificate.award,
+                    issueDate: certificate.issueDate,
+                    certId: linkKey,
+                    verifyUrl: `${SITE_URL}/verify/${linkKey}`,
+                  })
+                : null;
               return (
                 <li
                   key={certificate.id}
@@ -93,25 +113,41 @@ export default async function AchievementsPage() {
                 >
                   <div className="space-y-1">
                     <p className="text-base font-bold text-primary">{certificate.eventTitle}</p>
+                    {certificate.certificateNumber && (
+                      <p className="text-xs font-mono text-muted-foreground">
+                        {certificate.certificateNumber}
+                      </p>
+                    )}
                     <p className={`text-sm ${active ? "text-status-green" : "text-primary-red"}`}>
                       {active ? "Issued" : "Revoked"}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-4">
                     <Link
-                      href={`/verify/${certificate.id}`}
+                      href={`/verify/${linkKey}`}
                       className="text-sm font-semibold text-primary-red hover:underline"
                     >
                       View certificate
                     </Link>
                     {active && (
                       <a
-                        href={`/api/certificates/${certificate.id}/pdf`}
+                        href={`/api/certificates/${linkKey}/pdf`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-sm font-semibold text-primary hover:underline"
                       >
                         Download PDF
+                      </a>
+                    )}
+                    {linkedInUrl && (
+                      <a
+                        href={linkedInUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm font-semibold text-primary hover:underline"
+                      >
+                        Add to LinkedIn
+                        <span className="sr-only"> (opens in a new tab)</span>
                       </a>
                     )}
                   </div>

@@ -172,4 +172,46 @@ describe("sendCertificateEmail", () => {
     );
     expect(call.html ?? "").toContain("If this name is wrong");
   });
+
+  it("includes the certificate number when provided", async () => {
+    const { sendCertificateEmail } = await load();
+
+    await sendCertificateEmail({
+      to: "numbered@example.com",
+      name: "Test Person",
+      verifyUrl: "https://butwalhacks.com/verify/BH-HD26-7K4QXM",
+      eventId: "evt-1",
+      certificateId: "cert-1",
+      certificateNumber: "BH-HD26-7K4QXM",
+      isClaimed: true,
+    });
+
+    const call = sendResendEmail.mock.calls[0][0] as { html?: string; text?: string };
+    expect(call.html ?? "").toContain("BH-HD26-7K4QXM");
+    expect(call.text ?? "").toContain("Certificate ID: BH-HD26-7K4QXM");
+    expect(call.html ?? "").not.toContain("Add to LinkedIn");
+  });
+
+  it("includes an Add to LinkedIn link when provided", async () => {
+    const { sendCertificateEmail } = await load();
+    const linkedInUrl =
+      "https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=HackDay+Butwal%3A+1st+Prize";
+
+    await sendCertificateEmail({
+      to: "linkedin@example.com",
+      name: "Test Person",
+      verifyUrl: "https://butwalhacks.com/verify/BH-HD26-7K4QXM",
+      eventId: "evt-1",
+      certificateId: "cert-1",
+      certificateNumber: "BH-HD26-7K4QXM",
+      linkedInUrl,
+      isClaimed: true,
+    });
+
+    const call = sendResendEmail.mock.calls[0][0] as { html?: string; text?: string };
+    expect(call.html ?? "").toContain("Add to LinkedIn");
+    expect(call.html ?? "").toContain('rel="noopener noreferrer"');
+    expect(call.html ?? "").toContain("startTask=CERTIFICATION_NAME");
+    expect(call.text ?? "").toContain(`Add to LinkedIn: ${linkedInUrl}`);
+  });
 });
