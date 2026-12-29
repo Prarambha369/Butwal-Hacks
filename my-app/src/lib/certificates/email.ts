@@ -20,6 +20,8 @@ const CERTIFICATES_PATH = "/dashboard/hacker/certificates";
 const PREVIEW_ID = "certificate-preview";
 /** 15 January 2027, Nepal time: the hackathon has started, so stop inviting. */
 const INVITATION_ENDS = Date.parse("2027-01-15T00:00:00+05:45");
+const NEW_YEAR = Date.parse("2027-01-01T00:00:00+05:45");
+const NEW_YEAR_WISH = ["Happy New Year in advance", " from all of us at Butwal Hacks. We hope to build with you again in 2027."];
 const REGISTER_URL =
   "https://registration.cyberutsav.com/butwal?utm_source=butwalhacks&utm_medium=email&utm_campaign=lumbini_registration&utm_content=hackday_certificate";
 
@@ -101,6 +103,7 @@ function buildCertificateEmail(input: CertificateEmailInput, hasPreview: boolean
   const claimed = input.isClaimed === true;
   const gmail = /@(gmail|googlemail)\.com$/i.test(to);
   const invite = now < INVITATION_ENDS;
+  const newYear = now < NEW_YEAR;
 
   const subject = hackday
     ? "Your HackDay Butwal certificate is here (sorry it is late)"
@@ -208,6 +211,7 @@ ${row(
   "padding:22px 24px 0",
 )}
 ${fullName ? row(`<p style="margin:0"><b>Is your name right?</b> The certificate says ${bold(fullName)}. ${nameCheck}</p>`, "padding:22px 24px 16px;font-size:14px;line-height:1.6;color:#44403c") : ""}
+${newYear ? row(`<p style="margin:0"><b>${NEW_YEAR_WISH[0]}</b>${NEW_YEAR_WISH[1]}</p>`, "padding:0 24px 16px;font-size:15px;line-height:1.6;text-align:center") : ""}
 ${
   hackday
     ? row(
@@ -259,6 +263,7 @@ ${row(
     ...(afterButton ? [afterButton] : []),
     "",
     ...(fullName ? [`Is your name right? The certificate says ${fullName}. ${nameCheck}`, ""] : []),
+    ...(newYear ? [NEW_YEAR_WISH.join(""), ""] : []),
     ...(hackday
       ? [`HackDay Butwal was made possible with: ${[...TOP_SPONSORS, ...MORE_SPONSORS].map(([, name]) => name).join(", ")}.`, ""]
       : []),
