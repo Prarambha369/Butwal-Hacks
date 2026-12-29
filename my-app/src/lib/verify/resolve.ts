@@ -1,12 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { normalizeCertificateNumber } from "@/lib/certificates/number";
+import type { CertificateDesign } from "@/lib/supabase-types";
 
 /**
- * `/verify/[id]` resolves two different credentials.
- *
- * Historically it only understood `trust_markers`, but the PDF we print tells
- * recipients to verify a `certificates.id` — so every certificate we ever
- * issued pointed at a 404. Both tables use random UUIDs, so there is no
- * collision risk in checking one and falling back to the other.
+ * `/verify/[id]` resolves two different credentials: `trust_markers` (by UUID)
+ * and `certificates` (by UUID or human-readable `certificate_number`, any case).
  */
 
 type VerifiedProfile = {
@@ -40,6 +38,10 @@ export type VerifiedCertificate = {
   issue_date: string;
   /** Free-text status; 'issued' is the default set by the table. */
   status?: string | null;
+  certificate_number?: string | null;
+  award?: string | null;
+  team_name?: string | null;
+  design?: CertificateDesign | null;
   created_at: string;
   profile: VerifiedProfile;
   events: VerifiedEvent;
@@ -69,11 +71,34 @@ export function isCertificateActive(status?: string | null): boolean {
  *
  * Returns null when neither table has the id, so callers can 404 once.
  */
+const CERTIFICATE_SELECT = `
+      id, issue_date, status, certificate_number, award, team_name, design, created_at,
+      events ( id, title ),
+      profile:profiles!certificates_profile_id_fkey ( id, full_name, bh_id, avatar_url, is_listed )
+    `;
+
 export async function resolveVerifiable(
   supabase: SupabaseClient,
   id: string,
 ): Promise<Verifiable | null> {
   if (!id || typeof id !== "string") return null;
+
+  const trimmed = id.trim();
+  if (!trimmed) return null;
+
+  const certNumber = normalizeCertificateNumber(trimmed);
+  if (certNumber) {
+    const { data: certificate } = await supabase
+      .from("certificates")
+      .select(CERTIFICATE_SELECT)
+      .eq("certificate_number", certNumber)
+      .maybeSingle();
+
+    if (certificate) {
+      return { kind: "certificate", certificate: certificate as unknown as VerifiedCertificate };
+    }
+    return null;
+  }
 
   const { data: marker } = await supabase
     .from("trust_markers")
@@ -83,7 +108,7 @@ export async function resolveVerifiable(
       profile:profiles!trust_markers_profile_id_fkey ( id, full_name, bh_id, avatar_url, is_listed ),
       issuer:profiles!trust_markers_issuer_id_fkey ( id, full_name, bh_id, avatar_url, is_listed )
     `)
-    .eq("id", id)
+    .eq("id", trimmed)
     .maybeSingle();
 
   // PostgREST types nested embeds as arrays; the single-row embeds used here
@@ -92,12 +117,8 @@ export async function resolveVerifiable(
 
   const { data: certificate } = await supabase
     .from("certificates")
-    .select(`
-      id, issue_date, status, created_at,
-      events ( id, title ),
-      profile:profiles!certificates_profile_id_fkey ( id, full_name, bh_id, avatar_url, is_listed )
-    `)
-    .eq("id", id)
+    .select(CERTIFICATE_SELECT)
+    .eq("id", trimmed)
     .maybeSingle();
 
   if (certificate) {

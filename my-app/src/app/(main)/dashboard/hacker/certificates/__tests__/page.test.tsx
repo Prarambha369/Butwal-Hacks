@@ -120,4 +120,79 @@ describe("dashboard certificates page", () => {
     expect(html).toContain("We couldn&#x27;t load your certificates right now. Please try again later.");
     expect(eqs.some((call) => call.table === "certificates")).toBe(false);
   });
+
+  it("shows the certificate number and links by it when present", async () => {
+    const numbered = [
+      {
+        id: "cert-numbered",
+        profile_id: "profile-me",
+        certificate_number: "BH-HD26-7K4QXM",
+        status: "issued",
+        issue_date: "2026-01-17T06:00:00Z",
+        events: { title: "HackDay Butwal" },
+      },
+    ];
+    vi.mocked(createServiceClient).mockReturnValue({
+      from(table: string) {
+        if (table === "profiles") {
+          const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: { id: "profile-me" }, error: null }) };
+          return q;
+        }
+        if (table === "certificates") {
+          const q = { select: () => q, eq: () => q, order: () => Promise.resolve({ data: numbered, error: null }) };
+          return q;
+        }
+        if (table === "trust_markers") {
+          const q = { select: () => q, eq: () => Promise.resolve({ data: [], error: null }) };
+          return q;
+        }
+        throw new Error(`Unexpected table: ${table}`);
+      },
+    } as never);
+
+    const html = renderToStaticMarkup(await AchievementsPage());
+    expect(html).toContain("BH-HD26-7K4QXM");
+    expect(html).toContain('href="/verify/BH-HD26-7K4QXM"');
+    expect(html).toContain('href="/api/certificates/BH-HD26-7K4QXM/pdf"');
+    expect(html).toContain("Add to LinkedIn");
+    expect(html).toContain("https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME");
+    expect(html).toContain('rel="noopener noreferrer"');
+  });
+
+  it("omits Add to LinkedIn and Download PDF for a revoked certificate", async () => {
+    const revoked = [
+      {
+        id: "cert-revoked",
+        profile_id: "profile-me",
+        certificate_number: "BH-HD26-M2XTR8",
+        award: "1st Prize",
+        status: "revoked",
+        issue_date: "2026-01-17T06:00:00Z",
+        events: { title: "HackDay Butwal" },
+      },
+    ];
+    vi.mocked(createServiceClient).mockReturnValue({
+      from(table: string) {
+        if (table === "profiles") {
+          const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: { id: "profile-me" }, error: null }) };
+          return q;
+        }
+        if (table === "certificates") {
+          const q = { select: () => q, eq: () => q, order: () => Promise.resolve({ data: revoked, error: null }) };
+          return q;
+        }
+        if (table === "trust_markers") {
+          const q = { select: () => q, eq: () => Promise.resolve({ data: [], error: null }) };
+          return q;
+        }
+        throw new Error(`Unexpected table: ${table}`);
+      },
+    } as never);
+
+    const html = renderToStaticMarkup(await AchievementsPage());
+    expect(html).toContain("Revoked");
+    expect(html).not.toContain("Add to LinkedIn");
+    expect(html).not.toContain("Download PDF");
+    expect(html).not.toContain("linkedin.com/profile/add");
+  });
 });

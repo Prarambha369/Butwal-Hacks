@@ -652,6 +652,45 @@ describe("bulk send roster correctness", () => {
     );
   });
 
+  it("links by certificate_number and passes it to the email when present", async () => {
+    const { sendCertificateEmail } = await import("@/lib/certificates/email");
+    signedInAs(ORGANIZER);
+    profiles = [ORGANIZER];
+    events = [EVENT];
+    certificates = [
+      {
+        id: "cert-uuid-1",
+        event_id: "evt-1",
+        status: "issued",
+        certificate_number: "BH-HD26-7K4QXM",
+        award: "1st Prize",
+        issue_date: "2026-01-17T06:00:00Z",
+        events: { title: "HackDay Butwal" },
+        profile: {
+          id: "p-num",
+          full_name: "Numbered Person",
+          email: "numbered@example.com",
+          bh_id: null,
+          is_claimed: true,
+        },
+      },
+    ];
+    const { sendCertificateEmails } = await loadActions();
+
+    await sendCertificateEmails("evt-1", { domain: "example.com" });
+
+    expect(sendCertificateEmail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        certificateId: "cert-uuid-1",
+        certificateNumber: "BH-HD26-7K4QXM",
+        award: "1st Prize",
+        eventTitle: "HackDay Butwal",
+        verifyUrl: expect.stringMatching(/\/verify\/BH-HD26-7K4QXM$/),
+        linkedInUrl: expect.stringContaining("https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME"),
+      }),
+    );
+  });
+
   it("reads certificates past PostgREST's 1000-row ceiling", async () => {
     signedInAs(ORGANIZER);
     profiles = [ORGANIZER];

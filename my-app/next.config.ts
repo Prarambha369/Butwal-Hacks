@@ -32,9 +32,13 @@ const onAppHost = [{ type: "host" as const, value: "app\\.butwalhacks\\.com" }]
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
-  // sharp opens the Nepali certificate font by path, which tracing cannot see.
+  // sharp opens the Nepali certificate font and the hackday-2026 renderer reads
+  // its blank PDFs and TTF fonts by path, which tracing cannot see.
   outputFileTracingIncludes: {
-    "/api/certificates/**": ["./src/lib/certificates/fonts/*.ttf"],
+    "/api/certificates/**": [
+      "./src/lib/certificates/fonts/*.ttf",
+      "./src/lib/certificates/assets/*.pdf",
+    ],
     "/api/events/**": ["./src/lib/certificates/fonts/*.ttf"],
   },
   ...(isStaticExport ? { output: "export" as const } : {}),

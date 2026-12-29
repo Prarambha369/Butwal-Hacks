@@ -28,7 +28,11 @@ type CertificateEmailInput = {
   name?: string | null;
   verifyUrl: string;
   eventId?: string;
+  eventTitle?: string | null;
   certificateId?: string;
+  certificateNumber?: string | null;
+  award?: string | null;
+  linkedInUrl?: string | null;
   /** False when the profile on this certificate has not been claimed yet. */
   isClaimed?: boolean;
 };
@@ -56,6 +60,23 @@ function buildCertificateEmail(input: CertificateEmailInput): {
 } {
   const greetingName = input.name?.trim();
   const certificateName = greetingName || "Not set";
+  const certNumber = input.certificateNumber?.trim() || null;
+  const award = input.award?.trim() || "";
+  const eventTitle = input.eventTitle?.trim() || "";
+  const introText = award
+    ? eventTitle
+      ? `You won ${award} at ${eventTitle}. Your certificate is ready.`
+      : "Your certificate is ready."
+    : "Your certificate of participation is ready.";
+  const introHtml = award
+    ? eventTitle
+      ? `You won ${escapeHtml(award)} at ${escapeHtml(eventTitle)}. Your certificate is ready.`
+      : "Your certificate is ready."
+    : "Your certificate of participation is ready.";
+  const rawLinkedInUrl = input.linkedInUrl?.trim() || "";
+  const linkedInUrl = rawLinkedInUrl.startsWith("https://www.linkedin.com/profile/add?")
+    ? rawLinkedInUrl
+    : null;
   const subject = "Your Butwal Hacks certificate";
   const needsClaim = input.isClaimed === false;
   const signInUrl = needsClaim ? signInUrlFor(input.to) : "";
@@ -98,14 +119,20 @@ function buildCertificateEmail(input: CertificateEmailInput): {
                   ${greetingName ? `Congratulations, ${escapeHtml(greetingName)}` : "Congratulations"}
                 </h1>
                 <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#44403c;">
-                  Your certificate of participation is ready. Anyone can confirm it is genuine using the
+                  ${introHtml} Anyone can confirm it is genuine using the
                   link below &mdash; no account or sign-in needed.
                 </p>${claimHtml}
                 <p style="margin:0 0 24px;">
                   <a href="${escapeHtml(input.verifyUrl)}"
                      style="display:inline-block;background:#fe0000;color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:12px 22px;border-radius:999px;">
                     View my certificate
-                  </a>
+                  </a>${linkedInUrl ? `
+                  <a href="${escapeHtml(linkedInUrl)}"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     style="display:inline-block;margin-left:10px;background:#ffffff;color:#1c1917;text-decoration:none;font-size:14px;font-weight:700;padding:11px 20px;border-radius:999px;border:1px solid #d6d3d1;">
+                    Add to LinkedIn
+                  </a>` : ""}
                 </p>
                 <p style="margin:0 0 8px;font-size:12px;color:#78716c;">
                   If the button does not work, copy this address into your browser:
@@ -116,7 +143,10 @@ function buildCertificateEmail(input: CertificateEmailInput): {
                 <p style="margin:0 0 20px;font-size:13px;line-height:1.6;color:#44403c;">
                   Certificate name: <strong>${escapeHtml(certificateName)}</strong>. If this name is wrong,
                   reply to this email with the correct one.
-                </p>
+                </p>${certNumber ? `
+                <p style="margin:0 0 20px;font-size:13px;line-height:1.6;color:#44403c;">
+                  Certificate ID: <strong>${escapeHtml(certNumber)}</strong>
+                </p>` : ""}
                 <p style="margin:0;font-size:12px;line-height:1.6;color:#78716c;">
                   Keep this link. It is the permanent record of your award, and it will show the
                   certificate as revoked if we ever have to withdraw it.
@@ -140,7 +170,7 @@ function buildCertificateEmail(input: CertificateEmailInput): {
   const text = [
     greetingName ? `Congratulations, ${greetingName}` : "Congratulations",
     "",
-    "Your certificate of participation is ready. Anyone can confirm it is genuine",
+    `${introText} Anyone can confirm it is genuine`,
     "using the link below — no account or sign-in needed.",
     "",
     ...(needsClaim
@@ -155,8 +185,10 @@ function buildCertificateEmail(input: CertificateEmailInput): {
         ]
       : []),
     input.verifyUrl,
+    ...(linkedInUrl ? ["", `Add to LinkedIn: ${linkedInUrl}`] : []),
     "",
     `Certificate name: ${certificateName}. If this name is wrong, reply to this email with the correct one.`,
+    ...(certNumber ? [`Certificate ID: ${certNumber}`] : []),
     "",
     "Keep this link. It is the permanent record of your award.",
     "",

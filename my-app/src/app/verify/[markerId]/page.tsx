@@ -42,10 +42,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const { certificate } = found;
   const eventTitle = (certificate.events as { title?: string } | null)?.title ?? null;
+  const titleLabel = certificate.award?.trim()
+    ? "Certificate of Achievement"
+    : "Certificate of Participation";
   return {
-    title: `Certificate of Participation${eventTitle ? ` — ${eventTitle}` : ""}`,
+    title: `${titleLabel}${eventTitle ? ` — ${eventTitle}` : ""}`,
     description:
-      "Verify the authenticity of a Butwal Hacks certificate of participation.",
+      `Verify the authenticity of a Butwal Hacks ${titleLabel.toLowerCase()}.`,
     robots,
   };
 }
