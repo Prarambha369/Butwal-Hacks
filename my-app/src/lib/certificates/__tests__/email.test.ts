@@ -214,4 +214,72 @@ describe("sendCertificateEmail", () => {
     expect(call.html ?? "").toContain("startTask=CERTIFICATION_NAME");
     expect(call.text ?? "").toContain(`Add to LinkedIn: ${linkedInUrl}`);
   });
+
+  it("greets a winner with the award and event title in HTML and text, escaping HTML", async () => {
+    const { sendCertificateEmail } = await load();
+
+    await sendCertificateEmail({
+      to: "winner@example.com",
+      name: "Test Winner",
+      verifyUrl: "https://butwalhacks.com/verify/BH-HD26-M2XTR8",
+      eventId: "evt-1",
+      eventTitle: "HackDay <Butwal>",
+      certificateId: "cert-1",
+      award: "1st Prize & Best Demo",
+      isClaimed: true,
+    });
+
+    const call = sendResendEmail.mock.calls[0][0] as { html?: string; text?: string };
+    expect(call.html ?? "").toContain(
+      "You won 1st Prize &amp; Best Demo at HackDay &lt;Butwal&gt;. Your certificate is ready. Anyone can confirm it is genuine",
+    );
+    expect(call.html ?? "").not.toContain("certificate of participation");
+    expect(call.html ?? "").not.toContain("<Butwal>");
+    expect(call.text ?? "").toContain(
+      "You won 1st Prize & Best Demo at HackDay <Butwal>. Your certificate is ready. Anyone can confirm it is genuine",
+    );
+    expect(call.text ?? "").not.toContain("certificate of participation");
+  });
+
+  it("falls back to neutral wording when an award has no event title", async () => {
+    const { sendCertificateEmail } = await load();
+
+    await sendCertificateEmail({
+      to: "winner@example.com",
+      name: "Test Winner",
+      verifyUrl: "https://butwalhacks.com/verify/BH-HD26-M2XTR8",
+      eventId: "evt-1",
+      certificateId: "cert-1",
+      award: "1st Prize",
+      isClaimed: true,
+    });
+
+    const call = sendResendEmail.mock.calls[0][0] as { html?: string; text?: string };
+    for (const body of [call.html ?? "", call.text ?? ""]) {
+      expect(body).toContain("Your certificate is ready. Anyone can confirm it is genuine");
+      expect(body).not.toContain("certificate of participation");
+      expect(body).not.toContain("You won");
+    }
+  });
+
+  it("keeps participation wording when there is no award", async () => {
+    const { sendCertificateEmail } = await load();
+
+    await sendCertificateEmail({
+      to: "participant@example.com",
+      name: "Test Participant",
+      verifyUrl: "https://butwalhacks.com/verify/BH-HD26-7K4QXM",
+      eventId: "evt-1",
+      eventTitle: "HackDay Butwal",
+      certificateId: "cert-1",
+      award: null,
+      isClaimed: true,
+    });
+
+    const call = sendResendEmail.mock.calls[0][0] as { html?: string; text?: string };
+    for (const body of [call.html ?? "", call.text ?? ""]) {
+      expect(body).toContain("Your certificate of participation is ready. Anyone can confirm it is genuine");
+      expect(body).not.toContain("You won");
+    }
+  });
 });

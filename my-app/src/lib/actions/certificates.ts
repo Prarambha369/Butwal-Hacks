@@ -701,8 +701,10 @@ export async function sendCertificateEmails(
       name: recipient.name,
       verifyUrl,
       eventId,
+      eventTitle: recipient.eventTitle || null,
       certificateId: recipient.certificateId,
       certificateNumber: recipient.certificateNumber,
+      award: recipient.award,
       linkedInUrl,
       isClaimed: recipient.isClaimed,
     });

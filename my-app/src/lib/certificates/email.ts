@@ -28,8 +28,10 @@ type CertificateEmailInput = {
   name?: string | null;
   verifyUrl: string;
   eventId?: string;
+  eventTitle?: string | null;
   certificateId?: string;
   certificateNumber?: string | null;
+  award?: string | null;
   linkedInUrl?: string | null;
   /** False when the profile on this certificate has not been claimed yet. */
   isClaimed?: boolean;
@@ -59,6 +61,18 @@ function buildCertificateEmail(input: CertificateEmailInput): {
   const greetingName = input.name?.trim();
   const certificateName = greetingName || "Not set";
   const certNumber = input.certificateNumber?.trim() || null;
+  const award = input.award?.trim() || "";
+  const eventTitle = input.eventTitle?.trim() || "";
+  const introText = award
+    ? eventTitle
+      ? `You won ${award} at ${eventTitle}. Your certificate is ready.`
+      : "Your certificate is ready."
+    : "Your certificate of participation is ready.";
+  const introHtml = award
+    ? eventTitle
+      ? `You won ${escapeHtml(award)} at ${escapeHtml(eventTitle)}. Your certificate is ready.`
+      : "Your certificate is ready."
+    : "Your certificate of participation is ready.";
   const rawLinkedInUrl = input.linkedInUrl?.trim() || "";
   const linkedInUrl = rawLinkedInUrl.startsWith("https://www.linkedin.com/profile/add?")
     ? rawLinkedInUrl
@@ -105,7 +119,7 @@ function buildCertificateEmail(input: CertificateEmailInput): {
                   ${greetingName ? `Congratulations, ${escapeHtml(greetingName)}` : "Congratulations"}
                 </h1>
                 <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#44403c;">
-                  Your certificate of participation is ready. Anyone can confirm it is genuine using the
+                  ${introHtml} Anyone can confirm it is genuine using the
                   link below &mdash; no account or sign-in needed.
                 </p>${claimHtml}
                 <p style="margin:0 0 24px;">
@@ -156,7 +170,7 @@ function buildCertificateEmail(input: CertificateEmailInput): {
   const text = [
     greetingName ? `Congratulations, ${greetingName}` : "Congratulations",
     "",
-    "Your certificate of participation is ready. Anyone can confirm it is genuine",
+    `${introText} Anyone can confirm it is genuine`,
     "using the link below — no account or sign-in needed.",
     "",
     ...(needsClaim
