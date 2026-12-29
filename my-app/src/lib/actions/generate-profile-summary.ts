@@ -119,5 +119,6 @@ export async function removeProfileSummary(profileId: string) {
     .maybeSingle()
   if (error || !data) throw new Error("Failed to remove summary")
 
-  revalidatePath(`/p/${(data as { bh_id: string }).bh_id}`)
+  const { bh_id: bhId } = data as { bh_id: string }
+  revalidatePath(`/p/${bhId}`)
 }
