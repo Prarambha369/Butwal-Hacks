@@ -12,6 +12,7 @@ import { parseEventTimes } from "@/lib/event-status";
 import { auth0 } from "@/lib/auth0";
 import { accessSubjectFor, canUploadEventBanner, isMaintainer, organizerRedirect } from "@/lib/dashboard-access";
 import { verifyBannerUpload } from "@/lib/event-banner-verify";
+import { coEventIds, runsEvent } from "@/lib/event-organizers";
 
 interface CreateEventInput {
   title: string
@@ -99,10 +100,13 @@ async function resolveBanner(
   const supabase = createServiceClient()
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role")
+    .select("id, role")
     .eq("auth0_user_id", session.user.sub)
     .maybeSingle()
-  if (!canUploadEventBanner(accessSubjectFor(session.user, profile as { role?: string | null } | null))) {
+  if (
+    !canUploadEventBanner(accessSubjectFor(session.user, profile as { role?: string | null } | null)) &&
+    !(await coEventIds(supabase, profile?.id as string | undefined)).length
+  ) {
     return { ok: false, error: "Only event organizers can add a banner." }
   }
   const verified = await verifyBannerUpload(trimmed, session.user.sub)
@@ -244,7 +248,7 @@ export async function updateEventSlug(eventId: string, desired: string) {
     const isMaintainer =
       profile?.role === "maintainer" && email.toLowerCase().endsWith("@butwalhacks.com")
 
-    if (!isMaintainer && event.organizer_id !== profileId) {
+    if (!isMaintainer && !(await runsEvent(supabase, profileId, { id: eventId, organizer_id: event.organizer_id }))) {
       logger.warn("[events] slug change refused: not the organizer", {
         event_id: eventId,
         actor: profileId,
@@ -406,7 +410,7 @@ export async function updateEventBanner(eventId: string, bannerPublicId: string)
       .maybeSingle()
 
     const staff = isMaintainer(accessSubjectFor(session.user, profile))
-    if (!staff && event.organizer_id !== profileId) {
+    if (!staff && !(await runsEvent(supabase, profileId, { id: eventId, organizer_id: event.organizer_id }))) {
       logger.warn("[events] banner change refused: not the organizer", {
         event_id: eventId,
         actor: profileId,

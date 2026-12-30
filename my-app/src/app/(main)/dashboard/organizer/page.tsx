@@ -4,6 +4,7 @@ import { createServiceClient } from "@/utils/supabase";
 import { formatDualDate } from "@/lib/nepali-date";
 import OrganizerDashboardClient from "./organizer-dashboard-client";
 import { buildPageMetadata } from "@/lib/seo"
+import { coEventIds, onlyRunBy } from "@/lib/event-organizers";
 
 
 export const metadata = { ...buildPageMetadata({title: "Organizer Dashboard", description: "Organizer workspace", path: "/dashboard/organizer", keywords: []}) };
@@ -29,25 +30,21 @@ export default async function OrganizerDashboardPage() {
   const profileId = profile.id;
   const now = new Date().toISOString();
 
-  // All three read only `profileId`, so they are independent and were three
-  // sequential round-trips. The profile query has to resolve `profileId`
-  // first; these three now cost one round-trip between them instead of three.
+  const { data: events } = await onlyRunBy(
+    db.from("events").select("id, title, start_date, end_date, is_published"),
+    profileId,
+    await coEventIds(db, profileId),
+  ).order("start_date", { ascending: false });
+
   const [
-    // Real events for this organizer
-    { data: events },
     // Recent registrations, as notices
     { data: recentRegistrations },
     { data: recentProjects },
   ] = await Promise.all([
     db
-      .from("events")
-      .select("id, title, start_date, end_date, is_published")
-      .eq("organizer_id", profileId)
-      .order("start_date", { ascending: false }),
-    db
       .from("event_registrations")
       .select("id, created_at, events!inner(title)")
-      .eq("events.organizer_id", profileId)
+      .in("event_id", (events ?? []).map((ev) => ev.id))
       .order("created_at", { ascending: false })
       .limit(5),
     db

@@ -6,6 +6,7 @@ import { resolveProfileId } from '@/lib/profile-resolver';
 import { revalidatePath } from 'next/cache';
 import { requireMaintainer } from '@/lib/actions/admin';
 import { isVideoUrl } from '@/lib/cloudinary-url';
+import { runsEvent } from "@/lib/event-organizers";
 
 // 'use server' files may only export async functions, so this stays private.
 // Matched against the parsed pathname only, so a query value such as
@@ -89,7 +90,7 @@ async function requireEventAccess(eventId: string, maintainerOnly = false): Prom
     .select('organizer_id')
     .eq('id', eventId)
     .single();
-  if (error || !event || (event as { organizer_id: string }).organizer_id !== profileId) {
+  if (error || !event || !(await runsEvent(supabase, profileId, { id: eventId, organizer_id: (event as { organizer_id: string }).organizer_id }))) {
     throw new Error('Only the event organizer or a maintainer can moderate these photos');
   }
   return profileId;

@@ -1,4 +1,7 @@
 import { createServiceClient } from "@/utils/supabase";
+import { auth0 } from "@/lib/auth0";
+import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access";
+import { Organizers } from "./organizers";
 import { notFound } from "next/navigation";
 import { formatEventTimeRange, hasEnded } from "@/lib/event-status";
 import { formatDualDate } from "@/lib/nepali-date";
@@ -62,6 +65,32 @@ export default async function EventDetailsPage({
   // There is no "closed" column: closing an event unpublishes it and issues its certificates.
   // An event closed early with nobody to certify looks like a draft, so the text below fits both.
   const closed = !event.is_published && ((certCount ?? 0) > 0 || hasEnded(event));
+
+  // The layout already checked that the caller runs this event.
+  const session = await auth0.getSession();
+  const { data: caller } = await supabase
+    .from("profiles")
+    .select("id, role")
+    .eq("auth0_user_id", session?.user?.sub ?? "none")
+    .maybeSingle();
+  // Co-organizers cannot close, delete or change organizers.
+  const isOwner =
+    caller?.id === event.organizer_id || isMaintainer(accessSubjectFor(session?.user, caller));
+
+  const { data: coRows } = await supabase
+    .from("event_organizers")
+    .select("profile_id")
+    .eq("event_id", event_id)
+    .order("created_at");
+  const organizerIds = [event.organizer_id, ...(coRows ?? []).map((r) => r.profile_id as string)];
+  const { data: organizerProfiles } = await supabase
+    .from("profiles")
+    .select("id, full_name, bh_id")
+    .in("id", organizerIds);
+  const organizers = organizerIds.flatMap((id) => {
+    const p = (organizerProfiles ?? []).find((row) => row.id === id);
+    return p ? [{ id, name: p.full_name || "Unnamed", bhId: p.bh_id ?? "", main: id === event.organizer_id }] : [];
+  });
 
   return (
     <div className="space-y-6">
@@ -147,7 +176,8 @@ export default async function EventDetailsPage({
       />
 
       <div className="grid gap-6 md:grid-cols-3">
-        <div className="bh-card p-6 md:col-span-2 space-y-5">
+        <div className="min-w-0 space-y-6 md:col-span-2">
+        <div className="bh-card p-6 space-y-5">
           <div>
             <h2 className="text-base font-bold text-primary">Event Overview</h2>
             <p className="text-xs text-muted-foreground">General information and configuration</p>
@@ -185,8 +215,12 @@ export default async function EventDetailsPage({
           </div>
         </div>
 
+        <Organizers eventId={event_id} people={organizers} canManage={isOwner} />
+        </div>
+
         <div className="space-y-4">
           {/* Closure Actions */}
+          {isOwner && (
           <div className="bh-card p-6 border-primary-red/20 space-y-5">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-5 h-5 text-primary-red" />
@@ -200,6 +234,7 @@ export default async function EventDetailsPage({
               This action is irreversible.
             </p>
           </div>
+          )}
 
           {/* Public URL */}
           <EventSlugEditor
@@ -236,6 +271,7 @@ export default async function EventDetailsPage({
             />
           </div>
 
+          {isOwner && (
           <div className="bh-card p-6 space-y-4">
             <h2 className="text-base font-bold text-primary">Delete event</h2>
             <p className="text-xs text-muted-foreground">
@@ -245,6 +281,7 @@ export default async function EventDetailsPage({
             </p>
             <DeleteEventButton eventId={event_id} title={event.title} blocked={Boolean(registrationCount)} />
           </div>
+          )}
         </div>
       </div>
     </div>

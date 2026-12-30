@@ -9,6 +9,7 @@ import { ghostMarkerNotificationHtml } from "@/lib/ghost-marker-email"
 import { sendResendEmail } from "@/lib/resend"
 import { signTrustMarker } from "@/lib/crypto-sign"
 import { notifyMarkerIssued } from "@/lib/discord"
+import { coEventIds, isCoOrganizer, runsEvent } from "@/lib/event-organizers";
 import { z } from "zod"
 
 
@@ -35,11 +36,12 @@ export const POST = withRateLimit(async (req: NextRequest) => {
     // ── Require organizer or maintainer role ───────────────────────
     const { data: issuerProfile } = await supabase
       .from("profiles")
-      .select("role")
+      .select("id, role")
       .eq("auth0_user_id", userId)
       .single();
 
-    if (!issuerProfile || (issuerProfile.role !== "organizer" && issuerProfile.role !== "maintainer")) {
+    const issuerByRole = issuerProfile?.role === "organizer" || issuerProfile?.role === "maintainer";
+    if (!issuerProfile || (!issuerByRole && !(await coEventIds(supabase, issuerProfile.id)).length)) {
       return NextResponse.json({ error: "Forbidden — organizer or maintainer role required" }, { status: 403 });
     }
 
@@ -63,7 +65,11 @@ export const POST = withRateLimit(async (req: NextRequest) => {
       const { data: event } = eventId
         ? await supabase.from("events").select("organizer_id").eq("id", eventId).maybeSingle()
         : { data: null }
-      if (!event || event.organizer_id !== issuer?.id) {
+      // Without an organizer role, only the events they co-organize count.
+      const allowed = Boolean(event) && (issuerByRole
+        ? await runsEvent(supabase, issuer?.id, { id: eventId!, organizer_id: event!.organizer_id })
+        : await isCoOrganizer(supabase, eventId!, issuer?.id))
+      if (!allowed) {
         return NextResponse.json({ error: "Forbidden — send the eventId of an event you organize" }, { status: 403 })
       }
     }

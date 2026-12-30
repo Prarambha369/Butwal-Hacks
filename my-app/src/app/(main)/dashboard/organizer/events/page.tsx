@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Calendar, Plus, Users } from 'lucide-react';
 import { buildPageMetadata } from "@/lib/seo"
 import { EmptyState } from "@/components/ui/empty-state";
+import { coEventIds, onlyRunBy } from '@/lib/event-organizers';
 
 
 
@@ -25,10 +26,8 @@ export default async function OrganizerEventsPage() {
     .eq('auth0_user_id', userId)
     .single();
 
-  const { data: events, error } = await supabase
-    .from('events')
-    .select('*')
-    .eq('organizer_id', profile?.id ?? 'none')
+  const { data: events, error } = await onlyRunBy(
+    supabase.from('events').select('*'), profile?.id ?? 'none', await coEventIds(supabase, profile?.id))
     .order('start_date', { ascending: false });
 
   if (error) {

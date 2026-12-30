@@ -3,6 +3,7 @@ import { createServiceClient } from '@/utils/supabase';
 import { auth0 } from '@/lib/auth0';
 import { withRateLimit } from '@/lib/rate-limiter';
 import { logger } from '@/lib/logger';
+import { coEventIds, onlyRunBy } from '@/lib/event-organizers';
 
 
 export const GET = withRateLimit(async (request: Request) => {
@@ -24,10 +25,9 @@ export const GET = withRateLimit(async (request: Request) => {
 
     if (!profile) return NextResponse.json({ events: [],      pagination: { limit, offset, hasMore: false } });
 
-    const { data: events } = await supabase
-      .from('events')
-      .select('id, title, start_date')
-      .eq('organizer_id', profile.id)
+    const coIds = await coEventIds(supabase, profile.id);
+    const { data: events } = await onlyRunBy(
+      supabase.from('events').select('id, title, start_date'), profile.id, coIds)
       .order('start_date', { ascending: false })
       .range(offset, offset + limit - 1);
 

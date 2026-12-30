@@ -5,6 +5,7 @@ import CertificateTemplateEditor from "@/components/certificates/template-editor
 import { templateFromRow } from "@/lib/certificates/templates";
 import { TemplateList } from "@/components/certificates/template-list";
 import { buildPageMetadata } from "@/lib/seo";
+import { coEventIds } from "@/lib/event-organizers";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -46,7 +47,10 @@ export default async function CertificateTemplatesPage({
     .eq("auth0_user_id", session.user.sub)
     .maybeSingle();
 
-  if (!caller || !EDITOR_ROLES.has(caller.role)) redirect("/dashboard");
+  if (!caller) redirect("/dashboard");
+  const coIds = await coEventIds(supabase, caller.id);
+  const byRole = EDITOR_ROLES.has(caller.role);
+  if (!byRole && !coIds.length) redirect("/dashboard");
 
   const { data: templates } = await supabase
     .from("certificate_templates")
@@ -54,7 +58,10 @@ export default async function CertificateTemplatesPage({
     .order("is_default", { ascending: false })
     .order("created_at", { ascending: false });
 
-  const rows = (templates ?? []) as Array<Record<string, unknown>>;
+  // Without an organizer role, only the default and their events' templates.
+  const rows = ((templates ?? []) as Array<Record<string, unknown>>).filter(
+    (r) => byRole || !r.event_id || coIds.includes(r.event_id as string),
+  );
   const selected = rows.find((r) => r.id === templateId) ?? null;
   const selectedId = typeof selected?.id === "string" ? selected.id : null;
 
@@ -67,7 +74,7 @@ export default async function CertificateTemplatesPage({
     .limit(50);
 
   const eventOptions = ((events ?? []) as Array<{ id: string; title: string; organizer_id: string }>)
-    .filter((e) => caller.role === "maintainer" || e.organizer_id === caller.id)
+    .filter((e) => caller.role === "maintainer" || e.organizer_id === caller.id || coIds.includes(e.id))
     .map((e) => ({ id: e.id, title: e.title }));
 
   return (
