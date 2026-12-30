@@ -33,6 +33,15 @@ export function fullPageTitle(title: string): string {
   return title.includes(SITE_NAME) ? title : `${title}${TITLE_SUFFIX}`
 }
 
+/** One line of member-written text for a meta description, cut at a word. */
+export function metaExcerpt(text: string | null | undefined, max = 155): string {
+  const line = (text ?? "").replace(/\s+/g, " ").trim()
+  if (line.length <= max) return line
+  const cut = line.slice(0, max)
+  const space = cut.lastIndexOf(" ")
+  return `${cut.slice(0, space > 0 ? space : max - 1)}…`
+}
+
 /**
  * Build the metadata for a public page.
  *

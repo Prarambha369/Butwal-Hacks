@@ -4,6 +4,7 @@ import { createServiceClient } from "@/utils/supabase";
 import { revalidatePath } from "next/cache";
 import { resolveProfileId } from "@/lib/profile-resolver";
 import { hasTeamForEvent } from "@/lib/event-team";
+import { runsEvent } from "@/lib/event-organizers";
 
 /** The public team pages are cached, so show a change to a team straight away. */
 function refreshTeamPages(teamId: string) {
@@ -230,7 +231,7 @@ async function requireEventOrganizer(eventId: string): Promise<void> {
     .select("organizer_id")
     .eq("id", eventId)
     .single();
-  if ((event as { organizer_id?: string } | null)?.organizer_id === callerId) return;
+  if (await runsEvent(supabase, callerId, { id: eventId, organizer_id: (event as { organizer_id?: string } | null)?.organizer_id })) return;
   const { requireMaintainer } = await import("@/lib/actions/admin");
   await requireMaintainer();
 }

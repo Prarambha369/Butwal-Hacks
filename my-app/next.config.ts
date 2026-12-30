@@ -32,10 +32,22 @@ const onAppHost = [{ type: "host" as const, value: "app\\.butwalhacks\\.com" }]
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
-  // sharp opens the Nepali certificate font by path, which tracing cannot see.
+  // sharp opens the Nepali certificate font and the hackday-2026 renderer reads
+  // its blank PDFs and TTF fonts by path, which tracing cannot see.
   outputFileTracingIncludes: {
-    "/api/certificates/**": ["./src/lib/certificates/fonts/*.ttf"],
+    "/api/certificates/**": [
+      "./src/lib/certificates/fonts/*.ttf",
+      "./src/lib/certificates/assets/*.pdf",
+    ],
     "/api/events/**": ["./src/lib/certificates/fonts/*.ttf"],
+    // The certificate preview measures its text with the PDF fonts.
+    "/verify/**": ["./src/lib/certificates/fonts/*.ttf"],
+    "/dashboard/hacker/certificates": ["./src/lib/certificates/fonts/*.ttf"],
+    // The certificate email renders its small preview when it is sent.
+    "/dashboard/organizer/events/**": [
+      "./src/lib/certificates/fonts/*.ttf",
+      "./public/certificates/*.webp",
+    ],
   },
   ...(isStaticExport ? { output: "export" as const } : {}),
   // Pin the Turbopack root to the workspace root (repo root — one level up
@@ -94,6 +106,14 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "s.gravatar.com",
+      },
+      // Project banners are static files on the marketing site. Rows store the
+      // absolute URL because a relative path would be stripped by sanitizeUrl
+      // when a team edits its project.
+      {
+        protocol: "https",
+        hostname: "www.butwalhacks.com",
+        pathname: "/images/projects/**",
       },
     ],
   },

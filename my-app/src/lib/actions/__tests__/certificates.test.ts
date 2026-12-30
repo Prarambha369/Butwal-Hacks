@@ -604,6 +604,92 @@ describe("bulk send roster correctness", () => {
     expect(addressed).toEqual(["ok@butwalhacks.com"]);
   });
 
+  it("passes whether the profile is claimed to the delivery email", async () => {
+    const { sendCertificateEmail } = await import("@/lib/certificates/email");
+    signedInAs(ORGANIZER);
+    profiles = [ORGANIZER];
+    events = [EVENT];
+    certificates = [
+      {
+        id: "unclaimed",
+        event_id: "evt-1",
+        status: "issued",
+        profile: {
+          id: "p-unclaimed",
+          full_name: "Unclaimed Person",
+          email: "unclaimed@example.com",
+          bh_id: null,
+          is_claimed: false,
+        },
+      },
+      {
+        id: "claimed",
+        event_id: "evt-1",
+        status: "issued",
+        profile: {
+          id: "p-claimed",
+          full_name: "Claimed Person",
+          email: "claimed@example.com",
+          bh_id: null,
+          is_claimed: true,
+        },
+      },
+    ];
+    const { sendCertificateEmails } = await loadActions();
+
+    await sendCertificateEmails("evt-1", { domain: "example.com" });
+
+    const calls = (
+      sendCertificateEmail as unknown as {
+        mock: { calls: Array<[{ to: string; isClaimed?: boolean }]> };
+      }
+    ).mock.calls.map(([input]) => input);
+    expect(calls).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ to: "unclaimed@example.com", isClaimed: false }),
+        expect.objectContaining({ to: "claimed@example.com", isClaimed: true }),
+      ]),
+    );
+  });
+
+  it("links by certificate_number and passes it to the email when present", async () => {
+    const { sendCertificateEmail } = await import("@/lib/certificates/email");
+    signedInAs(ORGANIZER);
+    profiles = [ORGANIZER];
+    events = [EVENT];
+    certificates = [
+      {
+        id: "cert-uuid-1",
+        event_id: "evt-1",
+        status: "issued",
+        certificate_number: "BH-HD26-7K4QXM",
+        award: "1st Prize",
+        issue_date: "2026-01-17T06:00:00Z",
+        events: { title: "HackDay Butwal" },
+        profile: {
+          id: "p-num",
+          full_name: "Numbered Person",
+          email: "numbered@example.com",
+          bh_id: null,
+          is_claimed: true,
+        },
+      },
+    ];
+    const { sendCertificateEmails } = await loadActions();
+
+    await sendCertificateEmails("evt-1", { domain: "example.com" });
+
+    expect(sendCertificateEmail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        certificateId: "cert-uuid-1",
+        certificateNumber: "BH-HD26-7K4QXM",
+        award: "1st Prize",
+        eventTitle: "HackDay Butwal",
+        isClaimed: true,
+      }),
+    );
+  });
+
   it("reads certificates past PostgREST's 1000-row ceiling", async () => {
     signedInAs(ORGANIZER);
     profiles = [ORGANIZER];

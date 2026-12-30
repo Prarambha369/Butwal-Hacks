@@ -21,6 +21,7 @@
   "dependencies": {
     "@auth0/nextjs-auth0": "^4.30.0",
     "@hookform/resolvers": "^5.2.2",
+    "@pdf-lib/fontkit": "^1.1.1",
     "@sentry/nextjs": "^10.76.2",
     "@supabase/supabase-js": "^2.108.2",
     "@upstash/ratelimit": "^2.2.4",

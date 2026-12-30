@@ -9,7 +9,6 @@ const TABS = [
   { suffix: "", label: "Overview" },
   { suffix: "/attendees", label: "Attendees" },
   { suffix: "/teams", label: "Teams" },
-  { suffix: "/analytics", label: "Analytics" },
   { suffix: "/certificates", label: "Certificates" },
   { suffix: "/photos", label: "Photos" },
   { suffix: "/qr", label: "QR Codes" },

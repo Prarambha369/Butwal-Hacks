@@ -15,10 +15,7 @@ export async function getFeaturedProjects(limit = 3) {
 
   let query = supabase
     .from('projects')
-    .select(`
-      *,
-      project_likes(count)
-    `)
+    .select('*')
     .order('created_at', { ascending: false });
 
   if (limit) {
@@ -42,7 +39,7 @@ export async function getVerifiedProjects(limit = 3) {
 
   const { data, error } = await supabase
     .from('projects')
-    .select('id, title, description, cover_image, event_id')
+    .select('id, title, description, cover_image, events(title, is_published)')
     .eq('github_verified', true)
     .order('created_at', { ascending: false })
     .limit(limit)
@@ -53,5 +50,9 @@ export async function getVerifiedProjects(limit = 3) {
     return [];
   }
 
-  return data;
+  // Service client skips RLS, so drop unpublished event names here.
+  return data.map(({ events, ...project }) => {
+    const event = events as unknown as { title: string; is_published: boolean } | null;
+    return { ...project, eventTitle: event?.is_published ? event.title : null };
+  });
 }

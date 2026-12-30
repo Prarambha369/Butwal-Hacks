@@ -25,7 +25,6 @@ export interface PitchExample {
   description: string;
   techStack: string[];
   category: string | null;
-  likes: number;
 }
 
 interface PitchResult {
@@ -108,7 +107,7 @@ function buildPitchPrompt(input: PitchInput): string {
  * references in the pitch generator prompt.
  *
  * Selects projects with good descriptions (60+ chars), non-empty tech stacks,
- * sorted by likes (desc) then recency. Returns up to 3 examples.
+ * newest first. Returns up to 3 examples.
  */
 export async function getPitchExamples(): Promise<PitchExample[]> {
   try {
@@ -121,8 +120,7 @@ export async function getPitchExamples(): Promise<PitchExample[]> {
         title,
         description,
         tech_stack,
-        category,
-        project_likes!left(count)
+        category
       `)
       .not("description", "is", null)
       .not("tech_stack", "eq", "[]")
@@ -131,13 +129,12 @@ export async function getPitchExamples(): Promise<PitchExample[]> {
 
     if (!data || data.length === 0) return [];
 
-    // Filter to only projects with quality descriptions and sort by likes
-    const withLikes = (data as Array<{
+    // Filter to only projects with quality descriptions
+    const examples = (data as Array<{
       title: string;
       description: string | null;
       tech_stack: string[] | null;
       category: string | null;
-      project_likes?: { count: number }[] | null;
     }>)
       .filter((p) => p.description && p.description.length >= 60 && p.tech_stack && p.tech_stack.length > 0)
       .map((p) => ({
@@ -145,12 +142,10 @@ export async function getPitchExamples(): Promise<PitchExample[]> {
         description: p.description!.slice(0, 300), // trim to prevent prompt bloat
         techStack: p.tech_stack!,
         category: p.category,
-        likes: p.project_likes?.[0]?.count ?? 0,
       }))
-      .sort((a, b) => b.likes - a.likes)
       .slice(0, 3);
 
-    return withLikes;
+    return examples;
   } catch {
     // DB not available (local dev, build time, etc.) -- return empty, caller
     // will fall back to hardcoded examples

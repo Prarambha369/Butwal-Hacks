@@ -28,7 +28,7 @@ export default async function FeaturedProjects() {
           <h2 className="text-3xl font-bold font-heading flex items-center gap-2">
             <Award className="w-6 h-6 text-primary-red" /> Featured Innovations
           </h2>
-          <p className="text-muted-foreground">Top-rated projects verified by the community.</p>
+          <p className="text-muted-foreground">Projects verified by the community.</p>
         </div>
         <Link href="/projects" className="text-xs font-bold text-primary-red hover:underline">
           View All Projects →
@@ -70,9 +70,11 @@ export default async function FeaturedProjects() {
                 <h4 className="text-lg font-bold group-hover:text-primary-red transition-colors">
                   {project.title}
                 </h4>
-                <p className="text-xs font-mono text-accent-teal uppercase tracking-wider mt-1">
-                  {project.event_id || "Independent Project"}
-                </p>
+                {project.eventTitle && (
+                  <p className="text-xs font-mono text-accent-teal uppercase tracking-wider mt-1">
+                    Event: {project.eventTitle}
+                  </p>
+                )}
               </div>
               <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
                 {project.description}

@@ -6,10 +6,12 @@ import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access";
 import { logger } from "@/lib/logger";
 import { isCertificateActive } from "@/lib/verify/resolve";
 import { createServiceClient } from "@/utils/supabase";
-import { SITE_URL } from "@/lib/constants";
+import { readAllPages } from "@/lib/read-all-pages";
 import { normaliseTemplate } from "@/lib/certificates/template";
+import { matchEmail } from "@/lib/gmail";
 import { matchRoster, parseRosterCsv, type ImportRow } from "@/lib/certificates/csv";
 import { dedupeEmails, domainsIn, filterByDomain } from "@/lib/certificates/email-filter";
+import { coEventIds, isCoOrganizer, runsEvent } from "@/lib/event-organizers";
 
 /**
  * Certificate issuance, template management, and bulk delivery.
@@ -40,116 +42,10 @@ function issuerRole(sessionUser: Parameters<typeof accessSubjectFor>[0], role: s
  */
 const SEND_BATCH_LIMIT = 500;
 
-/**
- * Rows per paginated read.
- *
- * Deliberately half of PostgREST's default max_rows (1000). If the server is
- * configured lower, `readAllPages` will notice via the exact count rather than
- * quietly returning a short page and calling the roster complete.
- */
-const PAGE_SIZE = 500;
-
-/** Upper bound on pages, so a bug cannot spin here indefinitely. */
-const MAX_PAGES = 24;
-
 /** Ids per `in()` filter. 100 UUIDs keeps the request line near 4 KB, well
  * inside the ~8 KB that nginx and PostgREST will accept before a 414. At 200
  * the measured URL was 96.7% of the limit, one column rename from breaking. */
 const CHUNK_SIZE = 100;
-
-/**
- * Read every row a query matches, one bounded page at a time, and prove the
- * pages covered the whole result set.
- *
- * Three PostgREST behaviours make an unpaginated read unsafe here:
- *
- *  1. It caps a response at max_rows (1000 by default) and returns NO error
- *     when it truncates, so a short result is indistinguishable from a
- *     complete one.
- *  2. LIMIT/OFFSET paging without a total ORDER BY has no defined row order,
- *     so page 2 can repeat a row from page 1 and omit another entirely.
- *  3. `count: "exact"` reports the count for the query it is attached to. An
- *     embed changes the population: `profile:profiles!inner(...)` becomes an
- *     INNER JOIN and drops certificates whose profile is missing, so a count
- *     taken from a *different* query than the data counts rows the data
- *     query will never return.
- *
- * (3) is why the count is requested on the same query as the data rather than
- * from a separate head request: verified against PostgREST 12.2.3, a head
- * count of `select=id` reported 6 for an event whose `!inner` data query
- * returned 4, which is a permanent mismatch check failure -- bulk send simply
- * unavailable for any event holding a certificate with no profile.
- *
- * So: one query shape, ordered by a unique column, counted by PostgREST itself,
- * and rows de-duplicated by id. An insert that shifts OFFSET boundaries can
- * repeat a row, and a tally would let that repeat silently cancel the
- * omission it caused; comparing distinct ids cannot.
- */
-async function readAllPages<T>(
-  what: string,
-  idOf: (row: T) => string,
-  page: (from: number, to: number) => PromiseLike<{
-    data: T[] | null;
-    error: { message: string } | null;
-    count: number | null;
-  }>,
-): Promise<T[]> {
-  const seen = new Map<string, T>();
-  let expected: number | null = null;
-
-  for (let n = 0; n < MAX_PAGES; n++) {
-    const from = n * PAGE_SIZE;
-    const { data, error, count } = await page(from, from + PAGE_SIZE - 1);
-    if (error) throw new Error(`Could not read ${what}: ${error.message}`);
-
-    // count: null means the count was not honoured, which is not the same as
-    // zero -- reading it as zero reports "no recipient uses this domain" for
-    // what is really a broken response. NaN is guarded too: postgrest-js parses
-    // the total out of Content-Range with parseInt, and every comparison
-    // against NaN is false, which would silently disable the coverage check
-    // and return whatever was read.
-    if (typeof count !== "number" || !Number.isFinite(count)) {
-      throw new Error(
-        `Could not verify how many ${what} exist: the server returned no usable count.`,
-      );
-    }
-    // PostgREST reports the whole-query total on every page, so any page can
-    // establish it. A concurrent insert can raise it mid-read; take the
-    // largest seen, which is the set we then have to match.
-    expected = expected === null ? count : Math.max(expected, count);
-
-    for (const row of data ?? []) {
-      const key = idOf(row);
-      if (!seen.has(key)) seen.set(key, row);
-    }
-
-    if (seen.size >= expected) break;
-
-    // An empty or short page before the count is reached means the server
-    // capped us below PAGE_SIZE, or the rows moved under us. Either way we do
-    // not have the whole set, and pretending otherwise is the bug this
-    // function exists to prevent.
-    if (!data || data.length === 0) {
-      throw new Error(
-        `Could not read all ${expected} ${what}: the server returned only ${seen.size}.`,
-      );
-    }
-  }
-
-  if (expected !== null && seen.size < expected) {
-    // Distinguish "the pages did not cover the set" from "this event is larger
-    // than bulk send reads". The latter is a capacity limit, and reporting it
-    // as a coverage failure sends an organizer looking for a paging bug that
-    // does not exist.
-    const ceiling = MAX_PAGES * PAGE_SIZE;
-    throw new Error(
-      expected > ceiling
-        ? `This event has ${expected} ${what}, more than bulk send can read in one go (limit ${ceiling}). Narrow the roster by domain or export it from the attendees page instead.`
-        : `Could not read all ${expected} ${what}: got ${seen.size}.`,
-    );
-  }
-  return [...seen.values()];
-}
 
 /**
  * Resolve the caller and assert they may issue for this event.
@@ -171,12 +67,11 @@ async function requireIssuer(eventId: string): Promise<{ profileId: string; role
     .maybeSingle();
 
   if (!caller) throw new Error("Forbidden — no profile");
-  if (!ISSUER_ROLES.has(caller.role)) {
-    throw new Error("Forbidden — organizer or maintainer role required");
-  }
-
-  const role = issuerRole(session.user, caller.role);
-  if (role === "organizer") {
+  // A co-organizer issues for their event whatever their own role.
+  const issuer = ISSUER_ROLES.has(caller.role);
+  const role = issuer ? issuerRole(session.user, caller.role) : "organizer";
+  if (role === "organizer" && !(await isCoOrganizer(supabase, eventId, caller.id))) {
+    if (!issuer) throw new Error("Forbidden — organizer or maintainer role required");
     const { data: event } = await supabase
       .from("events")
       .select("organizer_id")
@@ -213,14 +108,15 @@ async function assertTemplateScope(
     throw new Error("Forbidden — only a maintainer can set the organisation-wide default");
   }
 
-  const { data: event } = await createServiceClient()
+  const db = createServiceClient();
+  const { data: event } = await db
     .from("events")
     .select("organizer_id")
     .eq("id", eventId)
     .maybeSingle();
 
   if (!event) throw new Error("Event not found");
-  if (event.organizer_id !== profileId) {
+  if (!(await runsEvent(db, profileId, { id: eventId, organizer_id: event.organizer_id }))) {
     throw new Error("Forbidden — you do not organise this event");
   }
 }
@@ -268,10 +164,11 @@ async function requireTemplateEditor(): Promise<{ profileId: string; role: strin
     .maybeSingle();
 
   if (!caller) throw new Error("Forbidden — no profile");
-  if (!ISSUER_ROLES.has(caller.role)) {
+  if (ISSUER_ROLES.has(caller.role)) return { profileId: caller.id, role: issuerRole(session.user, caller.role) };
+  if (!(await coEventIds(supabase, caller.id)).length) {
     throw new Error("Forbidden — organizer or maintainer role required");
   }
-  return { profileId: caller.id, role: issuerRole(session.user, caller.role) };
+  return { profileId: caller.id, role: "organizer" };
 }
 
 // ─── Templates ──────────────────────────────────────────────────────────────
@@ -419,53 +316,50 @@ export async function previewRosterCsv(eventId: string, csv: string) {
 /** Build the match candidates for a set of addresses, scoped to one event. */
 async function lookupCandidates(emails: string[], eventId: string) {
   const supabase = createServiceClient();
-  if (emails.length === 0) return new Map();
-
-
-  // Chunked so a 5,000-row import cannot build a URL Postgres or PostgREST
-  // will reject.
-  const chunkSize = 200;
   const found = new Map<
     string,
-    { profileId: string; bhId: string | null; auth0UserId: string | null; hasCertificate: boolean }
+    { profileId: string; bhId: string | null; hasCertificate: boolean }
   >();
+  if (emails.length === 0) return found;
 
-  for (let i = 0; i < emails.length; i += chunkSize) {
-    const chunk = emails.slice(i, i + chunkSize);
-    const { data: registrations } = await supabase
-      .from("event_registrations")
-      .select("profile:profiles!inner(id, bh_id, email, auth0_user_id)")
-      .in("profile.email", chunk)
-      .eq("event_id", eventId);
+  // Every registration is read and matched here: a claim may have rewritten the
+  // stored Gmail spelling, which an exact `in` filter would no longer find.
+  type Registration = { id: string; profile: unknown };
+  const registrations = await readAllPages<Registration>(
+    "registrations",
+    (r) => r.id,
+    (from, to) =>
+      supabase
+        .from("event_registrations")
+        .select("id, profile:profiles!inner(id, bh_id, email)", { count: "exact" })
+        .eq("event_id", eventId)
+        .order("id")
+        .range(from, to),
+  );
+  const profiles = registrations.map(
+    (r) => r.profile as { id?: string; bh_id?: string; email?: string } | null,
+  );
 
-    const profileIds = (registrations ?? [])
-      .map((r) => (r.profile as { id?: string } | null)?.id)
-      .filter((id): id is string => Boolean(id));
+  const matched = emails.flatMap((email) => {
+    const matches = matchEmail(email, profiles, (p) => p?.email);
+    // Two possible people is no match: the organiser has to fix the address.
+    const profile = matches.length === 1 ? matches[0] : null;
+    return profile?.id ? [{ email, id: profile.id, bhId: profile.bh_id ?? null }] : [];
+  });
 
-    if (profileIds.length === 0) continue;
-
+  const already = new Set<string>();
+  for (let i = 0; i < matched.length; i += CHUNK_SIZE) {
     const { data: existing } = await supabase
       .from("certificates")
       .select("profile_id")
       .eq("event_id", eventId)
-      .in("profile_id", profileIds);
-
-    const already = new Set((existing ?? []).map((c) => c.profile_id as string));
-
-    for (const reg of registrations ?? []) {
-      const profile = reg.profile as
-        | { id?: string; bh_id?: string; email?: string; auth0_user_id?: string | null }
-        | null;
-      if (!profile?.id || !profile.email) continue;
-      found.set(profile.email.trim().toLowerCase(), {
-        profileId: profile.id,
-        bhId: profile.bh_id ?? null,
-        auth0UserId: profile.auth0_user_id ?? null,
-        hasCertificate: already.has(profile.id),
-      });
-    }
+      .in("profile_id", matched.slice(i, i + CHUNK_SIZE).map((m) => m.id));
+    for (const c of existing ?? []) already.add(c.profile_id as string);
   }
 
+  for (const m of matched) {
+    found.set(m.email, { profileId: m.id, bhId: m.bhId, hasCertificate: already.has(m.id) });
+  }
   return found;
 }
 
@@ -498,9 +392,9 @@ export async function issueCertificatesFromRoster(
   const payload = matched.map((r) => ({
     profile_id: r.profileId,
     event_id: eventId,
-    // Not left null: api/certificates/route.ts filters on this column, so a
-    // null here made every bulk-issued certificate invisible to its recipient.
-    auth0_user_id: r.auth0UserId ?? null,
+    // Recipient lookup goes through profile_id. A roster is imported before the
+    // person claims their profile, so copying the login id here would leave it
+    // null and hide the certificate from its owner.
     status: "issued",
   }));
 
@@ -588,7 +482,7 @@ export async function sendCertificateEmails(
     (from, to) =>
       supabase
         .from("certificates")
-        .select("id, status, profile:profiles!inner(id, full_name, email, bh_id)", {
+        .select("id, status, certificate_number, award, team_name, design, issue_date, events ( title ), profile:profiles!inner(id, full_name, email, bh_id, is_claimed)", {
           count: "exact",
         })
         .eq("event_id", eventId)
@@ -600,11 +494,29 @@ export async function sendCertificateEmails(
 
   const roster = certs
     .map((c) => {
-      const profile = c.profile as { full_name?: string; email?: string; bh_id?: string } | null;
+      const profile = c.profile as
+        | { full_name?: string; email?: string; bh_id?: string; is_claimed?: boolean }
+        | null;
+      const rawCertNumber = typeof c.certificate_number === "string" ? c.certificate_number.trim() : "";
+      const rawAward = typeof c.award === "string" ? c.award.trim() : "";
+      const eventObj = Array.isArray(c.events) ? c.events[0] : c.events;
+      const eventTitle =
+        eventObj &&
+        typeof eventObj === "object" &&
+        typeof (eventObj as { title?: unknown }).title === "string"
+          ? (eventObj as { title: string }).title.trim()
+          : "";
       return {
         certificateId: c.id as string,
+        certificateNumber: rawCertNumber || null,
+        award: rawAward || null,
+        teamName: typeof c.team_name === "string" ? c.team_name.trim() || null : null,
+        design: typeof c.design === "string" ? c.design : null,
+        issueDate: typeof c.issue_date === "string" ? c.issue_date : "",
+        eventTitle,
         name: profile?.full_name ?? "",
         email: profile?.email ?? "",
+        isClaimed: profile?.is_claimed === true,
         status: (c.status as string | null) ?? null,
       };
     })
@@ -669,13 +581,18 @@ export async function sendCertificateEmails(
   let failed = 0;
 
   for (const recipient of pending) {
-    const verifyUrl = `${SITE_URL}/verify/${recipient.certificateId}`;
     const result = await sendCertificateEmail({
       to: recipient.email,
       name: recipient.name,
-      verifyUrl,
       eventId,
+      eventTitle: recipient.eventTitle || null,
       certificateId: recipient.certificateId,
+      certificateNumber: recipient.certificateNumber,
+      award: recipient.award,
+      teamName: recipient.teamName,
+      design: recipient.design,
+      issueDate: recipient.issueDate,
+      isClaimed: recipient.isClaimed,
     });
 
     if (result.ok) {

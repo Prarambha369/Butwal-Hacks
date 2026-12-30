@@ -3,6 +3,7 @@ import { createServiceClient } from '@/utils/supabase';
 import { redirect } from 'next/navigation';
 import { auth0 } from "@/lib/auth0";
 import { User } from 'lucide-react';
+import { ProfileBannerField } from '@/components/dashboard/hacker/profile-banner-field';
 import ProfileSettingsForm from '@/components/dashboard/hacker/profile-form';
 import ProfileOnboardingGuide from '@/components/dashboard/hacker/profile-onboarding-guide';
 import { PublicProfileToggle } from '@/components/dashboard/hacker/public-profile-toggle';
@@ -61,20 +62,23 @@ export default async function HackerProfileSettingsPage() {
           <div className="bh-card p-4 sm:p-6 md:p-8 space-y-6">
             <ProfileSettingsForm initialProfile={profile || {}} />
           </div>
+          <div className="bh-card p-4 sm:p-6 md:p-8">
+            <ProfileBannerField initialUrl={(profile?.banner_url as string | null) ?? null} />
+          </div>
         </div>
 
         <div className="space-y-6">
           <LinkedAccounts />
           {isGoogleCalendarConfigured() && <GoogleCalendarSettings />}
 
-          <div className="bh-card p-6 space-y-4">
+          <div id="visibility" className="bh-card p-6 space-y-4 scroll-mt-24">
             <h3 className="font-bold flex items-center gap-2">
               <User size={18} className="text-primary-red" />
               Who can see your profile
             </h3>
             <PublicProfileToggle
               initialListed={profile?.is_listed === true}
-              profileUrl={`${SITE_URL}/p/${profile?.slug_id || profile?.bh_id}`}
+              profileUrl={bhId ? `${SITE_URL}/p/${bhId}` : undefined}
             />
           </div>
         </div>

@@ -53,6 +53,8 @@ export const SITE_REDIRECTS: SiteRedirect[] = [
   // Task boards and the chapter admin pages were removed.
   { source: "/dashboard/hacker/work", destination: "/dashboard/hacker", permanent: true },
   { source: "/dashboard/organizer/work", destination: "/dashboard/organizer", permanent: true },
+  // Project Analytics was removed from the organizer event dashboard.
+  { source: "/dashboard/organizer/events/:event_id/analytics", destination: "/dashboard/organizer/events/:event_id", permanent: true },
   { source: "/dashboard/maintainer/chapters", destination: "/dashboard/maintainer", permanent: true },
   { source: "/dashboard/maintainer/dedicate-school", destination: "/dashboard/maintainer", permanent: true },
   // /annual-report folded into /transparency?view=report (tab).

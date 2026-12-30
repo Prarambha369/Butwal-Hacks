@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { sanitizeString, normalizeSocialUrl, getBioContactError } from "@/lib/validation";
 import { auth0 } from "@/lib/auth0";
 import { getLinkedIdentities } from "@/lib/auth0-management";
+import { verifyBannerUpload } from "@/lib/event-banner-verify";
 import { PROFILE_SETTINGS_PATH } from "@/lib/routes";
 import { z } from "zod";
 
@@ -124,6 +125,51 @@ export async function setProfileListed(listed: boolean): Promise<SaveResult> {
   revalidatePath("/(main)/projects/[id]", "page");
   revalidatePath("/(main)/transparency", "page");
   return { success: true };
+}
+
+/** Whether the signed-in member owns this profile. Decides what the cached public page adds. */
+export async function isOwnProfile(profileId: string): Promise<boolean> {
+  const session = await auth0.getSession();
+  if (!session?.user?.sub || !z.uuid().safeParse(profileId).success) return false;
+  const { data } = await createServiceClient()
+    .from("profiles")
+    .select("id")
+    .eq("id", profileId)
+    .eq("auth0_user_id", session.user.sub)
+    .maybeSingle();
+  return Boolean(data);
+}
+
+/**
+ * Set (Cloudinary public id) or remove (null) the signed-in member's banner.
+ * The row comes from the session, the file must be in that member's own upload
+ * folder, and the stored URL comes from Cloudinary, never from the caller.
+ */
+export async function setProfileBanner(
+  publicId: string | null,
+): Promise<{ success: true; url: string | null } | { success: false; error: string }> {
+  const session = await auth0.getSession();
+  if (!session?.user?.sub) return { success: false, error: "Please sign in again." };
+
+  let url: string | null = null;
+  if (publicId !== null) {
+    const verified = await verifyBannerUpload(publicId, session.user.sub);
+    if (!verified.ok) return { success: false, error: verified.error };
+    url = verified.url;
+  }
+
+  const { data: saved, error } = await createServiceClient()
+    .from("profiles")
+    .update({ banner_url: url })
+    .eq("auth0_user_id", session.user.sub)
+    .select("id")
+    .maybeSingle();
+  if (error || !saved) {
+    logger.error("[profile] Failed to save banner", error);
+    return { success: false, error: "Could not save your banner. Please try again." };
+  }
+  revalidatePath("/p/[slug_id]", "page");
+  return { success: true, url };
 }
 
 /** Minimum waiting period between social profile fetches for the same field. */

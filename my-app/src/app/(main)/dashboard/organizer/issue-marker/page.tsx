@@ -5,6 +5,7 @@ import { IssueMarkerForm } from "@/components/dashboard/organizer/issue-marker-f
 import { buildPageMetadata } from "@/lib/seo"
 import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access";
 import { createServiceClient } from "@/utils/supabase";
+import { coEventIds, onlyRunBy } from "@/lib/event-organizers";
 
 
 export const metadata = { ...buildPageMetadata({title: "Issue Marker", description: "Issue verification markers", path: "/dashboard/organizer/issue-marker", keywords: []}) };
@@ -25,7 +26,7 @@ export default async function IssueMarkerPage() {
   // The same rule as POST /api/v1/issue-marker, which decides for real.
   const staff = isMaintainer(accessSubjectFor(session.user, profile));
   const all = supabase.from("events").select("id, title").order("start_date", { ascending: false });
-  const { data: events, error } = await (staff ? all : all.eq("organizer_id", profile.id));
+  const { data: events, error } = await (staff ? all : onlyRunBy(all, profile.id, await coEventIds(supabase, profile.id)));
   if (error) throw error;
 
   return (

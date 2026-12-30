@@ -5,7 +5,7 @@ import { TrendingUp, Award, Calendar, CheckCircle2 } from "lucide-react";
 export interface ImpactSummary {
   id: string;
   score: number;
-  metrics: { views?: number; likes?: number; comments?: number };
+  metrics: { views?: number; comments?: number };
   generated_at: string;
 }
 
@@ -33,16 +33,11 @@ export default function ProjectImpactSection({ report }: { report: ImpactSummary
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
           <div className="rounded-xl border border-border bg-surface p-5">
             <TrendingUp className="w-5 h-5 mx-auto text-status-blue" />
             <p className="mt-2 text-2xl font-black text-primary">{metrics.views ?? 0}</p>
             <p className="text-[10px] font-mono uppercase tracking-widest text-secondary">Views</p>
-          </div>
-          <div className="rounded-xl border border-border bg-surface p-5">
-            <Award className="w-5 h-5 mx-auto text-primary-red" />
-            <p className="mt-2 text-2xl font-black text-primary">{metrics.likes ?? 0}</p>
-            <p className="text-[10px] font-mono uppercase tracking-widest text-secondary">Likes</p>
           </div>
           <div className="rounded-xl border border-border bg-surface p-5">
             <Calendar className="w-5 h-5 mx-auto text-status-teal" />

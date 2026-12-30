@@ -169,9 +169,12 @@ let files = 0;
 })(outDir);
 if (files > FREE_PLAN_ASSET_FILES) fail(`${files} files is over the ${FREE_PLAN_ASSET_FILES}-file Cloudflare Pages Free limit`);
 
-// Pages applies at most 2,000 static and 100 dynamic _redirects rules.
+// Pages applies at most 2,000 static and 100 dynamic _redirects rules, and
+// counts every rule from the first dynamic one onward as dynamic.
 const rules = fs.readFileSync(path.join(outDir, "_redirects"), "utf8").split("\n").filter((l) => l.trim() && !l.startsWith("#"));
-const dynamicRules = rules.filter((l) => /[*:]/.test(l.split(/\s+/)[0])).length;
-if (dynamicRules > 100 || rules.length - dynamicRules > 2000) fail(`_redirects has ${dynamicRules} dynamic and ${rules.length - dynamicRules} static rules; Pages allows 100 and 2,000`);
+const firstDynamic = rules.findIndex((l) => /[*:]/.test(l.split(/\s+/)[0]));
+const dynamicRules = firstDynamic === -1 ? 0 : rules.length - firstDynamic;
+const staticRules = rules.length - dynamicRules;
+if (dynamicRules > 100 || staticRules > 2000) fail(`_redirects has ${dynamicRules} dynamic and ${staticRules} static rules; Pages allows 100 and 2,000`);
 
 console.log(`\n✔ Static site in ${path.relative(repoRoot, outDir)}: ${files} files, app origin ${appOrigin}${noindex ? ", noindex" : ""}`);

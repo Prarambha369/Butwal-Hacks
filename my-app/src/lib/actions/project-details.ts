@@ -1,4 +1,5 @@
 // Plain server module, not "use server": nothing here is callable from the browser.
+import { cache } from "react"
 import type { Project } from "@/lib/supabase-types"
 import { createServiceClient } from "@/utils/supabase"
 
@@ -9,8 +10,11 @@ export interface Contributor {
   bh_id: string | null
 }
 
-/** A project for its public page, or null when there is none with this id. */
-export async function getProjectDetails(id: string) {
+/**
+ * A project for its public page, or null when there is none with this id.
+ * Cached per request, so the page and its metadata share one read.
+ */
+export const getProjectDetails = cache(async (id: string) => {
   const supabase = createServiceClient();
   const person = "id, full_name, avatar_url, bh_id, is_listed";
 
@@ -20,8 +24,7 @@ export async function getProjectDetails(id: string) {
       *,
       profiles ( ${person} ),
       teams ( id, name, team_members ( profiles ( ${person} ) ) ),
-      events ( title, slug, is_published ),
-      project_likes ( count )
+      events ( title, slug, is_published )
     `)
     .eq('id', id)
     .maybeSingle();
@@ -43,7 +46,7 @@ export async function getProjectDetails(id: string) {
     contributors: everyone.filter((p) => p.is_listed),
     contributorCount: everyone.length,
   };
-}
+});
 
 type Person = Contributor & { is_listed: boolean | null }
 

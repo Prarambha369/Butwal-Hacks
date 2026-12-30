@@ -13,20 +13,25 @@ const h = vi.hoisted(() => ({
   mockResolve: vi.fn(),
   mockTemplate: vi.fn(),
   mockRender: vi.fn(),
+  mockHackdayRender: vi.fn(),
   rpc: vi.fn(),
+  session: vi.fn(),
+  rows: {} as Record<string, unknown>,
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 
 vi.mock("@/utils/supabase", () => ({
   createServiceClient: () => ({
     rpc: h.rpc,
-    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }),
+    from: (table: string) => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: h.rows[table] ?? null }) }) }) }),
   }),
 }));
 vi.mock("@/lib/verify/resolve", () => ({
   resolveVerifiable: h.mockResolve,
   isCertificateActive: (s?: string | null) => s !== "revoked" && s !== "void",
+  isClaimed: (p?: { is_claimed?: boolean | null } | null) => p?.is_claimed === true,
 }));
+vi.mock("@/lib/auth0", () => ({ auth0: { getSession: h.session } }));
 // The route imports the resolver from @/lib/certificates/templates. This test
 // used to mock @/lib/actions/certificates, so the mock never applied and the
 // REAL resolver ran -- and since the fixture event id "evt-1" is not a UUID it
@@ -35,6 +40,9 @@ vi.mock("@/lib/verify/resolve", () => ({
 // resolved-template path at all.
 vi.mock("@/lib/certificates/templates", () => ({ resolveTemplateForEvent: h.mockTemplate }));
 vi.mock("@/lib/certificates/render", () => ({ renderCertificate: h.mockRender }));
+vi.mock("@/lib/certificates/hackday-2026", () => ({
+  renderHackday2026Certificate: h.mockHackdayRender,
+}));
 vi.mock("@/lib/certificates/template", () => ({
   normaliseTemplate: (r: Record<string, unknown>) => ({ ...r, fields: [], name: "Built-in" }),
 }));
@@ -53,7 +61,7 @@ const cert = (over: Record<string, unknown> = {}) => ({
     issue_date: "2026-01-08",
     status: "issued",
     created_at: "2026-01-08",
-    profile: { id: "p1", full_name: "Asha Sharma", bh_id: "bh-0123", email: "a@x.com" },
+    profile: { id: "p1", full_name: "Asha Sharma", bh_id: "bh-0123", email: "a@x.com", is_claimed: true },
     events: { id: "evt-1", title: "Build In Public 2026" },
     ...over,
   },
@@ -63,7 +71,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.mockTemplate.mockResolvedValue({ id: "tpl-1", fields: [], pageWidth: 1056, pageHeight: 816, backgroundUrl: null });
   h.mockRender.mockResolvedValue({ bytes: new Uint8Array([37, 80, 68, 70, 45, 49, 46, 55]), warnings: [] });
+  h.mockHackdayRender.mockResolvedValue({ bytes: new Uint8Array([37, 80, 68, 70, 45, 49, 46, 55]), warnings: [] });
   h.rpc.mockResolvedValue({ data: null, error: null });
+  h.session.mockResolvedValue(null);
+  h.rows = {};
 });
 
 describe("certificate PDF route", () => {
@@ -90,7 +101,7 @@ describe("certificate PDF route", () => {
   });
 
   it("strips path traversal and separators out of the filename", async () => {
-    h.mockResolve.mockResolvedValue(cert({ profile: { id: "p1", full_name: "../../etc/passwd", bh_id: null, email: null } }));
+    h.mockResolve.mockResolvedValue(cert({ profile: { id: "p1", full_name: "../../etc/passwd", bh_id: null, email: null, is_claimed: true } }));
     const res = await GET(req, ctx(ID));
     const cd = res.headers.get("Content-Disposition") ?? "";
     expect(cd).not.toContain("/");
@@ -211,5 +222,77 @@ describe("certificate PDF route", () => {
         verifyUrl: `https://www.butwalhacks.com/verify/${ID}`,
       }),
     );
+  });
+
+  it("uses the hackday-2026 renderer and accepts certificate numbers in any case", async () => {
+    h.mockResolve.mockResolvedValue(
+      cert({
+        certificate_number: "BH-HD26-7K4QXM",
+        award: "1st Prize",
+        team_name: "Team Aurora",
+        design: "hackday-2026",
+        issue_date: "2026-01-17T06:00:00Z",
+      }),
+    );
+    const res = await GET(req, ctx("bh-hd26-7k4qxm"));
+    expect(res.status).toBe(200);
+    expect(h.mockResolve).toHaveBeenCalledWith(expect.anything(), "BH-HD26-7K4QXM");
+    expect(h.mockRender).not.toHaveBeenCalled();
+    expect(h.mockHackdayRender).toHaveBeenCalledWith({
+      fullName: "Asha Sharma",
+      teamName: "Team Aurora",
+      award: "1st Prize",
+      certificateNumber: "BH-HD26-7K4QXM",
+      issueDate: "2026-01-17T06:00:00Z",
+      verifyUrl: "https://www.butwalhacks.com/verify/BH-HD26-7K4QXM",
+    });
+    expect(h.rpc).toHaveBeenCalledWith("record_certificate_download", {
+      p_certificate_id: ID,
+      p_event_id: "evt-1",
+    });
+  });
+
+  it("keeps revoked hackday-2026 certificates non-printable by certificate number", async () => {
+    h.mockResolve.mockResolvedValue(
+      cert({
+        status: "revoked",
+        certificate_number: "BH-HD26-7K4QXM",
+        design: "hackday-2026",
+      }),
+    );
+    const res = await GET(req, ctx("BH-HD26-7K4QXM"));
+    expect(res.status).toBe(410);
+    expect(h.mockHackdayRender).not.toHaveBeenCalled();
+  });
+});
+
+describe("an unclaimed certificate", () => {
+  const unclaimed = () =>
+    cert({ design: "hackday-2026", certificate_number: "BH-HD26-7K4QXM", profile: { id: "p1", full_name: "Asha Sharma", is_claimed: false } });
+
+  it.each([ID, "BH-HD26-7K4QXM"])("is not printed for the public, asked for as %s", async (id) => {
+    h.mockResolve.mockResolvedValue(unclaimed());
+    const res = await GET(req, ctx(id));
+    expect(res.status).toBe(403);
+    expect(await res.text()).not.toContain("Asha");
+    expect(h.mockHackdayRender).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["its organizer", "organizer", "u1", 200],
+    ["another organizer", "organizer", "u2", 403],
+    ["another member", "hacker", "u1", 403],
+  ])("answers %s", async (_who, role, organizerId, status) => {
+    h.session.mockResolvedValue({ user: { sub: "auth0|1", email: "o@x.com", email_verified: true } });
+    h.rows = { profiles: { id: "u1", role }, events: { organizer_id: organizerId } };
+    h.mockResolve.mockResolvedValue(unclaimed());
+    expect((await GET(req, ctx(ID))).status).toBe(status);
+  });
+
+  it("is printed for a verified maintainer", async () => {
+    h.session.mockResolvedValue({ user: { sub: "auth0|1", email: "m@butwalhacks.com", email_verified: true } });
+    h.rows = { profiles: { id: "u9", role: "maintainer" }, events: { organizer_id: "u2" } };
+    h.mockResolve.mockResolvedValue(unclaimed());
+    expect((await GET(req, ctx(ID))).status).toBe(200);
   });
 });

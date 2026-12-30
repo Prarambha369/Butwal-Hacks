@@ -100,6 +100,15 @@ describe("hackerNav", () => {
   });
 });
 
+describe("maintainerNav labels", () => {
+  it("names the trust override page Trust Override, matching its heading", () => {
+    const item = maintainerNav.find(
+      (entry) => entry.href === "/dashboard/maintainer/trust-override",
+    );
+    expect(item?.label).toBe("Trust Override");
+  });
+});
+
 describe("sectionGroups", () => {
   it("groups adjacent same-section runs in array order", () => {
     const groups = sectionGroups(maintainerNav);

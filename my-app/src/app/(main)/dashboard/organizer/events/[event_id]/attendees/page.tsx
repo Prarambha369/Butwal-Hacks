@@ -10,6 +10,7 @@ import { buildPageMetadata } from "@/lib/seo"
 import { EmptyState } from "@/components/ui/empty-state";
 import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access";
 import { PersonAvatar } from "@/components/ui/person-avatar";
+import { runsEvent } from "@/lib/event-organizers";
 
 
 export async function generateMetadata() {
@@ -68,7 +69,7 @@ export default async function AttendeesPage({ params }: Props) {
 
   if (!event) notFound();
 
-  const isEventOrganizer = event.organizer_id === caller.id;
+  const isEventOrganizer = await runsEvent(supabase, caller.id, { id: event_id, organizer_id: event.organizer_id });
   // The shared predicate, not `role === "maintainer"`: maintainer is the role
   // AND a verified @butwalhacks.com address, so the inline check handed every
   // organizer's attendee list (names, emails, consent records) to a profile

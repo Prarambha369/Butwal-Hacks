@@ -35,7 +35,9 @@ function fakeDb(opts: {
     chain.select = vi.fn(() => chain);
     chain.eq = vi.fn(() => chain);
     chain.maybeSingle = vi.fn(async () =>
-      table === "events"
+      table === "event_organizers"
+        ? { data: null, error: null }
+        : table === "events"
         ? { data: opts.event, error: null }
         : { data: opts.role === undefined ? null : { role: opts.role }, error: null },
     );

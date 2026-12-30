@@ -2,9 +2,10 @@ import { describe, it, expect } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   toDisplayRole,
-  getExplorerStats,
   filterMembers,
+  fetchExploreTotals,
   fetchExplorerMembers,
+  ORG_ACCOUNT_BH_ID,
   type ExplorerMember,
 } from "@/lib/members";
 
@@ -40,28 +41,117 @@ function member(overrides: Partial<ExplorerMember> = {}): ExplorerMember {
   };
 }
 
-describe("getExplorerStats", () => {
-  it("counts normalized roles so the Builders tile never sticks at zero", () => {
-    const members = [
-      member({ role: "Builder" }),
-      member({ role: "Builder" }),
-      member({ role: "Organizer" }),
-    ];
-    const stats = getExplorerStats(members);
-    expect(stats.total).toBe(3);
-    expect(stats.byRole.Builder).toBe(2);
-    expect(stats.byRole.Organizer).toBe(1);
+describe("fetchExploreTotals", () => {
+  type Call = {
+    table: string;
+    head: boolean;
+    filters: [string, string, unknown][];
+  };
+
+  function stubClient(config: {
+    memberCount?: number | null;
+    memberError?: unknown;
+    projectRows?: unknown[];
+    projectError?: unknown;
+    projectCount?: number | null;
+    eventsCount?: number | null;
+    eventsError?: unknown;
+    sponsorsCount?: number | null;
+  }) {
+    const calls: Call[] = [];
+    const client = {
+      from(table: string) {
+        return {
+          select(_columns: string, opts?: { count?: string; head?: boolean }) {
+            const call: Call = { table, head: opts?.head === true, filters: [] };
+            calls.push(call);
+            if (table === "profiles") {
+              return {
+                not: (col: string, op: string, val: unknown) => {
+                  call.filters.push([col, op, val]);
+                  return {
+                    neq: async (col2: string, val2: unknown) => {
+                      call.filters.push([col2, "neq", val2]);
+                      return { count: config.memberCount ?? 0, error: config.memberError ?? null };
+                    },
+                  };
+                },
+              };
+            }
+            if (table === "events") {
+              return {
+                eq: async (col: string, val: unknown) => {
+                  call.filters.push([col, "eq", val]);
+                  return { count: config.eventsCount ?? 0, error: config.eventsError ?? null };
+                },
+              };
+            }
+            if (table === "projects" && !opts?.head) {
+              return Promise.resolve({
+                data: config.projectRows ?? [],
+                error: config.projectError ?? null,
+              });
+            }
+            if (table === "projects") {
+              return Promise.resolve({ count: config.projectCount ?? 0, error: null });
+            }
+            return Promise.resolve({ count: config.sponsorsCount ?? 0, error: null });
+          },
+        };
+      },
+    } as unknown as SupabaseClient;
+    return { client, calls };
+  }
+
+  it("counts all profiles with a BH-ID except the org account, and published events only", async () => {
+    const { client, calls } = stubClient({
+      memberCount: 72,
+      projectRows: [],
+      projectCount: 16,
+      eventsCount: 3,
+      sponsorsCount: 4,
+    });
+
+    const totals = await fetchExploreTotals(client);
+
+    expect(totals).toEqual({ members: 72, builders: 0, projects: 16, events: 3, sponsors: 4 });
+    const membersCall = calls.find((c) => c.table === "profiles")!;
+    expect(membersCall.filters).toEqual([
+      ["bh_id", "is", null],
+      ["bh_id", "neq", ORG_ACCOUNT_BH_ID],
+    ]);
+    const eventsCall = calls.find((c) => c.table === "events")!;
+    expect(eventsCall.filters).toEqual([["is_published", "eq", true]]);
   });
 
-  it("counts the availability flags for the filter chips", () => {
-    const members = [
-      member({ openToMentor: true }),
-      member({ lookingForTeam: true }),
-      member(),
-    ];
-    const stats = getExplorerStats(members);
-    expect(stats.openToMentor).toBe(1);
-    expect(stats.lookingForTeam).toBe(1);
+  it("counts each project person once across project owners and team members", async () => {
+    const { client } = stubClient({
+      projectRows: [
+        { profile_id: "owner-1", teams: { team_members: [{ profile_id: "owner-1" }, { profile_id: "member-2" }] } },
+        { profile_id: "owner-3", teams: null },
+        { profile_id: "member-2", teams: null },
+      ],
+    });
+
+    const totals = await fetchExploreTotals(client);
+
+    expect(totals.builders).toBe(3);
+  });
+
+  it("returns null for a failed count so the hero hides that tile", async () => {
+    const { client } = stubClient({
+      memberError: { message: "boom" },
+      projectError: { message: "boom" },
+      eventsError: { message: "boom" },
+      projectCount: 5,
+    });
+
+    const totals = await fetchExploreTotals(client);
+
+    expect(totals.members).toBeNull();
+    expect(totals.builders).toBeNull();
+    expect(totals.events).toBeNull();
+    expect(totals.projects).toBe(5);
   });
 });
 

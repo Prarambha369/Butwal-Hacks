@@ -34,11 +34,12 @@ function AnimatedCounter({ value, suffix = "" }: { value: number; suffix?: strin
 // ─── Props ─────────────────────────────────────────────────────────
 
 interface ExploreHeroProps {
-  totalMembers: number
-  totalBuilders: number
-  totalProjects: number
-  totalEvents: number
-  totalSponsors?: number
+  /** null when the count query failed; that tile is hidden. */
+  totalMembers: number | null
+  totalBuilders: number | null
+  totalProjects: number | null
+  totalEvents: number | null
+  totalSponsors?: number | null
 }
 
 // ─── Stat Items ────────────────────────────────────────────────────
@@ -54,13 +55,20 @@ const statItems = [
 // ─── Main Component ────────────────────────────────────────────────
 
 export function ExploreHero({ totalMembers, totalBuilders, totalProjects, totalEvents, totalSponsors }: ExploreHeroProps) {
-  const stats = { members: totalMembers, builders: totalBuilders, projects: totalProjects, events: totalEvents, sponsors: totalSponsors ?? 0 }
+  const stats: Record<(typeof statItems)[number]["key"], number | null> = {
+    members: totalMembers,
+    builders: totalBuilders,
+    projects: totalProjects,
+    events: totalEvents,
+    sponsors: totalSponsors ?? null,
+  }
 
-  // A row of zeros is a worse first impression than no row at all. Only
-  // counts with something behind them are shown; the copy below carries the
-  // honest "we are early" signal instead.
-  const visible = statItems.filter(({ key }) => stats[key] > 0)
-  const isEarly = totalMembers < 10
+  // A row of zeros (or a failed count) is a worse first impression than no
+  // row at all. Only counts that actually exist are shown.
+  const visible = statItems.flatMap((item) => {
+    const value = stats[item.key]
+    return value !== null && value > 0 ? [{ ...item, value }] : []
+  })
 
   return (
     <section className="relative overflow-hidden border-b border-border" aria-label="Explore Hero">
@@ -93,8 +101,7 @@ export function ExploreHero({ totalMembers, totalBuilders, totalProjects, totalE
         {/* ── Stats ── */}
         {visible.length > 0 ? (
           <div className="mt-12 flex flex-wrap gap-x-10 gap-y-6">
-            {visible.map(({ key, icon: Icon, label, one, color }) => {
-              const value = stats[key]
+            {visible.map(({ key, icon: Icon, label, one, color, value }) => {
               return (
                 <div key={key} className="flex items-center gap-3">
                   <Icon className={cn("h-4 w-4", color)} aria-hidden="true" />
@@ -111,13 +118,6 @@ export function ExploreHero({ totalMembers, totalBuilders, totalProjects, totalE
             })}
           </div>
         ) : null}
-
-        {isEarly && (
-          <p className="mt-8 max-w-xl text-xs leading-relaxed text-muted-foreground">
-            Profiles are private until a member chooses to make theirs public, so this counts only the
-            people who did.
-          </p>
-        )}
       </div>
     </section>
   )

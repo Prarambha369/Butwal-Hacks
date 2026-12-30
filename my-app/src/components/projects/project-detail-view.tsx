@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { Heart, Calendar, Users, Code2, ArrowLeft, Trophy } from 'lucide-react';
+import { Calendar, Users, Code2, ArrowLeft, Trophy } from 'lucide-react';
 import Link from 'next/link';
 
 import { cloudinaryUrl } from '@/lib/utils';
@@ -16,7 +16,6 @@ interface ProjectDetailProps {
 export default function ProjectDetailView({ project }: ProjectDetailProps) {
   const { contributors, contributorCount } = project;
   const unlisted = contributorCount - contributors.length;
-  const likesCount = project.project_likes?.[0]?.count || 0;
 
   return (
     <div className="space-y-12 pb-20">
@@ -170,14 +169,7 @@ export default function ProjectDetailView({ project }: ProjectDetailProps) {
                 </p>
               )}
             </div>
-            <div className="pt-6 border-t border-border flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Community Love</span>
-              <div className="flex items-center gap-2 text-primary-red text-xs font-bold">
-                <Heart className="w-3 h-3 fill-red-500" />
-                {likesCount}
-              </div>
-            </div>
-            <div className="pt-4 border-t border-border">
+            <div className="pt-6 border-t border-border">
               <ReportProjectButton projectId={project.id} eventId={project.event_id} />
             </div>
           </div>

@@ -206,7 +206,7 @@ export function parseRosterCsv(
 
 export type MatchResult = {
   /** Row matched an existing registration/profile by email. */
-  matched: Array<ImportRow & { profileId: string; bhId: string | null; auth0UserId: string | null }>;
+  matched: Array<ImportRow & { profileId: string; bhId: string | null }>;
   /** No registration or profile for this address. */
   unmatched: ImportRow[];
   /** Same email appearing more than once in the file. */
@@ -218,8 +218,6 @@ export type MatchResult = {
 type Candidate = {
   profileId: string;
   bhId: string | null;
-  /** Carried through so issuance can populate certificates.auth0_user_id. */
-  auth0UserId?: string | null;
   hasCertificate: boolean;
 };
 
@@ -232,6 +230,7 @@ type Candidate = {
  */
 export function matchRoster(rows: ImportRow[], candidates: Map<string, Candidate>): MatchResult {
   const seen = new Set<string>();
+  const people = new Set<string>();
   const matched: MatchResult["matched"] = [];
   const unmatched: ImportRow[] = [];
   const duplicate: ImportRow[] = [];
@@ -249,6 +248,12 @@ export function matchRoster(rows: ImportRow[], candidates: Map<string, Candidate
       unmatched.push(row);
       continue;
     }
+    // Two spellings of one Gmail address are one person.
+    if (people.has(candidate.profileId)) {
+      duplicate.push(row);
+      continue;
+    }
+    people.add(candidate.profileId);
     if (candidate.hasCertificate) {
       alreadyIssued.push(row);
       continue;
@@ -257,7 +262,6 @@ export function matchRoster(rows: ImportRow[], candidates: Map<string, Candidate
       ...row,
       profileId: candidate.profileId,
       bhId: candidate.bhId,
-      auth0UserId: candidate.auth0UserId ?? null,
     });
   }
 

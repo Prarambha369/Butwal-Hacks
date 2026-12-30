@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { CalendarDays, Camera } from 'lucide-react';
@@ -7,26 +8,22 @@ import type { Profile } from '@/lib/supabase-types';
 import RelatedLinks from '@/components/home/related-links';
 import { blogPosts, initiatives, getRelatedByTags } from '@/lib/content';
 import { buildPageMetadata } from "@/lib/seo"
+import { cloudinaryUrl } from "@/lib/utils"
 
 
-export async function generateMetadata({ params }: { params: Promise<{ team_id: string }> }) {
-  const { team_id } = await params;
-  return buildPageMetadata({title: "Team", description: "A student hackathon team at Butwal Hacks. See members and their projects.", path: `/teams/${team_id}`, keywords: []});
-}
+type TeamEvent = { title: string; slug: string | null; is_published: boolean };
 
-export default async function TeamPortfolioPage({ params }: { params: Promise<{ team_id: string }> }) {
-  const { team_id } = await params;
+/** What the public page shows, or null. Cached so the metadata shares the read. */
+const loadTeam = cache(async (team_id: string) => {
   const supabase = createServiceClient();
 
   const { data, error } = await supabase
     .from('teams')
-    .select('id, name, events ( title, slug )')
+    .select('id, name, events ( title, slug, is_published )')
     .eq('id', team_id)
     .single();
 
-  if (error || !data) {
-    notFound();
-  }
+  if (error || !data) return null;
 
   const [{ data: memberRows, error: membersError }, { data: projects, error: projectsError }] = await Promise.all([
     supabase
@@ -50,9 +47,35 @@ export default async function TeamPortfolioPage({ params }: { params: Promise<{ 
   const team = data as unknown as {
     id: string;
     name: string;
-    events: { title: string; slug: string | null } | Array<{ title: string; slug: string | null }> | null;
+    events: TeamEvent | TeamEvent[] | null;
   };
   const event = Array.isArray(team.events) ? team.events[0] ?? null : team.events;
+
+  return { team, event, listed, memberCount: everyone.length, projects: projects ?? [] };
+});
+
+export async function generateMetadata({ params }: { params: Promise<{ team_id: string }> }) {
+  const { team_id } = await params;
+  const loaded = await loadTeam(team_id);
+  const project = loaded?.projects[0];
+  // Unpublished event names stay out of search results and share cards.
+  const event = loaded?.event?.is_published ? loaded.event.title : null;
+  let description = "A student hackathon team at Butwal Hacks. See members and their projects.";
+  if (loaded && project) description = `${loaded.team.name} built ${project.title}${event ? ` at ${event}` : ""}.`;
+  else if (loaded && event) description = `${loaded.team.name} is a team at ${event}.`;
+  return buildPageMetadata({
+    title: loaded?.team.name ?? "Team",
+    description,
+    path: `/teams/${team_id}`,
+    image: project?.cover_image ? { url: cloudinaryUrl(project.cover_image, 1200), alt: project.title } : undefined,
+  });
+}
+
+export default async function TeamPortfolioPage({ params }: { params: Promise<{ team_id: string }> }) {
+  const { team_id } = await params;
+  const loaded = await loadTeam(team_id);
+  if (!loaded) notFound();
+  const { team, event, listed, memberCount, projects } = loaded;
 
   return (
     <div className="min-h-dvh bg-background text-primary pt-24 pb-20 px-4">
@@ -78,7 +101,7 @@ export default async function TeamPortfolioPage({ params }: { params: Promise<{ 
             </Link>
           </div>
         )}
-        <TeamPortfolio name={team.name} members={listed} memberCount={everyone.length} projects={projects ?? []} />
+        <TeamPortfolio name={team.name} members={listed} memberCount={memberCount} projects={projects} />
 
         <RelatedLinks
           title="Continue Reading"

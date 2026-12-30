@@ -27,7 +27,7 @@ Butwal Hacks is a student-run, non-profit youth technology community based in Bu
 | Privacy and data requests | tech@butwalhacks.com |
 | General enquiries | contact@butwalhacks.com |
 | Phone | +977 976-8841245 |
-| Who handles privacy | The Butwal Hacks legal team, with legal support from [Nagendra Basyal](https://nagendrabasyal.com.np). We have no separate data protection officer. Send privacy and rights requests to tech@butwalhacks.com |
+| Who handles privacy | The Butwal Hacks legal team, with legal support from [Advocate Nagendra Basyal](https://nagendrabasyal.com.np). We have no separate data protection officer. Send privacy and rights requests to tech@butwalhacks.com |
 
 This policy covers www.butwalhacks.com, app.butwalhacks.com, and the events and programmes we run. It does not cover other websites we link to (see [Other sites and services](#other-sites-and-services)).
 
@@ -56,7 +56,7 @@ Mapping each commitment here onto Nepali law is an open item for a Nepal-qualifi
 | A scrambled version of your IP address, from problem and crash reports | A salted SHA-256 hash of your IP address (never the address itself) and a hit count | Used only to limit how many reports one address can send. Deleted once it is more than a day old |
 | Messages you send us | Your name, email address, and what you write | When you email us or message us on social media. If you use /report on our Discord server, your report and your Discord name go to a private channel that only our organisers and moderators can read. |
 
-Accounts and sign-in are on app.butwalhacks.com. Apart from the contact form and problem reports, the website stores nothing you type into it unless you are signed in. If you are signed in, event registrations, project likes and any testimonial you send from the website are saved in our database with your account.
+Accounts and sign-in are on app.butwalhacks.com. Apart from the contact form and problem reports, the website stores nothing you type into it unless you are signed in. If you are signed in, event registrations and any testimonial you send from the website are saved in our database with your account.
 
 ### When you use an account
 
@@ -65,7 +65,7 @@ app.butwalhacks.com collects the following:
 | What | Examples | Why |
 |---|---|---|
 | Account data | Name, email address and profile photo from the sign-in provider you choose; an account identifier; your role | To sign you in and control what you can access |
-| Profile data | Your public handle, bio, skills, school or college, social links, projects | To show the public profile you choose to publish |
+| Profile data | Your public handle, bio, skills, school or college, social links, projects, and a profile banner picture if you upload one (stored by Cloudinary, outside Nepal). A public profile also shows the events you took part in, your teams, prizes, certificates and your approved photos | To show the public profile you choose to publish |
 | Participation data | Event registrations, teams, check-in status, certificates and trust markers | To run events and issue credentials |
 | Consent records | Which rules you accepted at registration (Code of Conduct, Hackathon Rules, Privacy Policy), the version, the time, and whether you opted in to emails | To show which rules you agreed to |
 | Reports | A conduct or cheating report you file. You can file it anonymously | To handle the concern |

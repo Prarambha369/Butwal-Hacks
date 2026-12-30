@@ -1,5 +1,5 @@
 import Link from "next/link";
-import {
+import { Users,
   ArrowRight,
   CalendarDays,
   Camera,
@@ -49,6 +49,8 @@ interface Photo {
 interface Props {
   event: PublicEvent;
   photos?: Photo[];
+  /** Counted from check-ins; nothing is shown when zero or unknown. */
+  checkedIn?: number | null;
 }
 
 // ─── Description parsing ────────────────────────────────────────────
@@ -219,7 +221,7 @@ function BodySection({ section, id }: { section: Section; id: string }) {
   );
 }
 
-export default function EventDetailContent({ event, photos = [] }: Props) {
+export default function EventDetailContent({ event, photos = [], checkedIn }: Props) {
   const sections = parseSections(event.description ?? "");
   const aboutSection = sections.find((s) => s.header === "About");
   // Organizers write one-line facts as emoji lines ("👥 Teams of 3 …") with
@@ -302,6 +304,15 @@ export default function EventDetailContent({ event, photos = [] }: Props) {
                           <span className="sr-only"> (opens in a new tab)</span>
                         </a>
                       )}
+                    </dd>
+                  </div>
+                )}
+                {!!checkedIn && (
+                  <div className="flex items-start gap-3">
+                    <dt className="sr-only">Attendance</dt>
+                    <Users aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-primary-red" />
+                    <dd className="font-semibold text-text-primary">
+                      {checkedIn} {checkedIn === 1 ? "person" : "people"} checked in
                     </dd>
                   </div>
                 )}

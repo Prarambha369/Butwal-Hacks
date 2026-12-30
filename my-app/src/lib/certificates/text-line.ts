@@ -23,7 +23,7 @@ const EM = 150;
 const ONE = 0.714;
 
 /** A Nepali word or phrase. The font has no Latin letters, so those stay outside. */
-const NEPALI = /([\u0900-\u097f](?: *[\u0900-\u097f\u200c\u200d])*)/;
+export const NEPALI = /([\u0900-\u097f](?: *[\u0900-\u097f\u200c\u200d])*)/;
 
 type Picture = { image: PDFImage; width: number; height: number; below: number };
 type Part = string | Picture;
@@ -37,7 +37,7 @@ export type TextLine = {
 };
 
 /** Sizes are in ems. `below` is how far the letters hang under the baseline. */
-async function nepaliPicture(doc: PDFDocument, text: string, bold: boolean, color: RGB): Promise<Picture> {
+export async function shapeNepali(text: string, bold: boolean, color: RGB) {
   const { file, style } = bold ? FONTS.bold : FONTS.regular;
   const hex = [color.red, color.green, color.blue]
     .map((c) => Math.round(c * 255).toString(16).padStart(2, "0"))
@@ -65,11 +65,16 @@ async function nepaliPicture(doc: PDFDocument, text: string, bold: boolean, colo
     render(`${text}<span rise="${raised * 1024}">1</span>`),
   ]);
   return {
-    image: await doc.embedPng(letters.data),
+    png: letters.data,
     width: letters.info.width / EM,
     height: letters.info.height / EM,
     below: (withOne.info.height - raised) / EM - ONE,
   };
+}
+
+async function nepaliPicture(doc: PDFDocument, text: string, bold: boolean, color: RGB): Promise<Picture> {
+  const { png, ...size } = await shapeNepali(text, bold, color);
+  return { image: await doc.embedPng(png), ...size };
 }
 
 export async function layoutLine(
