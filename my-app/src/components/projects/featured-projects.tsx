@@ -70,9 +70,11 @@ export default async function FeaturedProjects() {
                 <h4 className="text-lg font-bold group-hover:text-primary-red transition-colors">
                   {project.title}
                 </h4>
-                <p className="text-xs font-mono text-accent-teal uppercase tracking-wider mt-1">
-                  {project.event_id || "Independent Project"}
-                </p>
+                {project.eventTitle && (
+                  <p className="text-xs font-mono text-accent-teal uppercase tracking-wider mt-1">
+                    Event: {project.eventTitle}
+                  </p>
+                )}
               </div>
               <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
                 {project.description}
