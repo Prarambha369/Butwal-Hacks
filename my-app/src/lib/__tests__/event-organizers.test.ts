@@ -6,10 +6,10 @@ import { runsEvent, coEventIds, onlyRunBy, organizerTimelines } from "@/lib/even
 import { organizerRedirect } from "@/lib/dashboard-access";
 
 /** event_organizers holding one row: "co" on event "a". */
-function db(error: { code: string } | null = null) {
+function db(error: { code: string } | null = null, endDate = new Date().toISOString()) {
   const filters: Record<string, unknown> = {};
   const rows = () =>
-    [{ event_id: "a", profile_id: "co" }].filter((r) =>
+    [{ event_id: "a", profile_id: "co", events: { end_date: endDate } }].filter((r) =>
       Object.entries(filters).every(([k, v]) => r[k as "event_id" | "profile_id"] === v),
     );
   const chain = {
@@ -34,6 +34,16 @@ describe("runsEvent", () => {
 
   it("gives a co-organizer of one event nothing on another", async () => {
     expect(await runsEvent(db(), "co", eventB)).toBe(false);
+  });
+
+  it("ends a co-organizer's access 7 days after the event, or with an unreadable date", async () => {
+    const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+    expect(await runsEvent(db(null, ago(6)), "co", eventA)).toBe(true);
+    for (const end of [ago(8), "not-a-date"]) {
+      expect(await runsEvent(db(null, end), "co", eventA)).toBe(false);
+      expect(await coEventIds(db(null, end), "co")).toEqual([]);
+      expect(await runsEvent(db(null, end), "main", eventA)).toBe(true);
+    }
   });
 
   it("on a database error refuses co-organizers and still admits the main organizer", async () => {

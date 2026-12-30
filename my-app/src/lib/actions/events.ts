@@ -308,14 +308,15 @@ export async function closeEvent(eventId: string) {
     // 2. Verify user is organizer of the event
     const { data: event, error: eventError } = await supabase
       .from("events")
-      .select("organizer_id, slug, end_date")
+      .select("organizer_id, slug, end_date, is_published")
       .eq("id", eventId)
       .single();
 
     if (eventError || !event) throw new Error("Event not found");
     if (event.organizer_id !== profileId) throw new Error("Only the organizer can close this event");
     if (await eventFinishedLabel(supabase, { id: eventId, end_date: event.end_date })) {
-      throw new Error("This event is over. There is nothing left to close.");
+      const unpublish = event.is_published ? " To take it off the public site, use Unpublish." : "";
+      throw new Error(`This event is over. There is nothing left to close.${unpublish}`);
     }
 
     // 2. Identify attended participants

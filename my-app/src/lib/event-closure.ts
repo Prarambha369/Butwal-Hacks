@@ -3,6 +3,7 @@
  * unpublishes, which would take a finished event off the public site.
  */
 import { hasEnded } from "@/lib/event-status";
+import { readAllPages } from "@/lib/read-all-pages";
 import type { createServiceClient } from "@/utils/supabase";
 
 export function finishedLabel(
@@ -23,15 +24,16 @@ export async function eventFinishedLabel(
   event: { id: string; end_date: string },
 ) {
   if (!hasEnded(event)) return null;
-  // shortcut: one page of rows (1000); page both reads if an event ever gets that big.
-  const [attended, certificates] = await Promise.all([
-    db.from("event_registrations").select("profile_id").eq("event_id", event.id).eq("attended", true),
-    db.from("certificates").select("profile_id").eq("event_id", event.id),
-  ]);
-  if (attended.error || certificates.error) throw new Error("Could not check the event's certificates");
+  const read = (table: "event_registrations" | "certificates") =>
+    readAllPages<{ id: string; profile_id: string }>(table, (row) => row.id, (from, to) => {
+      let query = db.from(table).select("id, profile_id", { count: "exact" }).eq("event_id", event.id);
+      if (table === "event_registrations") query = query.eq("attended", true);
+      return query.order("id").range(from, to);
+    });
+  const [attended, certificates] = await Promise.all([read("event_registrations"), read("certificates")]);
   return finishedLabel(
     event.end_date,
-    (attended.data ?? []).map((r) => r.profile_id as string),
-    (certificates.data ?? []).map((r) => r.profile_id as string),
+    attended.map((r) => r.profile_id),
+    certificates.map((r) => r.profile_id),
   );
 }

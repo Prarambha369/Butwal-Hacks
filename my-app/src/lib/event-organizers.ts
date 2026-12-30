@@ -2,24 +2,33 @@
  * Who runs an event: its main organizer (events.organizer_id) or a co-organizer
  * (a row in event_organizers). Server only; every check goes through here.
  *
+ * A co-organizer's access ends ORGANIZER_GRACE_DAYS after the event.
+ *
  * Any error from event_organizers reads as "not a co-organizer", which fails
  * closed and keeps main organizers working before migration 164 has run.
  */
+import { ORGANIZER_GRACE_DAYS } from "@/lib/dashboard-access";
 import { logger } from "@/lib/logger";
 import type { createServiceClient } from "@/utils/supabase";
 
 type Db = ReturnType<typeof createServiceClient>;
 
-/** Ids of the events this person was added to. */
+/** False once the grace period is over, and for an end date that cannot be read. */
+function stillOpen(row: { events?: unknown }): boolean {
+  const end = (row.events as { end_date?: string } | null | undefined)?.end_date;
+  return Date.parse(end ?? "") + ORGANIZER_GRACE_DAYS * 86_400_000 >= Date.now();
+}
+
+/** Ids of the events this person was added to and can still run. */
 export async function coEventIds(db: Db, profileId: string | null | undefined): Promise<string[]> {
   if (!profileId) return [];
   try {
-    const { data, error } = await db.from("event_organizers").select("event_id").eq("profile_id", profileId);
+    const { data, error } = await db.from("event_organizers").select("event_id, events(end_date)").eq("profile_id", profileId);
     if (error) {
       logger.warn("[event-organizers] lookup failed", { code: error.code });
       return [];
     }
-    return (data ?? []).map((row) => row.event_id as string);
+    return (data ?? []).filter(stillOpen).map((row) => row.event_id as string);
   } catch {
     return [];
   }
@@ -30,11 +39,11 @@ export async function isCoOrganizer(db: Db, eventId: string, profileId: string |
   try {
     const { data, error } = await db
       .from("event_organizers")
-      .select("event_id")
+      .select("event_id, events(end_date)")
       .eq("event_id", eventId)
       .eq("profile_id", profileId)
       .maybeSingle();
-    return !error && Boolean(data);
+    return !error && data != null && stillOpen(data);
   } catch {
     return false;
   }

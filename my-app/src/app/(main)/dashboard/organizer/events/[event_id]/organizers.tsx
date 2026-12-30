@@ -37,6 +37,7 @@ export function Organizers({ eventId, people, canManage }: { eventId: string; pe
   async function add(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
+    setError("");
     const problem = await send("POST", { identifier });
     setBusy(false);
     setError(problem);
@@ -91,7 +92,10 @@ export function Organizers({ eventId, people, canManage }: { eventId: string; pe
             <input
               id="organizer-identifier"
               value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
+              onChange={(e) => {
+                setIdentifier(e.target.value);
+                setError("");
+              }}
               required
               maxLength={254}
               autoComplete="off"

@@ -3,6 +3,7 @@ import { auth0 } from "@/lib/auth0";
 import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access";
 import { Organizers } from "./organizers";
 import { eventFinishedLabel } from "@/lib/event-closure";
+import { logger } from "@/lib/logger";
 import { notFound } from "next/navigation";
 import { formatEventTimeRange, hasEnded } from "@/lib/event-status";
 import { formatDualDate } from "@/lib/nepali-date";
@@ -93,7 +94,15 @@ export default async function EventDetailsPage({
     return p ? [{ id, name: p.full_name || "Unnamed", bhId: p.bh_id ?? "", main: id === event.organizer_id }] : [];
   });
 
-  const finished = await eventFinishedLabel(supabase, event);
+  // A failed read keeps closing unavailable and leaves the rest of the page up.
+  let finished: string | null = null;
+  let unchecked = false;
+  try {
+    finished = await eventFinishedLabel(supabase, event);
+  } catch (err) {
+    unchecked = true;
+    logger.error("[event overview] closure status read failed", err);
+  }
 
   return (
     <div className="space-y-6">
@@ -230,12 +239,14 @@ export default async function EventDetailsPage({
               <h2 className="text-base font-bold text-primary">Closure Actions</h2>
             </div>
             <p className="text-xs text-muted-foreground">
-              {finished
+              {unchecked
+                ? "Could not check this event's certificates. Reload the page to try again."
+                : finished
                 ? "This event is over. There is nothing left to close."
                 : "Closing an event will stop registrations and automatically issue certificates to attended participants."}
             </p>
-            <CloseEventButton eventId={event_id} isPublished={event.is_published} closed={closed} finished={finished} />
-            {!finished && (
+            <CloseEventButton eventId={event_id} isPublished={event.is_published} closed={closed} finished={unchecked ? "Closing is unavailable" : finished} />
+            {!finished && !unchecked && (
               <p className="text-[11px] text-center text-muted-foreground">
                 This action is irreversible.
               </p>

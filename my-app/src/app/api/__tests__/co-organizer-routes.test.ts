@@ -39,7 +39,8 @@ type Row = Record<string, unknown>;
 const tables: Record<string, Row[]> = {
   profiles: [{ id: "co", auth0_user_id: "auth0|co", role: "hacker" }],
   events: [{ id: A, organizer_id: "main" }, { id: B, organizer_id: "other" }],
-  event_organizers: [{ event_id: A, profile_id: "co" }],
+  event_organizers: [{ event_id: A, profile_id: "co", events: { end_date: new Date().toISOString() } }],
+  trust_markers: [{ id: "marker", created_at: "2026-01-01T00:00:00Z" }],
   event_registrations: [
     { id: REG_A, event_id: A, attended: false, events: { organizer_id: "main" }, profiles: { full_name: "Asha" } },
     { id: REG_B, event_id: B, attended: false, events: { organizer_id: "other" }, profiles: { full_name: "Bina" } },
@@ -58,6 +59,7 @@ function from(table: string) {
     range: () => chain,
     limit: () => chain,
     update: () => chain,
+    insert: () => chain,
     eq: (k: string, v: unknown) => {
       rows = rows.filter((r) => !(k in r) || r[k] === v);
       return note("eq", k, v);
@@ -90,7 +92,8 @@ describe("co-organizer of event A", () => {
 
   it("exports certificates of A, not of B", async () => {
     const { GET } = await import("../events/[eventId]/export-certificates/route");
-    expect((await GET(get(), event(A))).status).not.toBe(403);
+    // Past the access check: the fixture has no certificates to export.
+    expect((await GET(get(), event(A))).status).toBe(404);
     expect((await GET(get(), event(B))).status).toBe(403);
   });
 
@@ -128,7 +131,23 @@ describe("co-organizer of event A", () => {
     // 400 for an invalid body would hide the check, so B must be exactly 403.
     expect((await issue(B)).status).toBe(403);
     expect((await issue()).status).toBe(403);
-    expect((await issue(A)).status).not.toBe(403);
+    const allowed = await issue(A);
+    expect(allowed.status).toBe(200);
+    expect(await allowed.json()).toMatchObject({ ok: true });
+  });
+
+  it("loses the attendee list and check-in a week after the event", async () => {
+    const [row] = tables.event_organizers;
+    const open = row.events;
+    row.events = { end_date: new Date(Date.now() - 8 * 86_400_000).toISOString() };
+    try {
+      const { GET } = await import("../events/[eventId]/registrations/route");
+      const { POST } = await import("../events/checkin/route");
+      expect((await GET(get(), event(A))).status).toBe(403);
+      expect((await POST(post({ registration_id: REG_A }))).status).toBe(403);
+    } finally {
+      row.events = open;
+    }
   });
 
   it("may sign a banner upload", async () => {
