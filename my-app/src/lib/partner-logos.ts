@@ -4,8 +4,9 @@
  * in what order, and where each one links; this registry only says which
  * logo file to draw for a row.
  *
- * Rows are matched on the hostname of `href`, not on `name`, so renaming a
- * partner (or fixing a typo in it) never drops its logo. A partner with no
+ * Rows are matched on the hostname of `href` (or, with no website, on a local
+ * `logo_url`), not on `name`, so renaming a partner (or fixing a typo in it)
+ * never drops its logo. A partner with no
  * entry here falls back to its Cloudinary or legacy `logo_url` logo.
  */
 
@@ -82,6 +83,8 @@ const LOGOS: Record<string, PartnerLogo> = {
   },
   // Black bars on a white background: light plate in dark mode.
   "wb.wiperspace.com": { light: "/partners/wblab.webp", width: 112, height: 144, plate: true },
+  // No website, so keyed by the row's logo_url. White background: plate.
+  "/partners/iberry.webp": { light: "/partners/iberry.webp", width: 172, height: 73, plate: true },
 };
 
 /**
@@ -112,9 +115,12 @@ export function partnerHost(href: string | null | undefined): string | null {
   return ALIASES[host] ?? host;
 }
 
-export function partnerLogoFor(href: string | null | undefined): PartnerLogo | null {
-  const host = partnerHost(href);
-  return host ? (LOGOS[host] ?? null) : null;
+export function partnerLogoFor(
+  href: string | null | undefined,
+  logoUrl?: string | null,
+): PartnerLogo | null {
+  const key = partnerHost(href) ?? logoUrl;
+  return key ? (LOGOS[key] ?? null) : null;
 }
 
 /**

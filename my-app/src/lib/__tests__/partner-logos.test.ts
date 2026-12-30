@@ -79,6 +79,17 @@ describe("Prelint", () => {
   });
 });
 
+describe("iBerry", () => {
+  it("has no website, so matches on the logo_url set by migration 166", () => {
+    const logo = partnerLogoFor(null, "/partners/iberry.webp")!;
+    expect(logo.plate).toBe(true);
+    expect(existsSync(join(process.cwd(), "public", logo.light))).toBe(true);
+    const sql = readFileSync(join(process.cwd(), "..", "supabase/migrations/166_partners_iberry_logo.sql"), "utf8");
+    expect(sql).toContain("SET logo_url = '/partners/iberry.webp'");
+    expect(sql).toContain("AND logo_url IS NULL");
+  });
+});
+
 describe("fallbackPartnerLogoSrc", () => {
   it("uses logo_url when there is no Cloudinary id", () => {
     expect(fallbackPartnerLogoSrc({ cloudinary_public_id: null, logo_url: "https://x.test/a.png" })).toBe(
