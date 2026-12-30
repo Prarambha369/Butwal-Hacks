@@ -63,7 +63,7 @@ export default function DeleteProjectButton({ projectId }: { projectId: string }
             </div>
 
             <p className="text-sm text-muted-foreground">
-              Are you sure you want to delete this project? All likes and associated data will be permanently removed.
+              Are you sure you want to delete this project? All associated data will be permanently removed.
             </p>
 
             <div className="flex items-center gap-3">

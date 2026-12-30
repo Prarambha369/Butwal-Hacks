@@ -168,7 +168,6 @@ const apiRoutes = [
   { name: "POST /api/events/checkin", path: "@/app/api/events/checkin/route", method: "POST" },
   { name: "GET /api/events/[eventId]/registrations", path: "@/app/api/events/[eventId]/registrations/route", method: "GET" },
   { name: "POST /api/projects", path: "@/app/api/projects/route", method: "POST", returns201: true },
-  { name: "POST /api/projects/like", path: "@/app/api/projects/like/route", method: "POST" },
   { name: "POST /api/teams", path: "@/app/api/teams/route", method: "POST" },
   { name: "GET /api/badges/check", path: "@/app/api/badges/check/route", method: "GET" },
   { name: "GET /api/badges/issuer", path: "@/app/api/badges/issuer/route", method: "GET" },

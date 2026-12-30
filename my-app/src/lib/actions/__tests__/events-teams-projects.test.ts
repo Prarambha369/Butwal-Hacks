@@ -472,50 +472,6 @@ describe("submitProject", () => {
   });
 });
 
-describe("toggleProjectLike", () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  it("throws error when not authenticated", async () => {
-    mockedGetSession.mockResolvedValue(null);
-    const { toggleProjectLike } = await import("../projects");
-    await expect(toggleProjectLike("project-1")).rejects.toThrow("Unauthorized");
-  });
-
-  it("creates a like when none exists", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    db.single.mockReset();
-    db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null }); // profile found
-    db.single.mockResolvedValueOnce({ data: null, error: null }); // no existing like
-
-    const { toggleProjectLike } = await import("../projects");
-    const result = await toggleProjectLike("project-1");
-
-    expect(result.success).toBe(true);
-    const profileQuery = db.eq.mock.calls.find(c => c[0] === "auth0_user_id");
-    expect(profileQuery).toBeDefined();
-  });
-
-  it("removes a like when one already exists", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    db.single.mockReset();
-    db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null }); // profile found
-    db.single.mockResolvedValueOnce({ data: { id: "like-1" }, error: null }); // existing like found
-    db.delete.mockReturnValue(db);
-    db.eq.mockReturnValue(db);
-
-    const { toggleProjectLike } = await import("../projects");
-    const result = await toggleProjectLike("project-1");
-
-    expect(result.success).toBe(true);
-    expect(db.delete).toHaveBeenCalled();
-    // The eq chain for delete: .eq('id', 'like-1') should be called
-    const deleteEqCalls = db.eq.mock.calls.filter(c => c[0] === "id" && c[1] === "like-1");
-    expect(deleteEqCalls.length).toBeGreaterThanOrEqual(1);
-  });
-});
-
 describe("deleteProject", () => {
   beforeEach(() => vi.clearAllMocks());
 

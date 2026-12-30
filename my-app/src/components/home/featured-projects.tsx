@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { Heart, ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { cloudinaryUrl } from '@/lib/utils'
 
 interface FeaturedProject {
@@ -9,20 +9,13 @@ interface FeaturedProject {
   description: string
   cover_image: string | null
   tech_stack: unknown
-  project_likes: Array<{ count?: number } | null> | null
 }
 
 export default function FeaturedProjects({ projects }: { projects: FeaturedProject[] }) {
   if (projects.length === 0) return null
 
-  // Bento layout: pick the most-liked project as the hero (spans 2 cols)
-  const sorted = [...projects].sort((a, b) => {
-    const aLikes = Array.isArray(a.project_likes) ? (a.project_likes[0] as { count?: number } | undefined)?.count ?? 0 : 0
-    const bLikes = Array.isArray(b.project_likes) ? (b.project_likes[0] as { count?: number } | undefined)?.count ?? 0 : 0
-    return bLikes - aLikes
-  })
-  const hero = sorted[0]
-  const rest = sorted.slice(1)
+  // Bento layout: the newest project is the hero (spans 2 cols)
+  const [hero, ...rest] = projects
 
   return (
     <section className="py-16 md:py-24 bg-surface border-b border-border">
@@ -75,9 +68,6 @@ function ProjectCard({
   className?: string
   variant: 'hero' | 'compact'
 }) {
-  const likes = Array.isArray(project.project_likes)
-    ? (project.project_likes[0] as { count?: number } | undefined)?.count ?? 0
-    : 0
   const techStack = (project.tech_stack ?? []) as string[]
   const coverUrl = cloudinaryUrl(project.cover_image, variant === 'hero' ? 800 : 600)
 
@@ -112,7 +102,7 @@ function ProjectCard({
 
       {/* Content */}
       <div className={`flex flex-col ${variant === 'hero' ? 'p-6 md:p-8 space-y-4' : 'p-5 space-y-3'} flex-1`}>
-        <div className="flex items-start justify-between gap-4">
+        <div>
           <div>
             <h3 className={`font-semibold text-primary group-hover:text-primary-red transition-colors ${variant === 'hero' ? 'text-2xl md:text-3xl' : 'text-lg'} line-clamp-1`}>
               {project.title}
@@ -122,10 +112,6 @@ function ProjectCard({
                 {project.description}
               </p>
             )}
-          </div>
-          <div className="flex items-center gap-1.5 text-secondary shrink-0">
-            <Heart className="h-4 w-4" />
-            <span className="text-xs font-mono">{likes}</span>
           </div>
         </div>
 

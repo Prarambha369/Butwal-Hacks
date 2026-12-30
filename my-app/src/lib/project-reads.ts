@@ -10,10 +10,7 @@ export async function getUserProjects(userId: string) {
 
   const { data, error } = await supabase
     .from('projects')
-    .select(`
-      *,
-      project_likes(count)
-    `)
+    .select('*')
     .eq('profile_id', userId)
     .order('created_at', { ascending: false });
 

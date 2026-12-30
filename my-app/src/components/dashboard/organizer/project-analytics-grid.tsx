@@ -11,7 +11,6 @@ interface ProjectStat {
   id: string;
   title: string;
   views: number;
-  likes: number;
   comments: number;
 }
 
@@ -23,13 +22,12 @@ export default function ProjectAnalyticsGrid({ eventId }: { eventId: string }) {
   const fetchStats = async () => {
     setLoading(true);
     try {
-      // Fetch projects with real engagement counts (likes, views, comments)
+      // Fetch projects with real engagement counts (views, comments)
       // in a single query via embedded aggregates.
       const { data: projects, error: pError } = await supabase
         .from('projects')
         .select(`
           id, title,
-          project_likes(count),
           project_views(count),
           comments:project_comments(count)
         `)
@@ -41,7 +39,6 @@ export default function ProjectAnalyticsGrid({ eventId }: { eventId: string }) {
         id: p.id,
         title: p.title,
         views: p.project_views?.[0]?.count ?? 0,
-        likes: p.project_likes?.[0]?.count ?? 0,
         comments: p.comments?.[0]?.count ?? 0,
       }));
 
@@ -66,7 +63,7 @@ export default function ProjectAnalyticsGrid({ eventId }: { eventId: string }) {
           </div>
         ))}
       </div>
-      <TableSkeleton rows={4} columns={5} />
+      <TableSkeleton rows={4} columns={4} />
     </div>
   );
 
@@ -82,13 +79,7 @@ export default function ProjectAnalyticsGrid({ eventId }: { eventId: string }) {
           </div>
           <p className="text-xs text-muted-foreground mt-1">Aggregated across all projects in this event</p>
         </div>
-        <div className="bh-card p-5 flex items-center gap-4">
-          <div>
-            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Total Likes</p>
-            <p className="text-2xl font-bold text-primary">{stats.reduce((acc, s) => acc + s.likes, 0).toLocaleString()}</p>
-          </div>
-        </div>
-        <div className="bh-card p-5 flex items-center gap-4">
+        <div className="md:row-span-2 bh-card p-5 flex items-center gap-4">
           <div>
             <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Total Comments</p>
             <p className="text-2xl font-bold text-primary">{stats.reduce((acc, s) => acc + s.comments, 0).toLocaleString()}</p>
@@ -108,7 +99,6 @@ export default function ProjectAnalyticsGrid({ eventId }: { eventId: string }) {
               <tr className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground border-b border-border">
                 <th className="px-5 py-3.5">Project</th>
                 <th className="px-5 py-3.5 text-center">Views</th>
-                <th className="px-5 py-3.5 text-center">Likes</th>
                 <th className="px-5 py-3.5 text-center">Comments</th>
                 <th className="px-5 py-3.5 text-right">Engagement</th>
               </tr>
@@ -120,18 +110,17 @@ export default function ProjectAnalyticsGrid({ eventId }: { eventId: string }) {
                     <p className="text-sm font-semibold text-primary group-hover:text-primary-red transition-colors">{s.title}</p>
                   </td>
                   <td className="px-5 py-3.5 text-center text-sm text-muted-foreground">{s.views}</td>
-                  <td className="px-5 py-3.5 text-center text-sm text-muted-foreground">{s.likes}</td>
                   <td className="px-5 py-3.5 text-center text-sm text-muted-foreground">{s.comments}</td>
                   <td className="px-5 py-3.5 text-right">
                     <div className="flex items-center justify-end gap-2">
                       <div className="w-24 h-2 bg-surface-hover rounded-full overflow-hidden">
                         <div 
                           className="h-full bg-bh-red-500 transition-all duration-500" 
-                          style={{ width: `${Math.min(((s.likes + s.comments) / (s.views || 1)) * 100, 100)}%` }}
+                          style={{ width: `${Math.min((s.comments / (s.views || 1)) * 100, 100)}%` }}
                         />
                       </div>
                       <span className="text-[10px] font-mono text-muted-foreground">
-                        {Math.round(((s.likes + s.comments) / (s.views || 1)) * 100)}%
+                        {Math.round((s.comments / (s.views || 1)) * 100)}%
                       </span>
                     </div>
                   </td>

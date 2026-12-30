@@ -3,17 +3,15 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { CATEGORY_COLORS } from './project-categories';
-import { Search, Filter, Code2, ExternalLink, Github, ShieldCheck, Heart, Tags } from 'lucide-react';
+import { Search, Filter, Code2, ExternalLink, Github, ShieldCheck, Tags } from 'lucide-react';
 import { RoseSpinner } from '@/components/ui/rose-loader';
 import { createClient } from '@/utils/supabase';
 import type { Project } from '@/lib/supabase-types';
 import { cn, cloudinaryUrl } from '@/lib/utils';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import LikeButton from '@/components/projects/like-button';
 
-interface ProjectWithLikes extends Project {
-  project_likes?: { count: number }[];
+interface ProjectWithEvent extends Project {
   /** Null for no event, and for an unpublished one (RLS). */
   events?: { title: string } | null;
 }
@@ -23,11 +21,10 @@ const PAGE_SIZE = 24;
 
 
 export default function ProjectGrid() {
-  const [allProjects, setAllProjects] = useState<ProjectWithLikes[]>([]);
+  const [allProjects, setAllProjects] = useState<ProjectWithEvent[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTech, setSelectedTech] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [sortBy, setSortBy] = useState<'newest' | 'trending' | 'top'>('newest');
   const [loading, setLoading] = useState(true);
   // Hidden until there is something to search, so an empty list shows no controls.
   const [showGrid, setShowGrid] = useState(false);
@@ -58,7 +55,8 @@ export default function ProjectGrid() {
     try {
       let query = supabase
         .from('projects')
-        .select('*, project_likes(count), events(title)');
+        .select('*, events(title)')
+        .order('created_at', { ascending: false });
 
       if (searchQuery) {
         query = query.ilike('title', `%${searchQuery}%`);
@@ -70,32 +68,10 @@ export default function ProjectGrid() {
         query = query.eq('category', selectedCategory);
       }
 
-      // Server-side ordering for newest; trending/top sorted client-side
-      if (sortBy === 'newest') {
-        query = query.order('created_at', { ascending: false });
-      }
-
       const { data, error } = await query;
       if (error) throw error;
 
-      const results = (data || []) as ProjectWithLikes[];
-
-      // Client-side sort for trending/top (needs likes count)
-      if (sortBy === 'trending') {
-        results.sort((a, b) => {
-          const aLikes = a.project_likes?.[0]?.count ?? 0;
-          const bLikes = b.project_likes?.[0]?.count ?? 0;
-          return bLikes - aLikes;
-        });
-      } else if (sortBy === 'top') {
-        // ponytail: 'top' sorts by likes first, then creation date as tiebreaker
-        results.sort((a, b) => {
-          const aLikes = a.project_likes?.[0]?.count ?? 0;
-          const bLikes = b.project_likes?.[0]?.count ?? 0;
-          if (bLikes !== aLikes) return bLikes - aLikes;
-          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-        });
-      }
+      const results = (data || []) as ProjectWithEvent[];
 
       setAllProjects(results);
       if (!searchQuery && !selectedTech && !selectedCategory) setShowGrid(results.length > 0);
@@ -112,7 +88,7 @@ export default function ProjectGrid() {
   useEffect(() => {
     const debounceTimer = setTimeout(() => fetchProjects(), 300);
     return () => clearTimeout(debounceTimer);
-  }, [searchQuery, selectedTech, selectedCategory, sortBy]);
+  }, [searchQuery, selectedTech, selectedCategory]);
 
   // Slice for client-side pagination
   const displayedProjects = allProjects.slice(0, (page + 1) * PAGE_SIZE);
@@ -151,21 +127,8 @@ export default function ProjectGrid() {
         </div>
         
         <div className="flex flex-col gap-4 w-full md:min-w-0 md:flex-1">
-          {/* Row 1: Sort + Tech filters */}
+          {/* Row 1: Tech filters */}
           <div className="flex items-center gap-2 overflow-x-auto">
-            <div className="flex items-center gap-2 mr-4 border-r border-border pr-4 shrink-0">
-              <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest shrink-0">Sort:</span>
-              <select 
-                aria-label="Sort projects"
-                value={sortBy}
-                onChange={e => setSortBy(e.target.value as 'newest' | 'trending' | 'top')}
-                className="min-h-[44px] bg-transparent pr-1 text-xs font-bold outline-none cursor-pointer hover:text-primary-red transition-colors"
-              >
-                <option value="newest" className="bg-background">Newest</option>
-                <option value="trending" className="bg-background">Trending</option>
-                <option value="top" className="bg-background">Top Rated</option>
-              </select>
-            </div>
             <Filter className="w-4 h-4 text-muted-foreground mr-2 shrink-0" />
             <button 
               onClick={() => setSelectedTech(null)}
@@ -232,7 +195,6 @@ export default function ProjectGrid() {
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {displayedProjects.map(project => {
-              const likeCount = project.project_likes?.[0]?.count ?? 0;
               return (
                 <div key={project.id} className="group relative bh-card overflow-hidden transition-all hover:border-primary-red/50 hover:-translate-y-1 duration-300">
                   <div className="aspect-video relative overflow-hidden bg-surface-hover">
@@ -266,33 +228,25 @@ export default function ProjectGrid() {
                         </a>
                       )}
                     </div>
-                    {/* Liked count badge on image */}
-                    <div className="absolute bottom-3 right-3 rounded-md bg-black/70 px-2 py-1 text-white text-xs font-medium flex items-center gap-1">
-                      <Heart className="w-3 h-3 text-primary-red fill-red-500" />
-                      {likeCount}
-                    </div>
                   </div>
                   <div className="p-6 space-y-4">
-                    <div className="flex justify-between items-start">
-                      <div className="min-w-0">
-                        <Link prefetch={false} href={`/projects/${project.id}`} className="text-xl font-bold text-primary group-hover:text-primary-red transition-colors block truncate">
-                          {project.title}
-                        </Link>
-                        {project.events?.title && (
-                          <p className="text-xs font-mono text-accent-teal uppercase tracking-wider mt-1">
-                            Event: {project.events.title}
-                          </p>
-                        )}
-                        {project.category && (
-                          <span className={cn(
-                            "inline-block mt-1.5 px-2 py-0.5 rounded-md text-[10px] font-medium border",
-                            CATEGORY_COLORS[project.category] || CATEGORY_COLORS['Other']
-                          )}>
-                            {project.category}
-                          </span>
-                        )}
-                      </div>
-                      <LikeButton projectId={project.id} />
+                    <div className="min-w-0">
+                      <Link prefetch={false} href={`/projects/${project.id}`} className="text-xl font-bold text-primary group-hover:text-primary-red transition-colors block truncate">
+                        {project.title}
+                      </Link>
+                      {project.events?.title && (
+                        <p className="text-xs font-mono text-accent-teal uppercase tracking-wider mt-1">
+                          Event: {project.events.title}
+                        </p>
+                      )}
+                      {project.category && (
+                        <span className={cn(
+                          "inline-block mt-1.5 px-2 py-0.5 rounded-md text-[10px] font-medium border",
+                          CATEGORY_COLORS[project.category] || CATEGORY_COLORS['Other']
+                        )}>
+                          {project.category}
+                        </span>
+                      )}
                     </div>
                     <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
                       {project.description || 'No description provided.'}

@@ -68,7 +68,7 @@ export default async function CertificatesPage() {
     { key: 'First Ship', title: 'First Ship', desc: 'Submitted a first project' },
     { key: 'Squad Leader', title: 'Squad Leader', desc: 'Formed a team of 3 or more' },
     { key: 'Verified Build', title: 'Trust Verified', desc: 'Got GitHub verification' },
-    { key: 'Community Pillar', title: 'Community Pillar', desc: 'Reached 100 project likes' },
+    { key: 'Community Pillar', title: 'Community Pillar', desc: 'Recognised for community work' },
   ].filter((badge) => earned.has(badge.key));
 
   return (

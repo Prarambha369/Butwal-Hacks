@@ -56,7 +56,7 @@ Mapping each commitment here onto Nepali law is an open item for a Nepal-qualifi
 | A scrambled version of your IP address, from problem and crash reports | A salted SHA-256 hash of your IP address (never the address itself) and a hit count | Used only to limit how many reports one address can send. Deleted once it is more than a day old |
 | Messages you send us | Your name, email address, and what you write | When you email us or message us on social media. If you use /report on our Discord server, your report and your Discord name go to a private channel that only our organisers and moderators can read. |
 
-Accounts and sign-in are on app.butwalhacks.com. Apart from the contact form and problem reports, the website stores nothing you type into it unless you are signed in. If you are signed in, event registrations, project likes and any testimonial you send from the website are saved in our database with your account.
+Accounts and sign-in are on app.butwalhacks.com. Apart from the contact form and problem reports, the website stores nothing you type into it unless you are signed in. If you are signed in, event registrations and any testimonial you send from the website are saved in our database with your account.
 
 ### When you use an account
 
