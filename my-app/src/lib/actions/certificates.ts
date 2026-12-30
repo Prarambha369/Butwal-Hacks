@@ -6,6 +6,7 @@ import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access";
 import { logger } from "@/lib/logger";
 import { isCertificateActive } from "@/lib/verify/resolve";
 import { createServiceClient } from "@/utils/supabase";
+import { readAllPages } from "@/lib/read-all-pages";
 import { normaliseTemplate } from "@/lib/certificates/template";
 import { matchEmail } from "@/lib/gmail";
 import { matchRoster, parseRosterCsv, type ImportRow } from "@/lib/certificates/csv";
@@ -41,116 +42,10 @@ function issuerRole(sessionUser: Parameters<typeof accessSubjectFor>[0], role: s
  */
 const SEND_BATCH_LIMIT = 500;
 
-/**
- * Rows per paginated read.
- *
- * Deliberately half of PostgREST's default max_rows (1000). If the server is
- * configured lower, `readAllPages` will notice via the exact count rather than
- * quietly returning a short page and calling the roster complete.
- */
-const PAGE_SIZE = 500;
-
-/** Upper bound on pages, so a bug cannot spin here indefinitely. */
-const MAX_PAGES = 24;
-
 /** Ids per `in()` filter. 100 UUIDs keeps the request line near 4 KB, well
  * inside the ~8 KB that nginx and PostgREST will accept before a 414. At 200
  * the measured URL was 96.7% of the limit, one column rename from breaking. */
 const CHUNK_SIZE = 100;
-
-/**
- * Read every row a query matches, one bounded page at a time, and prove the
- * pages covered the whole result set.
- *
- * Three PostgREST behaviours make an unpaginated read unsafe here:
- *
- *  1. It caps a response at max_rows (1000 by default) and returns NO error
- *     when it truncates, so a short result is indistinguishable from a
- *     complete one.
- *  2. LIMIT/OFFSET paging without a total ORDER BY has no defined row order,
- *     so page 2 can repeat a row from page 1 and omit another entirely.
- *  3. `count: "exact"` reports the count for the query it is attached to. An
- *     embed changes the population: `profile:profiles!inner(...)` becomes an
- *     INNER JOIN and drops certificates whose profile is missing, so a count
- *     taken from a *different* query than the data counts rows the data
- *     query will never return.
- *
- * (3) is why the count is requested on the same query as the data rather than
- * from a separate head request: verified against PostgREST 12.2.3, a head
- * count of `select=id` reported 6 for an event whose `!inner` data query
- * returned 4, which is a permanent mismatch check failure -- bulk send simply
- * unavailable for any event holding a certificate with no profile.
- *
- * So: one query shape, ordered by a unique column, counted by PostgREST itself,
- * and rows de-duplicated by id. An insert that shifts OFFSET boundaries can
- * repeat a row, and a tally would let that repeat silently cancel the
- * omission it caused; comparing distinct ids cannot.
- */
-async function readAllPages<T>(
-  what: string,
-  idOf: (row: T) => string,
-  page: (from: number, to: number) => PromiseLike<{
-    data: T[] | null;
-    error: { message: string } | null;
-    count: number | null;
-  }>,
-): Promise<T[]> {
-  const seen = new Map<string, T>();
-  let expected: number | null = null;
-
-  for (let n = 0; n < MAX_PAGES; n++) {
-    const from = n * PAGE_SIZE;
-    const { data, error, count } = await page(from, from + PAGE_SIZE - 1);
-    if (error) throw new Error(`Could not read ${what}: ${error.message}`);
-
-    // count: null means the count was not honoured, which is not the same as
-    // zero -- reading it as zero reports "no recipient uses this domain" for
-    // what is really a broken response. NaN is guarded too: postgrest-js parses
-    // the total out of Content-Range with parseInt, and every comparison
-    // against NaN is false, which would silently disable the coverage check
-    // and return whatever was read.
-    if (typeof count !== "number" || !Number.isFinite(count)) {
-      throw new Error(
-        `Could not verify how many ${what} exist: the server returned no usable count.`,
-      );
-    }
-    // PostgREST reports the whole-query total on every page, so any page can
-    // establish it. A concurrent insert can raise it mid-read; take the
-    // largest seen, which is the set we then have to match.
-    expected = expected === null ? count : Math.max(expected, count);
-
-    for (const row of data ?? []) {
-      const key = idOf(row);
-      if (!seen.has(key)) seen.set(key, row);
-    }
-
-    if (seen.size >= expected) break;
-
-    // An empty or short page before the count is reached means the server
-    // capped us below PAGE_SIZE, or the rows moved under us. Either way we do
-    // not have the whole set, and pretending otherwise is the bug this
-    // function exists to prevent.
-    if (!data || data.length === 0) {
-      throw new Error(
-        `Could not read all ${expected} ${what}: the server returned only ${seen.size}.`,
-      );
-    }
-  }
-
-  if (expected !== null && seen.size < expected) {
-    // Distinguish "the pages did not cover the set" from "this event is larger
-    // than bulk send reads". The latter is a capacity limit, and reporting it
-    // as a coverage failure sends an organizer looking for a paging bug that
-    // does not exist.
-    const ceiling = MAX_PAGES * PAGE_SIZE;
-    throw new Error(
-      expected > ceiling
-        ? `This event has ${expected} ${what}, more than bulk send can read in one go (limit ${ceiling}). Narrow the roster by domain or export it from the attendees page instead.`
-        : `Could not read all ${expected} ${what}: got ${seen.size}.`,
-    );
-  }
-  return [...seen.values()];
-}
 
 /**
  * Resolve the caller and assert they may issue for this event.

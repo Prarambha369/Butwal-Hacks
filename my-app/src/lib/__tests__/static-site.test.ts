@@ -75,11 +75,21 @@ describe("staticRedirectsFile", () => {
     expect(rules.some((r) => r.startsWith("/policies/privacy "))).toBe(false);
   });
 
+  it("puts every static rule before the first dynamic one, as Pages counts from there", () => {
+    const pathOf = (r: string) => r.split(/\s+/)[0];
+    const firstDynamic = rules.findIndex((r) => /[*:]/.test(pathOf(r)));
+    expect(firstDynamic).toBeGreaterThan(0);
+    // A static rule after the first dynamic one counts as dynamic too.
+    expect(rules.slice(firstDynamic).every((r) => /[*:]/.test(pathOf(r)))).toBe(true);
+  });
+
   it("covers every app prefix and stays inside the Workers redirect limits", () => {
     for (const p of APP_PREFIXES) expect(rules.some((r) => r.startsWith(`${p} `))).toBe(true);
-    const dynamic = rules.filter((r) => r.includes("*") || r.includes(":"));
-    expect(dynamic.length).toBeLessThanOrEqual(100);
-    expect(rules.length).toBeLessThanOrEqual(2100);
+    const firstDynamic = rules.findIndex((r) => /[*:]/.test(r.split(/\s+/)[0]));
+    const dynamic = firstDynamic === -1 ? 0 : rules.length - firstDynamic;
+    const staticRules = rules.length - dynamic;
+    expect(dynamic).toBeLessThanOrEqual(100);
+    expect(staticRules).toBeLessThanOrEqual(2000);
   });
 });
 

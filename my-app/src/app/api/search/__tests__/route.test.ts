@@ -160,6 +160,15 @@ describe("POST /api/search", () => {
     expect(json.limit).toBe(5);
   });
 
+  it("searches only listed profiles so private members never appear", async () => {
+    const from = mockDb({ profiles: [] });
+
+    await post({ q: "hack" });
+
+    const profilesBuilder = from.mock.results[0].value;
+    expect(profilesBuilder.eq).toHaveBeenCalledWith("is_listed", true);
+  });
+
   it("translates page and limit into the database range window", async () => {
     const from = mockDb({ profiles: [] });
 

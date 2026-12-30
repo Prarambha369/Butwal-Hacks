@@ -35,9 +35,11 @@ export const GET = withRateLimit(async (request: Request) => {
       });
     }
 
+    // Explicit allowlist: never select("*") on the service-role client here,
+    // because revocation_reason is maintainer-only.
     const { data, error } = await supabase
       .from('certificates')
-      .select('*')
+      .select('id, profile_id, event_id, issue_date, status, auth0_user_id, certificate_number, award, team_name, design, created_at')
       .eq('profile_id', profile.id)
       .range(offset, offset + limit - 1);
 
