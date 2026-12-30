@@ -8,7 +8,6 @@ import {
   Users,
   Lock,
   Unlock,
-  CheckCircle2,
   AlertCircle,
   GraduationCap,
   FileDown,
@@ -130,14 +129,6 @@ export default async function EventDetailsPage({
           >
             <ImageIcon className="w-4 h-4" />
             Photos
-          </Link>
-          <Link 
-            href={`/dashboard/organizer/events/${event_id}/analytics`}
-            prefetch={false}
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover transition-all"
-          >
-            <CheckCircle2 className="w-4 h-4" />
-            Analytics
           </Link>
         </div>
       </div>

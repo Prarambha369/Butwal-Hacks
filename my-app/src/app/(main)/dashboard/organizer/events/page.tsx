@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { auth0 } from "@/lib/auth0";
 import { formatDualDate } from "@/lib/nepali-date";
 import Link from 'next/link';
-import { Calendar, Plus, Users, BarChart3 } from 'lucide-react';
+import { Calendar, Plus, Users } from 'lucide-react';
 import { buildPageMetadata } from "@/lib/seo"
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -72,9 +72,6 @@ export default async function OrganizerEventsPage() {
                   {formatDualDate(new Date(event.start_date))}
                 </div>
                 <div className="flex gap-2">
-                  <a href={`/dashboard/organizer/events/${event.id}/analytics`} className="p-2 rounded-lg hover:bg-surface-hover text-muted-foreground hover:text-primary transition-colors" title="Analytics">
-                    <BarChart3 size={16} />
-                  </a>
                   <a href={`/dashboard/organizer/events/${event.id}/attendees`} className="p-2 rounded-lg hover:bg-surface-hover text-muted-foreground hover:text-primary transition-colors" title="Attendees">
                     <Users size={16} />
                   </a>

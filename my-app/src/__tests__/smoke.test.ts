@@ -68,7 +68,6 @@ const routes = [
   { name: "/dashboard/organizer/events/new", path: "@/app/(main)/dashboard/organizer/events/new/page" },
   { name: "/dashboard/organizer/events/[event_id]", path: "@/app/(main)/dashboard/organizer/events/[event_id]/page" },
   { name: "/dashboard/organizer/events/[event_id]/attendees", path: "@/app/(main)/dashboard/organizer/events/[event_id]/attendees/page" },
-  { name: "/dashboard/organizer/events/[event_id]/analytics", path: "@/app/(main)/dashboard/organizer/events/[event_id]/analytics/page" },
   { name: "/dashboard/organizer/issue-marker", path: "@/app/(main)/dashboard/organizer/issue-marker/page" },
 
   // Maintainer Dashboard Pages
