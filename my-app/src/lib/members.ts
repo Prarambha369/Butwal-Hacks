@@ -216,27 +216,90 @@ function normalizeLinkedInUrl(value: string | undefined | null): string | undefi
   return undefined;
 }
 
-// ─── Aggregated Stats (works on any ExplorerMember[]) ─────────────
+// ─── Explore Totals (database counts) ─────────────────────────────
 
-export function getExplorerStats(members: ExplorerMember[]) {
-  const total = members.length;
-  const totalEvents = members.reduce((sum, m) => sum + m.events, 0);
-  const totalProjects = members.reduce((sum, m) => sum + m.projects, 0);
-  const byRole = {
-    Builder: members.filter((m) => m.role === "Builder").length,
-    Mentor: members.filter((m) => m.role === "Mentor").length,
-    Organizer: members.filter((m) => m.role === "Organizer").length,
-    Sponsor: members.filter((m) => m.role === "Sponsor").length,
-  };
+/**
+ * The organization's own profile, not a person. Excluded from the member
+ * total shown on /explore.
+ */
+export const ORG_ACCOUNT_BH_ID = "BH-26-001";
+
+export interface ExploreTotals {
+  /** null when the query failed, so the hero can hide that tile. */
+  members: number | null;
+  builders: number | null;
+  projects: number | null;
+  events: number | null;
+  sponsors: number | null;
+}
+
+type CountResult = { count: number | null; error: unknown };
+
+function countOrNull(result: CountResult): number | null {
+  return result.error ? null : (result.count ?? null);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+/**
+ * Totals for the /explore hero, counted in the database instead of derived
+ * from the public directory: members include private profiles (minus the org
+ * account), builders are distinct people attached to a project as owner or
+ * team member, and events are published only.
+ */
+export async function fetchExploreTotals(supabase: SupabaseClient): Promise<ExploreTotals> {
+  const [members, builders, projects, events, sponsors] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .not("bh_id", "is", null)
+      .neq("bh_id", ORG_ACCOUNT_BH_ID),
+    fetchBuilderCount(supabase),
+    supabase
+      .from("projects")
+      .select("id", { count: "exact", head: true }),
+    supabase
+      .from("events")
+      .select("id", { count: "exact", head: true })
+      .eq("is_published", true),
+    supabase
+      .from("sponsor_profiles")
+      .select("id", { count: "exact", head: true }),
+  ]);
 
   return {
-    total,
-    totalEvents,
-    totalProjects,
-    byRole,
-    openToMentor: members.filter((m) => m.openToMentor).length,
-    lookingForTeam: members.filter((m) => m.lookingForTeam).length,
+    members: countOrNull(members),
+    builders,
+    projects: countOrNull(projects),
+    events: countOrNull(events),
+    sponsors: countOrNull(sponsors),
   };
+}
+
+async function fetchBuilderCount(supabase: SupabaseClient): Promise<number | null> {
+  const { data, error } = await supabase
+    .from("projects")
+    .select("profile_id, teams ( team_members ( profile_id ) )");
+  if (error || !Array.isArray(data)) return null;
+
+  const people = new Set<string>();
+  for (const row of data as unknown[]) {
+    if (!isRecord(row)) continue;
+    if (typeof row.profile_id === "string") people.add(row.profile_id);
+    const teams = row.teams;
+    const team = Array.isArray(teams) ? teams[0] : teams;
+    if (!isRecord(team)) continue;
+    const members = team.team_members;
+    if (!Array.isArray(members)) continue;
+    for (const member of members) {
+      if (isRecord(member) && typeof member.profile_id === "string") {
+        people.add(member.profile_id);
+      }
+    }
+  }
+  return people.size;
 }
 
 // ─── Search & Filter Utilities ────────────────────────────────────
