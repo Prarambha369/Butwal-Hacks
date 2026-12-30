@@ -14,6 +14,8 @@ import LikeButton from '@/components/projects/like-button';
 
 interface ProjectWithLikes extends Project {
   project_likes?: { count: number }[];
+  /** Null for no event, and for an unpublished one (RLS). */
+  events?: { title: string } | null;
 }
 
 const PAGE_SIZE = 24;
@@ -56,7 +58,7 @@ export default function ProjectGrid() {
     try {
       let query = supabase
         .from('projects')
-        .select('*, project_likes(count)');
+        .select('*, project_likes(count), events(title)');
 
       if (searchQuery) {
         query = query.ilike('title', `%${searchQuery}%`);
@@ -276,9 +278,11 @@ export default function ProjectGrid() {
                         <Link prefetch={false} href={`/projects/${project.id}`} className="text-xl font-bold text-primary group-hover:text-primary-red transition-colors block truncate">
                           {project.title}
                         </Link>
-                        <p className="text-xs font-mono text-accent-teal uppercase tracking-wider mt-1">
-                          {project.event_id ? `Event: ${project.event_id}` : 'Independent Project'}
-                        </p>
+                        {project.events?.title && (
+                          <p className="text-xs font-mono text-accent-teal uppercase tracking-wider mt-1">
+                            Event: {project.events.title}
+                          </p>
+                        )}
                         {project.category && (
                           <span className={cn(
                             "inline-block mt-1.5 px-2 py-0.5 rounded-md text-[10px] font-medium border",
