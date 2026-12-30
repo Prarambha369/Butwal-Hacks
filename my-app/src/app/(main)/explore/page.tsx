@@ -2,7 +2,7 @@ import { createServiceClient } from "@/utils/supabase";
 import type { Metadata } from "next"
 import { Users } from "lucide-react"
 import { buildPageMetadata } from "@/lib/seo"
-import { fetchExplorerMembers, getExplorerStats } from "@/lib/members"
+import { fetchExploreTotals } from "@/lib/members"
 import SafeJsonLd from "@/lib/json-ld"
 import { ExplorerClient } from "./explorer-client"
 import { ExploreCta } from "./explore-cta"
@@ -26,14 +26,9 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default async function ExplorePage() {
   const supabase = createServiceClient();
-  // Independent reads run in parallel so one slow query never stalls the page.
-  const [explorerMembers, { count: sponsorProfileCount }] = await Promise.all([
-    fetchExplorerMembers(supabase),
-    supabase
-      .from("sponsor_profiles")
-      .select("id", { count: "exact", head: true }),
-  ]);
-  const stats = getExplorerStats(explorerMembers);
+  // Database-counted totals: members include private profiles, and a failed
+  // count arrives as null so its tile is hidden rather than shown as 0.
+  const totals = await fetchExploreTotals(supabase);
 
   return (
     <>
@@ -53,11 +48,11 @@ export default async function ExplorePage() {
       <main className="min-h-dvh bg-background">
         {/* ── HERO WITH ANIMATED STATS ────────────────────────────── */}
         <ExploreHero
-          totalMembers={stats.total}
-          totalBuilders={stats.byRole.Builder}
-          totalProjects={stats.totalProjects}
-          totalEvents={stats.totalEvents}
-          totalSponsors={sponsorProfileCount ?? 0}
+          totalMembers={totals.members}
+          totalBuilders={totals.builders}
+          totalProjects={totals.projects}
+          totalEvents={totals.events}
+          totalSponsors={totals.sponsors}
         />
 
         {/* ── MEMBER DIRECTORY ────────────────────────────────────── */}

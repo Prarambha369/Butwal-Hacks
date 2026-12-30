@@ -107,6 +107,14 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "s.gravatar.com",
       },
+      // Project banners are static files on the marketing site. Rows store the
+      // absolute URL because a relative path would be stripped by sanitizeUrl
+      // when a team edits its project.
+      {
+        protocol: "https",
+        hostname: "www.butwalhacks.com",
+        pathname: "/images/projects/**",
+      },
     ],
   },
   // ─── Consolidation redirects (permanent, SEO-safe) ───

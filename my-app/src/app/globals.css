@@ -214,6 +214,48 @@
   --color-border: var(--bh-border);
 }
 
+/* Inputs live in the components layer so padding utilities (pl-9, pl-11, ...)
+   can add room for a leading icon: same-layer utilities declared earlier in
+   the stylesheet would otherwise lose to .bh-input's padding shorthand. */
+@layer components {
+  /* 📝 Inputs — flat, no blur */
+  .bh-input {
+    width: 100%;
+    padding: 0.625rem 1rem;
+    min-height: 44px;
+    background: var(--bh-surface);
+    color: var(--bh-text-primary);
+    border-radius: 0.5rem;
+    border: 1px solid var(--bh-border);
+    transition: all 0.2s;
+    outline: none;
+  }
+  .bh-input::placeholder {
+    color: var(--bh-text-muted);
+  }
+  .bh-input:focus {
+    border-color: var(--bh-primary-red);
+    box-shadow: 0 0 0 2px rgba(254, 0, 0, 0.2);
+  }
+
+  .bh-input-sm {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    min-height: 36px;
+    font-size: 0.875rem;
+    background: var(--bh-surface);
+    color: var(--bh-text-primary);
+    border-radius: 0.5rem;
+    border: 1px solid var(--bh-border);
+    transition: all 0.2s;
+    outline: none;
+  }
+  .bh-input-sm:focus {
+    border-color: var(--bh-primary-red);
+    box-shadow: 0 0 0 2px rgba(254, 0, 0, 0.2);
+  }
+}
+
 @layer base {
   *:focus-visible {
     @apply outline-none ring-2 ring-primary-red/60 ring-offset-2 ring-offset-[#242424] rounded-lg;
@@ -441,43 +483,6 @@
   }
   .bh-icon-btn:focus-visible {
     @apply ring-2 ring-primary-red ring-offset-2 ring-offset-background;
-  }
-
-  /* 📝 Inputs — flat, no blur */
-  .bh-input {
-    width: 100%;
-    padding: 0.625rem 1rem;
-    min-height: 44px;
-    background: var(--bh-surface);
-    color: var(--bh-text-primary);
-    border-radius: 0.5rem;
-    border: 1px solid var(--bh-border);
-    transition: all 0.2s;
-    outline: none;
-  }
-  .bh-input::placeholder {
-    color: var(--bh-text-muted);
-  }
-  .bh-input:focus {
-    border-color: var(--bh-primary-red);
-    box-shadow: 0 0 0 2px rgba(254, 0, 0, 0.2);
-  }
-
-  .bh-input-sm {
-    width: 100%;
-    padding: 0.5rem 0.75rem;
-    min-height: 36px;
-    font-size: 0.875rem;
-    background: var(--bh-surface);
-    color: var(--bh-text-primary);
-    border-radius: 0.5rem;
-    border: 1px solid var(--bh-border);
-    transition: all 0.2s;
-    outline: none;
-  }
-  .bh-input-sm:focus {
-    border-color: var(--bh-primary-red);
-    box-shadow: 0 0 0 2px rgba(254, 0, 0, 0.2);
   }
 
   .bh-select {
