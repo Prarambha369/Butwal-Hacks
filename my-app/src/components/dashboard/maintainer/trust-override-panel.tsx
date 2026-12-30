@@ -52,13 +52,18 @@ interface TrustOverridePanelProps {
 type SortKey = "newest" | "oldest" | "title" | "holder";
 type TypeFilter = "all" | "marker" | "certificate";
 
+type RowAction = "revoke" | "reinstate" | null;
+
 type Row = {
   id: string;
   kind: "marker" | "certificate";
   title: string;
   description: string | null;
   typeLabel: string;
+  statusLabel: string;
+  active: boolean;
   revoked: boolean;
+  action: RowAction;
   reason: string | null;
   holder_name: string | null;
   holder_bh_id: string | null;
@@ -68,6 +73,34 @@ type Row = {
   eventTitle: string | null;
 };
 
+const CERTIFICATE_STATUS_LABELS: Record<string, string> = {
+  issued: "Active",
+  revoked: "Revoked",
+  void: "Void",
+  cancelled: "Cancelled",
+  canceled: "Canceled",
+};
+
+function describeCertificateStatus(status: string | null): {
+  statusLabel: string;
+  active: boolean;
+  revoked: boolean;
+  action: RowAction;
+} {
+  // `status` is NOT NULL DEFAULT 'issued' in the table; treat a missing value
+  // as issued so legacy rows stay actionable.
+  const normalized = (status ?? "issued").trim().toLowerCase() || "issued";
+  const active = !["revoked", "void", "cancelled", "canceled"].includes(normalized);
+  return {
+    statusLabel: CERTIFICATE_STATUS_LABELS[normalized] ?? (status?.trim() || "Unknown"),
+    active,
+    revoked: normalized === "revoked",
+    // Only issued can be revoked, only revoked can be reinstated. Void and
+    // other inactive statuses are terminal and show no button.
+    action: normalized === "issued" ? "revoke" : normalized === "revoked" ? "reinstate" : null,
+  };
+}
+
 function toRow(marker: MarkerWithProfiles): Row {
   return {
     id: marker.id,
@@ -75,7 +108,10 @@ function toRow(marker: MarkerWithProfiles): Row {
     title: marker.title,
     description: marker.description ?? null,
     typeLabel: marker.type.replace(/_/g, " "),
+    statusLabel: marker.is_revoked ? "Revoked" : "Active",
+    active: !marker.is_revoked,
     revoked: marker.is_revoked,
+    action: marker.is_revoked ? "reinstate" : "revoke",
     reason: marker.revocation_reason ?? null,
     holder_name: marker.holder_name ?? null,
     holder_bh_id: marker.holder_bh_id ?? null,
@@ -87,13 +123,14 @@ function toRow(marker: MarkerWithProfiles): Row {
 }
 
 function toCertificateRow(cert: CertificateWithProfiles): Row {
+  const status = describeCertificateStatus(cert.status);
   return {
     id: cert.id,
     kind: "certificate",
     title: cert.event_title ?? "Certificate",
     description: null,
     typeLabel: "Certificate",
-    revoked: cert.status === "revoked",
+    ...status,
     reason: cert.revocation_reason ?? null,
     holder_name: cert.holder_name ?? null,
     holder_bh_id: cert.holder_bh_id ?? null,
@@ -157,7 +194,7 @@ export default function TrustOverridePanel({ markers, certificates }: TrustOverr
   }
 
   // Status filter
-  if (statusFilter === "active") filtered = filtered.filter((r) => !r.revoked);
+  if (statusFilter === "active") filtered = filtered.filter((r) => r.active);
   if (statusFilter === "revoked") filtered = filtered.filter((r) => r.revoked);
 
   // Sort
@@ -234,7 +271,7 @@ export default function TrustOverridePanel({ markers, certificates }: TrustOverr
 
   const stats = {
     total: allRows.length,
-    active: allRows.filter((r) => !r.revoked).length,
+    active: allRows.filter((r) => r.active).length,
     revoked: allRows.filter((r) => r.revoked).length,
   };
 
@@ -340,16 +377,22 @@ export default function TrustOverridePanel({ markers, certificates }: TrustOverr
                         "inline-flex items-center gap-1 text-xs font-bold",
                         row.revoked
                           ? "text-primary-red line-through"
-                          : "text-status-green"
+                          : row.active
+                            ? "text-status-green"
+                            : "text-muted-foreground"
                       )}
                     >
                       <span
                         className={cn(
                           "w-1.5 h-1.5 rounded-full",
-                          row.revoked ? "bg-bh-red-500" : "bg-status-green"
+                          row.revoked
+                            ? "bg-bh-red-500"
+                            : row.active
+                              ? "bg-status-green"
+                              : "bg-muted-foreground"
                         )}
                       />
-                      {row.revoked ? "Revoked" : "Active"}
+                      {row.statusLabel}
                     </span>
                     <span className="text-xs font-mono text-muted-foreground">
                       {row.typeLabel}
@@ -361,7 +404,9 @@ export default function TrustOverridePanel({ markers, certificates }: TrustOverr
                       "text-base font-bold break-words",
                       row.revoked
                         ? "text-muted-foreground line-through"
-                        : "text-primary"
+                        : row.active
+                          ? "text-primary"
+                          : "text-muted-foreground"
                     )}
                   >
                     {row.title}
@@ -414,44 +459,47 @@ export default function TrustOverridePanel({ markers, certificates }: TrustOverr
                   </div>
                 </div>
 
-                {/* Right: actions */}
-                <div className="flex items-center gap-2 shrink-0">
-                  {row.revoked ? (
-                    <button
-                      onClick={() => setReinstateConfirm(row)}
-                      disabled={reinstating === row.id}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all border",
-                        "bg-surface-hover border-status-green/30 text-status-green hover:bg-status-green/10 disabled:opacity-50"
-                      )}
-                      title={
-                        row.kind === "marker"
-                          ? "Reinstate this trust marker"
-                          : "Reinstate this certificate"
-                      }
-                    >
-                      {reinstating === row.id ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <RotateCcw className="w-3.5 h-3.5" />
-                      )}
-                      Reinstate
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => openRevokeModal(row)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all border bg-surface-hover border-primary-red/30 text-primary-red hover:bg-primary-red/10"
-                      title={
-                        row.kind === "marker"
-                          ? "Revoke this trust marker"
-                          : "Revoke this certificate"
-                      }
-                    >
-                      <XCircle className="w-3.5 h-3.5" />
-                      Revoke
-                    </button>
-                  )}
-                </div>
+                {/* Right: actions — only issued can be revoked, only revoked can
+                    be reinstated; void and other inactive rows have no button. */}
+                {row.action && (
+                  <div className="flex items-center gap-2 shrink-0">
+                    {row.action === "reinstate" ? (
+                      <button
+                        onClick={() => setReinstateConfirm(row)}
+                        disabled={reinstating === row.id}
+                        className={cn(
+                          "inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all border",
+                          "bg-surface-hover border-status-green/30 text-status-green hover:bg-status-green/10 disabled:opacity-50"
+                        )}
+                        title={
+                          row.kind === "marker"
+                            ? "Reinstate this trust marker"
+                            : "Reinstate this certificate"
+                        }
+                      >
+                        {reinstating === row.id ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <RotateCcw className="w-3.5 h-3.5" />
+                        )}
+                        Reinstate
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => openRevokeModal(row)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all border bg-surface-hover border-primary-red/30 text-primary-red hover:bg-primary-red/10"
+                        title={
+                          row.kind === "marker"
+                            ? "Revoke this trust marker"
+                            : "Revoke this certificate"
+                        }
+                      >
+                        <XCircle className="w-3.5 h-3.5" />
+                        Revoke
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           ))}

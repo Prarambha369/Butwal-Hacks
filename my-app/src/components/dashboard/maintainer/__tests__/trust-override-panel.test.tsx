@@ -61,6 +61,18 @@ const revokedCertificate = {
   event_title: "Spring Hackathon",
 };
 
+const voidCertificate = {
+  ...certificate,
+  id: "cert-3",
+  certificate_number: "BH-WINTER-VOID01",
+  status: "void",
+  event_title: "Voided Hackathon",
+};
+
+function statValue(label: "Total" | "Active" | "Revoked") {
+  return screen.getByText(label, { selector: "p" }).previousElementSibling?.textContent;
+}
+
 afterEach(cleanup);
 
 beforeEach(() => {
@@ -141,5 +153,38 @@ describe("TrustOverridePanel certificates", () => {
     await waitFor(() => {
       expect(h.reinstateCertificate).toHaveBeenCalledWith("cert-2");
     });
+  });
+
+  it("shows a void certificate as Void, not active, and with no action button", () => {
+    render(
+      <TrustOverridePanel
+        markers={[]}
+        certificates={[certificate, voidCertificate]}
+      />,
+    );
+
+    expect(screen.getByText("Voided Hackathon")).toBeTruthy();
+    expect(screen.getAllByText("Void").length).toBeGreaterThan(0);
+    expect(statValue("Total")).toBe("2");
+    expect(statValue("Active")).toBe("1");
+    expect(statValue("Revoked")).toBe("0");
+    // Only the issued certificate can be revoked; the void one has no button.
+    expect(screen.getAllByRole("button", { name: /revoke/i })).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: /reinstate/i })).toBeNull();
+  });
+
+  it("offers Revoke only for issued and Reinstate only for revoked certificates", () => {
+    render(
+      <TrustOverridePanel
+        markers={[]}
+        certificates={[certificate, revokedCertificate, voidCertificate]}
+      />,
+    );
+
+    expect(screen.getAllByRole("button", { name: /revoke/i })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /reinstate/i })).toHaveLength(1);
+    expect(statValue("Total")).toBe("3");
+    expect(statValue("Active")).toBe("1");
+    expect(statValue("Revoked")).toBe("1");
   });
 });

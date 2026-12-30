@@ -164,7 +164,7 @@ const toolCatalog: RoleSection[] = [
         href: "/dashboard/maintainer/trust-override",
         icon: <ShieldCheck className="w-4 h-4" />,
         purpose: "Maintain credential integrity. Revoke fraud markers or certificates, and restore legitimate ones.",
-        howTo: "Search by name, BH-ID, or certificate number. Filter by type, review the details, and choose to revoke or restore with an audit trail.",
+        howTo: "Search by name, BH-ID, or certificate number. Filter by type, review the details, and choose to revoke an issued item or reinstate a revoked one.",
       },
       {
         name: "Site Config",
