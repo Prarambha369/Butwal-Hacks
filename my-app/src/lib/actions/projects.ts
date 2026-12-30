@@ -196,7 +196,6 @@ export async function generateImpactReport(projectId: string) {
     .from('projects')
     .select(`
       id, title, tech_stack, created_at, profile_id, team_id, event_id,
-      project_likes(count),
       project_views(count),
       comments:project_comments(count),
       profile:profiles!inner(id, full_name, bh_id)
@@ -239,45 +238,11 @@ export async function generateImpactReport(projectId: string) {
     projectId: project.id,
     title: project.title,
     submittedBy: project.profile,
-    likes: project.project_likes?.[0]?.count ?? 0,
     views: project.project_views?.[0]?.count ?? 0,
     comments: project.comments?.[0]?.count ?? 0,
     techStack: project.tech_stack,
     createdAt: project.created_at,
   };
-}
-
-export async function toggleProjectLike(projectId: string) {
-  const supabase = createServiceClient();
-  const profileId = await resolveProfileId();
-
-  // Check if already liked
-  const { data: existing } = await supabase
-    .from('project_likes')
-    .select('id')
-    .eq('project_id', projectId)
-    .eq('profile_id', profileId)
-    .single();
-
-  if (existing) {
-    // Unlike
-    const { error } = await supabase
-      .from('project_likes')
-      .delete()
-      .eq('id', existing.id);
-
-    if (error) throw error;
-  } else {
-    // Like
-    const { error } = await supabase
-      .from('project_likes')
-      .insert({ project_id: projectId, profile_id: profileId });
-
-    if (error) throw error;
-  }
-
-  revalidatePath('/projects');
-  return { success: true };
 }
 
 const updateProjectSchema = z.object({

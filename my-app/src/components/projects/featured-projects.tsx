@@ -28,7 +28,7 @@ export default async function FeaturedProjects() {
           <h2 className="text-3xl font-bold font-heading flex items-center gap-2">
             <Award className="w-6 h-6 text-primary-red" /> Featured Innovations
           </h2>
-          <p className="text-muted-foreground">Top-rated projects verified by the community.</p>
+          <p className="text-muted-foreground">Projects verified by the community.</p>
         </div>
         <Link href="/projects" className="text-xs font-bold text-primary-red hover:underline">
           View All Projects →

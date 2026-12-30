@@ -24,8 +24,7 @@ export const getProjectDetails = cache(async (id: string) => {
       *,
       profiles ( ${person} ),
       teams ( id, name, team_members ( profiles ( ${person} ) ) ),
-      events ( title, slug, is_published ),
-      project_likes ( count )
+      events ( title, slug, is_published )
     `)
     .eq('id', id)
     .maybeSingle();

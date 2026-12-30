@@ -33,7 +33,6 @@ function buildMockDbRow(overrides: Record<string, unknown> = {}) {
       "Farmers in rural Nepal lose 30% of their yield to undiagnosed crop diseases. AgriSense uses a ResNet-50 model trained on 12,000 local field images to classify 9 crop diseases from a phone photo.",
     tech_stack: ["TensorFlow Lite", "Next.js", "Twilio"],
     category: "AI/ML",
-    project_likes: [{ count: 12 }],
     ...overrides,
   };
 }
@@ -45,7 +44,6 @@ function buildMockDbRows(count: number) {
       description: `Description for project ${i + 1}. `.repeat(6).slice(0, 100), // >60 chars
       tech_stack: i % 2 === 0 ? ["React", "Node.js"] : ["Python", "FastAPI"],
       category: i % 2 === 0 ? "Web App" : "AI/ML",
-      project_likes: [{ count: Math.max(0, 10 - i) }],
     }),
   );
 }
@@ -107,7 +105,6 @@ describe("getPitchExamples", () => {
       title: "Project 1",
       techStack: ["React", "Node.js"],
       category: "Web App",
-      likes: 10,
     });
     expect(result[0].description.length).toBeGreaterThan(60);
     expect(result[0].description.length).toBeLessThanOrEqual(300);
@@ -143,16 +140,13 @@ describe("getPitchExamples", () => {
     expect(result[0].title).toBe("Has Stack");
   });
 
-  it("sorts by likes (descending) and returns top 3", async () => {
-    const rows = buildMockDbRows(6); // 6 projects with 10, 9, 8, 7, 6, 5 likes
-    mockLimit.mockResolvedValue(buildMockResponse(rows));
+  it("returns the first three in the order read (newest first)", async () => {
+    mockLimit.mockResolvedValue(buildMockResponse(buildMockDbRows(6)));
 
     const { getPitchExamples } = await import("@/lib/ai/pitch-generator");
     const result = await getPitchExamples();
 
-    expect(result).toHaveLength(3);
-    expect(result[0].likes).toBeGreaterThanOrEqual(result[1].likes);
-    expect(result[1].likes).toBeGreaterThanOrEqual(result[2].likes);
+    expect(result.map((r) => r.title)).toEqual(["Project 1", "Project 2", "Project 3"]);
   });
 
   it("trims descriptions to 300 characters", async () => {
@@ -220,19 +214,6 @@ describe("getPitchExamples", () => {
 
     expect(result).toHaveLength(1);
     expect(result[0].category).toBeNull();
-  });
-
-  it("handles zero likes count", async () => {
-    const rows = [
-      buildMockDbRow({ project_likes: [{ count: 0 }], tech_stack: ["React"] }),
-    ];
-    mockLimit.mockResolvedValue(buildMockResponse(rows));
-
-    const { getPitchExamples } = await import("@/lib/ai/pitch-generator");
-    const result = await getPitchExamples();
-
-    expect(result).toHaveLength(1);
-    expect(result[0].likes).toBe(0);
   });
 });
 

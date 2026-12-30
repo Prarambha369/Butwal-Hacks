@@ -15,10 +15,7 @@ export async function getFeaturedProjects(limit = 3) {
 
   let query = supabase
     .from('projects')
-    .select(`
-      *,
-      project_likes(count)
-    `)
+    .select('*')
     .order('created_at', { ascending: false });
 
   if (limit) {

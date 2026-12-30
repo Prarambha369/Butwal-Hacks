@@ -217,8 +217,8 @@ describe("getUserProjects", () => {
     db.eq.mockReturnValue(db);
     db.order.mockResolvedValue({
       data: [
-        { id: "p1", title: "Project 1", project_likes: [{ count: 5 }] },
-        { id: "p2", title: "Project 2", project_likes: [{ count: 2 }] },
+        { id: "p1", title: "Project 1" },
+        { id: "p2", title: "Project 2" },
       ],
       error: null,
     });
@@ -299,7 +299,6 @@ describe("generateImpactReport", () => {
     profile_id: "profile-1",
     team_id: null,
     event_id: null,
-    project_likes: [{ count: 10 }],
     project_views: [{ count: 150 }],
     comments: [{ count: 3 }],
     profile: { id: "profile-1", full_name: "Jane Doe", bh_id: "BH-26-001" },
@@ -330,7 +329,6 @@ describe("generateImpactReport", () => {
     const report = await generateImpactReport("project-1");
 
     expect(report?.title).toBe("My Project");
-    expect(report?.likes).toBe(10);
     expect(report?.views).toBe(150);
     expect(report?.comments).toBe(3);
     expect(report?.submittedBy).toEqual(expect.objectContaining({ full_name: "Jane Doe" }));
@@ -440,7 +438,6 @@ describe("generateImpactReport", () => {
     db.single.mockResolvedValue({
       data: {
         ...mockProject,
-        project_likes: null,
         project_views: null,
         comments: null,
       },
@@ -450,52 +447,8 @@ describe("generateImpactReport", () => {
     const { generateImpactReport } = await import("../projects");
     const report = await generateImpactReport("project-1");
 
-    expect(report?.likes).toBe(0);
     expect(report?.views).toBe(0);
     expect(report?.comments).toBe(0);
-  });
-});
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// toggleProjectLike
-// ═══════════════════════════════════════════════════════════════════════════════
-
-describe("toggleProjectLike", () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  it("throws error when not authenticated", async () => {
-    mockedGetSession.mockResolvedValue(null);
-    const { toggleProjectLike } = await import("../projects");
-    await expect(toggleProjectLike("project-1")).rejects.toThrow("Unauthorized");
-  });
-
-  it("creates a like when none exists", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    db.single.mockReset();
-    db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null });
-    db.single.mockResolvedValueOnce({ data: null, error: null });
-
-    const { toggleProjectLike } = await import("../projects");
-    const result = await toggleProjectLike("project-1");
-
-    expect(result.success).toBe(true);
-  });
-
-  it("removes a like when one already exists", async () => {
-    setAuthenticated();
-    const db = mockSupabase();
-    db.single.mockReset();
-    db.single.mockResolvedValueOnce({ data: { id: "profile-uuid" }, error: null });
-    db.single.mockResolvedValueOnce({ data: { id: "like-1" }, error: null });
-    db.delete.mockReturnValue(db);
-    db.eq.mockReturnValue(db);
-
-    const { toggleProjectLike } = await import("../projects");
-    const result = await toggleProjectLike("project-1");
-
-    expect(result.success).toBe(true);
-    expect(db.delete).toHaveBeenCalled();
   });
 });
 
@@ -632,9 +585,9 @@ describe("getFeaturedProjects", () => {
     db.limit.mockReturnValue(db);
     db.abortSignal.mockResolvedValue({
       data: [
-        { id: "p1", title: "Featured 1", project_likes: [{ count: 10 }] },
-        { id: "p2", title: "Featured 2", project_likes: [{ count: 5 }] },
-        { id: "p3", title: "Featured 3", project_likes: [{ count: 3 }] },
+        { id: "p1", title: "Featured 1" },
+        { id: "p2", title: "Featured 2" },
+        { id: "p3", title: "Featured 3" },
       ],
       error: null,
     });
