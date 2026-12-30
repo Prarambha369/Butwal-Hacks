@@ -7,12 +7,20 @@ import ProjectDetailView from '@/components/projects/project-detail-view';
 import ProjectImpactSection from '@/components/projects/project-impact-section';
 import RelatedLinks from '@/components/home/related-links';
 import { blogPosts, initiatives, getRelatedByTags } from '@/lib/content';
-import { buildPageMetadata } from "@/lib/seo"
+import { buildPageMetadata, metaExcerpt } from "@/lib/seo"
+import { cloudinaryUrl } from "@/lib/utils"
 
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return buildPageMetadata({title: "Project", description: "A student-built project from a Butwal Hacks hackathon. See how it was made.", path: `/projects/${id}`, keywords: []});
+  const project = await getProjectDetails(id);
+  const event = project?.event?.title;
+  return buildPageMetadata({
+    title: project ? (event ? `${project.title}, built at ${event}` : project.title) : "Project",
+    description: metaExcerpt(project?.description) || "A student-built project from a Butwal Hacks hackathon. See how it was made.",
+    path: `/projects/${id}`,
+    image: project?.cover_image ? { url: cloudinaryUrl(project.cover_image, 1200), alt: project.title } : undefined,
+  });
 }
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
