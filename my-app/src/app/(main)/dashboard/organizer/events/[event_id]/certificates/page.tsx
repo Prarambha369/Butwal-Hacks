@@ -4,6 +4,7 @@ import Link from "next/link";
 import { createServiceClient } from "@/utils/supabase";
 import CertificateRosterPanel from "@/components/certificates/roster-panel";
 import { buildPageMetadata } from "@/lib/seo";
+import { isCoOrganizer } from "@/lib/event-organizers";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -35,7 +36,9 @@ export default async function EventCertificatesPage({
     .eq("auth0_user_id", session.user.sub)
     .maybeSingle();
 
-  if (!caller || !ISSUER_ROLES.has(caller.role)) redirect("/dashboard");
+  if (!caller) redirect("/dashboard");
+  const coOrganizer = await isCoOrganizer(supabase, eventId, caller.id);
+  if (!coOrganizer && !ISSUER_ROLES.has(caller.role)) redirect("/dashboard");
 
   const { data: event } = await supabase
     .from("events")
@@ -44,7 +47,7 @@ export default async function EventCertificatesPage({
     .maybeSingle();
 
   if (!event) notFound();
-  if (caller.role === "organizer" && event.organizer_id !== caller.id) redirect("/dashboard");
+  if (!coOrganizer && caller.role === "organizer" && event.organizer_id !== caller.id) redirect("/dashboard");
 
   const { count } = await supabase
     .from("certificates")

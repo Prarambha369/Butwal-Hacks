@@ -189,6 +189,8 @@ export function organizerRedirect(
   subject: AccessSubject,
   events: readonly TimelineEvent[],
   now?: Date,
+  /** Events the person co-organizes. These open the dashboard whatever their role. */
+  coEvents: readonly TimelineEvent[] = [],
 ): string | null {
   if (subject.role === "maintainer") {
     // Refused at /dashboard/maintainer, so it must be refused here too --
@@ -198,9 +200,11 @@ export function organizerRedirect(
   }
 
   const blocked = roleRedirect(subject.role, ["organizer"]);
-  if (blocked) return blocked;
+  if (!blocked && organizerAccess(events, now).active) return null;
+  // No events must stay refused here: organizerAccess([]) is open for planning a first event.
+  if (coEvents.length && organizerAccess(coEvents, now).active) return null;
 
-  return organizerAccess(events, now).active ? null : "/dashboard/hacker";
+  return blocked ?? "/dashboard/hacker";
 }
 
 /**
@@ -226,9 +230,10 @@ export function openDashboards(
   subject: AccessSubject,
   events: readonly TimelineEvent[],
   now?: Date,
+  coEvents: readonly TimelineEvent[] = [],
 ): DashboardId[] {
   const open: DashboardId[] = ["hacker"];
-  if (organizerRedirect(subject, events, now) === null) open.push("organizer");
+  if (organizerRedirect(subject, events, now, coEvents) === null) open.push("organizer");
   if (maintainerRedirect(subject) === null) open.push("maintainer");
   return open;
 }

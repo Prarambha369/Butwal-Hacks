@@ -13,6 +13,7 @@ import { resolveProfileId, resolveProfileIdFromSub } from "@/lib/profile-resolve
 import { sanitizeString, sanitizeUrl, sanitizeUuid } from "@/lib/validation";
 import { isPrizeCategory } from "@/lib/prize-categories";
 import { queryProjects, type ProjectQuery } from "@/lib/project-reads";
+import { runsEvent } from "@/lib/event-organizers";
 
 /**
  * Submission payload.
@@ -227,7 +228,7 @@ export async function generateImpactReport(projectId: string) {
       .select('organizer_id')
       .eq('id', project.event_id)
       .maybeSingle();
-    isEventOrganizer = !!event && event.organizer_id === callerId;
+    isEventOrganizer = !!event && (await runsEvent(supabase, callerId, { id: project.event_id, organizer_id: event.organizer_id }));
   }
 
   if (!isOwner && !isTeamMember && !isEventOrganizer && !isMaintainer(accessSubjectFor((await auth0.getSession())?.user, caller))) {

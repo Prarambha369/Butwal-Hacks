@@ -10,6 +10,7 @@ import { parseEventTimes } from "@/lib/event-status";
 import { logger } from "@/lib/logger";
 import { sanitizeString } from "@/lib/validation";
 import { createServiceClient } from "@/utils/supabase";
+import { isCoOrganizer } from "@/lib/event-organizers";
 
 type Result = { success: true } | { success: false; error: string };
 
@@ -17,7 +18,7 @@ const REFUSED = { success: false as const, error: "Only this event's organizer c
 const FAILED = { success: false as const, error: "Could not save that. Please try again." };
 
 /** The event, when the signed-in caller may change it. The id comes from the browser, so every action starts here. */
-async function eventToManage(eventId: string) {
+async function eventToManage(eventId: string, coOrganizers = true) {
   const session = await auth0.getSession();
   if (!session?.user) return null;
   const db = createServiceClient();
@@ -26,7 +27,11 @@ async function eventToManage(eventId: string) {
     db.from("events").select("id, organizer_id, title, slug, start_date, is_published").eq("id", eventId).maybeSingle(),
   ]);
   if (!profile || !event) return null;
-  if (!canManageEvent(accessSubjectFor(session.user, profile), event.organizer_id === profile.id)) return null;
+  const main = event.organizer_id === profile.id;
+  if (
+    !canManageEvent(accessSubjectFor(session.user, profile), main) &&
+    !(coOrganizers && !main && (await isCoOrganizer(db, event.id, profile.id)))
+  ) return null;
   return { db, event };
 }
 
@@ -97,7 +102,8 @@ export async function setEventPublished(eventId: string, published: boolean): Pr
 }
 
 export async function deleteEvent(eventId: string): Promise<Result> {
-  const managed = await eventToManage(eventId);
+  // Co-organizers cannot delete.
+  const managed = await eventToManage(eventId, false);
   if (!managed) return REFUSED;
   const { db, event } = managed;
 

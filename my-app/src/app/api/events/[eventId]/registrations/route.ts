@@ -4,6 +4,7 @@ import { auth0 } from '@/lib/auth0';
 import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access";
 import { withRateLimit } from '@/lib/rate-limiter';
 import { logger } from '@/lib/logger';
+import { runsEvent } from "@/lib/event-organizers";
 
 export const GET = withRateLimit(async (
   request: Request,
@@ -36,7 +37,7 @@ export const GET = withRateLimit(async (
       return NextResponse.json({ error: 'Event not found' }, { status: 404 });
     }
 
-    const isOrganizer = event.organizer_id === caller.id;
+    const isOrganizer = await runsEvent(supabase, caller.id, { id: eventId, organizer_id: event.organizer_id });
     const maintainer = isMaintainer(accessSubjectFor(session.user, caller));
 
     if (!isOrganizer && !maintainer) {

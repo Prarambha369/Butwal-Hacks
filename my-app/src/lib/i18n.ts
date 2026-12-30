@@ -152,7 +152,6 @@ const translations: Record<string, { en: string; ne: string }> = {
   'dashboard.members': { en: 'Members', ne: 'सदस्यहरू' },
   'dashboard.teams': { en: 'Teams', ne: 'टोलीहरू' },
   'dashboard.projects': { en: 'Projects', ne: 'परियोजनाहरू' },
-  'dashboard.analytics': { en: 'Analytics', ne: 'विश्लेषण' },
   'dashboard.welcome': { en: 'Welcome back', ne: 'फेरि स्वागत छ' },
   'dashboard.hub': { en: 'Dashboard Hub', ne: 'ड्यासबोर्ड हब' },
   'dashboard.welcome_heading': { en: 'Welcome to Butwal Hacks', ne: 'बुटवल ह्याक्समा स्वागत छ' },

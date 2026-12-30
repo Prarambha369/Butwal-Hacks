@@ -3,6 +3,7 @@ import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from "@/utils/supabase";
 import { accessSubjectFor, isMaintainer, maintainerRedirect } from "@/lib/dashboard-access";
 import { roleRedirect } from "@/lib/role-gate";
+import { isCoOrganizer } from "@/lib/event-organizers";
 import { EventTabs } from "./event-tabs";
 
 /**
@@ -12,8 +13,8 @@ import { EventTabs } from "./event-tabs";
  * rosters) by raw `event_id` with only the organizer layout's role gate above
  * them, so one organizer could open another organizer's attendee names,
  * emails and QR roster. The sibling certificates page proved the convention:
- * resolve the caller, resolve the event, compare `organizer_id`. That check is
- * now applied once here and every child inherits it, so the pages no longer
+ * resolve the caller, resolve the event, check they run it (main organizer or
+ * co-organizer). That check is now applied once here and every child inherits it, so the pages no longer
  * repeat it (and the ones that never had it stop leaking).
  *
  * Authorization precedes every `createServiceClient()` use: the session check
@@ -42,8 +43,9 @@ export default async function EventChildrenLayout({
   // Shared predicates, fail-closed: verified staff maintainers pass the role
   // check using the same rule as the parent organizer layout, and still have to
   // pass the event ownership check below.
+  const coOrganizer = await isCoOrganizer(supabase, event_id, profile?.id);
   const subject = accessSubjectFor(session.user, profile);
-  if (!isMaintainer(subject)) {
+  if (!coOrganizer && !isMaintainer(subject)) {
     const blocked =
       subject.role === "maintainer"
         ? maintainerRedirect(subject)
@@ -59,7 +61,7 @@ export default async function EventChildrenLayout({
     .eq("id", event_id)
     .maybeSingle();
   if (!event) notFound();
-  if (event.organizer_id !== profile?.id) redirect("/dashboard");
+  if (!coOrganizer && event.organizer_id !== profile?.id) redirect("/dashboard");
 
   return (
     <div className="space-y-6">

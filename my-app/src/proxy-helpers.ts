@@ -4,6 +4,7 @@ import { auth0 } from "@/lib/auth0";
 import { createServiceClient } from "@/utils/supabase";
 import { logger } from "@/lib/logger";
 import { isDevAuthBypassEnabled } from "@/lib/dev-auth-bypass";
+import { coEventIds } from "@/lib/event-organizers";
 
 function isCalendarHost(hostname: string): boolean {
   return (
@@ -37,7 +38,7 @@ export async function requireRole(
     const supabase = createServiceClient();
     const { data: profile } = await supabase
       .from("profiles")
-      .select("role")
+      .select("id, role")
       .eq("auth0_user_id", session.user.sub)
       .single();
 
@@ -56,7 +57,14 @@ export async function requireRole(
 
     const userRole = profile.role as string;
 
-    if (!allowedRoles.includes(userRole)) {
+    // A co-organizer keeps their own role; the organizer layout applies the time limit.
+    const coOrganizer =
+      !allowedRoles.includes(userRole) &&
+      userRole !== "maintainer" &&
+      pathname.startsWith("/dashboard/organizer") &&
+      (await coEventIds(supabase, profile.id as string)).length > 0;
+
+    if (!allowedRoles.includes(userRole) && !coOrganizer) {
       // Say why, on the dashboard they land on.
       const dashboard = pathname.startsWith("/dashboard/maintainer") ? "maintainer" : "organizer";
       return NextResponse.redirect(new URL(deniedPath("/dashboard/hacker", dashboard, userRole), request.url));

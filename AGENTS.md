@@ -143,6 +143,8 @@ export type Role = "hacker" | "organizer" | "maintainer" | "sponsor" | "lead";
 | `sponsor` | Kept in the role type; no dashboard of its own, lands on the hacker one |
 | `lead` | Community lead label; falls through to the hacker dashboard |
 
+An event has one main organizer (`events.organizer_id`) and any number of co-organizers (`event_organizers`, any role). Ask `runsEvent()` in `src/lib/event-organizers.ts`; never compare `organizer_id` by hand. Only the main organizer may close or delete the event or change its organizers.
+
 **Two rules that are not optional:**
 
 1. Route guards call the predicates in `src/lib/dashboard-access.ts`. Do not re-derive role logic inline in a layout or page.

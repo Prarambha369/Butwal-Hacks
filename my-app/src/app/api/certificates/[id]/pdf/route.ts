@@ -9,6 +9,7 @@ import { isCertificateNumber, normalizeCertificateNumber } from "@/lib/certifica
 import { renderHackday2026Certificate } from "@/lib/certificates/hackday-2026";
 import { SITE_URL } from "@/lib/constants";
 import { logger } from "@/lib/logger";
+import { isCoOrganizer } from "@/lib/event-organizers";
 
 /**
  * `GET /api/certificates/[id]/pdf` — the printable certificate.
@@ -34,7 +35,7 @@ function errorResponse(status: number, message: string, extra?: Record<string, s
   });
 }
 
-/** The event's own organizer or a maintainer may print a certificate before it is claimed. */
+/** The event's organizers or a maintainer may print a certificate before it is claimed. */
 async function mayManage(supabase: ReturnType<typeof createServiceClient>, eventId: string) {
   const session = await auth0.getSession().catch(() => null);
   if (!session?.user) return false;
@@ -43,7 +44,10 @@ async function mayManage(supabase: ReturnType<typeof createServiceClient>, event
     supabase.from("events").select("organizer_id").eq("id", eventId).maybeSingle(),
   ]);
   if (!caller || !event) return false;
-  return canManageEvent(accessSubjectFor(session.user, caller), event.organizer_id === caller.id);
+  return (
+    canManageEvent(accessSubjectFor(session.user, caller), event.organizer_id === caller.id) ||
+    isCoOrganizer(supabase, eventId, caller.id)
+  );
 }
 
 export async function GET(
