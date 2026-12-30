@@ -71,6 +71,17 @@ const LOGOS: Record<string, PartnerLogo> = {
     wordmark: true,
     minHeight: 24,
   },
+  "wifinepal.com.np": { light: "/partners/wifi-nepal.webp", width: 640, height: 193, wordmark: true },
+  "domain.me": { light: "/partners/dot-me.webp", width: 400, height: 400, wordmark: true },
+  "interviewcake.com": {
+    light: "/partners/interview-cake.svg",
+    dark: "/partners/interview-cake-white.svg",
+    width: 525,
+    height: 90,
+    wordmark: true,
+  },
+  // Black bars on a white background: light plate in dark mode.
+  "wb.wiperspace.com": { light: "/partners/wblab.webp", width: 112, height: 144, plate: true },
 };
 
 /**

@@ -27,6 +27,10 @@ describe("partnerLogoFor", () => {
       "lumbini.nepalpolice.gov.np",
       "tilottamamun.gov.np",
       "lumbinilions.com.np",
+      "wifinepal.com.np",
+      "domain.me",
+      "interviewcake.com",
+      "wb.wiperspace.com",
     ];
     for (const host of hosts) {
       const logo = partnerLogoFor(`https://${host}/`);
@@ -64,13 +68,14 @@ describe("Prelint", () => {
 
   it("is listed as a CyberUtsav Lumbini sponsor, linking straight to prelint.com", () => {
     const sql = readFileSync(
-      join(process.cwd(), "..", "supabase/migrations/158_partners_prelint.sql"),
+      join(process.cwd(), "..", "supabase/migrations/165_partners_cyberutsav_lumbini.sql"),
       "utf8",
     );
     expect(sql).toContain("'Prelint'");
     expect(sql).toContain("'/partners/prelint.svg'");
     expect(sql).toContain("'https://prelint.com?ref=butwalhacks'");
-    expect(sql).toMatch(/WHERE NOT EXISTS/);
+    expect(sql.match(/WHERE NOT EXISTS/g)).toHaveLength(6);
+    expect(sql).not.toContain("'ElevenLabs'");
   });
 });
 

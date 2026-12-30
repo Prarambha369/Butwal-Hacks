@@ -40,6 +40,7 @@ minimum (`minHeight`, e.g. Prelint's 24 px).
 | `notion.svg`, `notion-white.svg` | Notion | Notion's logo kit `notion-logos-2024.zip` (download on the official Logos page of the Notion Brand Guidelines, https://notion.notion.site/Logos-6331ef1fc18241f8bae8a4b923b05ce4): `SVG/notion-logo-lockup-main.svg` and `SVG/notion-logo-lockup-mono-white.svg`. The guidelines provide "Mono variants of the logo … in pure black and pure white" and forbid an inverted logo, so dark mode uses their Mono White file rather than a recoloured copy | Main lockup / Mono White lockup |
 | `gdg-black.svg`, `gdg-white.svg` | Google Developer Groups Kathmandu | Chapter lockup built from the official GDG lockup `gdg-logo-dark_dLx9sfU.svg` on https://gdg.community.dev/gdg-kathmandu/: its bracket mark (the four coloured capsules and their white separators) is copied unchanged, and the "Google Developer Groups" text is replaced by "GDG Kathmandu" outlined from DM Sans (the site font, OFL) at the official lockup's cap height (161/300), baseline (233/300) and mark-to-text gap. Outlined because text in an SVG drawn through `<img>` cannot load web fonts. Not traced from the raster chapter logo | Black text / white text; bracket identical in both |
 | `prelint.svg`, `prelint-white.svg` | Prelint | https://prelint.com/brand/prelint-logo.svg and `https://prelint.com/brand/prelint-logo-white.svg`, linked from Prelint's brand files | Navy lockup / white lockup |
+| `interview-cake.svg`, `interview-cake-white.svg` | Interview Cake | https://www.interviewcake.com/assets (their own colour and white files, as supplied, not passed through SVGO) | Colour / white |
 
 ## Rasters: needs an official SVG from the partner
 
@@ -60,6 +61,9 @@ minimum (`minHeight`, e.g. Prelint's 24 px).
 | `36-riverside.webp` | 36 Riverside | as above | plate |
 | `csit-rupandehi.webp` | CSIT Association of Nepal, Rupandehi | as above | plate |
 | `csit-bmc.webp` | CSIT Association of BMC | as above | plate |
+| `wifi-nepal.webp` | WiFi Nepal | Their own website, https://wifinepal.com.np | Red lockup, legible on both |
+| `dot-me.webp` | .ME | File sent by .ME by email, 30 December 2026 | Full-colour disc, same file in both |
+| `wblab.webp` | WBLab | Their own website, https://wb.wiperspace.com | plate |
 
 Adding a partner: drop the official file here, add a row above, and map it in
 `partner-logos.ts` (Supported by partners, by hostname) or
