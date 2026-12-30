@@ -161,6 +161,96 @@ export async function reinstateTrustMarker(markerId: string) {
   return { success: true };
 }
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Revalidate every surface a certificate status change is visible on.
+ * Only the public profile is ISR-cached today, but each path is named so a
+ * future cache added to one of the others stays correct.
+ */
+function revalidateCertificateSurfaces() {
+  revalidatePath('/dashboard/maintainer/trust-override');
+  revalidatePath('/verify/[markerId]', 'page');
+  revalidatePath('/p/[slug_id]', 'page');
+  revalidatePath('/dashboard/hacker/certificates');
+  revalidatePath('/dashboard/organizer/events/[event_id]/certificates', 'page');
+}
+
+/**
+ * Revoke a certificate — sets status='revoked' and stores the reason.
+ * Does NOT delete the certificate or touch delivery records, and only
+ * transitions `issued` -> `revoked` so a `void` certificate is left alone.
+ */
+export async function revokeCertificate(certificateId: string, reason: string) {
+  await requireMaintainer();
+
+  if (!UUID_PATTERN.test(certificateId)) {
+    throw new Error('Invalid certificate id');
+  }
+  if (!reason || reason.trim().length < 5) {
+    throw new Error('Revocation reason must be at least 5 characters');
+  }
+
+  const supabase = createServiceClient();
+
+  const { data, error } = await supabase
+    .from('certificates')
+    .update({
+      status: 'revoked',
+      revocation_reason: reason.trim().slice(0, 500),
+    })
+    .eq('id', certificateId)
+    .eq('status', 'issued')
+    .select('id');
+
+  if (error) {
+    logger.error('Error revoking certificate:', error);
+    throw new Error('Failed to revoke certificate');
+  }
+  if (!data || data.length === 0) {
+    throw new Error('Certificate not found or not active');
+  }
+
+  revalidateCertificateSurfaces();
+  return { success: true };
+}
+
+/**
+ * Reinstate a revoked certificate — sets status='issued' and clears the reason.
+ * Only transitions `revoked` -> `issued`; `void` certificates never change.
+ */
+export async function reinstateCertificate(certificateId: string) {
+  await requireMaintainer();
+
+  if (!UUID_PATTERN.test(certificateId)) {
+    throw new Error('Invalid certificate id');
+  }
+
+  const supabase = createServiceClient();
+
+  const { data, error } = await supabase
+    .from('certificates')
+    .update({
+      status: 'issued',
+      revocation_reason: null,
+    })
+    .eq('id', certificateId)
+    .eq('status', 'revoked')
+    .select('id');
+
+  if (error) {
+    logger.error('Error reinstating certificate:', error);
+    throw new Error('Failed to reinstate certificate');
+  }
+  if (!data || data.length === 0) {
+    throw new Error('Certificate not found or not revoked');
+  }
+
+  revalidateCertificateSurfaces();
+  return { success: true };
+}
+
 export async function getAdminUserStats() {
   await requireMaintainer();
   const supabase = createServiceClient();

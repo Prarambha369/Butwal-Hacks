@@ -160,11 +160,11 @@ const toolCatalog: RoleSection[] = [
       },
       {
         name: "Trust Override",
-        description: "Override, revoke, or restore trust markers when needed.",
+        description: "Override, revoke, or restore trust markers and certificates when needed.",
         href: "/dashboard/maintainer/trust-override",
         icon: <ShieldCheck className="w-4 h-4" />,
-        purpose: "Maintain credential integrity. Revoke fraud markers, restore legitimate ones.",
-        howTo: "Search by BH-ID or marker ID. Review the marker details and choose to revoke or restore with an audit trail.",
+        purpose: "Maintain credential integrity. Revoke fraud markers or certificates, and restore legitimate ones.",
+        howTo: "Search by name, BH-ID, or certificate number. Filter by type, review the details, and choose to revoke or restore with an audit trail.",
       },
       {
         name: "Site Config",

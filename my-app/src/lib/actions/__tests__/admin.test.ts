@@ -264,6 +264,148 @@ describe("reinstateTrustMarker", () => {
 });
 
 // ═══════════════════════════════════════════════════════════════════════════════
+// revokeCertificate
+// ═══════════════════════════════════════════════════════════════════════════════
+
+const CERT_ID = "123e4567-e89b-42d3-a456-426614174000";
+
+describe("revokeCertificate", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("redirects when not authenticated", async () => {
+    setNotAuthenticated();
+    const { revokeCertificate } = await import("../admin");
+    await expect(revokeCertificate(CERT_ID, "Duplicate issue")).rejects.toThrow("NEXT_REDIRECT");
+  });
+
+  it("redirects when the caller is not a maintainer", async () => {
+    setAuthenticated("auth0|hacker", "hacker@example.com", true);
+    const db = mockSupabase();
+    setMaintainerProfile(db, "hacker", "hacker@example.com");
+
+    const { revokeCertificate } = await import("../admin");
+    await expect(revokeCertificate(CERT_ID, "Duplicate issue")).rejects.toThrow("NEXT_REDIRECT");
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it("refuses an empty reason", async () => {
+    setAuthenticated();
+    const db = mockSupabase();
+    setMaintainerProfile(db);
+
+    const { revokeCertificate } = await import("../admin");
+    await expect(revokeCertificate(CERT_ID, "   ")).rejects.toThrow("at least 5 characters");
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it("rejects a malformed id before touching the database", async () => {
+    setAuthenticated();
+    const db = mockSupabase();
+    setMaintainerProfile(db);
+
+    const { revokeCertificate } = await import("../admin");
+    await expect(revokeCertificate("not-a-uuid", "Valid reason")).rejects.toThrow("Invalid certificate id");
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it("updates only status and revocation_reason", async () => {
+    setAuthenticated();
+    const db = mockSupabase();
+    db.single.mockResolvedValueOnce({ data: { role: "maintainer" }, error: null });
+    db.select
+      .mockImplementationOnce(() => db)
+      .mockResolvedValueOnce({ data: [{ id: CERT_ID }], error: null });
+
+    const { revokeCertificate } = await import("../admin");
+    const result = await revokeCertificate(CERT_ID, "Issued to the wrong person");
+
+    expect(result.success).toBe(true);
+    expect(db.update).toHaveBeenCalledWith({
+      status: "revoked",
+      revocation_reason: "Issued to the wrong person",
+    });
+    expect(Object.keys(db.update.mock.calls[0][0]).sort()).toEqual([
+      "revocation_reason",
+      "status",
+    ]);
+    expect(db.eq).toHaveBeenCalledWith("id", CERT_ID);
+    expect(db.eq).toHaveBeenCalledWith("status", "issued");
+  });
+
+  it("fails when no issued certificate matches", async () => {
+    setAuthenticated();
+    const db = mockSupabase();
+    db.single.mockResolvedValueOnce({ data: { role: "maintainer" }, error: null });
+    db.select
+      .mockImplementationOnce(() => db)
+      .mockResolvedValueOnce({ data: [], error: null });
+
+    const { revokeCertificate } = await import("../admin");
+    await expect(revokeCertificate(CERT_ID, "Valid reason")).rejects.toThrow("not found or not active");
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// reinstateCertificate
+// ═══════════════════════════════════════════════════════════════════════════════
+
+describe("reinstateCertificate", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("redirects when not authenticated", async () => {
+    setNotAuthenticated();
+    const { reinstateCertificate } = await import("../admin");
+    await expect(reinstateCertificate(CERT_ID)).rejects.toThrow("NEXT_REDIRECT");
+  });
+
+  it("redirects when the caller is not a maintainer", async () => {
+    setAuthenticated("auth0|hacker", "hacker@example.com", true);
+    const db = mockSupabase();
+    setMaintainerProfile(db, "hacker", "hacker@example.com");
+
+    const { reinstateCertificate } = await import("../admin");
+    await expect(reinstateCertificate(CERT_ID)).rejects.toThrow("NEXT_REDIRECT");
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it("updates only status and clears the reason, and never reinstates a void row", async () => {
+    setAuthenticated();
+    const db = mockSupabase();
+    db.single.mockResolvedValueOnce({ data: { role: "maintainer" }, error: null });
+    db.select
+      .mockImplementationOnce(() => db)
+      .mockResolvedValueOnce({ data: [{ id: CERT_ID }], error: null });
+
+    const { reinstateCertificate } = await import("../admin");
+    const result = await reinstateCertificate(CERT_ID);
+
+    expect(result.success).toBe(true);
+    expect(db.update).toHaveBeenCalledWith({
+      status: "issued",
+      revocation_reason: null,
+    });
+    expect(Object.keys(db.update.mock.calls[0][0]).sort()).toEqual([
+      "revocation_reason",
+      "status",
+    ]);
+    // The status filter means a `void` certificate is never matched.
+    expect(db.eq).toHaveBeenCalledWith("status", "revoked");
+  });
+
+  it("fails when no revoked certificate matches", async () => {
+    setAuthenticated();
+    const db = mockSupabase();
+    db.single.mockResolvedValueOnce({ data: { role: "maintainer" }, error: null });
+    db.select
+      .mockImplementationOnce(() => db)
+      .mockResolvedValueOnce({ data: [], error: null });
+
+    const { reinstateCertificate } = await import("../admin");
+    await expect(reinstateCertificate(CERT_ID)).rejects.toThrow("not found or not revoked");
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════════════
 // getAdminUserStats
 // ═══════════════════════════════════════════════════════════════════════════════
 

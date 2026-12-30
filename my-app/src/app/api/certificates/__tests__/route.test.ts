@@ -15,13 +15,17 @@ type Filters = Record<string, Array<[string, unknown]>>;
 
 function db(profile: { id: string; is_claimed?: boolean } | null, certificates: unknown[] = []) {
   const filters: Filters = {};
+  const selects: Record<string, string[]> = {};
   const rangeArgs: number[][] = [];
   let certificateQueries = 0;
 
   mockedCreateServiceClient.mockReturnValue({
     from: (table: string) => {
       const q = {
-        select: () => q,
+        select: (columns = "*") => {
+          (selects[table] ??= []).push(columns);
+          return q;
+        },
         eq: (column: string, value: unknown) => {
           (filters[table] ??= []).push([column, value]);
           return q;
@@ -39,7 +43,7 @@ function db(profile: { id: string; is_claimed?: boolean } | null, certificates: 
     },
   });
 
-  return { filters, rangeArgs, certificateQueries: () => certificateQueries };
+  return { filters, selects, rangeArgs, certificateQueries: () => certificateQueries };
 }
 
 const request = () => new Request("https://app.butwalhacks.com/api/certificates");
@@ -73,6 +77,9 @@ describe("GET /api/certificates", () => {
     expect(mock.filters.certificates?.map(([column]) => column)).not.toContain(
       "auth0_user_id",
     );
+    // The maintainer-only revocation reason must never be selected for a holder.
+    expect(mock.selects.certificates?.[0]).not.toContain("*");
+    expect(mock.selects.certificates?.[0]).not.toContain("revocation_reason");
   });
 
   it("returns an empty list without querying certificates when no profile exists", async () => {

@@ -178,7 +178,7 @@ export const maintainerNav: NavItem[] = [
   },
   {
     href: "/dashboard/maintainer/trust-override",
-    label: "Trust Override",
+    label: "Trust & Certificates",
     shortcut: "t",
     icon: createElement(ShieldCheck, { className: "w-4 h-4" }),
     section: "Admin",
