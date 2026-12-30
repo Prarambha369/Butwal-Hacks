@@ -13,6 +13,7 @@ import { auth0 } from "@/lib/auth0";
 import { accessSubjectFor, canUploadEventBanner, isMaintainer, organizerRedirect } from "@/lib/dashboard-access";
 import { verifyBannerUpload } from "@/lib/event-banner-verify";
 import { coEventIds, runsEvent } from "@/lib/event-organizers";
+import { eventFinishedLabel } from "@/lib/event-closure";
 
 interface CreateEventInput {
   title: string
@@ -307,12 +308,15 @@ export async function closeEvent(eventId: string) {
     // 2. Verify user is organizer of the event
     const { data: event, error: eventError } = await supabase
       .from("events")
-      .select("organizer_id, slug")
+      .select("organizer_id, slug, end_date")
       .eq("id", eventId)
       .single();
 
     if (eventError || !event) throw new Error("Event not found");
     if (event.organizer_id !== profileId) throw new Error("Only the organizer can close this event");
+    if (await eventFinishedLabel(supabase, { id: eventId, end_date: event.end_date })) {
+      throw new Error("This event is over. There is nothing left to close.");
+    }
 
     // 2. Identify attended participants
     const { data: attendees, error: attendeesError } = await supabase

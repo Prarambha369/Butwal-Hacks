@@ -2,6 +2,7 @@ import { createServiceClient } from "@/utils/supabase";
 import { auth0 } from "@/lib/auth0";
 import { accessSubjectFor, isMaintainer } from "@/lib/dashboard-access";
 import { Organizers } from "./organizers";
+import { eventFinishedLabel } from "@/lib/event-closure";
 import { notFound } from "next/navigation";
 import { formatEventTimeRange, hasEnded } from "@/lib/event-status";
 import { formatDualDate } from "@/lib/nepali-date";
@@ -91,6 +92,8 @@ export default async function EventDetailsPage({
     const p = (organizerProfiles ?? []).find((row) => row.id === id);
     return p ? [{ id, name: p.full_name || "Unnamed", bhId: p.bh_id ?? "", main: id === event.organizer_id }] : [];
   });
+
+  const finished = await eventFinishedLabel(supabase, event);
 
   return (
     <div className="space-y-6">
@@ -227,12 +230,16 @@ export default async function EventDetailsPage({
               <h2 className="text-base font-bold text-primary">Closure Actions</h2>
             </div>
             <p className="text-xs text-muted-foreground">
-              Closing an event will stop registrations and automatically issue certificates to attended participants.
+              {finished
+                ? "This event is over. There is nothing left to close."
+                : "Closing an event will stop registrations and automatically issue certificates to attended participants."}
             </p>
-            <CloseEventButton eventId={event_id} isPublished={event.is_published} closed={closed} />
-            <p className="text-[11px] text-center text-muted-foreground">
-              This action is irreversible.
-            </p>
+            <CloseEventButton eventId={event_id} isPublished={event.is_published} closed={closed} finished={finished} />
+            {!finished && (
+              <p className="text-[11px] text-center text-muted-foreground">
+                This action is irreversible.
+              </p>
+            )}
           </div>
           )}
 
@@ -288,11 +295,11 @@ export default async function EventDetailsPage({
   );
 }
 
-async function CloseEventButton({ eventId, isPublished, closed }: { eventId: string, isPublished: boolean, closed: boolean }) {
-  if (!isPublished) {
+async function CloseEventButton({ eventId, isPublished, closed, finished }: { eventId: string, isPublished: boolean, closed: boolean, finished: string | null }) {
+  if (finished || !isPublished) {
     return (
       <button disabled className="w-full rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-medium text-muted-foreground cursor-not-allowed">
-        {closed ? "Event Already Closed" : "The event is not published"}
+        {finished ?? (closed ? "Event Already Closed" : "The event is not published")}
       </button>
     );
   }
