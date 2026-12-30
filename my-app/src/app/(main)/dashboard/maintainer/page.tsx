@@ -199,7 +199,7 @@ export default async function MaintainerCommandCenter() {
               <ControlLink href="/dashboard/maintainer/site-config" label="Site Config" desc="Maintenance mode, site settings" />
               <ControlLink href="/dashboard/maintainer/users" label="User Management" desc="Manage users, roles, bans" />
               <ControlLink href="/dashboard/maintainer/testimonials" label="Testimonials" desc="Review quotes, feature VIP voices" />
-              <ControlLink href="/dashboard/maintainer/trust-override" label="Trust Override" desc="Revoke or reinstate markers" />
+              <ControlLink href="/dashboard/maintainer/trust-override" label="Trust Override" desc="Revoke or reinstate markers and certificates" />
               <ControlLink href="/dashboard/maintainer/audit-log" label="Audit Log" desc="Full system activity log" />
             </div>
           </div>

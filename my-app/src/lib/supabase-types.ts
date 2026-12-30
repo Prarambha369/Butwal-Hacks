@@ -179,6 +179,8 @@ export interface CertificateRow {
   team_name: string | null
   /** Fixed PDF renderer key, or null to use the event template (migration 160). */
   design: CertificateDesign | null
+  /** Maintainer-only revocation reason (migration 163). Read only on the trust override page. */
+  revocation_reason: string | null
   created_at: string
 }
 
