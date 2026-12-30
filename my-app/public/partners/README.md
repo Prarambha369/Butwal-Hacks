@@ -64,6 +64,7 @@ minimum (`minHeight`, e.g. Prelint's 24 px).
 | `wifi-nepal.webp` | WiFi Nepal | Their own website, https://wifinepal.com.np | Red lockup, legible on both |
 | `dot-me.webp` | .ME | File sent by .ME by email, 30 December 2026 | Full-colour disc, same file in both |
 | `wblab.webp` | WBLab | Their own website, https://wb.wiperspace.com | plate |
+| `iberry.webp` | iBerry | Sent by the owner, 30 December 2026 (172 px wide, never drawn wider) | plate |
 
 Adding a partner: drop the official file here, add a row above, and map it in
 `partner-logos.ts` (Supported by partners, by hostname) or

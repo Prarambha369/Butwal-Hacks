@@ -96,7 +96,7 @@ export default function TrustedByClient({ partners: rows }: { partners: Partner[
               const loopCopy = idx >= partners.length;
               const copyProps = loopCopy ? { "aria-hidden": true, tabIndex: -1 } : {};
               const profile = partnerProfileFor(partner);
-              const local = profile?.logo ?? partnerLogoFor(partner.href);
+              const local = profile?.logo ?? partnerLogoFor(partner.href, partner.logo_url);
               const inner = local ? (
                 <>
                   <PartnerLogoImage

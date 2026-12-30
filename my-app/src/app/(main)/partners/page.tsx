@@ -54,7 +54,7 @@ export default async function PartnersPage() {
             </p>
             <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {partners.map(({ key, name, profile, row }) => {
-                const logo = profile?.logo ?? partnerLogoFor(profile?.url ?? row?.href)
+                const logo = profile?.logo ?? partnerLogoFor(profile?.url ?? row?.href, row?.logo_url)
                 const collaborator = profile?.relationship === "collaborator"
                 const fallbackSrc = logo || !row ? null : fallbackPartnerLogoSrc(row)
                 const body = (
