@@ -49,7 +49,7 @@ describe("event slug changes are authorized", () => {
   it("checks ownership before writing", () => {
     // createServiceClient() bypasses RLS. Without this check the action is a
     // public endpoint that can rewrite any event's URL.
-    expect(updateBody).toMatch(/event\.organizer_id !== profileId/);
+    expect(updateBody).toMatch(/!isMaintainer && !\(await runsEvent\(supabase, profileId/);
   });
 
   it("excludes the edited row from the collision probe", () => {

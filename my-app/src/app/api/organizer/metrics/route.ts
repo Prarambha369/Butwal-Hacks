@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/utils/supabase';
 import { auth0 } from '@/lib/auth0';
 import { withRateLimit } from '@/lib/rate-limiter';
+import { coEventIds, onlyRunBy } from '@/lib/event-organizers';
 
 
 export const GET = withRateLimit(async (request: Request) => {
@@ -23,10 +24,9 @@ export const GET = withRateLimit(async (request: Request) => {
 
     if (!profile) return NextResponse.json({ metrics: [], pagination: { limit, offset, hasMore: false } });
 
-    const { data, error } = await supabase
-      .from('events')
-      .select('*, event_registrations(count)')
-      .eq('organizer_id', profile.id)
+    const coIds = await coEventIds(supabase, profile.id);
+    const { data, error } = await onlyRunBy(
+      supabase.from('events').select('*, event_registrations(count)'), profile.id, coIds)
       .range(offset, offset + limit - 1);
 
     if (error) throw error;

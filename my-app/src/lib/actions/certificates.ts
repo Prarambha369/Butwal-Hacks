@@ -11,6 +11,7 @@ import { normaliseTemplate } from "@/lib/certificates/template";
 import { matchEmail } from "@/lib/gmail";
 import { matchRoster, parseRosterCsv, type ImportRow } from "@/lib/certificates/csv";
 import { dedupeEmails, domainsIn, filterByDomain } from "@/lib/certificates/email-filter";
+import { coEventIds, isCoOrganizer, runsEvent } from "@/lib/event-organizers";
 
 /**
  * Certificate issuance, template management, and bulk delivery.
@@ -66,12 +67,11 @@ async function requireIssuer(eventId: string): Promise<{ profileId: string; role
     .maybeSingle();
 
   if (!caller) throw new Error("Forbidden — no profile");
-  if (!ISSUER_ROLES.has(caller.role)) {
-    throw new Error("Forbidden — organizer or maintainer role required");
-  }
-
-  const role = issuerRole(session.user, caller.role);
-  if (role === "organizer") {
+  // A co-organizer issues for their event whatever their own role.
+  const issuer = ISSUER_ROLES.has(caller.role);
+  const role = issuer ? issuerRole(session.user, caller.role) : "organizer";
+  if (role === "organizer" && !(await isCoOrganizer(supabase, eventId, caller.id))) {
+    if (!issuer) throw new Error("Forbidden — organizer or maintainer role required");
     const { data: event } = await supabase
       .from("events")
       .select("organizer_id")
@@ -108,14 +108,15 @@ async function assertTemplateScope(
     throw new Error("Forbidden — only a maintainer can set the organisation-wide default");
   }
 
-  const { data: event } = await createServiceClient()
+  const db = createServiceClient();
+  const { data: event } = await db
     .from("events")
     .select("organizer_id")
     .eq("id", eventId)
     .maybeSingle();
 
   if (!event) throw new Error("Event not found");
-  if (event.organizer_id !== profileId) {
+  if (!(await runsEvent(db, profileId, { id: eventId, organizer_id: event.organizer_id }))) {
     throw new Error("Forbidden — you do not organise this event");
   }
 }
@@ -163,10 +164,11 @@ async function requireTemplateEditor(): Promise<{ profileId: string; role: strin
     .maybeSingle();
 
   if (!caller) throw new Error("Forbidden — no profile");
-  if (!ISSUER_ROLES.has(caller.role)) {
+  if (ISSUER_ROLES.has(caller.role)) return { profileId: caller.id, role: issuerRole(session.user, caller.role) };
+  if (!(await coEventIds(supabase, caller.id)).length) {
     throw new Error("Forbidden — organizer or maintainer role required");
   }
-  return { profileId: caller.id, role: issuerRole(session.user, caller.role) };
+  return { profileId: caller.id, role: "organizer" };
 }
 
 // ─── Templates ──────────────────────────────────────────────────────────────

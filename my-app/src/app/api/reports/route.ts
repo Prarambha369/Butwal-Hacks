@@ -7,6 +7,7 @@ import { logger } from '@/lib/logger';
 import { withRateLimit } from '@/lib/rate-limiter';
 import { withSentrySpan } from '@/lib/sentry-span';
 import { accessSubjectFor, isMaintainer } from '@/lib/dashboard-access';
+import { coEventIds } from '@/lib/event-organizers';
 
 /**
  * Reports about a project or an event: code of conduct violations, and
@@ -195,7 +196,7 @@ export const GET = withSentrySpan("GET /api/reports", withRateLimit(async (_requ
         .from('events')
         .select('id')
         .eq('organizer_id', caller.id);
-      const eventIds = (ownedEvents ?? []).map((e) => e.id);
+      const eventIds = [...(ownedEvents ?? []).map((e) => e.id), ...(await coEventIds(supabase, caller.id))];
       if (eventIds.length === 0) {
         return NextResponse.json({ reports: [] }, { status: 200 });
       }

@@ -6,6 +6,7 @@ import { sanitizeUuid } from '@/lib/validation';
 import { logger } from '@/lib/logger';
 import { withRateLimit } from '@/lib/rate-limiter';
 import { accessSubjectFor, isMaintainer } from '@/lib/dashboard-access';
+import { runsEvent } from '@/lib/event-organizers';
 
 const uuid = z.string().transform(v => sanitizeUuid(v) ?? '').refine(Boolean);
 
@@ -54,7 +55,7 @@ export const POST = withRateLimit(async (request: Request) => {
     if (!reg) return NextResponse.json({ error: notFound }, { status: 404 });
 
     const eventOrganizerId = (reg.events as unknown as { organizer_id: string } | null)?.organizer_id;
-    const isOrganizer = Boolean(eventOrganizerId && eventOrganizerId === caller.id);
+    const isOrganizer = await runsEvent(supabase, caller.id, { id: reg.event_id, organizer_id: eventOrganizerId });
     // The shared predicate, not `role === 'maintainer'`: maintainer is the role
     // AND a verified @butwalhacks.com address, so the inline check let any
     // profile carrying the role mark attendance on every event.

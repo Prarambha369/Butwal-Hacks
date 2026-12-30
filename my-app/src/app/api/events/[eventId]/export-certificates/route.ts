@@ -6,6 +6,7 @@ import { withRateLimit } from "@/lib/rate-limiter";
 import { logger } from "@/lib/logger";
 import { generateCertificatesPdf } from "@/lib/pdf/certificate-export";
 import type { CertificateData, EventInfo } from "@/lib/pdf/certificate-export";
+import { runsEvent } from "@/lib/event-organizers";
 
 /**
  * GET /api/events/[eventId]/export-certificates
@@ -55,7 +56,7 @@ export const GET = withRateLimit(async (
     }
 
     // Check authorization — organizer of this event or maintainer
-    const isOrganizer = event.organizer_id === caller.id;
+    const isOrganizer = await runsEvent(supabase, caller.id, { id: eventId, organizer_id: event.organizer_id });
     const maintainer = isMaintainer(accessSubjectFor(session.user, caller));
     if (!isOrganizer && !maintainer) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });

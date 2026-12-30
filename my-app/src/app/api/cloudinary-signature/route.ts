@@ -8,6 +8,7 @@ import { encodeCloudinaryMetadata, pickDefinedMetadata } from "@/lib/cloudinary-
 import { logger } from "@/lib/logger"
 import { withRateLimit } from "@/lib/rate-limiter"
 import { createServiceClient } from "@/utils/supabase"
+import { coEventIds } from "@/lib/event-organizers";
 
 /**
  * External IDs of the structured metadata fields that exist in this product
@@ -181,10 +182,13 @@ export const POST = withRateLimit(async (request: Request) => {
       const supabase = createServiceClient()
       const { data: profile } = await supabase
         .from("profiles")
-        .select("role")
+        .select("id, role")
         .eq("auth0_user_id", userId)
         .maybeSingle()
-      if (!canUploadEventBanner(accessSubjectFor(session.user, profile as { role?: string | null } | null))) {
+      if (
+        !canUploadEventBanner(accessSubjectFor(session.user, profile as { role?: string | null } | null)) &&
+        !(await coEventIds(supabase, profile?.id as string | undefined)).length
+      ) {
         return NextResponse.json(
           { error: "Only event organizers can upload banners." },
           { status: 403 },

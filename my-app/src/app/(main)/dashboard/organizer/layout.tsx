@@ -16,6 +16,7 @@ const DashboardShell = NextDynamic(() =>
   import("@/components/dashboard/shell/dashboard-shell").then((m) => ({ default: m.DashboardShell })),
 );
 import { deniedPath, organizerRedirect } from "@/lib/dashboard-access";
+import { organizerTimelines } from "@/lib/event-organizers";
 
 export default async function OrganizerDashboardLayout({
   children,
@@ -39,16 +40,11 @@ export default async function OrganizerDashboardLayout({
   };
 
   // Identity comes from the Auth0 session, not from profiles: we do not store
-  // the address or its verification state. Fetches the timeline only when the
-  // role could actually be an organizer.
-  const isOrganizerRole = subject.role === "organizer";
-  const eventsQuery = isOrganizerRole
-    ? await db.from("events").select("created_at, end_date").eq("organizer_id", profile?.id ?? "none")
-    : null;
-  if (eventsQuery?.error) redirect("/dashboard/hacker");
-  const timelineEvents = eventsQuery?.data ?? [];
+  // the address or its verification state.
+  const timelines = await organizerTimelines(db, profile?.id, profile?.role);
+  if (!timelines) redirect("/dashboard/hacker");
 
-  const blocked = organizerRedirect(subject, timelineEvents);
+  const blocked = organizerRedirect(subject, timelines.own, undefined, timelines.co);
   if (blocked) {
     redirect(deniedPath(blocked, "organizer", subject.role));
   }

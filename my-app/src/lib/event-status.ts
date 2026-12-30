@@ -79,8 +79,8 @@ export function hasStarted(event: Pick<Timed, "start_date">): boolean {
   return Date.parse(event.start_date) <= Date.now();
 }
 
-export function hasEnded(event: Pick<Timed, "end_date">): boolean {
-  return Date.parse(event.end_date) < Date.now();
+export function hasEnded(event: Pick<Timed, "end_date">, now = Date.now()): boolean {
+  return Date.parse(event.end_date) < now;
 }
 
 /** Registration is offered on the public pages until the event starts. */
