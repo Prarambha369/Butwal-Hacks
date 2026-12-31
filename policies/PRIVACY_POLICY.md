@@ -2,7 +2,7 @@
 
 > What Butwal Hacks collects, why, who sees it, and what you can ask us to do about it.
 >
-> Policy version: 2026-12-27
+> Policy version: 2026-12-31
 >
 > Effective date: 27 December 2026
 
