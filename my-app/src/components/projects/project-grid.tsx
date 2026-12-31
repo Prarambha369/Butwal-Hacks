@@ -11,10 +11,10 @@ import { cn, cloudinaryUrl } from '@/lib/utils';
 import Link from 'next/link';
 import { toast } from 'sonner';
 
-interface ProjectWithEvent extends Project {
+type ProjectWithEvent = Pick<Project, 'id' | 'title' | 'description' | 'cover_image' | 'github_url' | 'demo_url' | 'github_verified' | 'category' | 'tech_stack'> & {
   /** Null for no event, and for an unpublished one (RLS). */
-  events?: { title: string } | null;
-}
+  events?: { title: string } | { title: string }[] | null;
+};
 
 const PAGE_SIZE = 24;
 
@@ -53,9 +53,10 @@ export default function ProjectGrid() {
   const fetchProjects = async () => {
     setLoading(true);
     try {
+      // Named columns only: the public key cannot read all of projects.
       let query = supabase
         .from('projects')
-        .select('*, events(title)')
+        .select('id, title, description, cover_image, github_url, demo_url, github_verified, category, tech_stack, events(title)')
         .order('created_at', { ascending: false });
 
       if (searchQuery) {
@@ -195,6 +196,7 @@ export default function ProjectGrid() {
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {displayedProjects.map(project => {
+              const event = Array.isArray(project.events) ? project.events[0] : project.events;
               return (
                 <div key={project.id} className="group relative bh-card overflow-hidden transition-all hover:border-primary-red/50 hover:-translate-y-1 duration-300">
                   <div className="aspect-video relative overflow-hidden bg-surface-hover">
@@ -234,9 +236,9 @@ export default function ProjectGrid() {
                       <Link prefetch={false} href={`/projects/${project.id}`} className="text-xl font-bold text-primary group-hover:text-primary-red transition-colors block truncate">
                         {project.title}
                       </Link>
-                      {project.events?.title && (
+                      {event?.title && (
                         <p className="text-xs font-mono text-accent-teal uppercase tracking-wider mt-1">
-                          Event: {project.events.title}
+                          Event: {event.title}
                         </p>
                       )}
                       {project.category && (
