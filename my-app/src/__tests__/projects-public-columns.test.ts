@@ -18,11 +18,12 @@ const files = (readdirSync(src, { recursive: true }) as string[])
 it("public-key reads of projects name their columns and leave out the hidden ones", () => {
   expect(files.map(([file]) => file)).toContain("components/projects/project-grid.tsx");
   for (const [file, code] of files) {
-    const reads = code.match(/from\(\s*["'`]projects["'`]\s*\)/g) ?? [];
-    const selects = [...code.matchAll(/from\(\s*["'`]projects["'`]\s*\)\s*\.select\(\s*(["'`])([\s\S]*?)\1/g)];
+    const reads = code.match(/\bfrom\s*\(\s*["'`]projects["'`]\s*\)/g) ?? [];
+    const selects = [...code.matchAll(/\bfrom\s*\(\s*["'`]projects["'`]\s*\)\s*\.select\s*\(\s*(["'`])([\s\S]*?)\1/g)];
     expect(selects.length, `${file}: follow from("projects") with .select("columns")`).toBe(reads.length);
-    for (const [, , columns] of selects) expect(columns, file).not.toContain("*");
-    expect(code, file).not.toMatch(/\bprojects\s*(![\w]+)?\(\s*\*/);
-    if (reads.length) expect(code, file).not.toMatch(HIDDEN);
+    // Embedded reads too, e.g. from("teams").select("projects(id, title)"), with one level of nesting.
+    const embeds = [...code.matchAll(/\bprojects\s*(?:![\w]+\s*)*\(((?:[^()]|\([^()]*\))*)\)/g)];
+    for (const columns of [...selects.map((m) => m[2]), ...embeds.map((m) => m[1])]) expect(columns, file).not.toContain("*");
+    if (reads.length || embeds.length) expect(code, file).not.toMatch(HIDDEN);
   }
 });
