@@ -11,10 +11,10 @@ import { cn, cloudinaryUrl } from '@/lib/utils';
 import Link from 'next/link';
 import { toast } from 'sonner';
 
-interface ProjectWithEvent extends Project {
+type ProjectWithEvent = Pick<Project, 'id' | 'title' | 'description' | 'cover_image' | 'github_url' | 'demo_url' | 'github_verified' | 'category' | 'tech_stack'> & {
   /** Null for no event, and for an unpublished one (RLS). */
   events?: { title: string } | null;
-}
+};
 
 const PAGE_SIZE = 24;
 
@@ -53,9 +53,10 @@ export default function ProjectGrid() {
   const fetchProjects = async () => {
     setLoading(true);
     try {
+      // Named columns only: the public key cannot read all of projects.
       let query = supabase
         .from('projects')
-        .select('*, events(title)')
+        .select('id, title, description, cover_image, github_url, demo_url, github_verified, category, tech_stack, events(title)')
         .order('created_at', { ascending: false });
 
       if (searchQuery) {
