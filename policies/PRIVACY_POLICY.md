@@ -2,7 +2,7 @@
 
 > What Butwal Hacks collects, why, who sees it, and what you can ask us to do about it.
 >
-> Policy version: 2026-12-27
+> Policy version: 2026-12-31
 >
 > Effective date: 27 December 2026
 
@@ -73,7 +73,7 @@ app.butwalhacks.com collects the following:
 | Technical and security data | IP address, request logs, error reports | Security, abuse prevention and fixing faults |
 | Analytics linked to your account, **only if you accepted analytics** | Your account identifier, name and email address, attached to your PostHog analytics so we can see which features members use | Improving the app |
 
-If you connect Google Calendar, we store encrypted access keys and a record of the Butwal Hacks events we added, and use them only to add and update those events in your calendar. You can disconnect at any time, which deletes the keys. The record and the events already added stay until you ask us to delete the record or delete the events yourself.
+If you connect Google Calendar, we store encrypted access keys and a record of the Butwal Hacks events we added, and use them only to add and update those events in your calendar. You can disconnect at any time, which deletes the keys. The record and the events already added stay until you ask us to delete the record or delete the events yourself. Butwal Hacks' use of information received from Google APIs follows the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
 
 ### Information we do not want
 
